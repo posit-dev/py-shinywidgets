@@ -58,6 +58,7 @@ from ._render.render_pyvista import render_pyvista
 from ._render.render_quak import render_quak
 from ._render.render_reactable import render_reactable
 from ._render.render_rerun import render_rerun
+from ._render.render_vitessce import render_vitessce
 from ._render.render_vizarr import render_vizarr
 from ._render_widget import render_widget
 from ._shinywidgets import (
@@ -111,6 +112,7 @@ __all__ = (
     "render_reactable",
     "render_vizarr",
     "render_rerun",
+    "render_vitessce",
     # Reactive read second
     "reactive_read",
     # UI methods third
