@@ -13,7 +13,7 @@ ui.page_opts(title="mols2grid: filter from Python", fillable=True)
 
 
 def load_molecules() -> pd.DataFrame:
-    df = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+    df = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
     df = df[["SMILES", "ID"]].reset_index(drop=True)
     mw, logp = [], []
     for smiles in df["SMILES"]:

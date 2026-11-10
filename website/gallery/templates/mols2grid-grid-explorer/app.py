@@ -20,7 +20,7 @@ from shiny import render
 from shiny.express import ui
 from shinywidgets import render_mols2grid
 
-MOLS = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+MOLS = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
 MOLS = MOLS[["SMILES", "ID", "SOL"]].rename(columns={"SOL": "LogS"})
 
 ui.page_opts(title="Molecule grid explorer", fillable=True)

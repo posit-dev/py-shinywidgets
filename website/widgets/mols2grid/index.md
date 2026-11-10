@@ -55,7 +55,7 @@ from shinywidgets import render_mols2grid
 
 ui.page_opts(title="mols2grid quickstart", fillable=True)
 
-mols = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+mols = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
 
 with ui.card(full_screen=True):
 
@@ -114,7 +114,7 @@ from shinywidgets import render_mols2grid
 
 ui.page_opts(title="mols2grid: fields, styling, and transform", fillable=True)
 
-mols = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+mols = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
 
 with ui.card(full_screen=True):
 
@@ -155,7 +155,7 @@ from shinywidgets import render_mols2grid
 
 ui.page_opts(title="mols2grid with prerender=True", fillable=True)
 
-mols = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+mols = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
 
 with ui.card(full_screen=True):
 
@@ -197,7 +197,7 @@ from shinywidgets import render_mols2grid
 
 ui.page_opts(title="mols2grid: click -> detail card", fillable=True)
 
-mols = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+mols = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
 
 with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
@@ -268,7 +268,7 @@ from shinywidgets import render_mols2grid, render_plotly
 
 
 def load_molecules() -> pd.DataFrame:
-    df = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+    df = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
     df = df[["SMILES", "ID", "SOL"]].rename(columns={"SOL": "LogS"})
     df["MW"] = [
         round(Descriptors.MolWt(m), 1) if (m := Chem.MolFromSmiles(s)) else None
@@ -355,7 +355,7 @@ ui.page_opts(title="mols2grid: filter from Python", fillable=True)
 
 
 def load_molecules() -> pd.DataFrame:
-    df = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+    df = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
     df = df[["SMILES", "ID"]].reset_index(drop=True)
     mw, logp = [], []
     for smiles in df["SMILES"]:
@@ -426,7 +426,7 @@ from shinywidgets import render_mols2grid, render_plotly
 
 
 def load_molecules() -> pd.DataFrame:
-    df = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+    df = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
     df = df[["SMILES", "ID"]].reset_index(drop=True)
     mw, logp = [], []
     for smiles in df["SMILES"]:
@@ -507,7 +507,7 @@ from shinywidgets import render_mols2grid
 
 ui.page_opts(title="mols2grid selected() accessor", fillable=True)
 
-mols = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+mols = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
 
 with ui.layout_columns(col_widths=[8, 4]):
     with ui.card(full_screen=True):
@@ -550,7 +550,7 @@ from shinywidgets import render_mols2grid
 ui.page_opts(title="mols2grid clicked() accessor", fillable=True)
 ui.tags.style("pre { white-space: pre-wrap; overflow-wrap: anywhere; }")
 
-mols = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+mols = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
 
 with ui.layout_columns(col_widths=[8, 4]):
     with ui.card(full_screen=True):
@@ -625,7 +625,7 @@ from shinywidgets import render_mols2grid
 
 ui.page_opts(title="mols2grid: layout and sizing", fillable=True)
 
-mols = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+mols = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
 
 ui.card_header("Default: the grid sizes itself to its content; the page scrolls")
 with ui.card():

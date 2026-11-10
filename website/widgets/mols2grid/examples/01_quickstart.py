@@ -6,7 +6,7 @@ from shinywidgets import render_mols2grid
 
 ui.page_opts(title="mols2grid quickstart", fillable=True)
 
-mols = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+mols = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
 
 with ui.card(full_screen=True):
 
