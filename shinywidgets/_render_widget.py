@@ -5743,9 +5743,13 @@ def require_sandboxed_pygwalker() -> None:
     Raise unless the installed pygwalker sandboxes the SQL its browser sends.
 
     Older releases run it unsandboxed on DuckDB's default connection, and pygwalker
-    can be installed without the extra that pins this minimum.
+    can be installed without the extra that pins this minimum. Reads the imported
+    module's version, not the installed metadata, which a checkout on the path can
+    shadow.
     """
-    installed = package_version("pygwalker")
+    import pygwalker  # pyright: ignore[reportMissingImports]
+
+    installed: str = pygwalker.__version__
     if Version(installed) < Version(_WALKER_MIN_VERSION):
         raise ImportError(
             f"@render_pygwalker requires pygwalker>={_WALKER_MIN_VERSION}, but "

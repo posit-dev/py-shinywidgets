@@ -386,7 +386,7 @@ def test_old_pygwalker_is_refused_for_dataframes(
 ) -> None:
     # The extra pins pygwalker>=0.5.0.3, but pygwalker can be installed on its own;
     # an older one runs visitor SQL unsandboxed on DuckDB's default connection
-    monkeypatch.setattr(rw, "package_version", lambda pkg: "0.5.0.1")
+    monkeypatch.setattr("pygwalker.__version__", "0.5.0.1")
     built: list[object] = []
     monkeypatch.setattr("pygwalker.api.anywidget.walk", built.append)
     r = rw.render_pygwalker()
@@ -409,7 +409,7 @@ def test_old_pygwalker_is_refused_for_prebuilt_widgets(
 
     with session_context(widget_session):
         w = walk(pd.DataFrame({"a": [1]}))
-    monkeypatch.setattr(rw, "package_version", lambda pkg: "0.5.0.1")
+    monkeypatch.setattr("pygwalker.__version__", "0.5.0.1")
     with session_context(widget_session):
         with pytest.raises(ImportError, match=r"pygwalker>=0\.5\.0\.3"):
             rw.render_pygwalker()._as_widget(w)
