@@ -5658,9 +5658,16 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
             )
         if not (is_dataframe(value, "pandas") or is_dataframe(value, "polars")):
             widget = super()._as_widget(value)
-            # A widget from walk() is PyGWalker's too, and needs the same rejected
-            # actions as one this renderer creates
+            # A widget from walk() is PyGWalker's too, and needs the same checks as
+            # one this renderer creates
             if is_walker_widget(widget):
+                try:
+                    require_sandboxed_pygwalker()
+                except ImportError:
+                    # Close it, or its comm opens anyway and the browser can reach
+                    # the unsandboxed SQL handlers
+                    widget.close()
+                    raise
                 harden_walker_widget(widget)
             return widget
 
@@ -5671,6 +5678,7 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
                 "Install the pygwalker package to use render_pygwalker with shinywidgets (pip install 'shinywidgets[pygwalker]')."
             )
 
+        require_sandboxed_pygwalker()
         return harden_walker_widget(walk(value))
 
 
@@ -5730,6 +5738,21 @@ def polars_supported() -> bool:
     return hasattr(polars_parser, "_is_numeric_dtype")
 
 
+def require_sandboxed_pygwalker() -> None:
+    """
+    Raise unless the installed pygwalker sandboxes the SQL its browser sends.
+
+    Older releases run it unsandboxed on DuckDB's default connection, and pygwalker
+    can be installed without the extra that pins this minimum.
+    """
+    installed = package_version("pygwalker")
+    if Version(installed) < Version(_WALKER_MIN_VERSION):
+        raise ImportError(
+            f"@render_pygwalker requires pygwalker>={_WALKER_MIN_VERSION}, but "
+            f"{installed} is installed (pip install 'shinywidgets[pygwalker]')."
+        )
+
+
 def walker_comm(widget: Widget) -> Optional[Any]:
     """PyGWalker's comm for `widget`, which holds its request handlers."""
     callbacks = getattr(getattr(widget, "_msg_callbacks", None), "callbacks", ())
@@ -5751,15 +5774,6 @@ def harden_walker_widget(widget: WidgetT) -> WidgetT:
     Works on any PyGWalker widget, including one from `pygwalker.api.anywidget.walk()`,
     and is a no-op the second time round (widgets can be rendered again).
     """
-    # Older releases run the browser's SQL unsandboxed on DuckDB's default connection,
-    # and pygwalker can be installed without the extra that pins this minimum
-    installed = package_version("pygwalker")
-    if Version(installed) < Version(_WALKER_MIN_VERSION):
-        raise ImportError(
-            f"@render_pygwalker requires pygwalker>={_WALKER_MIN_VERSION}, but "
-            f"{installed} is installed (pip install 'shinywidgets[pygwalker]')."
-        )
-
     comm = walker_comm(widget)
     if comm is None:
         raise RuntimeError(
