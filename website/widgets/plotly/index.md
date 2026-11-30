@@ -1230,6 +1230,13 @@ Verified on current `main` (plotly 6.9.0, shiny 1.9.0):
 - **`.value` is not the live figure.** When the render function returns a `go.Figure`, `.value` is exactly that
   object; `@render_plotly` coerces a *copy* into `.widget`. Mutating `.value` after returning it does nothing
   visible -- always mutate `.widget`.
+- **Plotly.py's own trace callbacks only fire if registered inside the render function.** plotly.py reports
+  every click, hover, and selection to Python, per point, so `@render_plotly` mutes those reports unless the
+  figure it renders already has an `on_click()`, `on_hover()`, `on_unhover()`, `on_selection()`, or
+  `on_deselect()` callback. A callback registered later (e.g. on `.widget` from a `reactive.effect`) silently
+  never fires, and `.widget.data[i].selectedpoints` never updates. Prefer the accessors above; otherwise
+  register callbacks before returning the figure, or turn native events on app-wide with
+  `shinywidgets.config(native_events=True)`.
 
 What we deliberately didn't chase: the old report's performance findings about plotly's ~5MB JS bundle being
 resent on every re-render (a real, measurable cost, but a cross-cutting anywidget/shinywidgets architecture

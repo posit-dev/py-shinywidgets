@@ -92,9 +92,12 @@ def _highlight():
   client-side** with an error logged to the browser console, not a crash.
   Raise it with `shiny run --ws-max-size <bytes>` and set
   `SHINYWIDGETS_WS_MAX_SIZE` to match.
-- Plotly.py's own native events (`on_click()`, etc.) are off by default;
-  turn them on app-wide with `shinywidgets.config(native_events=True)` if
-  you need `.widget.data[i].selectedpoints` after selection.
+- Plotly.py's own trace callbacks (`on_click()`, etc.) only fire if
+  registered inside the render function; one registered later (e.g. from a
+  `reactive.effect`) silently never fires. Prefer the accessors. Otherwise,
+  turn native events on app-wide with
+  `shinywidgets.config(native_events=True)`, which is also needed to read
+  `.widget.data[i].selectedpoints`.
 
 **More:** <https://shinywidgets.org/widgets/plotly/>
 
