@@ -5568,9 +5568,7 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
 
     from shinywidgets import render_pygwalker
 
-    # Optional: without this, PyGWalker asks its maker's (Kanaries') servers whether
-    # a newer pygwalker exists -- from this Python process, and from every visitor's
-    # browser, which may then show them an "update available" link.
+    # Optional: stop PyGWalker's update checks (server and browser)
     pygwalker.GlobalVarManager.set_privacy("offline")
 
     df = pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]})
@@ -5607,26 +5605,10 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
     Outside of filling layouts, give it a height (e.g., ``"800px"``) that
     fits PyGWalker's UI.
 
-    **Privacy**: by default, PyGWalker asks its maker's (Kanaries') servers whether
-    a newer pygwalker exists, from both the Python process and each visitor's
-    browser (which may then show visitors an "update available" link). No app data
-    is sent. To turn this off, call
-    ``pygwalker.GlobalVarManager.set_privacy("offline")`` before any PyGWalker
-    widget is created (it's read when the widget is built). This also hides
-    PyGWalker's Kanaries cloud tools.
-
-    **Security**: PyGWalker computes charts by running SQL that the browser sends.
-    PyGWalker runs it on a separate, locked-down DuckDB connection for each widget,
-    and only allows a single read-only query of that widget's own data, so visitors
-    can't read or write server files or see other widgets' data. shinywidgets also
-    rejects the browser actions that would reach outside the app:
-    ``upload_spec_to_cloud`` with a visitor-supplied Kanaries token (it would
-    overwrite the server's stored credentials) and ``open_in_desktop`` (it launches
-    the server's ``gw://`` handler).
-
-    A visitor can still send expensive queries, which block the Python process
-    (every session, not just theirs) while they run. And because PyGWalker's
-    connections don't spill to disk, a very large aggregation must fit in memory.
+    **Security**: PyGWalker computes charts by running SQL that the browser sends,
+    sandboxed so visitors can only query the widget's own data. Nothing limits how
+    expensive a query is, though, and a slow one blocks every session while it
+    runs, so PyGWalker is best suited to trusted users.
 
     Parameters
     ----------

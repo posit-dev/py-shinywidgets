@@ -21,8 +21,7 @@ built by `pygwalker.api.anywidget.walk()` (use `walk()` directly when you need o
 `appearance`, or a starting `spec`). Every chart PyGWalker draws is computed by **DuckDB running in your
 Python process** -- the browser sends SQL, Python runs it, and only the aggregated result comes back. That
 means a one-row summary costs the same, whether the underlying frame has 500 rows or 5 million (see
-"Any size dataset" below). See "Security and privacy" below for what visitors can and can't do with that
-SQL.
+"Any size dataset" below).
 
 There are no reactive accessors on `render_pygwalker`: PyGWalker's widget carries no traits that track the
 explorer's live state, so there's nothing for `reactive_read()` to watch either (verified below). What you
@@ -47,28 +46,6 @@ of linked charts and let users cross-filter them, instead of letting them build 
 pip install 'shinywidgets[pygwalker]'
 ```
 
-This pulls in `pygwalker` 0.5.0.3 or later, the first release that sandboxes the SQL its browser sends (see
-"Security and privacy" below).
-
-## Security and privacy
-
-PyGWalker's charts are computed by SQL that *the browser sends*, run by DuckDB in your Python process. PyGWalker
-runs that SQL on a separate, locked-down DuckDB connection for each widget and only accepts a single read-only
-query of that widget's own data, so a visitor can't read or write server files or see another widget's data.
-On top of that, shinywidgets rejects two browser actions that would reach outside the app: uploading a
-Kanaries API token (a visitor could overwrite the server's stored credentials) and "open in desktop" (it
-shells out to the server's `gw://` protocol handler).
-
-What this does **not** protect against: a visitor can still send an expensive query, which blocks the whole
-process (every session, not just theirs) while it runs. And since PyGWalker's DuckDB connections don't spill
-to disk, a very large aggregation must fit in memory. PyGWalker is best suited to trusted or internal users.
-
-Separately, PyGWalker asks its maker's (Kanaries') servers whether a newer pygwalker exists, from both your
-Python process and every visitor's browser (which may then show visitors an "update available" link). No app
-data is sent, but if you'd rather your app and its visitors didn't contact a third party, call
-`pygwalker.GlobalVarManager.set_privacy("offline")` before any PyGWalker widget is created, as the quick start
-does. This also hides PyGWalker's Kanaries cloud tools.
-
 ## Quick start
 
 ```{.python file="examples/01_quickstart.py"}
@@ -77,9 +54,7 @@ import pygwalker
 from shiny.express import ui
 from shinywidgets import render_pygwalker
 
-# Optional: without this, PyGWalker asks its maker's (Kanaries') servers whether
-# a newer pygwalker exists -- from this Python process, and from every visitor's
-# browser, which may then show them an "update available" link.
+# Optional: stop PyGWalker's update checks (server and browser)
 pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(fillable=True)
@@ -93,6 +68,10 @@ def explorer():
 ```
 
 That's the whole app: a DataFrame in, a full drag-and-drop explorer out, filling its container.
+
+The `set_privacy("offline")` line is optional. Without it, PyGWalker asks Kanaries' servers for updates, from
+your server and from every visitor's browser (which may then show an "update available" link). Call it before
+creating any PyGWalker widget; it also hides PyGWalker's Kanaries cloud features.
 
 ## What you can build
 
@@ -454,7 +433,8 @@ PyGWalker's whole large-data story is that DuckDB runs the query in your Python 
 initial render (ESM bundle + schema, no data) is byte-for-byte identical at every size (10,163,162 bytes), and
 building one aggregated chart costs about 1.2 KB sent / 2.0 KB received regardless of row count. This is the
 "summarize on the server" approach from
-[Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data).
+[Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data). PyGWalker's DuckDB
+connections don't spill to disk, though, so a very large aggregation must fit in memory.
 
 ## Layout and sizing
 
@@ -493,8 +473,17 @@ with ui.layout_columns(col_widths=[6, 6]):
 Both are confirmed by the existing Playwright suite (`tests/playwright/render_pygwalker`), which checks the
 fill-card height matches exactly and the explicit-height case has `scrollHeight > clientHeight`.
 
+## Security
+
+PyGWalker draws charts by running SQL that the browser sends, in your Python process. That SQL is sandboxed:
+visitors can only query the data you gave the widget, not server files or other widgets' data. But nothing
+limits how expensive a query is, and a slow one blocks every session while it runs, so PyGWalker is best suited
+to trusted or internal users.
+
 ## Gotchas and limitations
 
+- **"Open in desktop" and uploading charts to Kanaries with a visitor's own token are disabled** (both would
+  reach outside the app), so they fail with a generic "Internal server error".
 - **PyGWalker's "AI Agent" ad banner** ("Enable AI Agent for data analysis with pip install runcell") shows
   regardless of `set_privacy("offline")` -- visible in every screenshot in this guide. It's dismissible per
   page load but reappears on the next render. Not something shinywidgets can suppress; it's baked into the

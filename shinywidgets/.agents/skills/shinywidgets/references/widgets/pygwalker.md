@@ -18,9 +18,7 @@ import pandas as pd
 import pygwalker
 from shinywidgets import render_pygwalker
 
-# Optional: without this, PyGWalker asks its maker's (Kanaries') servers whether
-# a newer pygwalker exists -- from this Python process, and from every visitor's
-# browser, which may then show them an "update available" link.
+# Optional: stop PyGWalker's update checks (server and browser)
 pygwalker.GlobalVarManager.set_privacy("offline")
 
 df = pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]})
@@ -47,18 +45,9 @@ PyGWalker's large JS bundle. Avoid unnecessary re-renders.
 
 ## Gotchas
 
-- **Security**: PyGWalker computes charts by running browser-sent SQL.
-  Since pygwalker 0.5.0.3 (the extra's minimum), each widget gets its own
-  locked-down DuckDB connection that only accepts read-only queries of its
-  own data; shinywidgets also blocks visitor-supplied Kanaries tokens and
-  "open in desktop". A visitor can still send expensive queries that block
-  every session's Python process while they run, and large aggregations
-  must fit in memory (no disk spilling). Best for trusted users.
-- **Privacy**: by default PyGWalker asks Kanaries' servers for a newer
-  release from both server and browser (visitors may see an "update
-  available" link; no app data is sent). `set_privacy("offline")`, called
-  before any widget is created, turns it off and also hides the Kanaries
-  cloud tools.
+- **Security**: browser-sent SQL is sandboxed to the widget's own data, but
+  an expensive query blocks every session while it runs. Best for trusted
+  users.
 - polars DataFrames need pygwalker >= 0.6 — older releases raise a `TypeError`
   pointing at `df.to_pandas()`.
 
