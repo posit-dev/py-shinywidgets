@@ -362,7 +362,13 @@ constraint-dependencies = ["narwhals>=2.22"]
 # test/dev groups require (verified with 0.4.1 and 0.7.0). Drop this once
 # upstream relaxes the pin (machow/reactable-py still has it on main).
 # uv-only: the published package metadata is unaffected.
+# pygwalker 0.6 caps pyarrow<25, which would hold Python 3.15 (where the dev groups
+# skip pygwalker) at pyarrow 24, which has no cp315 wheels. Ignore the cap there
+# only. Drop these once pygwalker relaxes the cap.
+# uv-only: the published package metadata is unaffected.
 override-dependencies = [
+  "pyarrow>=10,<25; python_version < '3.15'",
+  "pyarrow>=25; python_version >= '3.15'",
   "ipyreact>=0.6",
   "torch; python_version < '0'",
   "sentence-transformers; python_version < '0'",
