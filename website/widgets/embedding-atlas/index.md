@@ -825,9 +825,8 @@ with ui.layout_columns(col_widths=[8, 4]):
   single-user app. Even locked down, a visitor can still run expensive queries that block your server while they
   run -- there's no DuckDB statement timeout to cap this. [quak](../quak/index.md) and
   [mosaic](../mosaic/index.md) lock down their connections the same way, with the same
-  `allow_unrestricted_connection=True` opt-out; [pygwalker](../pygwalker/index.md) uses a related but stricter
-  scheme (it *requires* the lockdown, with no opt-out, because every PyGWalker widget in the process shares one
-  connection).
+  `allow_unrestricted_connection=True` opt-out; [pygwalker](../pygwalker/index.md) sandboxes its own
+  per-widget connections instead.
 - **Reading `.widget` inside its own render function is a silent trap, and it's worse on a re-render than the
   first one.** On the very first render, `atlas.widget` is `None` there (so it cancels the output, the way an
   unready `req()` would). On every render *after* the first, it silently returns **last render's widget** --

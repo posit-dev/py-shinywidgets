@@ -5,7 +5,6 @@
 # Data: plotly.express.data.tips() (ships with plotly)
 import json
 
-import duckdb
 import pandas as pd
 import plotly.express as px
 import pygwalker
@@ -16,18 +15,8 @@ from shiny.express import input, render, ui
 from shinywidgets import render_pygwalker
 
 
-def _lockdown_once() -> None:
-    pygwalker.GlobalVarManager.set_privacy("offline")
-    locked = duckdb.execute(
-        "SELECT current_setting('lock_configuration')"
-    ).fetchone()[0]
-    if not locked:
-        duckdb.execute("SET TimeZone = 'UTC'")
-        duckdb.execute("SET enable_external_access = false")
-        duckdb.execute("SET lock_configuration = true")
-
-
-_lockdown_once()
+# Optional: stop PyGWalker's update checks (server and browser)
+pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(title="Tips dashboard", fillable=True)
 

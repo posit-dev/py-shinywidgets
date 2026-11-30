@@ -21,9 +21,7 @@ built by `pygwalker.api.anywidget.walk()` (use `walk()` directly when you need o
 `appearance`, or a starting `spec`). Every chart PyGWalker draws is computed by **DuckDB running in your
 Python process** -- the browser sends SQL, Python runs it, and only the aggregated result comes back. That
 means a one-row summary costs the same, whether the underlying frame has 500 rows or 5 million (see
-"Any size dataset" below). It also means **the renderer won't render at all until you lock down DuckDB's
-default connection** -- this is the first thing to understand before using it, and the rest of this guide
-assumes you've done it.
+"Any size dataset" below).
 
 There are no reactive accessors on `render_pygwalker`: PyGWalker's widget carries no traits that track the
 explorer's live state, so there's nothing for `reactive_read()` to watch either (verified below). What you
@@ -48,90 +46,16 @@ of linked charts and let users cross-filter them, instead of letting them build 
 pip install 'shinywidgets[pygwalker]'
 ```
 
-This pulls in `pygwalker`, `duckdb`, and `sqlglot` (shinywidgets uses `sqlglot` to validate the SQL
-PyGWalker's browser sends; see "Security and privacy" below).
-
-## Security and privacy
-
-**Read this before putting `render_pygwalker` in front of anyone you don't trust.** PyGWalker's charts are
-computed by SQL that *the browser sends*, run on **DuckDB's process-wide default connection** in your Python
-process. Unless that connection is locked down, any visitor can send arbitrary SQL -- including SQL that
-reads or writes files on the server. Because of this, `render_pygwalker` refuses to render until the default
-connection is locked down.
-
-Do this once, before any `render_pygwalker` output renders. In **Shiny Express**, put it in a sibling
-`globals.py` (not inline in the app file -- see the gotcha below for why that matters here specifically):
-
-```{.python file="examples/globals.py"}
-# Shiny Express can run a sibling globals.py more than once per process (once
-# to build the page, again when a session connects) -- unlike plain `import`,
-# which Python would cache. DuckDB's `lock_configuration` can only be set
-# once per process; setting it again raises. So the lockdown below checks
-# first and is a no-op the second time, which is what makes it safe to put
-# here at all. Never do this lockdown inline in an Express app file: it would
-# run on every execution with no way to check first, and crash the first
-# session that connects after the page itself has already run it once. See
-# "Security and privacy" in the guide for what this protects against.
-import duckdb
-import pygwalker
-
-# PyGWalker otherwise phones home from both the Python process and every
-# visitor's browser
-pygwalker.GlobalVarManager.set_privacy("offline")
-
-already_locked = duckdb.execute(
-    "SELECT current_setting('lock_configuration')"
-).fetchone()[0]
-if not already_locked:
-    # Set first: PyGWalker sets it per query, which a locked configuration refuses
-    duckdb.execute("SET TimeZone = 'UTC'")
-    duckdb.execute("SET enable_external_access = false")
-    duckdb.execute("SET lock_configuration = true")
-```
-
-[`examples/globals.py`](examples/globals.py); every other example in this guide starts with
-`import globals  # noqa: F401`. In **Shiny Core**, the equivalent code works fine directly at module scope
-(Core doesn't re-run your file per session -- see the gotcha below for why Express needs the guard and Core
-doesn't).
-
-If you skip this, `render_pygwalker` raises before drawing anything:
-
-![the error shown when DuckDB isn't locked down](img/security_lockdown_error.webp)
-
-**What the lockdown does and doesn't protect.** Verified directly against `shinywidgets/_render_widget.py`
-(`require_duckdb_lockdown`, `validate_visitor_sql`, `harden_walker_widget`) and the existing
-`tests/playwright/render_pygwalker` suite (all pass on current `main`):
-
-- `enable_external_access = false` + `lock_configuration = true` stops the browser's SQL from reading or
-  writing server files, or from undoing the lockdown. Confirmed: a visitor-sent `read_csv('/etc/...')` and a
-  `COPY ... TO` both fail, and so does `SET enable_external_access = true`.
-- shinywidgets additionally restricts every query the browser sends to a single `SELECT` against the
-  widget's own registered view (no `DDL`, no other tables or views) -- because every PyGWalker widget in the
-  process shares **one** DuckDB connection and **one** fixed view name (`pygwalker_mid_table`). Without this,
-  one visitor's query could read a table another widget registered.
-- Two browser-triggered actions are rejected outright because there's no safe form of them: uploading a
-  Kanaries API token (a visitor could overwrite the server's stored credentials) and "open in desktop"
-  (it shells out to the server's `gw://` protocol handler).
-- What it does **not** give you: per-user data isolation. Every widget shares the one connection and table
-  name; each request re-registers its own data immediately before querying, which holds up under Shiny's
-  single-threaded request handling but isn't a boundary to build on. A visitor can also send an expensive
-  query that blocks the whole process (every session, not just theirs) while it runs. If different users must
-  explore mutually private data, prefer a renderer that keeps data apart by design.
-- Separately, call `pygwalker.GlobalVarManager.set_privacy("offline")` to stop PyGWalker's own telemetry
-  (usage events and an update check) from both your Python process and every visitor's browser. This is
-  about phoning home, not about the SQL security model above -- do both.
-
-PyGWalker is best suited to trusted or internal users even with the lockdown in place. See "Gotchas" for more
-nuance (the ad banner, the save/export toasts).
-
 ## Quick start
 
-```{.python file="examples/01_quickstart.py" files="globals.py"}
+```{.python file="examples/01_quickstart.py"}
 import plotly.express as px
+import pygwalker
 from shiny.express import ui
-
-import globals  # noqa: F401 -- locks down DuckDB once per process; see globals.py
 from shinywidgets import render_pygwalker
+
+# Optional: stop PyGWalker's update checks (server and browser)
+pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(fillable=True)
 
@@ -145,6 +69,10 @@ def explorer():
 
 That's the whole app: a DataFrame in, a full drag-and-drop explorer out, filling its container.
 
+The `set_privacy("offline")` line is optional. Without it, PyGWalker asks Kanaries' servers for updates, from
+your server and from every visitor's browser (which may then show an "update available" link). Call it before
+creating any PyGWalker widget; it also hides PyGWalker's Kanaries cloud features.
+
 ## What you can build
 
 ### Drag-and-drop chart building
@@ -153,11 +81,9 @@ Drag a field onto an axis shelf and PyGWalker infers a sensible mark, aggregates
 default, changeable per field), and adds a legend for anything on Color. Dragging `total_bill` onto X, `tip`
 onto Y, and `smoker` onto Color produces:
 
-```{.python file="examples/02_build_a_chart.py" files="globals.py"}
+```{.python file="examples/02_build_a_chart.py"}
 import plotly.express as px
 from shiny.express import ui
-
-import globals  # noqa: F401 -- locks down DuckDB once per process; see globals.py
 from shinywidgets import render_pygwalker
 
 ui.page_opts(fillable=True)
@@ -195,12 +121,10 @@ The browser never holds your data -- it sends SQL, and DuckDB runs it in your Py
 *query result* crosses the wire. This explores 1,000,000 synthetic taxi-fare rows and builds an aggregated
 chart exactly as fast as the 244-row `tips` example:
 
-```{.python file="examples/04_scale.py" files="globals.py"}
+```{.python file="examples/04_scale.py"}
 import numpy as np
 import pandas as pd
 from shiny.express import ui
-
-import globals  # noqa: F401 -- locks down DuckDB once per process; see globals.py
 from shinywidgets import render_pygwalker
 
 ui.page_opts(fillable=True)
@@ -271,7 +195,7 @@ switching tabs) arrives there as a `pyg_request` message. Two are useful to appl
 
 This wires both up:
 
-```{.python file="examples/03_save_and_export.py" files="globals.py"}
+```{.python file="examples/03_save_and_export.py"}
 import json
 
 import pandas as pd
@@ -279,8 +203,6 @@ import plotly.express as px
 import pygwalker
 from shiny import reactive
 from shiny.express import render, ui
-
-import globals  # noqa: F401 -- locks down DuckDB once per process; see globals.py
 from shinywidgets import render_pygwalker
 
 ui.page_opts(fillable=True)
@@ -379,15 +301,13 @@ The one piece of explorer state you can carry across a re-render is a **saved ch
 accepts the raw captured `visSpec` list as a JSON string directly (verified: each chart object in it already
 carries the `visId` key `get_spec_json` checks for, so no extra wrapping is needed).
 
-```{.python file="examples/05_filter_and_persist_spec.py" files="globals.py"}
+```{.python file="examples/05_filter_and_persist_spec.py"}
 import json
 
 import plotly.express as px
 from pygwalker.api.anywidget import walk
 from shiny import reactive
 from shiny.express import input, ui
-
-import globals  # noqa: F401 -- locks down DuckDB once per process; see globals.py
 from shinywidgets import render_pygwalker
 
 ui.page_opts(fillable=True)
@@ -448,14 +368,12 @@ save/export round trip -- honest, not automatic, but still useful:
    exported rows into a simple `@render_plotly` bar chart -- "from chart to DataFrame to a second
    visualization":
 
-   ```{.python file="examples/06_linked_export_to_plotly.py" files="globals.py"}
+   ```{.python file="examples/06_linked_export_to_plotly.py"}
    import pandas as pd
    import plotly.express as px
    import pygwalker
    from shiny import reactive
    from shiny.express import ui
-
-   import globals  # noqa: F401 -- locks down DuckDB once per process; see globals.py
    from shinywidgets import render_plotly, render_pygwalker
 
    ui.page_opts(fillable=True)
@@ -515,7 +433,8 @@ PyGWalker's whole large-data story is that DuckDB runs the query in your Python 
 initial render (ESM bundle + schema, no data) is byte-for-byte identical at every size (10,163,162 bytes), and
 building one aggregated chart costs about 1.2 KB sent / 2.0 KB received regardless of row count. This is the
 "summarize on the server" approach from
-[Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data).
+[Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data). PyGWalker's DuckDB
+connections don't spill to disk, though, so a very large aggregation must fit in memory.
 
 ## Layout and sizing
 
@@ -525,11 +444,9 @@ filling layout, the default height is a plain ipywidget default (400px), which i
 give it an explicit height (`@render_pygwalker(height="420px")` or `output_widget("id", height="420px")` in
 Core) sized to fit, and expect it to scroll:
 
-```{.python file="examples/07_layout_sizing.py" files="globals.py"}
+```{.python file="examples/07_layout_sizing.py"}
 import plotly.express as px
 from shiny.express import ui
-
-import globals  # noqa: F401 -- locks down DuckDB once per process; see globals.py
 from shinywidgets import render_pygwalker
 
 ui.page_opts(fillable=True)
@@ -556,19 +473,17 @@ with ui.layout_columns(col_widths=[6, 6]):
 Both are confirmed by the existing Playwright suite (`tests/playwright/render_pygwalker`), which checks the
 fill-card height matches exactly and the explicit-height case has `scrollHeight > clientHeight`.
 
+## Security
+
+PyGWalker draws charts by running SQL that the browser sends, in your Python process. That SQL is sandboxed:
+visitors can only query the data you gave the widget, not server files or other widgets' data. But nothing
+limits how expensive a query is, and a slow one blocks every session while it runs, so PyGWalker is best suited
+to trusted or internal users.
+
 ## Gotchas and limitations
 
-- **`globals.py` in Shiny Express is not guaranteed to run exactly once per process** -- confirmed directly:
-  a plain `shiny run` on an Express app executes the whole app file (and any sibling `globals.py` it imports)
-  **twice** before a single browser even connects, and once more per session after that. For most setup code
-  (like the `shared_lifetime()` widgets in the [reacting-to-widgets article](../../guide/reacting-to-widgets/index.md))
-  this is harmless, just wasteful -- rebuilding a `Map()` twice doesn't error. For DuckDB's lockdown it *does*
-  error, because `SET lock_configuration = true` can only succeed once per connection; a second attempt
-  raises `Invalid Input Error: Cannot change configuration option ... - the configuration has been locked`.
-  That's why this guide's `globals.py` checks `current_setting('lock_configuration')` before setting anything
-  -- make any one-shot, non-idempotent setup code like this tolerate being run more than once, rather than
-  relying on `globals.py`'s filename alone. Shiny Core doesn't have this problem (module-level code outside
-  `server()` really does run once).
+- **"Open in desktop" and uploading charts to Kanaries with a visitor's own token are disabled** (both would
+  reach outside the app), so they fail with a generic "Internal server error".
 - **PyGWalker's "AI Agent" ad banner** ("Enable AI Agent for data analysis with pip install runcell") shows
   regardless of `set_privacy("offline")` -- visible in every screenshot in this guide. It's dismissible per
   page load but reappears on the next render. Not something shinywidgets can suppress; it's baked into the
@@ -583,7 +498,7 @@ fill-card height matches exactly and the explicit-height case has `scrollHeight 
   for an active filter; verified by reading the saved spec back (`"filters": []` even while, e.g., a Color
   field shows there too).
 - **A polars DataFrame only works if the installed `pygwalker` supports polars >= 1.0's dtype API**; every
-  release up to and including 0.5.0.1 doesn't, and `render_pygwalker` raises a clear `TypeError` telling you
+  release up to and including 0.5.0.3 doesn't, and `render_pygwalker` raises a clear `TypeError` telling you
   to pass `df.to_pandas()` instead (checked at render time via `polars_supported()`).
 - **Never use the top-level `pygwalker.walk()` (or `import pygwalker as pyg; pyg.walk(df)`)** inside a Shiny
   render function. Outside Jupyter it starts a blocking HTTP server instead of returning a widget; use
@@ -596,7 +511,7 @@ fill-card height matches exactly and the explicit-height case has `scrollHeight 
 ## Gallery candidates
 
 - [`gallery/template_explorer.py`](gallery/template_explorer.py): a minimal, self-contained starting point
-  (lockdown + two Shiny-input filters + explorer), ~50 lines.
+  (two Shiny-input filters + explorer), ~35 lines.
 
   ![template: sidebar filters + explorer](img/gallery_template_explorer.webp)
 
@@ -614,10 +529,7 @@ fill-card height matches exactly and the explicit-height case has `scrollHeight 
   not just at a save/export checkpoint, or when the ~10 MB per-render PyGWalker bundle is a problem.
 - **[quak](../quak/index.md)**: a fast, DuckDB-backed sortable/filterable big-table browser with `sql()`/
   `data()` accessors, but no drag-and-drop chart building. Prefer quak when the point is browsing/filtering
-  rows, not building charts. Both renderers lock their DuckDB connections down by default now, but the shape of
-  that lockdown differs: quak's (like [mosaic](../mosaic/index.md)'s) is per-widget, so it also opts out per
-  widget (`allow_unrestricted_connection=True`); PyGWalker's is forced, with no opt-out, because every
-  PyGWalker widget in the process shares the one connection described above.
+  rows, not building charts.
 - **[mosaic](../mosaic/index.md)**: you design a fixed set of Vega-Lite charts up front and let users
   cross-filter them via a shared selection; PyGWalker instead lets users build whatever chart they want.
   Prefer mosaic when you know the views you want and need them linked; prefer PyGWalker when you don't know

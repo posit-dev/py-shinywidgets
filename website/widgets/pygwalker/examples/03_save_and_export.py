@@ -5,8 +5,6 @@ import plotly.express as px
 import pygwalker
 from shiny import reactive
 from shiny.express import render, ui
-
-import globals  # noqa: F401 -- locks down DuckDB once per process; see globals.py
 from shinywidgets import render_pygwalker
 
 ui.page_opts(fillable=True)

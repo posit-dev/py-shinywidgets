@@ -1,8 +1,6 @@
 import numpy as np
 import pandas as pd
 from shiny.express import ui
-
-import globals  # noqa: F401 -- locks down DuckDB once per process; see globals.py
 from shinywidgets import render_pygwalker
 
 ui.page_opts(fillable=True)
