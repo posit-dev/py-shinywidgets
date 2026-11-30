@@ -270,9 +270,6 @@ def test_as_widget_bokeh_respects_user_sizing(
 def test_as_widget_bokeh_fills_width_when_only_height_set(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # Setting only a height almost always means "fill the width, be this
-    # tall" -- bokeh's own default width (600px) otherwise overflows the
-    # output's container.
     from bokeh.plotting import figure
 
     _fake_jupyter_bokeh(monkeypatch)

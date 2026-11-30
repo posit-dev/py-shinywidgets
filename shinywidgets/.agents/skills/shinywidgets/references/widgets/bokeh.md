@@ -25,11 +25,9 @@ def plot():
     return p
 ```
 
-A `figure` fills its output by default (`sizing_mode="stretch_both"`). A
-`height` alone fills the available width and keeps that height; a `width`
-alone keeps that width and fills the available height. Giving it both
-`width` and `height`, or an explicit `sizing_mode`/`aspect_ratio`, keeps
-Bokeh's own sizing exactly as written.
+A `figure` fills its output in any direction you don't give it a size:
+`figure()` fills both ways, and `figure(height=300)` fills the width at
+300px tall. An explicit `sizing_mode` or `aspect_ratio` turns this off.
 
 ## Accessors
 
