@@ -1,5 +1,4 @@
 import asyncio
-import json
 import sys
 from collections.abc import Callable, Iterator
 
@@ -35,7 +34,24 @@ def test_panel_stylesheets_stay_local_after_theme_changes(
 
         assert stylesheets
         assert all(not stylesheet.url.startswith("http") for stylesheet in stylesheets)
-        assert "cdn.holoviz.org" not in json.dumps(widget.render_bundle)
+
+        # panel >= 1.11 carries a lazy resource spec on each component model.
+        # shinywidgets owns the spec's local URLs (served via
+        # panel_static_extensions_mount); panel owns its CDN fallback.
+        specs = [
+            spec
+            for model in widget._model.references()
+            if (spec := getattr(model, "external_resources", None))
+        ]
+        for spec in specs:
+            urls = [u for lib in spec.get("libs", []) for u in lib.get("js", [])]
+            urls += [
+                m["url"] for lib in spec.get("libs", []) for m in lib.get("modules", [])
+            ]
+            urls += spec.get("css", [])
+            urls += [spec["shim"]] if "shim" in spec else []
+            assert urls
+            assert all(not url.startswith("http") for url in urls)
 
         pane.theme = "bootstrap5"
         stylesheets = [

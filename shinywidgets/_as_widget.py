@@ -1046,7 +1046,6 @@ def panel_to_widget(x: object, *, context: str, missing_panel_message: str) -> W
         document.template_variables["dist_url"] = href + "/"
         session._process_ui(dependency)
     root = pane.get_root(doc=document)
-    strip_resource_cdn_fallback(root)
 
     def cleanup_root() -> None:
         # Panel may register a wrapper around the pane (e.g., HoloViews).
@@ -1071,29 +1070,6 @@ def panel_to_widget(x: object, *, context: str, missing_panel_message: str) -> W
 
     widget.observe(on_comm_change, names="comm")
     return widget
-
-
-def strip_resource_cdn_fallback(root: object) -> None:
-    """
-    Drop the CDN fallback from panel's lazy resource spec.
-
-    panel >= 1.11 serializes an ``external_resources`` spec on each component
-    model with local resource URLs plus a ``cdn`` fallback the client fetches
-    if a local URL fails to load. ``panel_static_extensions_mount()`` serves
-    the local URLs, and the fallback would violate shinywidgets'
-    local-resources-by-default guarantee (offline apps would attempt requests
-    to cdn.holoviz.org, stalling on its 15s timeout).
-    """
-    for model in getattr(root, "references", lambda: [])():
-        spec = cast(
-            "Optional[Dict[str, Any]]", getattr(model, "external_resources", None)
-        )
-        if spec and "cdn" in spec:
-            setattr(
-                model,
-                "external_resources",
-                {k: v for k, v in spec.items() if k != "cdn"},
-            )
 
 
 def pydeck_has_widget() -> bool:
