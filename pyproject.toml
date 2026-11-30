@@ -94,11 +94,7 @@ panel = ["panel", "jupyter_bokeh>=4.1"]
 perspective = ["perspective-python>=3.0,<5.7", "pyarrow"]
 plotly = ["plotly>=5.12.0", "narwhals", "pandas"]
 plotnine = ["plotnine", "ipympl"]
-# duckdb is listed because the security model requires apps to `import duckdb`
-# and lock down the default connection themselves (see render_pygwalker's docs),
-# and sqlglot because shinywidgets validates the browser's SQL with it (see
-# validate_visitor_sql), not just transitively through pygwalker
-pygwalker = ["pygwalker>=0.4.9.13", "duckdb>=0.10.4", "sqlglot>=23.15.8"]
+pygwalker = ["pygwalker>=0.5.0.3"]
 pythreejs = ["pythreejs"]
 # pyvista needs trame-pyvista 0.3.x, which requires Python 3.11+, and vtk
 # (a pyvista dependency) doesn't publish wheels for Python 3.15+ yet
@@ -175,7 +171,7 @@ test = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.4.9.13; python_version < '3.15'",
+  "pygwalker>=0.5.0.3; python_version < '3.15'",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -247,7 +243,7 @@ dev = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.4.9.13; python_version < '3.15'",
+  "pygwalker>=0.5.0.3; python_version < '3.15'",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -325,7 +321,7 @@ test = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.4.9.13; python_version < '3.15'",
+  "pygwalker>=0.5.0.3; python_version < '3.15'",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",

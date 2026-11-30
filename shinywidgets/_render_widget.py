@@ -1047,22 +1047,18 @@ def restrict_embedding_atlas_connection(widget: EmbeddingAtlasWidget) -> None:
     restrict_duckdb_connection(con)
 
 
-def duckdb_settings(
-    con: Optional[duckdb.DuckDBPyConnection] = None,
-) -> Tuple[bool, bool]:
-    """
-    DuckDB's ``(enable_external_access, lock_configuration)`` for `con`, which
-    defaults to the default connection.
-    """
-    import duckdb  # pyright: ignore[reportMissingImports]
-
+def duckdb_settings(con: duckdb.DuckDBPyConnection) -> Tuple[bool, bool]:
+    """DuckDB's ``(enable_external_access, lock_configuration)`` for `con`."""
     # Read via a cursor: results on `con` itself would clobber (be clobbered
     # by) a pending result the app left there for another callback to fetch
-    target = duckdb if con is None else con.cursor()
-    settings = target.execute(
-        "SELECT current_setting('enable_external_access'),"
-        " current_setting('lock_configuration')"
-    ).fetchone()
+    settings = (
+        con.cursor()
+        .execute(
+            "SELECT current_setting('enable_external_access'),"
+            " current_setting('lock_configuration')"
+        )
+        .fetchone()
+    )
     assert settings is not None  # the query always returns its two settings
     external_access, locked = settings
     return bool(external_access), bool(locked)
@@ -5608,46 +5604,23 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
     Outside of filling layouts, give it a height (e.g., ``"800px"``) that
     fits PyGWalker's UI.
 
-    **Privacy**: by default, PyGWalker sends usage events and checks for updates,
-    from both the Python process and each visitor's browser. Call
+    **Privacy**: by default, PyGWalker checks for updates from both the Python
+    process and each visitor's browser. Call
     ``pygwalker.GlobalVarManager.set_privacy("offline")`` (before rendering) to
     disable both.
 
-    **Security**: PyGWalker computes charts by running SQL that the browser sends on
-    DuckDB's process-wide default connection, and any visitor can send arbitrary SQL,
-    including SQL that reads or writes files on the server. So, this renderer
-    *requires* that connection to be locked down before it renders anything; if it
-    isn't, rendering raises an error. Do this when the app starts (this also applies
-    to any other code in the process that uses ``duckdb.sql()`` and friends without a
-    connection):
+    **Security**: PyGWalker computes charts by running SQL that the browser sends.
+    PyGWalker runs it on a separate, locked-down DuckDB connection for each widget,
+    and only allows a single read-only query of that widget's own data, so visitors
+    can't read or write server files or see other widgets' data. shinywidgets also
+    rejects the browser actions that would reach outside the app:
+    ``upload_spec_to_cloud`` with a visitor-supplied Kanaries token (it would
+    overwrite the server's stored credentials) and ``open_in_desktop`` (it launches
+    the server's ``gw://`` handler).
 
-    ```python
-    import duckdb
-
-    # Set first: PyGWalker sets it per query, which a locked configuration refuses
-    duckdb.execute("SET TimeZone = 'UTC'")
-    duckdb.execute("SET enable_external_access = false")
-    duckdb.execute("SET lock_configuration = true")
-    ```
-
-    ``lock_configuration`` is permanent for the connection, so set anything else you
-    need first (e.g., ``SET memory_limit = '2GB'``). shinywidgets also restricts the
-    SQL the browser can send to single ``SELECT`` statements against the widget's own
-    data (no DDL and no other tables or views, which the connection shared with every
-    other PyGWalker widget in the process would otherwise expose to every visitor),
-    and rejects the browser actions that can't be made safe: ``upload_spec_to_cloud``
-    with a visitor-supplied Kanaries token (it would overwrite the server's stored
-    credentials) and ``open_in_desktop`` (it launches the server's ``gw://`` handler).
-
-    Even then, the explorer is best suited to trusted users. Every PyGWalker widget
-    in the process shares the one connection and one table name
-    (``pygwalker_mid_table``), so per-user data is kept apart only by each request
-    re-registering its own data right before it queries -- which holds while Shiny
-    handles requests on a single thread, but is not a boundary you can build on. And
-    a visitor can still send expensive queries, which block the Python process (every
-    session, not just theirs) while they run. If different users must explore
-    different, mutually private datasets, prefer a renderer that keeps data apart by
-    design.
+    A visitor can still send expensive queries, which block the Python process
+    (every session, not just theirs) while they run. And because PyGWalker's
+    connections don't spill to disk, a very large aggregation must fit in memory.
 
     Parameters
     ----------
@@ -5685,10 +5658,9 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
             )
         if not (is_dataframe(value, "pandas") or is_dataframe(value, "polars")):
             widget = super()._as_widget(value)
-            # A widget from walk() is PyGWalker's too, and needs the same lockdown and
-            # the same rejected actions as one this renderer creates
+            # A widget from walk() is PyGWalker's too, and needs the same rejected
+            # actions as one this renderer creates
             if is_walker_widget(widget):
-                require_duckdb_lockdown()
                 harden_walker_widget(widget)
             return widget
 
@@ -5699,7 +5671,6 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
                 "Install the pygwalker package to use render_pygwalker with shinywidgets (pip install 'shinywidgets[pygwalker]')."
             )
 
-        require_duckdb_lockdown()
         return harden_walker_widget(walk(value))
 
 
@@ -5708,41 +5679,11 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
 # Kanaries token from the browser (which pygwalker writes to its config file and to
 # process-wide state), so harden_walker_widget makes it refuse one; `open_in_desktop`
 # has no safe form at all (it shells out to the server's `gw://` protocol handler with
-# the whole data source in the URL), so it's rejected outright.
+# the whole data source in the URL), so it's rejected outright. pygwalker itself
+# sandboxes the SQL handlers (one locked-down DuckDB connection per widget, and only
+# read-only queries of the widget's own data) and drops open_in_desktop for some
+# frameworks, but not for anywidget.
 _WALKER_BLOCKED_ACTIONS = ("open_in_desktop",)
-
-# Three more handlers run SQL verbatim from the browser (`get_datas` takes "sql",
-# batch_get_datas_by_sql a "queryList", export_dataframe_by_sql a "sql") on DuckDB's
-# default connection, which every PyGWalker widget in the process shares (under one
-# fixed view name, pygwalker_mid_table). harden_walker_widget wraps them so a visitor
-# can only read their own widget's data: no DDL (a CREATE TABLE would persist in the
-# shared database for every visitor to see), no other statements, and no tables or
-# views other than the widget's own. Per-widget connections upstream would make this
-# unnecessary (https://github.com/Kanaries/pygwalker/issues/747).
-_WALKER_SQL_ACTIONS = (
-    "get_datas",
-    "batch_get_datas_by_sql",
-    "export_dataframe_by_sql",
-)
-
-_WALKER_TABLE_NAME = "pygwalker_mid_table"
-
-_DUCKDB_UNLOCKED_MESSAGE = """\
-Can't render a PyGWalker explorer: DuckDB's default connection isn't locked down.
-
-PyGWalker computes charts by running the SQL its browser sends on that connection, and
-any visitor can send arbitrary SQL -- including SQL that reads or writes files on the
-server. Lock the connection down when the app starts:
-
-    import duckdb
-
-    # Set first: PyGWalker sets it per query, which a locked configuration refuses
-    duckdb.execute("SET TimeZone = 'UTC'")
-    duckdb.execute("SET enable_external_access = false")
-    duckdb.execute("SET lock_configuration = true")
-
-lock_configuration can't be undone, so set anything else you need (e.g.
-SET memory_limit = '2GB') before it."""
 
 
 # The browser picks both the name and the value of this setting, and pygwalker writes
@@ -5752,13 +5693,6 @@ _WALKER_TOKEN_MESSAGE = """\
 shinywidgets rejected PyGWalker's upload_spec_to_cloud because the request supplied a
 Kanaries token. Visitors can't set the server's credentials: pass kanaries_api_key to
 pygwalker.api.anywidget.walk() (or set it in the environment) instead."""
-
-
-_WALKER_SQL_MESSAGE = """\
-shinywidgets rejected a SQL query from PyGWalker's browser because it isn't a single
-SELECT against the widget's own data. PyGWalker runs the SQL its browser sends on
-DuckDB's default connection, which every PyGWalker widget in the process shares, so
-visitors may only read their own widget's data (no DDL and no other tables or views)."""
 
 
 def is_walker_widget(x: object) -> bool:
@@ -5792,13 +5726,6 @@ def polars_supported() -> bool:
     return hasattr(polars_parser, "_is_numeric_dtype")
 
 
-def require_duckdb_lockdown() -> None:
-    """Raise unless DuckDB's default connection can't reach outside of DuckDB."""
-    external_access, locked = duckdb_settings()
-    if external_access or not locked:
-        raise RuntimeError(_DUCKDB_UNLOCKED_MESSAGE)
-
-
 def walker_comm(widget: Widget) -> Optional[Any]:
     """PyGWalker's comm for `widget`, which holds its request handlers."""
     callbacks = getattr(getattr(widget, "_msg_callbacks", None), "callbacks", ())
@@ -5814,9 +5741,8 @@ def walker_comm(widget: Widget) -> Optional[Any]:
 def harden_walker_widget(widget: WidgetT) -> WidgetT:
     """
     Stop the browser requests `widget` handles from reaching outside the app: it refuses
-    a visitor-supplied Kanaries token (see `_WALKER_TOKEN_MESSAGE`), rejects the actions
-    in `_WALKER_BLOCKED_ACTIONS`, and validates the SQL of the actions in
-    `_WALKER_SQL_ACTIONS` (see `validate_visitor_sql`).
+    a visitor-supplied Kanaries token (see `_WALKER_TOKEN_MESSAGE`) and rejects the
+    actions in `_WALKER_BLOCKED_ACTIONS`.
 
     Works on any PyGWalker widget, including one from `pygwalker.api.anywidget.walk()`,
     and is a no-op the second time round (widgets can be rendered again).
@@ -5847,65 +5773,7 @@ def harden_walker_widget(widget: WidgetT) -> WidgetT:
     for action in _WALKER_BLOCKED_ACTIONS:
         comm.register(action, _reject_walker_action(action))
 
-    for action in _WALKER_SQL_ACTIONS:
-        handler = handlers.get(action)
-        if handler is None or getattr(handler, "_shinywidgets_validates_sql", False):
-            continue
-
-        def validate_then_handle(
-            data: Dict[str, Any],
-            _handler: Callable[[Dict[str, Any]], Any] = handler,
-            _action: str = action,
-        ) -> Any:
-            for sql in _walker_action_sql(_action, data):
-                validate_visitor_sql(sql)
-            return _handler(data)
-
-        validate_then_handle._shinywidgets_validates_sql = True  # pyright: ignore[reportFunctionMemberAccess]
-        comm.register(action, validate_then_handle)
-
     return widget
-
-
-def _walker_action_sql(action: str, data: Dict[str, Any]) -> List[str]:
-    """The SQL strings a `_WALKER_SQL_ACTIONS` handler would run."""
-    if action == "batch_get_datas_by_sql":
-        return [sql for sql in data.get("queryList", []) if isinstance(sql, str)]
-    sql = data.get("sql")
-    return [sql] if isinstance(sql, str) else []
-
-
-def validate_visitor_sql(sql: str) -> None:
-    """
-    Raise unless `sql` (sent by a PyGWalker browser) is a single SELECT that reads
-    only the widget's own data.
-
-    PyGWalker runs the SQL its browser sends on DuckDB's default connection, which
-    every PyGWalker widget in the process shares, so a visitor's query may reference
-    the widget's registered view and its own CTEs only: no DDL (a ``CREATE TABLE``
-    would persist in the shared database for every visitor to read), no other
-    statements, and no other tables or views. Reading outside DuckDB (e.g.,
-    ``read_csv``) is covered separately: the renderer requires the connection to be
-    locked down first (see `require_duckdb_lockdown`).
-    """
-    import sqlglot  # pyright: ignore[reportMissingImports]
-    from sqlglot import exp  # pyright: ignore[reportMissingImports]
-
-    try:
-        statements = sqlglot.parse(sql, dialect="duckdb")
-    except Exception:
-        statements = []
-    if len(statements) != 1 or statements[0] is None:
-        raise RuntimeError(_WALKER_SQL_MESSAGE)
-    statement = statements[0]
-    while isinstance(statement, (exp.Subquery, exp.Paren)):
-        statement = statement.this
-    if not isinstance(statement, (exp.Select, exp.Union, exp.Except, exp.Intersect)):
-        raise RuntimeError(_WALKER_SQL_MESSAGE)
-    cte_names = {cte.alias for cte in statement.find_all(exp.CTE)}
-    for table in statement.find_all(exp.Table):
-        if table.name != _WALKER_TABLE_NAME and table.name not in cte_names:
-            raise RuntimeError(_WALKER_SQL_MESSAGE)
 
 
 def _reject_walker_action(action: str) -> Callable[[Dict[str, Any]], Any]:

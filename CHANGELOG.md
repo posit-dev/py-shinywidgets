@@ -48,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   * `@render_rerun` for [rerun](https://rerun.io) viewers of time-indexed multimodal data (Python 3.11+). Data logged to the viewer's `RecordingStream` streams live to the browser. Create the `RecordingStream` inside the render function, since rerun's global recording is shared by every session. Accessor: `selected()`. (#362)
   * `@render_vizarr` for [vizarr](https://github.com/hms-dbmi/vizarr) viewers of OME-NGFF (zarr) bioimages, from a local store or a URL. The camera syncs both ways via the `view_state` trait, and `add_image()` adds layers in place. Requires an internet connection. (#358)
 
-  The DuckDB-backed renderers (`@render_embedding_atlas`, `@render_mosaic_widget`, `@render_quak`) lock down their DuckDB connection by default, so app visitors can't read or write server files through the widget; pass `allow_unrestricted_connection=True` to opt out. `@render_pygwalker`, which runs SQL sent from the browser, goes further: it refuses to render until DuckDB's default connection is locked down (see its docstring). (#278, #294, #395)
+  The DuckDB-backed renderers (`@render_embedding_atlas`, `@render_mosaic_widget`, `@render_quak`) lock down their DuckDB connection by default, so app visitors can't read or write server files through the widget; pass `allow_unrestricted_connection=True` to opt out. `@render_pygwalker` requires pygwalker 0.5.0.3 or later, which runs the SQL sent from the browser on its own locked-down connection. (#278, #294, #395)
 
 * Rendered outputs gain reactive accessors: methods that read what the user does in a widget, much like reading an input. Read one in a reactive function and the function re-runs when the user interacts:
 

@@ -10,10 +10,6 @@ import shinywidgets._render_widget as rw
 import shinywidgets._render_widget_base as rwb
 from shiny.session import session_context
 
-# The autouse `_locked_duckdb` fixture below replaces `rw.duckdb_settings`, so keep the
-# real one for the test that exercises the settings query itself
-real_duckdb_settings = rw.duckdb_settings
-
 pytest.importorskip("pygwalker")
 
 import pandas as pd  # noqa: E402
@@ -30,18 +26,10 @@ except ImportError:
 
 @pytest.fixture(autouse=True)
 def _offline_pygwalker(monkeypatch: pytest.MonkeyPatch):
-    # pygwalker phones home (update check, usage events) when it builds a walker
+    # pygwalker phones home (update check) when it builds a walker
     from pygwalker import GlobalVarManager
 
     monkeypatch.setattr(GlobalVarManager, "privacy", "offline")
-
-
-@pytest.fixture(autouse=True)
-def _locked_duckdb(monkeypatch: pytest.MonkeyPatch):
-    # Rendering requires a locked-down DuckDB connection, and locking is permanent for
-    # the process, so stand in for a locked connection instead of locking this one
-    # (test_duckdb_settings* exercise the real settings query on a throwaway database)
-    monkeypatch.setattr(rw, "duckdb_settings", lambda con=None: (False, True))
 
 
 def render(value: object, widget_session) -> rw.render_pygwalker:
@@ -255,66 +243,16 @@ def test_layout_defaults_are_idempotent_across_renders(widget_session) -> None:
     assert w.layout.height == "100%"
 
 
-def test_duckdb_settings_reports_lockdown() -> None:
+def test_renders_without_a_duckdb_lockdown(widget_session) -> None:
     import duckdb
 
-    # A throwaway database, so locking its configuration doesn't outlive the test
-    con = duckdb.connect(":memory:")
-    try:
-        assert real_duckdb_settings(con) == (True, False)
-        con.execute("SET enable_external_access = false")
-        assert real_duckdb_settings(con) == (False, False)
-        con.execute("SET lock_configuration = true")
-        assert real_duckdb_settings(con) == (False, True)
-    finally:
-        con.close()
-
-
-def test_unlocked_duckdb_refuses_to_render(
-    monkeypatch: pytest.MonkeyPatch, widget_session
-) -> None:
-    monkeypatch.setattr(rw, "duckdb_settings", lambda con=None: (True, False))
-    r = rw.render_pygwalker()
-
-    @r
-    def _():  # noqa: ANN202
-        return pd.DataFrame({"a": [1]})
-
-    with session_context(widget_session):
-        with pytest.raises(RuntimeError, match="lock_configuration"):
-            asyncio.run(r._render())
-
-
-def test_unlocked_duckdb_refuses_prebuilt_walker(
-    monkeypatch: pytest.MonkeyPatch, widget_session
-) -> None:
-    from pygwalker.api.anywidget import walk
-
-    # The browser's SQL runs on the same connection whichever way the widget is made
-    with session_context(widget_session):
-        w = walk(pd.DataFrame({"a": [1]}))
-    monkeypatch.setattr(rw, "duckdb_settings", lambda con=None: (True, False))
-    with session_context(widget_session):
-        with pytest.raises(RuntimeError, match="enable_external_access"):
-            rw.render_pygwalker()._as_widget(w)
-
-
-def test_non_walker_widget_needs_no_lockdown(
-    monkeypatch: pytest.MonkeyPatch, widget_session
-) -> None:
-    from ipywidgets import IntSlider
-
-    # Only a PyGWalker widget runs the browser's SQL, so don't demand a lockdown
-    monkeypatch.setattr(rw, "duckdb_settings", lambda con=None: (True, False))
-    r = rw.render_pygwalker()
-
-    @r
-    def _():  # noqa: ANN202
-        return IntSlider()
-
-    with session_context(widget_session):
-        asyncio.run(r._render())
-    assert isinstance(r.widget, IntSlider)
+    # pygwalker >= 0.5.0.3 runs each widget's SQL on its own locked-down connection,
+    # so the app's default connection is neither required to be locked nor touched
+    r = render(pd.DataFrame({"a": [1]}), widget_session)
+    assert r.widget is not None
+    assert duckdb.sql(
+        "SELECT current_setting('enable_external_access')"
+    ).fetchone() == (True,)
 
 
 def walker_handlers(widget_session) -> tuple[_WalkerWidget, dict[str, Any]]:
@@ -422,121 +360,49 @@ def test_open_in_desktop_is_rejected(
 
 
 @pytest.mark.parametrize(
-    "sql",
+    ("action", "data"),
     [
-        "SELECT a, COUNT(*) FROM pygwalker_mid_table GROUP BY a",
-        "WITH x AS (SELECT a FROM pygwalker_mid_table) SELECT * FROM x",
-        "(SELECT a FROM pygwalker_mid_table)",
-        "SELECT a FROM pygwalker_mid_table UNION ALL SELECT a FROM pygwalker_mid_table",
-        "SELECT * FROM main.pygwalker_mid_table",
+        ("get_datas", {"sql": "CREATE TABLE stash AS SELECT 1"}),
+        ("get_datas", {"sql": "SELECT * FROM read_csv_auto('/etc/passwd')"}),
+        ("get_datas", {"sql": "SELECT * FROM other_table"}),
+        ("batch_get_datas_by_sql", {"queryList": ["ATTACH 'evil.db'"]}),
+        ("export_dataframe_by_sql", {"sql": "SET enable_external_access = true"}),
     ],
 )
-def test_validate_visitor_sql_allows_reads_of_own_data(sql: str) -> None:
-    rw.validate_visitor_sql(sql)
+def test_visitor_sql_is_limited_to_the_widgets_own_data(
+    widget_session, action: str, data: dict[str, Any]
+) -> None:
+    # pygwalker validates this itself since 0.5.0.3; this guards the floor in the
+    # `pygwalker` extra, which is what lets shinywidgets skip its own validation
+    from pygwalker.errors import UnsafeSqlError
 
-
-@pytest.mark.parametrize(
-    "sql",
-    [
-        # DDL persists in the shared in-memory database for every visitor to read
-        "CREATE TABLE stash AS SELECT * FROM pygwalker_mid_table",
-        "DROP TABLE pygwalker_mid_table",
-        # Other statement kinds (SHOW would enumerate the shared namespace)
-        "SHOW TABLES",
-        "SET TimeZone = 'UTC'",
-        # Multiple statements
-        "SELECT 1 FROM pygwalker_mid_table; SELECT 2 FROM pygwalker_mid_table",
-        # Tables other than the widget's own (another visitor's data, app views)
-        "SELECT * FROM other_table",
-        # Table-valued functions (empty table name in the parse tree)
-        "SELECT * FROM read_csv_auto('/etc/passwd')",
-        "SELECT * FROM duckdb_tables()",
-        # Not SQL at all
-        "not a query",
-        "",
-    ],
-)
-def test_validate_visitor_sql_rejects_everything_else(sql: str) -> None:
-    with pytest.raises(RuntimeError, match="isn't a single"):
-        rw.validate_visitor_sql(sql)
-
-
-def test_get_datas_validates_visitor_sql(widget_session) -> None:
     _, handlers = walker_handlers(widget_session)
+    with pytest.raises(UnsafeSqlError):
+        handlers[action](data)
 
-    with pytest.raises(RuntimeError, match="isn't a single"):
-        handlers["get_datas"]({"sql": "CREATE TABLE stash AS SELECT 1"})
-    with pytest.raises(RuntimeError, match="isn't a single"):
-        handlers["get_datas"]({"sql": "SELECT * FROM pg_catalog.pg_tables"})
-    # A legitimate read of the widget's own data still goes through
+
+def test_visitor_sql_reads_the_widgets_own_data(widget_session) -> None:
+    _, handlers = walker_handlers(widget_session)
     out = handlers["get_datas"]({"sql": "SELECT a FROM pygwalker_mid_table ORDER BY a"})
     assert "1" in str(out) and "3" in str(out)
-
-
-def test_batch_get_datas_validates_every_query(widget_session) -> None:
-    _, handlers = walker_handlers(widget_session)
-
-    with pytest.raises(RuntimeError, match="isn't a single"):
-        handlers["batch_get_datas_by_sql"](
-            {
-                "queryList": [
-                    "SELECT a FROM pygwalker_mid_table",
-                    "CREATE TABLE stash AS SELECT 1",
-                ]
-            }
-        )
-
-    # ... and the expected request shape still reaches duckdb
-    out = handlers["batch_get_datas_by_sql"](
-        {"queryList": ["SELECT a FROM pygwalker_mid_table ORDER BY a"]}
-    )
-    assert "1" in str(out) and "3" in str(out)
-
-
-def test_export_dataframe_by_sql_validates_visitor_sql(widget_session) -> None:
-    _, handlers = walker_handlers(widget_session)
-
-    with pytest.raises(RuntimeError, match="isn't a single"):
-        handlers["export_dataframe_by_sql"]({"sql": "ATTACH 'evil.db'"})
 
 
 def test_pygwalker_internal_contracts_hold(widget_session) -> None:
     """Check the pygwalker internals shinywidgets relies on against the installed
     version, so a release that changes them fails loudly here.
 
-    At render time these drift silently: a renamed endpoint is skipped (leaving
-    visitor SQL unvalidated), a renamed view makes the validator reject every
-    query, and a renamed token field would let visitor credentials through.
+    At render time these drift silently: a renamed endpoint or token field would
+    let a visitor's credentials through.
     """
     from pathlib import Path
 
     import pygwalker
-    from pygwalker.data_parsers.pandas_parser import PandasDataFrameDataParser
 
-    # The view validate_visitor_sql allow-lists must be the one pygwalker
-    # registers each widget's data under
-    parser = PandasDataFrameDataParser(
-        pd.DataFrame({"a": [1]}),
-        field_specs=[],
-        infer_string_to_date=False,
-        infer_number_to_dimension=False,
-        other_params={},
-    )
-    assert parser.placeholder_table_name == rw._WALKER_TABLE_NAME
-
-    # Every handler shinywidgets rejects, validates, or relies on must be
-    # registered by the installed pygwalker
     _, handlers = walker_handlers(widget_session)
-    for action in (
-        *rw._WALKER_SQL_ACTIONS,
-        *rw._WALKER_BLOCKED_ACTIONS,
-        "upload_spec_to_cloud",
-        "get_datas_by_payload",
-    ):
-        assert action in handlers, (
-            f"pygwalker no longer registers a {action!r} handler, "
-            "so shinywidgets' hardening silently doesn't apply to it"
-        )
+    assert "upload_spec_to_cloud" in handlers, (
+        "pygwalker no longer registers an 'upload_spec_to_cloud' handler, "
+        "so shinywidgets' token rejection silently doesn't apply to it"
+    )
 
     # The token field the rejection wrapper looks for must be one pygwalker
     # actually reads (a rename would let a visitor set the server's credentials)
