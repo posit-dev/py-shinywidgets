@@ -26,10 +26,11 @@ def test_drawdata_respects_output_height(page: Page, local_app) -> None:
     page.set_viewport_size({"width": 1400, "height": 2000})
     page.goto(local_app.url)
 
-    # BarWidget's chart svg sits in a classless container (drawdata 0.5.x);
-    # its buttons contain no svgs, so it's the only svg in the output
+    # BarWidget's chart svg is a direct child of its container div (classless
+    # before drawdata 0.5.4, .dd-bar-svg-container since); the Clear button's
+    # icon svg (0.5.4+) lives inside the button, so it's excluded
     scatter_chart = ".dd-scatter-svg-container svg"
-    bars_chart = "svg"
+    bars_chart = "div > svg"
     expect(page.locator(f"#scatter {scatter_chart}")).to_be_visible(timeout=60000)
     expect(page.locator(f"#bars {bars_chart}")).to_be_visible(timeout=60000)
     expect(page.locator(f"#fill_scatter {scatter_chart}")).to_be_visible(timeout=60000)
