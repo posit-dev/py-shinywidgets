@@ -25,9 +25,9 @@ def plot():
     return p
 ```
 
-A `figure` fills its output by default (`sizing_mode="stretch_both"`)
-unless it has an explicit `width`, `height`, `sizing_mode`, or
-`aspect_ratio`.
+A `figure` fills its output in any direction you don't give it a size:
+`figure()` fills both ways, and `figure(height=300)` fills the width at
+300px tall. An explicit `sizing_mode` or `aspect_ratio` turns this off.
 
 ## Accessors
 
