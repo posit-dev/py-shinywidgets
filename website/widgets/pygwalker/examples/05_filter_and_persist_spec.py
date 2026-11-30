@@ -1,14 +1,10 @@
 import json
 
 import plotly.express as px
-import pygwalker
 from pygwalker.api.anywidget import walk
 from shiny import reactive
 from shiny.express import input, ui
 from shinywidgets import render_pygwalker
-
-# Stop PyGWalker checking for updates from the server and each visitor's browser
-pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(fillable=True)
 

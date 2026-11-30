@@ -5568,6 +5568,9 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
 
     from shinywidgets import render_pygwalker
 
+    # Optional: without this, PyGWalker asks its maker's (Kanaries') servers whether
+    # a newer pygwalker exists -- from this Python process, and from every visitor's
+    # browser, which may then show them an "update available" link.
     pygwalker.GlobalVarManager.set_privacy("offline")
 
     df = pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]})
@@ -5604,10 +5607,13 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
     Outside of filling layouts, give it a height (e.g., ``"800px"``) that
     fits PyGWalker's UI.
 
-    **Privacy**: by default, PyGWalker checks for updates from both the Python
-    process and each visitor's browser. Call
-    ``pygwalker.GlobalVarManager.set_privacy("offline")`` (before rendering) to
-    disable both.
+    **Privacy**: by default, PyGWalker asks its maker's (Kanaries') servers whether
+    a newer pygwalker exists, from both the Python process and each visitor's
+    browser (which may then show visitors an "update available" link). No app data
+    is sent. To turn this off, call
+    ``pygwalker.GlobalVarManager.set_privacy("offline")`` before any PyGWalker
+    widget is created (it's read when the widget is built). This also hides
+    PyGWalker's Kanaries cloud tools.
 
     **Security**: PyGWalker computes charts by running SQL that the browser sends.
     PyGWalker runs it on a separate, locked-down DuckDB connection for each widget,

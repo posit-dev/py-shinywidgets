@@ -18,6 +18,9 @@ import pandas as pd
 import pygwalker
 from shinywidgets import render_pygwalker
 
+# Optional: without this, PyGWalker asks its maker's (Kanaries') servers whether
+# a newer pygwalker exists -- from this Python process, and from every visitor's
+# browser, which may then show them an "update available" link.
 pygwalker.GlobalVarManager.set_privacy("offline")
 
 df = pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]})
@@ -51,9 +54,11 @@ PyGWalker's large JS bundle. Avoid unnecessary re-renders.
   "open in desktop". A visitor can still send expensive queries that block
   every session's Python process while they run, and large aggregations
   must fit in memory (no disk spilling). Best for trusted users.
-- **Privacy**: by default PyGWalker checks for updates from both server and
-  browser. Call `pygwalker.GlobalVarManager.set_privacy("offline")` before
-  rendering to disable both.
+- **Privacy**: by default PyGWalker asks Kanaries' servers for a newer
+  release from both server and browser (visitors may see an "update
+  available" link; no app data is sent). `set_privacy("offline")`, called
+  before any widget is created, turns it off and also hides the Kanaries
+  cloud tools.
 - polars DataFrames need pygwalker >= 0.6 — older releases raise a `TypeError`
   pointing at `df.to_pandas()`.
 

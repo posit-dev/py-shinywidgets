@@ -4,8 +4,9 @@ import pygwalker
 from shiny import App, ui
 from shinywidgets import output_widget, render_pygwalker
 
-# PyGWalker otherwise checks for updates, from both the Python process and each
-# visitor's browser
+# Optional: without this, PyGWalker asks its maker's (Kanaries') servers whether
+# a newer pygwalker exists -- from this Python process, and from every visitor's
+# browser, which may then show them an "update available" link.
 pygwalker.GlobalVarManager.set_privacy("offline")
 
 rng = np.random.default_rng(1)

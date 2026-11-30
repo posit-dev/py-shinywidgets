@@ -63,8 +63,11 @@ What this does **not** protect against: a visitor can still send an expensive qu
 process (every session, not just theirs) while it runs. And since PyGWalker's DuckDB connections don't spill
 to disk, a very large aggregation must fit in memory. PyGWalker is best suited to trusted or internal users.
 
-Separately, call `pygwalker.GlobalVarManager.set_privacy("offline")` to stop PyGWalker checking for updates
-from both your Python process and every visitor's browser, as every example in this guide does.
+Separately, PyGWalker asks its maker's (Kanaries') servers whether a newer pygwalker exists, from both your
+Python process and every visitor's browser (which may then show visitors an "update available" link). No app
+data is sent, but if you'd rather your app and its visitors didn't contact a third party, call
+`pygwalker.GlobalVarManager.set_privacy("offline")` before any PyGWalker widget is created, as the quick start
+does. This also hides PyGWalker's Kanaries cloud tools.
 
 ## Quick start
 
@@ -74,7 +77,9 @@ import pygwalker
 from shiny.express import ui
 from shinywidgets import render_pygwalker
 
-# Stop PyGWalker checking for updates from the server and each visitor's browser
+# Optional: without this, PyGWalker asks its maker's (Kanaries') servers whether
+# a newer pygwalker exists -- from this Python process, and from every visitor's
+# browser, which may then show them an "update available" link.
 pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(fillable=True)
@@ -99,12 +104,8 @@ onto Y, and `smoker` onto Color produces:
 
 ```{.python file="examples/02_build_a_chart.py"}
 import plotly.express as px
-import pygwalker
 from shiny.express import ui
 from shinywidgets import render_pygwalker
-
-# Stop PyGWalker checking for updates from the server and each visitor's browser
-pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(fillable=True)
 ui.markdown(
@@ -144,12 +145,8 @@ chart exactly as fast as the 244-row `tips` example:
 ```{.python file="examples/04_scale.py"}
 import numpy as np
 import pandas as pd
-import pygwalker
 from shiny.express import ui
 from shinywidgets import render_pygwalker
-
-# Stop PyGWalker checking for updates from the server and each visitor's browser
-pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(fillable=True)
 ui.markdown(
@@ -228,9 +225,6 @@ import pygwalker
 from shiny import reactive
 from shiny.express import render, ui
 from shinywidgets import render_pygwalker
-
-# Stop PyGWalker checking for updates from the server and each visitor's browser
-pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(fillable=True)
 
@@ -332,14 +326,10 @@ carries the `visId` key `get_spec_json` checks for, so no extra wrapping is need
 import json
 
 import plotly.express as px
-import pygwalker
 from pygwalker.api.anywidget import walk
 from shiny import reactive
 from shiny.express import input, ui
 from shinywidgets import render_pygwalker
-
-# Stop PyGWalker checking for updates from the server and each visitor's browser
-pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(fillable=True)
 
@@ -406,9 +396,6 @@ save/export round trip -- honest, not automatic, but still useful:
    from shiny import reactive
    from shiny.express import ui
    from shinywidgets import render_plotly, render_pygwalker
-
-   # Stop PyGWalker checking for updates from the server and each visitor's browser
-   pygwalker.GlobalVarManager.set_privacy("offline")
 
    ui.page_opts(fillable=True)
 
@@ -479,12 +466,8 @@ Core) sized to fit, and expect it to scroll:
 
 ```{.python file="examples/07_layout_sizing.py"}
 import plotly.express as px
-import pygwalker
 from shiny.express import ui
 from shinywidgets import render_pygwalker
-
-# Stop PyGWalker checking for updates from the server and each visitor's browser
-pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(fillable=True)
 tips = px.data.tips()

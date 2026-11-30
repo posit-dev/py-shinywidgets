@@ -8,7 +8,9 @@ from shiny.express import input, ui
 
 from shinywidgets import render_pygwalker
 
-# Stop PyGWalker checking for updates from the server and each visitor's browser
+# Optional: without this, PyGWalker asks its maker's (Kanaries') servers whether
+# a newer pygwalker exists -- from this Python process, and from every visitor's
+# browser, which may then show them an "update available" link.
 pygwalker.GlobalVarManager.set_privacy("offline")
 
 ui.page_opts(title="Tips explorer", fillable=True)
