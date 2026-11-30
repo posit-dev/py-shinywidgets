@@ -5685,6 +5685,10 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
 # frameworks, but not for anywidget.
 _WALKER_BLOCKED_ACTIONS = ("open_in_desktop",)
 
+# The first release that sandboxes the browser's SQL (keep in sync with the
+# `pygwalker` extra in pyproject.toml)
+_WALKER_MIN_VERSION = "0.5.0.3"
+
 
 # The browser picks both the name and the value of this setting, and pygwalker writes
 # the token to its config file and to process-wide state (GlobalVarManager), so it
@@ -5747,6 +5751,15 @@ def harden_walker_widget(widget: WidgetT) -> WidgetT:
     Works on any PyGWalker widget, including one from `pygwalker.api.anywidget.walk()`,
     and is a no-op the second time round (widgets can be rendered again).
     """
+    # Older releases run the browser's SQL unsandboxed on DuckDB's default connection,
+    # and pygwalker can be installed without the extra that pins this minimum
+    installed = package_version("pygwalker")
+    if Version(installed) < Version(_WALKER_MIN_VERSION):
+        raise ImportError(
+            f"@render_pygwalker requires pygwalker>={_WALKER_MIN_VERSION}, but "
+            f"{installed} is installed (pip install 'shinywidgets[pygwalker]')."
+        )
+
     comm = walker_comm(widget)
     if comm is None:
         raise RuntimeError(

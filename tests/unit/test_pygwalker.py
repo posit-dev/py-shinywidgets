@@ -381,6 +381,36 @@ def test_visitor_sql_is_limited_to_the_widgets_own_data(
         handlers[action](data)
 
 
+def test_old_pygwalker_is_refused_for_dataframes(
+    monkeypatch: pytest.MonkeyPatch, widget_session
+) -> None:
+    # The extra pins pygwalker>=0.5.0.3, but pygwalker can be installed on its own;
+    # an older one runs visitor SQL unsandboxed on DuckDB's default connection
+    monkeypatch.setattr(rw, "package_version", lambda pkg: "0.5.0.1")
+    r = rw.render_pygwalker()
+
+    @r
+    def _():  # noqa: ANN202
+        return pd.DataFrame({"a": [1]})
+
+    with session_context(widget_session):
+        with pytest.raises(ImportError, match=r"pygwalker>=0\.5\.0\.3.*0\.5\.0\.1"):
+            asyncio.run(r._render())
+
+
+def test_old_pygwalker_is_refused_for_prebuilt_widgets(
+    monkeypatch: pytest.MonkeyPatch, widget_session
+) -> None:
+    from pygwalker.api.anywidget import walk
+
+    with session_context(widget_session):
+        w = walk(pd.DataFrame({"a": [1]}))
+    monkeypatch.setattr(rw, "package_version", lambda pkg: "0.5.0.1")
+    with session_context(widget_session):
+        with pytest.raises(ImportError, match=r"pygwalker>=0\.5\.0\.3"):
+            rw.render_pygwalker()._as_widget(w)
+
+
 def test_visitor_sql_reads_the_widgets_own_data(widget_session) -> None:
     _, handlers = walker_handlers(widget_session)
     out = handlers["get_datas"]({"sql": "SELECT a FROM pygwalker_mid_table ORDER BY a"})
