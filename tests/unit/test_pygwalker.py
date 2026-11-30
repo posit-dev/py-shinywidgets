@@ -13,15 +13,9 @@ from shiny.session import session_context
 pytest.importorskip("pygwalker")
 
 import pandas as pd  # noqa: E402
-
-try:
-    # pygwalker >= 0.6
-    from pygwalker.services.anywidget_widget import (  # pyright: ignore[reportMissingImports]  # noqa: E402
-        WalkerAnyWidget as _WalkerWidget,
-    )
-except ImportError:
-    # pygwalker <= 0.5
-    from pygwalker.api.anywidget import _WalkerWidget  # noqa: E402
+from pygwalker.services.anywidget_widget import (  # pyright: ignore[reportMissingImports]  # noqa: E402
+    WalkerAnyWidget,
+)
 
 
 @pytest.fixture(autouse=True)
@@ -52,7 +46,7 @@ def test_render_pygwalker_is_exported() -> None:
 def test_dataframe_is_coerced_to_walker_widget(widget_session) -> None:
     df = pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]})
     r = render(df, widget_session)
-    assert isinstance(r.widget, _WalkerWidget)
+    assert isinstance(r.widget, WalkerAnyWidget)
     assert r.value is df
     # getattr: r.widget is typed by pygwalker's public base (see WalkerWidget in
     # _render/render_pygwalker.py), which doesn't declare the pygwalker-specific props trait
@@ -65,79 +59,15 @@ def test_dataframe_subclass_is_coerced_to_walker_widget(widget_session) -> None:
         pass
 
     r = render(MyFrame({"a": [1, 2, 3]}), widget_session)
-    assert isinstance(r.widget, _WalkerWidget)
+    assert isinstance(r.widget, WalkerAnyWidget)
 
 
-def test_polars_dataframe_gets_pandas_hint(
-    monkeypatch: pytest.MonkeyPatch, widget_session
-) -> None:
-    # When the installed pygwalker can't read polars (its parser still uses dtype
-    # groups that polars 1.0 removed; the fix, Kanaries/pygwalker@5055d702, is due
-    # in 0.6), a polars frame is rejected with a pandas hint. Force the unsupported
-    # case so the test holds on pygwalker versions that have the fix too.
-    monkeypatch.setattr(rw, "polars_supported", lambda: False)
-    # (A stand-in is enough: only the type's package and name are inspected.)
-    DataFrame = type("DataFrame", (), {"__module__": "polars.dataframe.frame"})
-    r = rw.render_pygwalker()
-
-    @r
-    def _():  # noqa: ANN202
-        return DataFrame()
-
-    with session_context(widget_session):
-        with pytest.raises(TypeError, match=r"to_pandas\(\)"):
-            asyncio.run(r._render())
-
-
-def test_polars_supported_follows_installed_packages() -> None:
-    import polars as pl
-    from pygwalker.data_parsers import polars_parser
-
-    # What's installed today: modern polars, unfixed pygwalker
-    installed = hasattr(pl, "NUMERIC_DTYPES") or hasattr(
-        polars_parser, "_is_numeric_dtype"
-    )
-    assert rw.polars_supported() is installed
-
-
-def test_polars_supported_with_old_polars(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_polars_dataframe_is_coerced_to_walker_widget(widget_session) -> None:
     import polars as pl
 
-    # polars < 1.0 still has the dtype groups, so every pygwalker release works
-    monkeypatch.setattr(pl, "NUMERIC_DTYPES", (), raising=False)
-    assert rw.polars_supported() is True
-
-
-def test_polars_supported_with_pygwalker_fix(monkeypatch: pytest.MonkeyPatch) -> None:
-    from pygwalker.data_parsers import polars_parser
-
-    # Upstream's fix (Kanaries/pygwalker@5055d702) is merged and staged for pygwalker
-    # 0.6, but no published release has it yet
-    monkeypatch.setattr(
-        polars_parser, "_is_numeric_dtype", lambda dtype: True, raising=False
-    )
-    assert rw.polars_supported() is True
-
-
-def test_polars_dataframe_is_rendered_once_supported(
-    monkeypatch: pytest.MonkeyPatch, widget_session
-) -> None:
-    from pygwalker.api.anywidget import walk
-
-    # Stand in for a pygwalker release that can read polars: capability says yes and
-    # pygwalker accepts the frame
-    monkeypatch.setattr(rw, "polars_supported", lambda: True)
-    with session_context(widget_session):
-        accepted = walk(pd.DataFrame({"a": [1, 2, 3]}))
-    monkeypatch.setattr(
-        "pygwalker.api.anywidget.walk", lambda _df: accepted, raising=True
-    )
-
-    polars_frame = type("DataFrame", (), {"__module__": "polars.dataframe.frame"})()
-    r = render(polars_frame, widget_session)
-    assert r.widget is accepted
-    # ... and it's hardened like any other walker widget
-    comm = rw.walker_comm(accepted)
+    r = render(pl.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]}), widget_session)
+    assert isinstance(r.widget, WalkerAnyWidget)
+    comm = rw.walker_comm(r.widget)
     assert comm is not None
     with pytest.raises(RuntimeError, match="'open_in_desktop' action"):
         comm._endpoint_map["open_in_desktop"]({})
@@ -152,18 +82,14 @@ def test_prebuilt_walker_widget_is_passed_through(widget_session) -> None:
     assert r.widget is w
 
 
-def test_is_walker_widget_recognizes_old_and_new_class_names() -> None:
-    # pygwalker <= 0.5: pygwalker.api.anywidget._WalkerWidget; pygwalker >= 0.6:
-    # pygwalker.services.anywidget_widget.WalkerAnyWidget. Stand-ins are enough:
-    # only each class's package and name are inspected.
-    old = type("_WalkerWidget", (), {"__module__": "pygwalker.api.anywidget"})()
-    new = type(
-        "WalkerAnyWidget", (), {"__module__": "pygwalker.services.anywidget_widget"}
-    )()
-    assert rw.is_walker_widget(old)
-    assert rw.is_walker_widget(new)
+def test_is_walker_widget_recognizes_any_pygwalker_widget() -> None:
+    # By package, not class name: pygwalker has renamed its widget class before
+    # (0.6), and a renamed one must still get the version check and hardening.
+    # Stand-ins are enough: only each class's package is inspected.
+    renamed = type("SomeFutureWidget", (), {"__module__": "pygwalker.widgets"})()
+    assert rw.is_walker_widget(renamed)
     assert not rw.is_walker_widget(object())
-    assert not rw.is_walker_widget(type("_WalkerWidget", (), {})())  # wrong package
+    assert not rw.is_walker_widget(type("WalkerAnyWidget", (), {})())  # wrong package
 
 
 def test_unsupported_value_raises_type_error(widget_session) -> None:
@@ -198,7 +124,7 @@ def test_missing_pygwalker_gives_install_hint(
             asyncio.run(r._render())
 
 
-def layout_defaults(widget_session, **layout: str) -> tuple[_WalkerWidget, bool]:
+def layout_defaults(widget_session, **layout: str) -> tuple[WalkerAnyWidget, bool]:
     from pygwalker.api.anywidget import walk
 
     with session_context(widget_session):
@@ -254,7 +180,7 @@ def test_renders_without_a_duckdb_lockdown(widget_session) -> None:
     ).fetchone() == (True,)
 
 
-def walker_handlers(widget_session) -> tuple[_WalkerWidget, dict[str, Any]]:
+def walker_handlers(widget_session) -> tuple[WalkerAnyWidget, dict[str, Any]]:
     from pygwalker.api.anywidget import walk
 
     with session_context(widget_session):
@@ -276,27 +202,6 @@ def test_harden_walker_widget_needs_a_walker(widget_session) -> None:
         rw.harden_walker_widget(slider)
 
 
-def _patch_across_versions(
-    monkeypatch: pytest.MonkeyPatch,
-    module_names: tuple[str, ...],
-    attr: str,
-    value: Any,
-) -> None:
-    """Patch `attr` on every importable module in `module_names`.
-
-    pygwalker 0.6 moved internals between modules; safety-net patches should land
-    wherever the target lives in the installed version (and be a no-op elsewhere).
-    """
-    import importlib
-
-    for name in module_names:
-        try:
-            module = importlib.import_module(name)
-        except ImportError:
-            continue
-        monkeypatch.setattr(module, attr, value, raising=False)
-
-
 def test_upload_spec_to_cloud_rejects_visitor_token(
     monkeypatch: pytest.MonkeyPatch, widget_session
 ) -> None:
@@ -306,13 +211,8 @@ def test_upload_spec_to_cloud_rejects_visitor_token(
         raise AssertionError("a visitor's token reached set_config")
 
     # pygwalker writes the token to its config file; never let a test reach it.
-    # It imports set_config into pygwalker.api.pygwalker on 0.5 and into
-    # pygwalker.services.cloud_communication on 0.6; patch whichever exists.
-    _patch_across_versions(
-        monkeypatch,
-        ("pygwalker.api.pygwalker", "pygwalker.services.cloud_communication"),
-        "set_config",
-        unexpected_set_config,
+    monkeypatch.setattr(
+        "pygwalker.services.cloud_communication.set_config", unexpected_set_config
     )
     monkeypatch.setattr(GlobalVarManager, "kanaries_api_key", "")
     _, handlers = walker_handlers(widget_session)
@@ -343,14 +243,7 @@ def test_open_in_desktop_is_rejected(
 ) -> None:
     opened: list[object] = []
     fake_subprocess = type("S", (), {"call": lambda *a: opened.append(a)})
-    # open_in_desktop's shell-out lives in pygwalker.api.pygwalker on 0.5 and in
-    # pygwalker.services.desktop_import on 0.6; patch whichever exists.
-    _patch_across_versions(
-        monkeypatch,
-        ("pygwalker.api.pygwalker", "pygwalker.services.desktop_import"),
-        "subprocess",
-        fake_subprocess,
-    )
+    monkeypatch.setattr("pygwalker.services.desktop_import.subprocess", fake_subprocess)
     _, handlers = walker_handlers(widget_session)
 
     with pytest.raises(RuntimeError, match="'open_in_desktop' action"):
@@ -383,9 +276,8 @@ def test_visitor_sql_is_limited_to_the_widgets_own_data(
 def test_old_pygwalker_is_refused_for_dataframes(
     monkeypatch: pytest.MonkeyPatch, widget_session
 ) -> None:
-    # The extra pins pygwalker>=0.5.0.3, but pygwalker can be installed on its own;
-    # an older one runs visitor SQL unsandboxed on DuckDB's default connection
-    monkeypatch.setattr("pygwalker.__version__", "0.5.0.1")
+    # The extra pins the minimum, but pygwalker can be installed on its own
+    monkeypatch.setattr("pygwalker.__version__", "0.5.0.3")
     built: list[object] = []
     monkeypatch.setattr("pygwalker.api.anywidget.walk", built.append)
     r = rw.render_pygwalker()
@@ -395,7 +287,7 @@ def test_old_pygwalker_is_refused_for_dataframes(
         return pd.DataFrame({"a": [1]})
 
     with session_context(widget_session):
-        with pytest.raises(ImportError, match=r"pygwalker>=0\.5\.0\.3.*0\.5\.0\.1"):
+        with pytest.raises(ImportError, match=r"pygwalker>=0\.6.*0\.5\.0\.3"):
             asyncio.run(r._render())
     # Refused before a widget (and its browser channel) exists
     assert built == []
@@ -408,9 +300,9 @@ def test_old_pygwalker_is_refused_for_prebuilt_widgets(
 
     with session_context(widget_session):
         w = walk(pd.DataFrame({"a": [1]}))
-    monkeypatch.setattr("pygwalker.__version__", "0.5.0.1")
+    monkeypatch.setattr("pygwalker.__version__", "0.5.0.3")
     with session_context(widget_session):
-        with pytest.raises(ImportError, match=r"pygwalker>=0\.5\.0\.3"):
+        with pytest.raises(ImportError, match=r"pygwalker>=0\.6"):
             rw.render_pygwalker()._as_widget(w)
     # Closed, so the browser can't reach its unsandboxed SQL handlers
     assert w.comm is None

@@ -89,7 +89,7 @@ panel = ["panel", "jupyter_bokeh>=4.1"]
 perspective = ["perspective-python>=5.9.1", "pyarrow"]
 plotly = ["plotly>=5.12.0", "narwhals", "pandas"]
 plotnine = ["plotnine", "ipympl"]
-pygwalker = ["pygwalker>=0.5.0.3"]
+pygwalker = ["pygwalker>=0.6.0rc0"]
 pythreejs = ["pythreejs"]
 # pyvista needs trame-pyvista 0.3.x, which requires Python 3.11+, and vtk
 # (a pyvista dependency) doesn't publish wheels for Python 3.15+ yet
@@ -166,7 +166,7 @@ test = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.5.0.3; python_version < '3.15'",
+  "pygwalker>=0.6.0rc0; python_version < '3.15'",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -239,7 +239,7 @@ dev = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.5.0.3; python_version < '3.15'",
+  "pygwalker>=0.6.0rc0; python_version < '3.15'",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -318,7 +318,7 @@ test = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.5.0.3; python_version < '3.15'",
+  "pygwalker>=0.6.0rc0; python_version < '3.15'",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -369,6 +369,12 @@ override-dependencies = [
   "umap-learn; python_version < '0'",
   "litellm; python_version < '0'",
 ]
+
+[tool.uv.sources]
+# TEMPORARY: pygwalker 0.6 isn't on PyPI yet. Until it is, build it from a pinned
+# commit on its main branch (needs node/npm for its JS bundle). When 0.6.0 ships,
+# delete this table and change the `>=0.6.0rc0` minimums above to `>=0.6.0`.
+pygwalker = { git = "https://github.com/Kanaries/pygwalker", rev = "5f5abeea6aa8dede87e5c17587af6cc67537e653" }
 
 [build-system]
 requires = ["hatchling>=1.26.0", "hatch-vcs>=0.4.0"]
