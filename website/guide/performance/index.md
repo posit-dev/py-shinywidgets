@@ -798,12 +798,9 @@ baseline.
   silently defeating both the memory savings in Section 3 and the cross-session mirroring it's meant to
   provide -- see [Updating in place](../updating-in-place/index.md#shared_lifetime-and-shiny-express)
   for the worked repro. Put it in a sibling `globals.py`, as every example in Section 3 does.
-- **A sibling `globals.py`'s `shared_lifetime()` widget gets opened for every session of every app in the same
-  directory, even apps that never reference it** ([#461](https://github.com/posit-dev/py-shinywidgets/issues/461)).
-  Shiny Express auto-loads a directory's `globals.py` before running any app file in that directory, and
-  shinywidgets then opens every process-global widget at session start regardless of which render functions
-  that particular session's app actually defines. Keep a `shared_lifetime()` cache module in its own
-  subdirectory, away from unrelated apps, so they don't silently carry its payload on first load.
+- **Keep a `shared_lifetime()` cache module in its own subdirectory.** Shiny Express imports a directory's
+  `globals.py` before running any app in it, so every app there builds the shared widget and holds it in
+  memory, even apps that never show it. (Sessions are only sent the shared widgets they display.)
 - **A million-point scatter plot is not automatically a bad idea, but budget for both bytes and client-side
   render time** (Section 2) -- and for genuinely tabular data (sort/filter/browse, not a 2D point cloud),
   perspective's virtualized architecture sidesteps the scaling problem entirely.
