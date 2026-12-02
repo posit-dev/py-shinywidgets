@@ -405,7 +405,7 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
         # which does take the render dependency: a new widget can report the
         # same accessor value as the previous one.
         try:
-            return self._accessors.read(name, raw=raw)
+            return self._accessors.read(name, raw=raw, call=call)
         except Exception:
             # A read that cancelled (nothing rendered yet) or raised (the
             # attach failed) does depend on the render: the next one can make

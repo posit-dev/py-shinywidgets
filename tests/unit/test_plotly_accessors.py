@@ -292,6 +292,23 @@ def test_render_plotly_selected_rows() -> None:
     assert r.selected_rows(df)["a"].tolist() == [10, 30]
 
 
+def test_selected_rows_opt_in_error_names_selected_rows() -> None:
+    # A caller who never wrote `selected()` shouldn't see it in the error.
+    r, w = rendered()
+    with pytest.raises(
+        RuntimeError, match=r'^`selected_rows\(\)` requires opting in.*"selected"'
+    ):
+        r.selected_rows(pd.DataFrame({"a": [1]}))
+
+
+def test_selected_opt_in_error_names_selected() -> None:
+    r, w = rendered()
+    with pytest.raises(
+        RuntimeError, match=r'^`selected\(\)` requires opting in.*"selected"'
+    ):
+        r.selected()
+
+
 def test_render_plotly_hover_returns_points_frame() -> None:
     # rate_delay=0: the debounce is pinned separately on the spec, and the
     # limiter would need a running event loop here

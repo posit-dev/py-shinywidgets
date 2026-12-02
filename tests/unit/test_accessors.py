@@ -671,6 +671,25 @@ def test_opt_in_accessor_read_raises_without_listen_to() -> None:
         a.read("selected")
 
 
+def test_opt_in_accessor_read_raises_naming_the_call_not_the_accessor() -> None:
+    # A method that reads an opt-in accessor under another name (e.g.
+    # `selected_rows()` reading "selected") should see itself named in the
+    # error, not the accessor's own name -- while `listen_to=` still names
+    # the accessor to opt into.
+    spec = acc.AccessorSpec(
+        name="selected",
+        kind="state",
+        attach=_attach_recorder([], "selected"),
+        opt_in=True,
+    )
+    a = acc.Accessors([spec])
+    a.on_render(object())
+    with pytest.raises(
+        RuntimeError, match=r'^`selected_rows\(\)` requires opting in.*"selected"'
+    ):
+        a.read("selected", call="selected_rows()")
+
+
 def test_listen_to_unknown_name_raises() -> None:
     spec = acc.AccessorSpec(
         name="selected",

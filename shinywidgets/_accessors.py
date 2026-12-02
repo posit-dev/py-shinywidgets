@@ -280,15 +280,17 @@ class Accessors:
                     # than keep the previous widget's value.
                     self._publish(slot)
 
-    def read(self, name: str, *, raw: bool = False) -> object:
+    def read(
+        self, name: str, *, raw: bool = False, call: Optional[str] = None
+    ) -> object:
         slot = self._slots.get(name)
         if slot is None:
             slot = self._resolve_dynamic(name)
         if not self._listened(slot):
             raise RuntimeError(
-                f'`{name}()` requires opting in: pass `listen_to=["{name}"]` '
-                "to the renderer. Its payload can grow without bound or stream "
-                "continuously, so it's off unless declared."
+                f"`{call or f'{name}()'}` requires opting in: pass "
+                f'`listen_to=["{name}"]` to the renderer. Its payload can grow '
+                "without bound or stream continuously, so it's off unless declared."
             )
         if self._widget is not None and slot.detach is None:
             # Attach before taking the dependency, so a value the attach
