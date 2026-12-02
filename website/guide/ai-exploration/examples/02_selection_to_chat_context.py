@@ -1,11 +1,8 @@
-# Lasso some points, THEN ask the chat why they stand out -- the question
-# goes straight to the model via `Chat(client=...)`; a registered tool reads
-# `plot.selected_rows(df)` and hands back the selected countries' own
-# numbers, not a pre-digested summary, so the model has to bring its own
-# knowledge of those countries to answer. The whole selection fits in the
-# prompt unshrunk because 2007 gapminder only has 142 countries -- a bigger
-# or unbounded selection would need a capped row count or an aggregate
-# instead (see Pitfalls).
+# Lasso some points, then ask the chat why they stand out. The
+# get_selection tool hands the model the selected rows, and the model brings
+# its own knowledge of those countries. Sending every selected row is fine
+# here because 2007 gapminder has only 142 countries; cap or aggregate a
+# bigger selection (see Pitfalls).
 import chatlas
 import plotly.express as px
 from shiny import reactive

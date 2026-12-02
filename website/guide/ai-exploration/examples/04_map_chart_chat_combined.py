@@ -1,7 +1,6 @@
 # A realistic combination: pan/zoom the map, read a plotly bar chart of
 # what's visible, or just ask the chat -- "summarize_view" reads the SAME
-# map.bounds() accessor the chart uses (read on demand, from inside a tool
-# call, with no warm-up read needed), so the chat's answer and the chart
+# map.bounds() accessor the chart uses, so the chat's answer and the chart
 # always agree. "fly_to" is a second tool, validated against a fixed
 # allow-list, that moves the map. Real data: 249 car2go pod locations
 # around Montreal (plotly's carshare dataset).

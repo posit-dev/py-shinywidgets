@@ -1,7 +1,6 @@
-# Register a tool the model can call to move the map. The tool validates
-# `city` against a fixed allow-list before touching the widget -- the model's
-# argument is untrusted text, so never pass it straight into widget state
-# (or, worse, a file path, a URL, or a SQL string) without checking it first.
+# Register a tool the model can call to move the map. The tool checks
+# `city` against a fixed allow-list before touching the widget, since the
+# model can pass any string.
 import chatlas
 from ipyleaflet import Map
 from shiny.express import ui
