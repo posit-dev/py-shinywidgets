@@ -1,8 +1,7 @@
-# Ask querychat to filter the data in plain English; the same filtered
-# frame drives a plotly scatter plot (updated IN PLACE, so zoom/pan survive)
-# and an itables table (re-rendered -- a table has no camera state worth
-# preserving). Try: "just the countries in the Americas with gdp per capita
-# over 20000".
+# Ask querychat to filter the data in plain English. The filtered frame
+# highlights points on a plotly scatter plot (updated in place, so zoom and
+# pan survive) and fills a table. Try: "just the countries in the Americas
+# with gdp per capita over 20000".
 import chatlas
 import plotly.graph_objects as go
 import plotly.express as px

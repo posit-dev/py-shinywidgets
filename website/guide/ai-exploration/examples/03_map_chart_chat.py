@@ -1,9 +1,7 @@
-# A realistic combination: pan/zoom the map, read a plotly bar chart of
-# what's visible, or just ask the chat -- "summarize_view" reads the SAME
-# map.bounds() accessor the chart uses, so the chat's answer and the chart
-# always agree. "fly_to" is a second tool, validated against a fixed
-# allow-list, that moves the map. Real data: 249 car2go pod locations
-# around Montreal (plotly's carshare dataset).
+# A map, a chart of what's visible on it, and a chat. summarize_view reads
+# the same map.bounds() the chart does, so the two always agree; fly_to moves
+# the map to one of a few known places. Data: 249 car-share pods in Montreal
+# (plotly's carshare dataset).
 import chatlas
 import ipyleaflet as L
 import pandas as pd

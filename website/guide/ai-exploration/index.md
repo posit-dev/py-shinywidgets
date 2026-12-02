@@ -1,138 +1,61 @@
 ---
 title: AI-assisted exploration with widgets
 summary: >
-  Pairing querychat or shinychat (LLM chat in Shiny) with shinywidgets renderers so the
-  user and the model work on the same view: the model can filter, restyle, or fly a
-  widget, and read back what the user just did in it through the same reactive
-  accessors a human-built app would use.
+  Give an AI model tools that read and change your widgets, so it can see what you're
+  exploring and answer on the plot itself.
 audience: >
-  Shiny for Python developers who have rendered at least one ipywidget, read the
-  accessor reference, and now want an LLM chat (querychat, shinychat + chatlas) to
-  drive it or read from it.
+  Shiny for Python developers who have rendered a widget with shinywidgets and want to
+  add a chat that can see and change it.
 widgets: [plotly, itables, ipyleaflet]
-hero: img/04_combined_after_flyto.webp
-description: "Pairing querychat or shinychat (LLM chat in Shiny) with shinywidgets renderers so the user and the model work on the same view: the model can filter, restyle, or fly a widget, and read back what the user just did in it through the same reactive accessors a human-built app would use."
+hero: img/02_highlight_after.webp
+description: "Give an AI model tools that read and change your widgets, so it can see what you're exploring and answer on the plot itself."
 shinylive-requirements: [chatlas, ipyleaflet, pandas, plotly, querychat, shinychat, shinywidgets]
 ---
 
-A chat panel next to a plot is not new. What reactive accessors add is that the *model*
-can read what the user just did to a widget -- a lasso, a click, a pan -- and change the
-widget through an ordinary Python tool. The user and the model work on the same view.
+When you explore data, a lot of your thinking happens directly on the plot: you lasso a
+cluster of odd points, zoom in on a region, pan a map to a neighborhood. Reactive
+accessors make those gestures available to your Python code. `plot.selected_rows()`
+returns the rows you lassoed; `map.bounds()` returns the part of the map on screen.
 
-This article builds that up in four steps: querychat's filtered data driving a widget,
-a widget's selection becoming chat context, a tool that moves a widget, and all of it
-combined into one app. Every example relies on accessors recording the user's gestures
-from the moment the widget renders, so a tool can read them later, whenever the model
-calls it -- see ["Read on demand"](../reacting-to-widgets/index.md#read-on-demand) if
-that's new.
+That makes accessors a natural fit for an AI assistant. Give the model a function that
+reads an accessor, and you can lasso a few points and just ask "why are these so low?"
+-- the model knows which points you mean, and can bring in knowledge your data doesn't
+have. Give it a function that changes the widget, and it can answer by pointing:
+highlighting the countries it's talking about, or moving the map where you asked. You
+keep exploring with the mouse, the model keeps up, and you're both looking at the same
+view.
 
-## Installation
+This guide builds that up in small steps, starting from one plot and a chat.
 
-Three packages beyond `shinywidgets`:
+## Before you start
+
+You'll need a few packages besides shinywidgets:
 
 ```
-pip install querychat shinychat chatlas anthropic
+pip install shinychat chatlas anthropic querychat
 ```
 
-`shinychat` provides the chat UI, `chatlas` the LLM client, and `querychat` (used only in
-the first example) natural-language filtering of a data frame. The examples use
-Anthropic's `claude-haiku-5-5` through `chatlas.ChatAnthropic`, so set
-`ANTHROPIC_API_KEY` to run them.
+`shinychat` provides the chat interface and `chatlas` talks to the model; `querychat` is
+only needed for the last example. The examples use Anthropic's `claude-haiku-5-5`, so
+set `ANTHROPIC_API_KEY` before running them. To use another provider, swap
+`chatlas.ChatAnthropic` for a different chatlas client.
 
-## 1. querychat's filtered frame drives a chart and a table
+## 1. Ask about a selection
 
-**The idea**: querychat filters your data frame from a plain-English request and exposes
-the result as `qc.df()`, an ordinary reactive value that any renderer can read.
+Start with a scatter plot of countries and a chat beside it. The app needs three pieces:
 
-```{.python file="examples/01_querychat_to_widgets.py"}
-# Ask querychat to filter the data in plain English; the same filtered
-# frame drives a plotly scatter plot (updated IN PLACE, so zoom/pan survive)
-# and an itables table (re-rendered -- a table has no camera state worth
-# preserving). Try: "just the countries in the Americas with gdp per capita
-# over 20000".
-import chatlas
-import plotly.graph_objects as go
-import plotly.express as px
-from shiny import reactive
-from shiny.express import ui
-from querychat.express import QueryChat
+- **An accessor to read.** `@render_plotly(listen_to=["selected_rows"])` records the
+  user's lasso. Plotly's selection accessors are opt-in, hence `listen_to`.
+- **A tool.** `get_selection()` is a plain Python function that reads
+  `plot.selected_rows(df)` and returns the rows as CSV. Its docstring tells the model
+  what it's for.
+- **A chat that can call the tool.** `client.register_tool(get_selection)` hands the
+  function to the model, and `Chat(..., client=client)` connects the chat to it.
 
-from shinywidgets import render_itables, render_plotly
-
-gapminder = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-qc = QueryChat(
-    gapminder,
-    "gapminder",
-    client=chatlas.ChatAnthropic(model="claude-haiku-5-5"),
-    tools=("filter", "query"),  # skip querychat's own chart tool; we have our own
-    greeting="Ask me to filter the 2007 gapminder countries, e.g. "
-    "\"just the Americas with gdp per capita over 20000\".",
-)
-
-ui.page_opts(title="querychat drives a chart and a table", fillable=True)
-
-with ui.sidebar(width=380):
-    qc.ui()
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-        ui.card_header("All countries; querychat's matches lit up")
-
-        @render_plotly
-        def scatter():
-            return go.FigureWidget(
-                go.Scatter(
-                    x=gapminder["gdpPercap"],
-                    y=gapminder["lifeExp"],
-                    mode="markers",
-                    marker={"color": "#ccc", "size": 8},
-                    text=gapminder["country"],
-                )
-            ).update_xaxes(type="log", title="GDP per capita").update_yaxes(
-                title="Life expectancy"
-            )
-
-        @reactive.effect
-        def _highlight_matches():
-            matched = set(qc.df()["country"])
-            all_matched = len(matched) == len(gapminder)  # no filter applied yet
-            with reactive.isolate():
-                scatter.widget.data[0].marker.color = [
-                    "#ccc" if all_matched or c not in matched else "#e41a1c"
-                    for c in gapminder["country"]
-                ]
-
-    with ui.card(full_screen=True):
-        ui.card_header("querychat's current result set")
-
-        @render_itables
-        def table():
-            cols = ["country", "continent", "lifeExp", "gdpPercap", "pop"]
-            return qc.df()[cols]
-```
-
-Asking "just the countries in the Americas with gdp per capita over 20000":
-
-![before](img/01_querychat_before.webp)
-![after](img/01_querychat_after.webp)
-
-The scatter plot updates [in place](../updating-in-place/index.md), so the user's zoom
-or pan survives each new question; the table just re-renders.
-
-## 2. A widget's selection becomes chat context
-
-**The idea**: the reverse direction. A tool can read any accessor -- a lasso, a click, a
-brush -- so a question like "why are these below the curve?" is about the countries the
-user just lassoed. The model then adds what the data doesn't contain: its own knowledge
-of those countries.
-
-```{.python file="examples/02_selection_to_chat_context.py"}
-# Lasso some points, then ask the chat why they stand out. The
-# get_selection tool hands the model the selected rows, and the model brings
-# its own knowledge of those countries. Sending every selected row is fine
-# here because 2007 gapminder has only 142 countries; cap or aggregate a
-# bigger selection (see Pitfalls).
+```{.python file="examples/01_selection_to_chat.py"}
+# Lasso some points, then ask the chat about them. The get_selection tool
+# hands the model the selected rows, and the model brings its own knowledge
+# of those countries.
 import chatlas
 import plotly.express as px
 from shiny import reactive
@@ -143,7 +66,7 @@ from shinywidgets import render_plotly
 
 df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
 
-ui.page_opts(title="Selection as chat context", fillable=True)
+ui.page_opts(title="Ask about your selection", fillable=True)
 
 with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
@@ -152,10 +75,10 @@ with ui.layout_columns(col_widths=[7, 5]):
         @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
-                df, x="gdpPercap", y="lifeExp", color="continent",
-                custom_data=[df.index],
+                df, x="gdpPercap", y="lifeExp", hover_name="country",
+                log_x=True, custom_data=[df.index],
             )
-            return fig.update_xaxes(type="log").update_layout(dragmode="lasso")
+            return fig.update_layout(dragmode="lasso")
 
     with ui.card(full_screen=True):
         ui.card_header("Ask about your selection")
@@ -170,125 +93,137 @@ with ui.layout_columns(col_widths=[7, 5]):
                 index=False
             )
 
-        chat_client = chatlas.ChatAnthropic(
+        client = chatlas.ChatAnthropic(
             model="claude-haiku-5-5",
-            system_prompt="You analyze a lasso selection from a gapminder scatter "
-            "plot (gdp per capita vs. life expectancy, 2007). Call get_selection to "
-            "see exactly which countries are selected before answering.",
+            system_prompt="You help explore a scatter plot of 2007 gapminder data "
+            "(GDP per capita vs. life expectancy). Call get_selection to see "
+            "which countries the user has lassoed.",
         )
-        chat_client.register_tool(get_selection)
+        client.register_tool(get_selection)
 
         chat = Chat(
             "chat",
-            client=chat_client,
+            client=client,
             greeting="Lasso some points, then ask me about them.",
         )
         chat.ui()
 ```
 
-Lasso the four African countries sitting well below the trend (high GDP per capita for
-their life expectancy -- Botswana, Equatorial Guinea, Gabon, South Africa), then ask "Why
-are these below the curve?":
+Lasso the four countries sitting well below the trend, then ask "Why are these below
+the curve?". The model calls `get_selection`, sees Botswana, Equatorial Guinea, Gabon,
+and South Africa, and explains the gap with things the data doesn't contain: HIV/AIDS,
+and national incomes driven by oil and diamonds.
 
-![lasso drawn](img/02_selection_lasso.webp)
-![chat answers using world knowledge the data doesn't contain](img/02_selection_after.webp)
+![the model explains a lasso selection](img/01_selection_after.webp)
 
-The model's answer points to HIV/AIDS and to oil and diamond wealth -- none of which is
-in the four rows `get_selection()` returned.
+Nothing reads the selection until the model asks for it. The accessor records the lasso
+as it happens, so it's there whenever the tool runs (see
+["Read on demand"](../reacting-to-widgets/index.md#read-on-demand)).
 
-Nothing reads `plot.selected_rows()` until the model calls `get_selection()`. Plotly's
-selection accessors are opt-in, so `listen_to=["selected_rows"]` on the decorator turns
-recording on; the lasso is then waiting whenever the tool reads it.
+## 2. Let the model change the plot
 
-## 3. A tool that moves a widget
+A second tool can change the widget, so the model can show you what it means instead of
+only describing it. `highlight()` recolors points through `plot.widget`, the same
+[in-place update](../updating-in-place/index.md) you'd use anywhere else in an app:
 
-**The idea**: `register_tool()` turns a plain Python function into a tool (its type
-hints and docstring describe it to the model), and the model decides when to call it.
-The tool validates its argument, then writes to the widget through `.widget`, the same
-[in-place update](../updating-in-place/index.md) any other code would use.
-
-```{.python file="examples/03_llm_tool_drives_map.py"}
-# Register a tool the model can call to move the map. The tool checks
-# `city` against a fixed allow-list before touching the widget, since the
-# model can pass any string.
+```{.python file="examples/02_chat_highlights_points.py"}
+# Example 1 plus a second tool: highlight() lets the model point things out
+# on the plot itself. Try lassoing a few countries, then asking "highlight
+# other countries like these".
 import chatlas
-from ipyleaflet import Map
+import plotly.express as px
+from shiny import reactive
 from shiny.express import ui
 from shinychat.express import Chat
 
-from shinywidgets import render_ipyleaflet
+from shinywidgets import render_plotly
 
-CITIES = {
-    "paris": (48.8566, 2.3522, 11),
-    "tokyo": (35.6762, 139.6503, 10),
-    "nairobi": (-1.2921, 36.8219, 11),
-    "san francisco": (37.7749, -122.4194, 11),
-}
+df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
 
-ui.page_opts(title="A tool that moves the map", fillable=True)
+ui.page_opts(title="Let the model highlight points", fillable=True)
 
 with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
-        ui.card_header("fly_to() moves this map in place")
+        ui.card_header("Lasso some countries")
 
-        @render_ipyleaflet
-        def map():
-            return Map(center=(20, 0), zoom=2)
+        @render_plotly(listen_to=["selected_rows"])
+        def plot():
+            fig = px.scatter(
+                df, x="gdpPercap", y="lifeExp", hover_name="country",
+                log_x=True, custom_data=[df.index],
+            )
+            # Keep the lasso blue and don't fade the rest, so highlights stay visible.
+            fig.update_traces(selected_marker_color="#636efa", unselected_marker_opacity=1)
+            return fig.update_layout(dragmode="lasso")
 
     with ui.card(full_screen=True):
-        ui.card_header("Ask it to fly somewhere")
+        ui.card_header("Ask about your selection")
 
-        def fly_to(city: str) -> str:
-            """
-            Move the map to a named city.
+        def get_selection() -> str:
+            """The countries the user lassoed on the scatter plot, with their
+            GDP per capita and life expectancy."""
+            # Currently required to read reactive values from a chat tool.
+            with reactive.isolate():
+                rows = plot.selected_rows(df)
+            return rows[["country", "continent", "gdpPercap", "lifeExp"]].to_csv(
+                index=False
+            )
 
-            Parameters
-            ----------
-            city : str
-                One of: paris, tokyo, nairobi, san francisco.
-            """
-            key = city.strip().lower()
-            if key not in CITIES:
-                return f"Unknown city {city!r}. Valid cities: {', '.join(CITIES)}."
-            lat, lng, zoom = CITIES[key]
-            map.widget.center = (lat, lng)
-            map.widget.zoom = zoom
-            return f"Map moved to {city} (zoom {zoom})."
+        def highlight(countries: list[str]) -> str:
+            """Highlight countries on the scatter plot, replacing any current
+            highlight. Pass an empty list to clear it."""
+            found = set(countries) & set(df["country"])
+            others = "#d3d3d3" if found else "#636efa"
+            plot.widget.data[0].marker.color = [
+                "#ef553b" if c in found else others for c in df["country"]
+            ]
+            unknown = sorted(set(countries) - found)
+            return f"Highlighted {len(found)} countries." + (
+                f" Not in the data: {', '.join(unknown)}." if unknown else ""
+            )
 
-        chat_client = chatlas.ChatAnthropic(
+        client = chatlas.ChatAnthropic(
             model="claude-haiku-5-5",
-            system_prompt="You control a map via the fly_to tool. "
-            "Only call it with one of its supported cities.",
+            system_prompt="You help explore a scatter plot of 2007 gapminder data "
+            "(GDP per capita vs. life expectancy). Call get_selection to see "
+            "which countries the user has lassoed, and highlight to point out "
+            "countries on the plot.",
         )
-        chat_client.register_tool(fly_to)
+        client.register_tool(get_selection)
+        client.register_tool(highlight)
 
         chat = Chat(
             "chat",
-            client=chat_client,
-            greeting="Ask me to fly to paris, tokyo, nairobi, or san francisco.",
+            client=client,
+            greeting="Lasso some points, then ask me about them.",
         )
         chat.ui()
 ```
 
-"fly to nairobi please" moves the existing map without re-rendering it:
+The model can name a country that isn't in the data, so `highlight()` colors only the
+names it finds and reports the rest back. The model can then correct itself or tell the
+user.
 
-![before](img/03_tool_before.webp)
-![after: the model called fly_to and the map moved](img/03_tool_after.webp)
+Lasso the same four countries and ask "Why are these below the curve? Highlight other
+countries in a similar situation.":
 
-## 4. A combined app: map, chart, and chat agree
+![the model highlights similar countries in red](img/02_highlight_after.webp)
 
-**The idea**: a map, a chart summarizing the map's current viewport
-([Linking widgets, pattern 3](../linked-views/index.md#3-viewport--whats-visible-summary)),
-and a chat with two tools -- one that *reads* the viewport, one that *moves* the map.
-The chart and the chat always agree, because both read `map.bounds()`.
+Your lasso stays blue, and the model's picks -- here Angola, Namibia, and Swaziland --
+turn red.
 
-```{.python file="examples/04_map_chart_chat_combined.py"}
-# A realistic combination: pan/zoom the map, read a plotly bar chart of
-# what's visible, or just ask the chat -- "summarize_view" reads the SAME
-# map.bounds() accessor the chart uses, so the chat's answer and the chart
-# always agree. "fly_to" is a second tool, validated against a fixed
-# allow-list, that moves the map. Real data: 249 car2go pod locations
-# around Montreal (plotly's carshare dataset).
+## 3. Several widgets, one view
+
+The same two kinds of tools work with any widget, and with several at once. Here a map
+of car-share pods sits next to a bar chart of the pods currently on screen. The chat
+gets two tools: `summarize_view()` reads `map.bounds()`, the same accessor the chart
+reads, and `fly_to()` moves the map to one of a few known places.
+
+```{.python file="examples/03_map_chart_chat.py"}
+# A map, a chart of what's visible on it, and a chat. summarize_view reads
+# the same map.bounds() the chart does, so the two always agree; fly_to moves
+# the map to one of a few known places. Data: 249 car-share pods in Montreal
+# (plotly's carshare dataset).
 import chatlas
 import ipyleaflet as L
 import pandas as pd
@@ -386,26 +321,108 @@ with ui.layout_columns(col_widths=[7, 5]):
             chat.ui()
 ```
 
-Loaded over the whole region (249 pods, all visible), asking "what's visible on the
-map right now?" and then "fly to the west island":
+Ask "what's visible on the map right now?", then "fly to the west island":
 
-![all 249 pods, chart matches the chat's answer](img/04_combined_before.webp)
-![after flying: 1 pod, chart and chat agree again](img/04_combined_after_flyto.webp)
+![all 249 pods, chart matches the chat's answer](img/03_combined_before.webp)
+![after flying: 1 pod, chart and chat agree again](img/03_combined_after_flyto.webp)
 
-After `fly_to` moves the map, the chart updates on its own: the browser reports the new
-viewport, `bounds()` changes, and everything reading it follows. The same app is also in
-the gallery as the [map-chart-chat showcase](../../gallery/showcases/map-chart-chat/index.md).
+The chart and the chat agree because they read the same accessor. When `fly_to` moves
+the map, the browser reports the new viewport, `bounds()` updates, and the chart follows
+on its own. This app is also in the gallery as the
+[map-chart-chat showcase](../../gallery/showcases/map-chart-chat/index.md).
+
+## 4. Going further: let querychat write the queries
+
+So far you've written each tool yourself. querychat packages up a common one: the user
+asks for a subset of the data in plain English, querychat turns that into a SQL query,
+and you get the result as `qc.df()`, an ordinary reactive value any widget can read.
+Here it highlights matches on the gapminder scatter plot and fills a table:
+
+```{.python file="examples/04_querychat_to_widgets.py"}
+# Ask querychat to filter the data in plain English. The filtered frame
+# highlights points on a plotly scatter plot (updated in place, so zoom and
+# pan survive) and fills a table. Try: "just the countries in the Americas
+# with gdp per capita over 20000".
+import chatlas
+import plotly.graph_objects as go
+import plotly.express as px
+from shiny import reactive
+from shiny.express import ui
+from querychat.express import QueryChat
+
+from shinywidgets import render_itables, render_plotly
+
+gapminder = px.data.gapminder().query("year == 2007").reset_index(drop=True)
+
+qc = QueryChat(
+    gapminder,
+    "gapminder",
+    client=chatlas.ChatAnthropic(model="claude-haiku-5-5"),
+    tools=("filter", "query"),  # skip querychat's own chart tool; we have our own
+    greeting="Ask me to filter the 2007 gapminder countries, e.g. "
+    "\"just the Americas with gdp per capita over 20000\".",
+)
+
+ui.page_opts(title="querychat drives a chart and a table", fillable=True)
+
+with ui.sidebar(width=380):
+    qc.ui()
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+        ui.card_header("All countries; querychat's matches lit up")
+
+        @render_plotly
+        def scatter():
+            return go.FigureWidget(
+                go.Scatter(
+                    x=gapminder["gdpPercap"],
+                    y=gapminder["lifeExp"],
+                    mode="markers",
+                    marker={"color": "#ccc", "size": 8},
+                    text=gapminder["country"],
+                )
+            ).update_xaxes(type="log", title="GDP per capita").update_yaxes(
+                title="Life expectancy"
+            )
+
+        @reactive.effect
+        def _highlight_matches():
+            matched = set(qc.df()["country"])
+            all_matched = len(matched) == len(gapminder)  # no filter applied yet
+            with reactive.isolate():
+                scatter.widget.data[0].marker.color = [
+                    "#ccc" if all_matched or c not in matched else "#e41a1c"
+                    for c in gapminder["country"]
+                ]
+
+    with ui.card(full_screen=True):
+        ui.card_header("querychat's current result set")
+
+        @render_itables
+        def table():
+            cols = ["country", "continent", "lifeExp", "gdpPercap", "pop"]
+            return qc.df()[cols]
+```
+
+Asking "just the countries in the Americas with gdp per capita over 20000":
+
+![before](img/04_querychat_before.webp)
+![after](img/04_querychat_after.webp)
+
+The scatter plot updates in place, so your zoom or pan survives each new question; the
+table just re-renders.
 
 ## Pitfalls
 
-**Keep what a tool returns small.** Example 2 returns every selected row only because
-2007 gapminder has 142 of them. For a selection that could be large, return a capped
-sample (`.head(n)`) or a summary (`value_counts()`, a mean) instead.
+**Keep what a tool returns small.** `get_selection()` returns every selected row, which
+is fine for 142 countries. When a selection could be large, return a capped sample
+(`.head(n)`) or a summary instead.
 
-**Validate tool arguments before they touch a widget.** The model can pass anything the
-tool's signature allows, whatever the system prompt says. `fly_to`'s allow-list check
-(example 3) is what keeps the map on known cities; anything that ends up in a file path,
-URL, or SQL string needs the same care.
+**Check the model's input.** The model can call a tool with any arguments its signature
+allows, whatever the system prompt says. `highlight()` ignores names it doesn't know and
+`fly_to()` accepts only known places; anything that ends up in a file path, URL, or SQL
+string needs the same care.
 
 ## Where to go next
 
