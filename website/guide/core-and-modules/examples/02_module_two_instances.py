@@ -1,7 +1,7 @@
 # Two instances of one Shiny module, each rendering its own plotly scatter
 # with its own selection table. The point of this example is namespacing:
 # lassoing points in instance A must not affect instance B's accessor, and
-# vice versa (see the article's "Modules" section for what was verified).
+# vice versa.
 import plotly.express as px
 from shiny import App, Inputs, Outputs, Session, module, render, ui
 from shinywidgets import output_widget, render_plotly
