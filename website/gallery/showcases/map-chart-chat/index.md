@@ -44,8 +44,9 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
 ## Accessors demonstrated
 
 - `map.bounds()` -- the map's current `((south, west), (north, east))` viewport. Read by the
-  chart on every render, and again inside the `summarize_view` tool via
-  `reactive.isolate()` (so the tool doesn't create a reactive dependency on the map).
+  chart on every render, and again inside the `summarize_view` tool under `reactive.isolate()` --
+  required, not optional, for a tool invoked through `client=` (see the
+  [ai-exploration guide's Pitfalls](../../../guide/ai-exploration/index.md#pitfalls) for why).
 
 ## Read on demand
 
