@@ -7,7 +7,6 @@ summary: >
   versus re-seeds, reading on demand, re-fire and clearing semantics, rate limiting, and `.read()` and
   `reactive_read()`. Writing back to a widget and the three widget lifetimes now live in
   [Updating in place](../updating-in-place/index.md).
-audience: Shiny for Python developers who have rendered at least one ipywidget and want to react to it.
 widgets: [plotly, altair, bokeh, ipyleaflet, lonboard, ipydatagrid, itables, reactable, k3d, mosaic, bqplot, matplotlib]
 hero: img/08_across_rerenders_before.webp
 description: "Accessors turn a rendered ipywidget into a Shiny input: a typed, documented, rate-limited way to read what the user just did. This article is the conceptual home for that pattern -- the mental model (an accessor is an input that remembers), what it reads before the first interaction, what a re-render keeps versus re-seeds, reading on demand, re-fire and clearing semantics, rate limiting, and `.read()` and `reactive_read()`. Writing back to a widget and the three widget lifetimes now live in [Updating in place](../updating-in-place/index.md)."

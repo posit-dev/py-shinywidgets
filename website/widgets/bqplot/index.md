@@ -1145,7 +1145,7 @@ can clip in a small container.
   `render_bqplot`'s current signature but renders a silently blank output, with no error anywhere. Always return
   a `Figure`.
 
-## Gallery candidates
+## More examples
 
 ### `template_brush_explorer.py`
 

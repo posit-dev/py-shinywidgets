@@ -627,7 +627,7 @@ yourself (`vizarr.Viewer(height="300px")`) opts out of filling, and an explicit 
 - **Requires internet access.** The viewer's JavaScript (vizarr + Viv) loads from a CDN at render time.
 - **`zarr<3` pin.** vizarr can't share a virtual environment with anything that needs `zarr>=3`.
 
-## Gallery candidates
+## More examples
 
 **`template_ome_zarr_viewer.py`** -- a clean starting point: full-screen viewer on a public IDR sample, a "reset
 view" button, and a live camera readout. Swap the URL for your own store.

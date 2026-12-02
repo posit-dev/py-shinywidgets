@@ -483,7 +483,7 @@ Measured: the default map filled a ~508px card, `height="300px"` held exactly to
 - **GeoLibre is young and moves fast** (multiple releases in recent weeks at the time of writing). Pin or test
   against upgrades if your app depends on specific command-method behavior.
 
-## Gallery candidates
+## More examples
 
 ### `template_city_explorer.py`
 

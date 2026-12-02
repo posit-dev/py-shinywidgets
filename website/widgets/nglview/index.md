@@ -691,7 +691,7 @@ Verified on current `main` (shiny 1.9.0, nglview 4.0.1):
   background thread (e.g. `add_representation()` right after construction) are delivered promptly rather than
   waiting for an unrelated input, because shinywidgets requires `shiny>=1.9`.
 
-## Gallery candidates
+## More examples
 
 **`template_structure_explorer.py`** -- a compact starting point: pick a representation and color scheme,
 click an atom for its residue/chain/element, all on nglview's bundled rhodopsin structure (no network).
@@ -704,6 +704,8 @@ above, plus representation switching and a residue-range highlight, combined int
 | Initial | After scrubbing to frame 30 and clicking an atom |
 |---|---|
 | ![gallery showcase initial](img/gallery_showcase_initial.webp) | ![gallery showcase interactive](img/gallery_showcase_interactive.webp) |
+
+A polished version of this app is also in the gallery: [Rhodopsin in motion](../../gallery/showcases/rhodopsin-in-motion/index.md).
 
 ## Learn more
 

@@ -508,7 +508,7 @@ to trusted or internal users.
   no error (true of every `render_*` output, not specific to PyGWalker). Register `on_msg` handlers in a
   separate `@reactive.effect`, as this guide's examples do.
 
-## Gallery candidates
+## More examples
 
 - [`gallery/template_explorer.py`](gallery/template_explorer.py): a minimal, self-contained starting point
   (two Shiny-input filters + explorer), ~35 lines.

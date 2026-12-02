@@ -681,10 +681,9 @@ Verified on current main (shiny 1.9.0, holoviews 1.23.2, hvplot 0.12.2, panel 1.
 4.1.0).
 
 - **A composite `Layout` wrapped in `link_selections` defaults its drag tool to Pan, not Box Select -- at any
-  width.** An earlier revision of this guide blamed this on narrow panels (a card squeezed below roughly 300px);
-  a follow-up investigation found that was a test-methodology artifact (the repro's Playwright drag never
-  clicked the box-select toolbar icon first, unlike this guide's own working examples, which do). Panel width
-  is not the variable. The real,
+  width.** This can look like a narrow-panel problem (a card squeezed below roughly 300px), but panel width
+  is not the variable: a test drag that never clicks the box-select toolbar icon first reproduces it at any
+  width too, unlike this guide's own working examples, which do click it first. The real,
   width-independent fix: set `.opts(active_tools=["box_select"])` on each element before combining them with
   `links(...)`, as every crossfilter example in this guide does, so box-select is the default drag tool from the
   first render -- no toolbar click needed for a real interactive user. (A scripted/headless client that sets
@@ -692,10 +691,9 @@ Verified on current main (shiny 1.9.0, holoviews 1.23.2, hvplot 0.12.2, panel 1.
   arm the gesture on a composite, multi-panel `Layout` -- an upstream Bokeh/HoloViews quirk, not something a real
   user hits.)
 - **A `Tap` stream on an element that's also wrapped by `link_selections` reportedly never fires (unverified).**
-  An earlier revision reported the tap-select tool showing up in the toolbar but clicks doing nothing; a
-  follow-up investigation downgraded the neighboring `link_selections` bug reports to false positives but did
-  not re-verify this one with the corrected methodology, so treat it as a plausible wiring quirk, not a
-  confirmed bug. Attaching `Tap` (or any stream you need alongside crossfiltering) to a separate, unlinked plot
+  The tap-select tool shows up in the toolbar but clicks do nothing; that hasn't been re-checked with the
+  methodology that cleared the neighboring `link_selections` reports above, so treat it as a plausible wiring
+  quirk, not a confirmed bug. Attaching `Tap` (or any stream you need alongside crossfiltering) to a separate, unlinked plot
   -- as `examples/08_tap_detail.py` and the showcase gallery app do -- avoids it either way.
 - **`hv.streams.RangeXY` with a non-idempotent subscriber caused an infinite re-render loop on older
   shinywidgets versions -- fixed in shinywidgets, but the idempotent pattern is still the right recipe.**
@@ -733,7 +731,7 @@ Verified on current main (shiny 1.9.0, holoviews 1.23.2, hvplot 0.12.2, panel 1.
   older `jupyter_bokeh` falls back to a CDN for its widget JS and renders blank with no network. Not an issue if
   you installed via the extra.
 
-## Gallery candidates
+## More examples
 
 ### `gallery/template_crossfilter.py` (template)
 

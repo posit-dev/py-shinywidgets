@@ -216,7 +216,7 @@ responsively -- give them explicit `width=`/`height=` instead (see [Gotchas](#go
 
 `pn.chat.ChatInterface` is a full chat UI -- message history, avatars, timestamps -- driven by a plain Python
 callback. It doesn't need a language model to be useful: the callback can be anything, including a rules engine
-over your app's own data (see the [fleet dashboard](#gallery-candidates) in the gallery):
+over your app's own data (see the [fleet dashboard](#more-examples) in the gallery):
 
 ```{.python file="examples/04_chat.py"}
 import panel as pn
@@ -726,7 +726,7 @@ underlying approaches compare.
 - **Stacking more than one `ui.layout_columns()` under `ui.page_opts(fillable=True)`** needs the same care as any
   Shiny fill layout: give exactly one block (usually the tallest, most important one) room to grow, and pass
   `fill=False` (or an explicit `height=`) to the others -- otherwise they compete for the same vertical space and
-  overlap. The [fleet dashboard](#gallery-candidates) gallery app does this with a fixed-height indicator row
+  overlap. The [fleet dashboard](#more-examples) gallery app does this with a fixed-height indicator row
   above a filling table-and-chat row.
 - `output_widget()` (Shiny Core) or a bare `@render_panel` function under `ui.card()` (Express) is the same for
   Panel as for every other renderer.
@@ -749,11 +749,9 @@ underlying approaches compare.
 - **Build Panel objects inside your render function (or `server()`), not at the top level of a Shiny Core app.**
   A module-level widget is constructed once and shared by every visitor under Shiny Core (Shiny Express already
   re-runs top-level code per session, so this is automatic there). Testing this directly with two concurrent
-  browser sessions against a module-level `pn.widgets.IntSlider` on current `main` did **not** reproduce the
-  cross-session leak an earlier evaluation of this integration reported (dragging the slider in one session's
-  browser left the other session's browser unaffected) -- but build Panel objects per session anyway, since
-  that's the supported, tested pattern and the exact mechanism behind the old report's finding wasn't re-traced
-  here.
+  browser sessions against a module-level `pn.widgets.IntSlider` on current `main` did **not** reproduce a
+  cross-session leak (dragging the slider in one session's browser left the other session's browser
+  unaffected) -- but build Panel objects per session anyway, since that's the supported, tested pattern.
 - **Tabulator's multi-select modifier key follows the browser's reported platform**, not your deployment server's
   OS: Ctrl-click on Windows/Linux, Cmd-click on macOS. This is standard Tabulator behavior, not specific to
   Shiny.
@@ -761,7 +759,7 @@ underlying approaches compare.
   object exactly as you returned it, for everything -- reading state, mutating it in place, and passing it to
   `.param.watch()`.
 
-## Gallery candidates
+## More examples
 
 [`gallery/template_tabulator_filter.py`](gallery/template_tabulator_filter.py) -- a clean starting point: Shiny
 checkboxes filter a formatted Tabulator in place, and its row selection drives a `render_plotly` trend chart.

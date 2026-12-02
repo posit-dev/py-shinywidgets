@@ -418,8 +418,8 @@ with ui.card(full_screen=True):
 **Limits, verified on this 2,520-row dataset:** the embedded page is 0.48 MB and gets re-sent on
 *every* reactive invalidation of the render function, even ones that don't touch the map -- there's no
 restyle-in-place here, no camera preservation, and no events back to Python. At pydeck's own
-140,000-point UK-accidents scale that was 15.6 MB resent per change (see the old evaluation report);
-use this path only for maps that render once and never react to anything.
+140,000-point UK-accidents scale that was 15.6 MB resent per change; use this path only for maps that render
+once and never react to anything.
 
 ## Mapping table: pydeck -> maplibre / lonboard
 
@@ -458,7 +458,7 @@ use this path only for maps that render once and never react to anything.
   that only raises. Install `pydeck` (for the `Layer` API) plus `shinywidgets[maplibre]` or `lonboard`
   for wherever you're rendering it.
 
-## Gallery candidates
+## More examples
 
 ### `template_bike_racks.py`
 

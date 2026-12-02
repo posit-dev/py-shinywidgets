@@ -2,8 +2,6 @@
 title: Troubleshooting
 summary: >
   What to check when a widget doesn't show up: its library isn't installed, or its JavaScript couldn't load.
-audience: >
-  Anyone whose app starts but shows an error, or an empty space, where a widget should be.
 widgets: [mols2grid]
 hero: img/js_blocked.webp
 description: "What to check when a widget doesn't show up: its library isn't installed, or its JavaScript couldn't load."

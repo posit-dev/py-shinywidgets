@@ -802,7 +802,7 @@ Verified on current `main` (shinywidgets, ipyaladin 0.8.1, astropy 8.0.2):
   slow or unreachable, the viewer's UI, markers, and overlays still render, but the imagery sits at
   "loading..." -- an external network condition, not a shinywidgets or ipyaladin defect.
 
-## Gallery candidates
+## More examples
 
 ### Template: sky explorer
 

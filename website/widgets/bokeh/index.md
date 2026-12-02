@@ -953,7 +953,7 @@ doesn't fit even on the GPU as raw points, see [datashader](../datashader/index.
   `@render_bokeh` function raises `RuntimeError` -- read it from another output or a `@reactive.effect`, and
   update the plot in place from there (see [Updating the widget from Python](#updating-the-widget-from-python)).
 
-## Gallery candidates
+## More examples
 
 [`gallery/template_linked_scatter.py`](gallery/template_linked_scatter.py) -- two linked scatter plots over
 Fisher's iris flowers (sepal and petal dimensions, colored by species) feeding a selected-rows table. A clean

@@ -8,9 +8,6 @@ summary: >
   which renderer to pick at a given data size, what a shared widget costs across sessions, whether a
   rate-limiting kwarg is actually doing anything, and how much JavaScript a user downloads before they see a
   single pixel.
-audience: >
-  Shiny for Python developers who have a shinywidgets app running and want it to stay fast as data, traffic,
-  or interaction frequency grows.
 widgets: [plotly, lonboard, ipyleaflet, jscatter, perspective, itables, k3d, matplotlib, ipydatagrid, datashader, embedding-atlas, bokeh, altair, mosaic, quak]
 hero: img/02_lonboard_zoomed.webp
 description: "Three strategies cover every widget in this roster that handles genuinely large data -- drawing on the GPU in the browser, summarizing on the server, or only sending what's visible -- plus measured answers (bytes over the websocket, wall-clock render time, server memory) to the questions that decide whether a shinywidgets app feels instant or sluggish: when to update a widget in place instead of re-rendering it, which renderer to pick at a given data size, what a shared widget costs across sessions, whether a rate-limiting kwarg is actually doing anything, and how much JavaScript a user downloads before they see a single pixel."
@@ -751,8 +748,8 @@ visibly different fire count from `rate_delay=0` on lonboard the way you would o
 underlying streams really are that chatty.
 
 The no-op list -- accessors with no declared rate policy at all, where `rate_policy`/`rate_delay` do nothing --
-is shorter after #400: mols2grid's accessors, ipyvolume's `camera()`, and k3d/pythreejs's `camera()` (not
-re-verified this pass; carried over from the original measurement). ipycytoscape's child `Node`/`Edge` widgets
+is shorter after #400: mols2grid's accessors, ipyvolume's `camera()`, and k3d/pythreejs's `camera()`.
+ipycytoscape's child `Node`/`Edge` widgets
 used to be on this list too (the kwargs reached the top-level `CytoscapeWidget` but not the child widgets that
 actually hold `selected`/`grabbed`); `rate_policy`/`rate_delay` now reach those child widgets as well (#404),
 per the renderer's own docstring. If your accessor is on the remaining no-op list and a downstream recompute is
@@ -762,8 +759,8 @@ expensive enough to matter, debounce the expensive step yourself with `reactive.
 Rate limits matter most when one gesture arrives as a *burst* of messages, because the cost multiplies.
 ipycytoscape is the clearest case: each node is its own widget, so box-selecting N nodes sends N messages, and
 an app that loops `reactive_read(node, "selected")` over every node redoes that loop on each one, about N²
-work for a single gesture. In an earlier evaluation, that pattern took several seconds to catch up after
-selecting 1,000 nodes and fell minutes behind at 3,000. Collecting the burst into one value, which is what
+work for a single gesture. That pattern took several seconds to catch up after selecting 1,000 nodes and fell
+minutes behind at 3,000. Collecting the burst into one value, which is what
 `selected_nodes()` does, kept up in a second or two. The same applies to any widget that reports one gesture
 as many trait changes.
 

@@ -8,9 +8,6 @@ summary: >
   millions of rows by pushing summaries instead of points, and one selection feeding
   many outputs at once. Each pattern is shown with 2-3 short, verified examples that
   cross different widget libraries.
-audience: >
-  Shiny for Python developers who have already rendered at least one ipywidget and read
-  the accessor reference, and now want to connect two or more widgets together.
 widgets: [plotly, itables, jscatter, lonboard, ipyleaflet, maplibre, geolibre, ipycytoscape,
   altair, bqplot, mosaic, matplotlib, ipydatagrid, quak, embedding-atlas, perspective, reactable,
   datashader, holoviews]

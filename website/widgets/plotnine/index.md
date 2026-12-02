@@ -876,7 +876,7 @@ Verified on current `main` (plotnine 0.15.9, shinywidgets `main` @ `32ca7035`, s
   worth it. Use `render_plotnine` when the point is exploration: long time series where the story is in the zoom,
   scatter plots where clicking a point should explain it, or a composition that needs to be one widget.
 
-## Gallery candidates
+## More examples
 
 **`template_click_explorer.py`** (template) -- a Palmer penguins scatter plot with axis pickers and a linear-fit
 toggle in the sidebar; clicking a point circles it in place and fills in a detail card. Minimal, adaptable

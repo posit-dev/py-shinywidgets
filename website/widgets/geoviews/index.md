@@ -681,8 +681,8 @@ panel 1.10.0, bokeh 3.10.1, geopandas 1.2.0, jupyter_bokeh 4.1.0). Everything in
 is fixed -- see below); this list covers what's additionally true for GeoViews.
 
 - **~~A `BoundsXY` (box-select) stream silently never fires below ~500-650px~~ -- retracted, test-methodology
-  artifact, not a bug.** An earlier revision of this guide reported box-select failing on a narrow responsive
-  canvas. A follow-up investigation found the real mechanism: Bokeh's
+  artifact, not a bug.** This can look like box-select failing on a narrow responsive canvas, but the real
+  mechanism is that Bokeh's
   `BoxSelectTool` only starts a selection when the mousedown lands inside the plot's *data frame*, not its
   fixed-pixel y-axis label margin (~49px). A drag computed as a fraction of the canvas's full bounding rect clears
   that margin comfortably on a wide canvas (a few percent of the width) but lands *inside* the margin once the
@@ -730,7 +730,7 @@ is fixed -- see below); this list covers what's additionally true for GeoViews.
   to a near-zero-degree box, which then floods the tile server with requests at the deepest zoom level. Guard with
   `req(...)` on the input that could produce an empty frame, same as any other shinywidgets output.
 
-## Gallery candidates
+## More examples
 
 ### `gallery/template_city_map.py` (template)
 

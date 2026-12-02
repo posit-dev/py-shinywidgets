@@ -3,8 +3,6 @@ title: Deployment
 summary: >
   A shinywidgets app deploys like any Shiny app. List each widget's extra in `requirements.txt`, check which
   widgets load JavaScript from the internet, and know what to expect from Shinylive.
-audience: >
-  Anyone putting a shinywidgets app on a server, or exporting one to run in the browser with Shinylive.
 widgets: [plotly, mols2grid]
 description: "A shinywidgets app deploys like any Shiny app. List each widget's extra in `requirements.txt`, check which widgets load JavaScript from the internet, and know what to expect from Shinylive."
 ---

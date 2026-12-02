@@ -699,7 +699,7 @@ Three complete patterns, each gesture-verified:
    the user's pan/zoom intact across both kinds of change.
 
 [`gallery/showcase_nyc_pickups_explorer.py`](gallery/showcase_nyc_pickups_explorer.py) combines all three into
-one dashboard -- see [Gallery candidates](#gallery-candidates).
+one dashboard -- see [More examples](#more-examples).
 
 ## Large data
 
@@ -803,7 +803,7 @@ which is which:
   Datashader `DynamicMap`. Use a plain per-process cache for the dataframe; build the plot per session, as every
   example in this guide does.
 
-## Gallery candidates
+## More examples
 
 ### `gallery/template_zoom_reaggregate.py` (template)
 
