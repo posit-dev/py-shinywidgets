@@ -6,9 +6,6 @@ summary: >
   drawing input, embedding exploration, and the "bring your own widget" escape hatch -- with the
   trade-offs that actually matter in Shiny (accessors, in-place updates, measured scale, first-load
   cost, and maturity).
-audience: >
-  Shiny for Python developers who know they need an interactive widget but don't yet know which of
-  the ~40 options fits their task.
 widgets: [plotly, altair, bokeh, matplotlib, plotnine, bqplot, holoviews, panel, obsplot, itables,
   reactable, ipydatagrid, perspective, quak, pygwalker, mosaic, jscatter, embedding-atlas,
   datashader, ipyleaflet, leafmap, lonboard, maplibre, geolibre, keplergl, geoviews,

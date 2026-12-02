@@ -1178,7 +1178,7 @@ there's no statement timeout.
 - **`narwhals` version mismatch at import time.** See Installation -- mosaic-widget 0.34.0 still under-declares
   its narwhals requirement.
 
-## Gallery candidates
+## More examples
 
 ### Template: crossfilter starter
 
@@ -1189,6 +1189,8 @@ axes, a background context layer, and one shared `@reactive.calc` for the select
 
 [`gallery/template_crossfilter_starter.py`](gallery/template_crossfilter_starter.py) --
 `uv run --no-sync shiny run website/widgets/mosaic/gallery/template_crossfilter_starter.py`
+
+A polished version of this app is also in the gallery: [Crossfilter starter](../../gallery/templates/mosaic-crossfilter/index.md).
 
 ### Showcase: 2 million flights, crossfiltered live
 

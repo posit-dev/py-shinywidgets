@@ -860,7 +860,7 @@ All verified on ipycytoscape 1.3.3 against shinywidgets `main`:
 - **Upstream maintenance is light.** The last PyPI release was April 2022; the points above are open upstream
   issues, not shinywidgets bugs, and nothing here has changed in the current release.
 
-## Gallery candidates
+## More examples
 
 ### Network explorer (template)
 
@@ -871,6 +871,8 @@ the `GRAPHS` dict.
 | Before | After clicking member 33 |
 |---|---|
 | ![template before](img/gallery_template_before.webp) | ![template after](img/gallery_template_after.webp) |
+
+A polished version of this app is also in the gallery: [Network explorer](../../gallery/templates/ipycytoscape-network-explorer/index.md).
 
 ### Les Misérables network (showcase)
 
@@ -893,6 +895,8 @@ Shift-dragging a box over a cluster reports its size and density:
 Picking two characters traces the path between them, on top of whatever focus/selection is already active:
 
 ![showcase path](img/gallery_showcase_path.webp)
+
+A polished version of this app is also in the gallery: [Les Misérables network](../../gallery/showcases/les-miserables-network/index.md).
 
 ## Learn more
 

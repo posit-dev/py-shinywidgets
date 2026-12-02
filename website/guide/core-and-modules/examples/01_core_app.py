@@ -1,5 +1,5 @@
 # Shiny Core equivalent of the "Your first widget app" walkthrough
-# (../../first-app/article.md): render a plotly scatter, read the user's
+# (../../first-app/index.md): render a plotly scatter, read the user's
 # lasso selection with an accessor, and highlight the selection in place.
 # Everything about shinywidgets is identical to Express -- only the app's
 # own scaffolding (app_ui/server, output_widget() in the UI) changes.
@@ -49,7 +49,7 @@ def server(input: Inputs, output: Outputs, session: Session):
     # every selection. No `reactive.isolate()` around the write below:
     # restyling `plot.widget` doesn't feed back into `selected_rows()`,
     # which only updates from the browser's own selection events -- see
-    # "Writing back" in ../../updating-in-place/article.md#writing-back for
+    # "Writing back" in ../../updating-in-place/index.md#writing-back for
     # the pattern where isolate() IS required (an effect that reads and
     # writes the SAME reactive state).
     @reactive.effect

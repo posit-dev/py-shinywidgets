@@ -765,7 +765,7 @@ issue (stale browser-originated updates being re-applied, which previously cause
 runaway layer duplication during playback) is fixed on `main` -- `_comm.py` and `comm.ts` now tag
 every message with a `msg_id`/`parent_header` pair.
 
-## Gallery candidates
+## More examples
 
 **[`gallery/template_station_explorer.py`](gallery/template_station_explorer.py)** (template, ~45
 lines): a minimal, adaptable starting point -- a slider filters car-share stations, the map updates in

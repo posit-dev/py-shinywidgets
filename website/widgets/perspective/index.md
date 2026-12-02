@@ -799,7 +799,7 @@ with ui.card(full_screen=True, height="400px"):
   If your app renders many large per-session tables over a long-running server process, budget for it
   independently of anything in this guide.
 
-## Gallery candidates
+## More examples
 
 ### `template_live_feed.py` (template)
 
@@ -819,6 +819,8 @@ updates both viewers' themes in place.
 ![gallery showcase](img/gallery_showcase_trading_desk.webp)
 ![gallery showcase pivot](img/gallery_showcase_pivot.webp)
 ![gallery showcase dark](img/gallery_showcase_dark.webp)
+
+A polished version of this app is also in the gallery: [Live trading desk](../../gallery/showcases/trading-desk/index.md).
 
 ## Learn more
 

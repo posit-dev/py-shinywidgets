@@ -3,9 +3,6 @@ title: Why shinywidgets?
 summary: >
   shinywidgets brings interactive charts, maps, and much more into Shiny apps, with first-class support for
   dozens of popular widget libraries.
-audience: >
-  Python users who have made an interactive chart or map in a notebook and want to know why they'd build an
-  app around it, and why this way.
 widgets: [plotly]
 hero: img/reactive_after.webp
 description: "shinywidgets brings interactive charts, maps, and much more into [Shiny](https://shiny.posit.co/py/) apps, with first-class support for dozens of popular widget libraries."

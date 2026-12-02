@@ -996,7 +996,7 @@ Verified on current `main` (lonboard 0.17.0):
   `basemap` leaves the pre-existing pan/zoom in place and `view_state()` stays accurate. It appears
   to have been fixed upstream since that review; dropped from this list.
 
-## Gallery candidates
+## More examples
 
 **[`template_city_explorer.py`](gallery/template_city_explorer.py)** (template) -- a clean,
 ~65-line starting point: click a city for a detail card, or box-select for a filtered table, in
@@ -1004,6 +1004,8 @@ tabs beside the map.
 
 ![template before](img/gallery_template_city_explorer_before.webp)
 ![template after](img/gallery_template_city_explorer_after.webp)
+
+A polished version of this app is also in the gallery: [World city explorer](../../gallery/templates/lonboard-city-explorer/index.md).
 
 **[`showcase_world_dashboard.py`](gallery/showcase_world_dashboard.py)** (showcase) -- a GDP-per-
 capita choropleth (`PolygonLayer` + `apply_continuous_cmap`) with a population-scaled city layer on
@@ -1017,6 +1019,8 @@ a handful of cities without touching the 420 rendered features.
 ![showcase detail](img/gallery_showcase_world_dashboard_detail.webp)
 ![showcase flown to Tokyo](img/gallery_showcase_world_dashboard_after.webp)
 ![showcase restyled](img/gallery_showcase_world_dashboard_restyle.webp)
+
+A polished version of this app is also in the gallery: [World development dashboard](../../gallery/showcases/world-development-dashboard/index.md).
 
 ## Learn more
 

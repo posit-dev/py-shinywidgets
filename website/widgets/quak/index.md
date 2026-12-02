@@ -568,7 +568,7 @@ there's no statement timeout.
   numeric histogram in this guide's examples consistently produced a status bar reading "688 of 1,704 rows" while
   the exact `count(*)` of the same published `sql()` was 667 -- reproduced every time, independent of
   shinywidgets. Trust `table.data()`, not the status-bar text, for anything that needs to be exactly right (an
-  upstream quak quirk, matching a finding from an earlier evaluation of this widget).
+  upstream quak quirk).
 - **Several column types crash or render oddly, upstream.** A `timedelta`/duration column throws `Unsupported
   type: INTERVAL` and blanks the whole table; an `int64` column with values above 2^53 throws `BigInt exceeds
   integer number representation` and also blanks the table (both reproduced directly on current quak 0.3.5).
@@ -587,7 +587,7 @@ there's no statement timeout.
 - **No Python 3.15 wheels yet.** quak depends on duckdb, which hasn't published `cp315` wheels; stick to Python
   3.10-3.14.
 
-## Gallery candidates
+## More examples
 
 ### `template_explorer.py`
 

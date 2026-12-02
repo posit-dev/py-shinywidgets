@@ -4,9 +4,6 @@ summary: >
   One small app, built up in three files: render a plotly figure, read a lasso selection back as a reactive
   accessor, then update the figure in place instead of rebuilding it. Each file is the previous one plus one
   new idea.
-audience: >
-  Shiny for Python developers who haven't rendered an ipywidget before and want the shortest path from
-  nothing to a two-way-reactive chart.
 widgets: [plotly]
 hero: img/03_after.webp
 description: "One small app, built up in three files: render a plotly figure, read a lasso selection back as a reactive accessor, then update the figure in place instead of rebuilding it. Each file is the previous one plus one new idea."

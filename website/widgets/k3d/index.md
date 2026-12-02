@@ -37,6 +37,8 @@ non-K3D materials), see [pythreejs](../pythreejs/index.md).
 *A real DEM (Jacksboro Fault, Texas), clicked to read elevation, flown to its highest point -- in place, no
 re-render. From `gallery/showcase_terrain_explorer.py`.*
 
+A polished version of this app is also in the gallery: [Terrain explorer](../../gallery/showcases/terrain-explorer/index.md).
+
 ## Installation
 
 ```
@@ -1010,24 +1012,24 @@ Verified on current `main` (shinywidgets commit `32ca7035`, k3d 3.2.0, shiny 1.9
   across a few `reactive.invalidate_later()` ticks, or accept the cut (it still reads clearly as "flying to X" in
   context, per the fly-to example above).
 
-What we deliberately didn't chase further: the old report's re-render comm/model leak (finding 3.1, k3d's
-`Plot.close()` not calling `super().close()`) is fixed on current main with a shim (`close_comm_on_close()` in
-`_shinywidgets.py`) -- confirmed by reading the code, not independently re-measured with the old report's exact
-8-re-render repro. The old report's `Layout(height=)` clipping claim (finding 3.2) is also fixed, and *is*
-re-verified here (see Layout and sizing above, `examples/16_layout_sizing.py`).
+Two historical k3d bugs are fixed on current main: a re-render comm/model leak from `Plot.close()` not calling
+`super().close()` (now patched with a shim), and a `Layout(height=)` clipping issue (see Layout and sizing
+above, `examples/16_layout_sizing.py`).
 
-## Gallery candidates
+## More examples
 
 ### [`template_point_cloud_explorer.py`](gallery/template_point_cloud_explorer.py)
 
-A small, adaptable starting point (bucket: template): orbit, resize points live, click a point for details, and
+A small, adaptable starting point (template): orbit, resize points live, click a point for details, and
 read the camera -- swap in your own `(n, 3)` array and labels. Uses the iris dataset in 3D, colored by species.
 
 ![gallery template](img/gallery_template_point_cloud_after.webp)
 
+A polished version of this app is also in the gallery: [Point cloud explorer](../../gallery/templates/k3d-point-cloud-explorer/index.md).
+
 ### [`showcase_terrain_explorer.py`](gallery/showcase_terrain_explorer.py)
 
-A fuller demo (bucket: showcase): the same real Jacksboro Fault DEM from above, now with `plot.mode = "callback"`
+A fuller demo (showcase): the same real Jacksboro Fault DEM from above, now with `plot.mode = "callback"`
 picking (click anywhere to read elevation in meters, resolved from the nearest grid cell via the surface pick's
 `position`), "fly to highest/lowest point" buttons, a live camera readout, and a wireframe toggle that restyles the
 surface in place.

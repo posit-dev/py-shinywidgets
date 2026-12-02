@@ -5,9 +5,6 @@ summary: >
   difference: the same decorators, `.widget`, and every accessor work identically under Shiny Core's explicit
   `app_ui`/`server`, and inside a Shiny module -- including two instances of the same module, each with its
   own accessor state that the other can't see.
-audience: >
-  Shiny for Python developers building a multi-page or modular app who want the widgets and accessors this
-  roster covers, in Core rather than Express, or split across reusable modules.
 widgets: [plotly]
 hero: img/02_module_after_a_only.webp
 description: "Every other example in this roster is written in Shiny Express. shinywidgets itself doesn't know the difference: the same decorators, `.widget`, and every accessor work identically under Shiny Core's explicit `app_ui`/`server`, and inside a Shiny module -- including two instances of the same module, each with its own accessor state that the other can't see."
@@ -29,7 +26,7 @@ and every render function and accessor lives inside `server(input, output, sessi
 
 ```{.python file="examples/01_core_app.py"}
 # Shiny Core equivalent of the "Your first widget app" walkthrough
-# (../../first-app/article.md): render a plotly scatter, read the user's
+# (../../first-app/index.md): render a plotly scatter, read the user's
 # lasso selection with an accessor, and highlight the selection in place.
 # Everything about shinywidgets is identical to Express -- only the app's
 # own scaffolding (app_ui/server, output_widget() in the UI) changes.
@@ -79,7 +76,7 @@ def server(input: Inputs, output: Outputs, session: Session):
     # every selection. No `reactive.isolate()` around the write below:
     # restyling `plot.widget` doesn't feed back into `selected_rows()`,
     # which only updates from the browser's own selection events -- see
-    # "Writing back" in ../../updating-in-place/article.md#writing-back for
+    # "Writing back" in ../../updating-in-place/index.md#writing-back for
     # the pattern where isolate() IS required (an effect that reads and
     # writes the SAME reactive state).
     @reactive.effect
@@ -116,7 +113,7 @@ namespaced output they end up attached to, same as ever.
 # Two instances of one Shiny module, each rendering its own plotly scatter
 # with its own selection table. The point of this example is namespacing:
 # lassoing points in instance A must not affect instance B's accessor, and
-# vice versa (see the article's "Modules" section for what was verified).
+# vice versa.
 import plotly.express as px
 from shiny import App, Inputs, Outputs, Session, module, render, ui
 from shinywidgets import output_widget, render_plotly
@@ -172,7 +169,7 @@ e.g. `a-plot` and `b-plot` -- open the page source if you want to see it):
 
 ![both instances before any interaction](img/02_module_before.webp)
 
-### Namespacing, verified with real gestures
+### Namespacing
 
 The question a module raises that a single instance doesn't: does `plot.selected_rows(df)` in instance A's
 server function ever see instance B's selection, or vice versa? It shouldn't -- each call to `scatter_server()`

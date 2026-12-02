@@ -1239,23 +1239,24 @@ Verified on current `main` (plotly 6.9.0, shiny 1.9.0):
   register callbacks before returning the figure, or turn native events on app-wide with
   `shinywidgets.config(native_events=True)`.
 
-What we deliberately didn't chase: the old report's performance findings about plotly's ~5MB JS bundle being
-resent on every re-render (a real, measurable cost, but a cross-cutting anywidget/shinywidgets architecture
-question, not specific to this guide).
+Plotly's ~5MB JS bundle being resent on every re-render is a real, measurable cost, but it's a cross-cutting
+anywidget/shinywidgets architecture question, not specific to this guide.
 
-## Gallery candidates
+## More examples
 
 ### [`template_lasso_explorer.py`](gallery/template_lasso_explorer.py)
 
-A small, adaptable starting point (bucket: template): lasso points in a scatter plot to filter a searchable
+A small, adaptable starting point (template): lasso points in a scatter plot to filter a searchable
 table and a one-line summary, with a click-through detail card for a single point. Swap in your own data frame
 and column names.
 
 ![gallery template](img/gallery_lasso_explorer_after.webp)
 
+A polished version of this app is also in the gallery: [Lasso explorer](../../gallery/templates/plotly-lasso-explorer/index.md).
+
 ### [`showcase_gapminder_explorer.py`](gallery/showcase_gapminder_explorer.py)
 
-A fuller demo (bucket: showcase) built from the patterns above: a year slider plays a bubble-chart animation
+A fuller demo (showcase) built from the patterns above: a year slider plays a bubble-chart animation
 via `batch_animate` (no plotly "frames"), a click shows a detail card, lassoing bubbles highlights their full
 1952-2007 history in a 142-country trend chart via in-place `batch_update`, and a dark-mode toggle swaps
 templates on both figures while preserving the compact margins.

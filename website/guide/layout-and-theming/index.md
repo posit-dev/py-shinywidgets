@@ -7,27 +7,22 @@ summary: >
   per-widget guide's own "Layout and sizing" section covers only what's specific to that widget. It ends with a
   measured answer to the one thing that genuinely varies by widget: which ones follow `ui.input_dark_mode()`
   and which don't.
-audience: >
-  Shiny for Python developers placing shinywidgets outputs in cards, sidebars, and full-screen layouts, or
-  wiring up a themed (light/dark) app.
 widgets: [plotly, bqplot, altair, bokeh, matplotlib, itables, reactable, ipyleaflet, maplibre, lonboard]
 hero: img/dark_mode_dark.webp
 description: "Every shinywidgets output goes through one shared layout engine, not a separate story per widget: whether it fills its card, what an explicit height does, what happens if you mutate a widget's height after it has already rendered, and how `full_screen=True` resizes it. This article states those shared rules once; each per-widget guide's own \"Layout and sizing\" section covers only what's specific to that widget. It ends with a measured answer to the one thing that genuinely varies by widget: which ones follow `ui.input_dark_mode()` and which don't."
 shinylive-requirements: [altair, bokeh, bqplot, geopandas, ipyleaflet, itables, lonboard, maplibre, matplotlib, pandas, plotly, reactable, shinywidgets]
 ---
 
-Every `@render_*` decorator in shinywidgets runs the same widget through one generic layout pass,
-`set_layout_defaults()` (in `shinywidgets/_render_widget_base.py`), before it reaches the browser. That
-function is why every guide's "Layout and sizing" section tells a similar story -- "fills its card unless you
-give it a height" -- no matter which library the page is about: the fill logic lives in one place, and most
-widgets only layer a small, package-specific adjustment on top of it (how to tell their own default height
-apart from a real one). This page states the shared story once, generalized from reading every guide's
-"Layout and sizing" section; go to a specific guide's own section for that widget's exceptions and numbers.
+Every `@render_*` decorator in shinywidgets runs the same widget through one shared layout pass before it
+reaches the browser. That's why every guide's "Layout and sizing" section tells a similar story -- "fills its
+card unless you give it a height" -- no matter which library the page is about: the fill logic lives in one
+place, and most widgets only layer a small, package-specific adjustment on top of it (how to tell their own
+default height apart from a real one). This page states the shared story once; go to a specific guide's own
+section for that widget's exceptions and numbers.
 
 Dark mode and theming are the other half of this page. There's no shinywidgets-wide dark mode feature --
 `ui.input_dark_mode()` is a plain Shiny input, and each widget decides for itself whether it listens to the
-page's theme. The table near the end says exactly which of nine widgets do, built only from screenshots that
-were actually looked at (not from assumptions about what "should" happen).
+page's theme. The table near the end says exactly which of nine widgets do.
 
 ## Fill is the default
 

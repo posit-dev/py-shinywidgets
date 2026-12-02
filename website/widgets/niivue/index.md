@@ -665,7 +665,7 @@ Verified against current `main`:
   widget; launch with `--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist` if you're
   writing your own Playwright tests against a NiiVue-based app.
 
-## Gallery candidates
+## More examples
 
 **[`gallery/template_mri_viewer.py`](gallery/template_mri_viewer.py)** (template) -- a clean ~55-line starting
 point: slice-type, colormap, and gamma controls plus a `location()`-driven crosshair readout.
@@ -679,6 +679,8 @@ card, and a landmark dropdown that jumps the crosshair via `scene.crosshair_pos`
 | Left amygdala | Left motor cortex (hand knob) |
 |---|---|
 | ![showcase before](img/gallery_showcase_atlas_explorer.webp) | ![showcase after jump](img/gallery_showcase_atlas_explorer_jumped.webp) |
+
+A polished version of this app is also in the gallery: [Brain atlas explorer](../../gallery/showcases/brain-atlas-explorer/index.md).
 
 ## Learn more
 

@@ -401,7 +401,6 @@ other two approaches, used by widgets that render discrete points or polygons ra
 - **Colormap names are rio-tiler's, lowercase** (`"terrain"`, `"magma"`, `"rdylbu"` -- not matplotlib's
   `"RdYlBu"`). An invalid name raises inside the restyling effect, which Shiny reports as an unhandled error and
   tears down the session. Validate any user-facing colormap choices against `rio_tiler.colormap.cmap.list()`.
-  Carried over from the original evaluation report; not independently re-verified for this guide.
 - **The first `TileClient` open on a given raster takes a few seconds** (longer for a remote `/vsicurl/` source,
   while GDAL reads overviews over the network). Always construct clients at module scope, never inside a render
   function -- otherwise every re-render re-opens the file.
@@ -409,7 +408,7 @@ other two approaches, used by widgets that render discrete points or polygons ra
   `drawn_features()`, `bounds()`, `zoom()`, `center()`); localtileserver doesn't add any new reactive surface on
   top.
 
-## Gallery candidates
+## More examples
 
 **[`gallery/template_raster_viewer.py`](gallery/template_raster_viewer.py)** (template, ~65 lines) -- a clean
 starting point for any local raster: band/colormap/value-range controls that restyle in place, plus

@@ -722,7 +722,7 @@ card rather than one with dead space below the grid.
 - **shinywidgets supports mols2grid 2.x only** (`mols2grid>=2.2.0,<3`); a future shinywidgets release may add
   support for mols2grid 3.x, which changes several of the internals this integration depends on.
 
-## Gallery candidates
+## More examples
 
 ### `template_grid_explorer.py`
 
@@ -732,6 +732,8 @@ SMILES-bearing DataFrame and go.
 ![gallery template before](img/gallery_template_before.webp)
 ![gallery template after](img/gallery_template_after.webp)
 
+A polished version of this app is also in the gallery: [Molecule grid explorer](../../gallery/templates/mols2grid-grid-explorer/index.md).
+
 ### `showcase_chem_explorer.py`
 
 A fuller chemical dataset explorer: two range sliders and a lasso-able descriptor scatter jointly filter the grid
@@ -740,6 +742,8 @@ checkbox selection drives an SDF download -- every pattern in this guide, combin
 
 ![gallery showcase before](img/gallery_showcase_before.webp)
 ![gallery showcase after](img/gallery_showcase_after.webp)
+
+A polished version of this app is also in the gallery: [Chemical explorer](../../gallery/showcases/chemical-explorer/index.md).
 
 ## Learn more
 

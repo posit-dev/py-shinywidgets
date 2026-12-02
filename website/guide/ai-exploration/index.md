@@ -5,10 +5,6 @@ summary: >
   user and the model work on the same view: the model can filter, restyle, or fly a
   widget, and read back what the user just did in it through the same reactive
   accessors a human-built app would use.
-audience: >
-  Shiny for Python developers who have rendered at least one ipywidget, read the
-  accessor reference, and now want an LLM chat (querychat, shinychat + chatlas) to
-  drive it or read from it.
 widgets: [plotly, itables, ipyleaflet]
 hero: img/04_combined_after_flyto.webp
 description: "Pairing querychat or shinychat (LLM chat in Shiny) with shinywidgets renderers so the user and the model work on the same view: the model can filter, restyle, or fly a widget, and read back what the user just did in it through the same reactive accessors a human-built app would use."
@@ -180,7 +176,7 @@ builds the augmented prompt, and streams the response itself:
 # demand" case. That's safe because `listen_to=["selected"]` opts the app
 # into the selection stream once, up front: from the moment `plot` renders,
 # the accessor records every lasso whether or not anything has read it yet.
-# See ../../reacting-to-widgets/article.md#read-on-demand.
+# See ../../reacting-to-widgets/index.md#read-on-demand.
 import chatlas
 import plotly.express as px
 from shiny.express import ui

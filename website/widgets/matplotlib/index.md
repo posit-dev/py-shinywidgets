@@ -879,7 +879,7 @@ Everything below was verified on current `main`.
   `scale_x_log10()`) and `limits(ax)` indexes facet panels. plotnine has no `picked()` -- its geoms don't expose
   matplotlib's `picker=`. See the [plotnine guide](../plotnine/index.md).
 
-## Gallery candidates
+## More examples
 
 **Template** -- [`gallery/template_zoom_and_click.py`](gallery/template_zoom_and_click.py): a small, adaptable
 starting point combining `limits()` (a summary of the visible window) and `clicked()` (a pinned reading) on one

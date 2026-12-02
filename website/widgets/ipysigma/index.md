@@ -456,8 +456,7 @@ one ipywidget per element -- is the one that falls over first, not this renderer
 In a filling layout, the graph fills its container -- unless the widget has an explicit `height`/`raw_height`
 (a height of 500px, sigma's default, or one set globally with `Sigma.set_defaults(height=...)`, still counts as
 "unset" and fills). `output_widget(..., fillable=False)` -- a container with no definite height -- falls back to
-sigma's 500px default rather than collapsing to 0, fixed since the earlier PR-era evaluation
-(`docs/widget-reports/ipysigma/`) and reverified here (`make test-playwright` ×7, current main).
+sigma's 500px default rather than collapsing to 0, fixed and confirmed on current main.
 
 `full_screen=True` cards and ipysigma's own fullscreen button both work and restore the prior size on exit. The
 250px info/legend panel eats into a narrow card's width -- pass `hide_info_panel=True` if you're embedding a
@@ -497,7 +496,9 @@ Verified on current main (shinywidgets, ipysigma 0.24.6, networkx 3.7):
   `@render_ipysigma`. Use two outputs sharing a `sync_key` instead (see
   [Coordinating multiple views](#coordinating-multiple-views)).
 
-## Gallery candidates
+A polished version of this app is also in the gallery: [Python stdlib import graph](../../gallery/showcases/stdlib-import-graph/index.md).
+
+## More examples
 
 - [`gallery/template_network_explorer.py`](gallery/template_network_explorer.py) -- **template.** Any networkx
   graph, Louvain-colored and PageRank-sized with zero Python graph algorithms beyond one `nx.pagerank()` call, plus
