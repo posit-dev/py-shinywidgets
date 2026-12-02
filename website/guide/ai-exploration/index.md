@@ -30,9 +30,8 @@ one is the shape a real exploration tool takes. Every example below leans on **r
 demand**: an accessor attaches the moment its output renders and records the user's
 gesture whether or not anything has read it yet (a few, like plotly's selection
 accessors, must first be switched on with the renderer's `listen_to` -- a declaration,
-not a read), so a `chat.on_user_submit` handler or
-a registered tool can read it for the first time long after the gesture happened, with
-nothing lost in between. Read [Reacting to widgets](../reacting-to-widgets/index.md)
+not a read), so a registered tool can read it for the first time long after the gesture
+happened, with nothing lost in between. Read [Reacting to widgets](../reacting-to-widgets/index.md)
 first -- in particular ["Read on
 demand"](../reacting-to-widgets/index.md#read-on-demand) -- if that's new; this
 article is that pattern's main worked example. [Linking widgets](../linked-views/index.md)'s
@@ -158,42 +157,33 @@ Every `querychat` question is a real SQL query against a locked-down DuckDB conn
 ## 2. A widget's selection becomes chat context
 
 **The idea**: the reverse direction. A lasso, a click, a brush -- any accessor -- can be
-read into a short, pre-digested summary and handed to the model alongside the user's
-question, so "what's special about the points I selected?" actually means something.
-The summary, not the raw rows, is what keeps the prompt small regardless of selection
-size (see [Pitfalls](#pitfalls)).
-
-`shinychat`'s `Chat(id, client=...)` auto-wires submission for you, but that only works
-when the model's reply doesn't need anything beyond the user's literal text. Here it
-does -- the prompt sent to the model needs the selection summary spliced in first -- so
-this example drives the chat manually with `@chat.on_user_submit`, reads the accessor,
-builds the augmented prompt, and streams the response itself:
+read by a tool the model calls on its own schedule, so a question like "why are these
+below the curve?" is actually about the specific countries the user just lassoed. The
+tool hands back the selected rows themselves, not a pre-digested summary -- there's
+nothing left to compute once you already have the numbers, so a summary would only give
+the model less to reason with. World knowledge the data doesn't contain (what happened
+in a given country in 2007) is exactly what a plain `@render.text` can't contribute; a
+registered tool on `Chat(id, client=...)` can, since `client=` lets the model call tools
+before it replies, same as examples 3 and 4:
 
 ```{.python file="examples/02_selection_to_chat_context.py"}
-# Lasso some points, THEN ask the chat about "the points I selected" -- the
-# question is augmented with a small SUMMARY of plot.selected_rows(df) (not
-# the raw rows) before it goes to the model, keeping the prompt small no
-# matter how big the selection is.
-#
-# Nothing here reads plot.selected_rows() until chat.on_user_submit runs,
-# which only happens after the user's first message -- the textbook "read on
-# demand" case. That's safe because `listen_to=["selected"]` opts the app
-# into the selection stream once, up front: from the moment `plot` renders,
-# the accessor records every lasso whether or not anything has read it yet.
-# See ../../reacting-to-widgets/article.md#read-on-demand.
+# Lasso some points, THEN ask the chat why they stand out -- the question
+# goes straight to the model via `Chat(client=...)`; a registered tool reads
+# `plot.selected_rows(df)` and hands back the selected countries' own
+# numbers, not a pre-digested summary, so the model has to bring its own
+# knowledge of those countries to answer. The whole selection fits in the
+# prompt unshrunk because 2007 gapminder only has 142 countries -- a bigger
+# or unbounded selection would need a capped row count or an aggregate
+# instead (see Pitfalls).
 import chatlas
 import plotly.express as px
+from shiny import reactive
 from shiny.express import ui
 from shinychat.express import Chat
 
 from shinywidgets import render_plotly
 
 df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-chat_client = chatlas.ChatAnthropic(
-    model="claude-haiku-5-5",
-    system_prompt="You analyze a lasso selection from a gapminder scatter plot "
-    "(gdp per capita vs. life expectancy, 2007). Answer in 2-3 sentences.",
-)
 
 ui.page_opts(title="Selection as chat context", fillable=True)
 
@@ -207,51 +197,63 @@ with ui.layout_columns(col_widths=[7, 5]):
                 df, x="gdpPercap", y="lifeExp", color="continent",
                 custom_data=[df.index],
             )
-            return fig.update_layout(dragmode="lasso")
+            return fig.update_xaxes(type="log").update_layout(dragmode="lasso")
 
     with ui.card(full_screen=True):
         ui.card_header("Ask about your selection")
-        chat = Chat("chat", greeting="Lasso some points, then ask me about them.")
-        chat.ui()
 
-        @chat.on_user_submit
-        async def _respond(user_input: str):
-            rows = plot.selected_rows(df)
-            if rows.empty:
-                summary = "Nothing is currently selected on the plot."
-            else:
-                top_continents = rows["continent"].value_counts().head(3).to_dict()
-                summary = (
-                    f"{len(rows)} countries selected. "
-                    f"Mean life expectancy {rows['lifeExp'].mean():.1f}, "
-                    f"mean gdp per capita {rows['gdpPercap'].mean():.0f}. "
-                    f"Continents: {top_continents}."
-                )
-            prompt = f"Selection summary: {summary}\n\nQuestion: {user_input}"
-            response = await chat_client.stream_async(prompt)
-            await chat.append_message_stream(response)
+        def get_selection() -> str:
+            """The countries the user lassoed on the scatter plot, with their
+            GDP per capita and life expectancy."""
+            # Required here -- see Pitfalls, "Tool calls run outside the
+            # reactive graph".
+            with reactive.isolate():
+                rows = plot.selected_rows(df)
+            return rows[["country", "continent", "gdpPercap", "lifeExp"]].to_csv(
+                index=False
+            )
+
+        chat_client = chatlas.ChatAnthropic(
+            model="claude-haiku-5-5",
+            system_prompt="You analyze a lasso selection from a gapminder scatter "
+            "plot (gdp per capita vs. life expectancy, 2007). Call get_selection to "
+            "see exactly which countries are selected before answering.",
+        )
+        chat_client.register_tool(get_selection)
+
+        chat = Chat(
+            "chat",
+            client=chat_client,
+            greeting="Lasso some points, then ask me about them.",
+        )
+        chat.ui()
 ```
 
-Lasso the wealthy, long-lived cluster in the top right, then ask "What's special about
-the points I selected?":
+Lasso the four African countries sitting well below the trend (high GDP per capita for
+their life expectancy -- Botswana, Equatorial Guinea, Gabon, South Africa), then ask "Why
+are these below the curve?":
 
 ![lasso drawn](img/02_selection_lasso.webp)
-![chat answers from the selection summary](img/02_selection_after.webp)
+![chat answers using world knowledge the data doesn't contain](img/02_selection_after.webp)
 
-`claude-haiku-5-5` answered: *"The selection is a cluster of wealthy, long-lived
-countries: average GDP per capita is about \$37,700 and average life expectancy is 79
-years, both near the top of the 2007 range. Seven of the nine are European, with one
-Asian and one American country, so the group is dominated by Western European-style
-prosperity and health outcomes."* -- every number traces back to the summary string, not
-to the model inventing statistics, because the summary **is** the only thing about the
-selection the model ever saw.
+`claude-haiku-5-5` answered: *"All four selected countries are in Africa, with GDP per
+capita between about \$9,300 and \$13,200 and life expectancy between about 49 and 57
+years. That's a lot of income for that level of life expectancy. The data alone doesn't
+explain it, but the usual explanations for this pattern in 2007 are: HIV/AIDS: Botswana
+and South Africa had some of the world's highest adult HIV prevalence then [...] AIDS
+deaths were concentrated among working-age adults, which pulled life expectancy down
+sharply even where incomes were rising. Resource-driven income: Botswana (diamonds),
+Equatorial Guinea and Gabon (oil) have high GDP per capita largely from mineral exports.
+That income often doesn't reach health systems or the broader population [...]"* -- none
+of that is in `get_selection()`'s CSV (just country, continent, gdp per capita, and life
+expectancy); it's the model's own knowledge of these countries, which is exactly what a
+`@render.text` built from the same four rows could never produce.
 
-Nothing in this app reads `plot.selected_rows()` before `chat.on_user_submit` does, and
+Nothing in this app reads `plot.selected_rows()` before `get_selection()` is called, and
 that is the point: `listen_to=["selected"]` opts the app into the selection stream once,
 on the decorator, and from then on the accessor records every lasso from the moment
 `plot` renders -- long before the user typed a word -- so the gesture is still there
-when the handler finally reads it. Three independent runs of the lasso-then-ask sequence above all
-produced a correctly-populated summary.
+when the tool finally reads it.
 
 ## 3. A registered tool that moves a widget
 
@@ -478,13 +480,18 @@ allow-list message). It stays in `examples/` rather than being promoted to
 
 ## Pitfalls
 
-**Keep the model's context small; send summaries, not rows.** Every example above hands
-the model statistics (`len(rows)`, a mean, a `value_counts().head(3)`) or a short string,
-never a raw data frame. A selection of a few dozen rows costs almost nothing either way,
-but the pattern has to hold at the size a real exploration session reaches -- a lasso
-over 50,000 points, or a querychat query that matches most of a large table. Compute the
-summary your prompt actually needs (counts, aggregates, a handful of representative
-rows) and never interpolate `df.to_string()` or `df.to_json()` into a prompt.
+**Keep the model's context bounded, whatever shape it takes.** Every example above hands
+the model either a capped, known-small payload or a computed statistic -- never an
+unbounded dump of a selection that could be huge. Example 2's `get_selection()` returns
+the lassoed rows themselves (not a summary -- a model answering "why" needs the actual
+countries, not someone else's arithmetic on them), but that's only safe because 2007
+gapminder has a fixed 142 rows; a lasso over 50,000 points, or a querychat query that
+matches most of a large table, needs a cap (`.head(n)`) or an aggregate
+(`value_counts()`, a mean) instead, computed from whatever the prompt actually needs. If
+you rely on a dataset's small fixed size to skip capping, say so in a comment the way
+example 2 does -- the next person to copy the pattern onto a bigger table needs to know
+that assumption existed. Either way, never interpolate `df.to_string()` or
+`df.to_json()` of an unbounded frame into a prompt.
 
 **Validate every tool argument before it touches a widget.** The model's tool call
 arguments are no more trustworthy than any other text a remote system handed you --
@@ -503,25 +510,37 @@ autoloading off) and non-`SELECT` statements are rejected before a query ever ru
 shinywidgets or of LLM tool-calling in general -- a tool you write yourself that builds
 its own SQL needs the same lockdown applied by hand.
 
+**Tool calls run outside the reactive graph.** `shinychat` streams a `client=` chat's
+reply (and therefore runs every tool call the model makes along the way) inside a
+`reactive.extended_task`, so a long turn doesn't block the rest of the app. An extended
+task's body runs under a context that refuses *any* reactive read outright --
+immediately, with a `RuntimeError`, not a silent miss -- so a tool that reads an
+accessor has to do that read inside `with reactive.isolate():` first. Example 2's
+`get_selection()` and example 4's `summarize_view()` both need it for exactly this
+reason; example 3's `fly_to` doesn't, because it only *writes* to the widget, and
+isolate only matters for reads. (Run either reading example with the `isolate()` removed
+to see the `RuntimeError` yourself.)
+
 **Reactive loops: writing state that an accessor reads.** This is the same hazard
 [Writing back](../updating-in-place/index.md#writing-back) already covers for
 non-LLM code, and it does not get worse with an LLM in the loop -- a tool that writes a
-widget trait is just another `@reactive.effect`-shaped write, and the same
-`reactive.isolate()` discipline applies. Example 4's `fly_to` only ever writes
-`center`/`zoom`; `summarize_view` only ever *reads* `bounds()` (and isolates that read,
-since it runs outside any reactive context). Had a tool instead read `bounds()` and
-written something that fed back into `bounds()`, it would hang the same way an
-unguarded `count.set(count() + 1)` effect does -- silently, with no error, pinning a CPU
-core (the itables and mosaic guides each hit a case of exactly that shape).
+widget trait is just another `@reactive.effect`-shaped write. Example 4's `fly_to` only
+ever writes `center`/`zoom`; `summarize_view` only ever *reads* `bounds()`. Had a tool
+instead read `bounds()` and written something that fed back into `bounds()`, it would
+hang the same way an unguarded `count.set(count() + 1)` effect does -- silently, with no
+error, pinning a CPU core (the itables and mosaic guides each hit a case of exactly that
+shape).
 
 **Latency and streaming.** A tool-calling turn is at least two model round trips (decide
 to call a tool, then respond to its result), and a lasso-to-chat turn like example 2 adds
-a websocket round trip for the accessor itself before the prompt is even built. Stream
-the response (`chat.append_message_stream(...)`, as every example here does) so the user
-sees tokens arrive instead of staring at a blank bubble for the whole turn. `shinychat`
-also discloses tool calls in the UI ("Used `fly_to`") automatically when using
-`register_tool` through `client=` or `chat_client`, which doubles as a debugging aid: if
-a widget didn't update, check whether the chat shows the tool was actually called.
+a websocket round trip for the accessor itself before the prompt is even built.
+`Chat(id, client=...)` streams the reply automatically, token by token, so the user
+doesn't stare at a blank bubble for the whole turn -- every example above gets this for
+free; call `chat.append_message_stream()` yourself only when you're driving the chat
+without `client=`. `shinychat` also discloses tool calls in the UI ("Used `fly_to`")
+automatically when using `register_tool` through `client=`, which doubles as a debugging
+aid: if a widget didn't update, check whether the chat shows the tool was actually
+called.
 
 ## Where to go next
 
