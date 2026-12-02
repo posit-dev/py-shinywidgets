@@ -191,7 +191,7 @@ with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
         ui.card_header("Lasso some countries")
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df, x="gdpPercap", y="lifeExp", color="continent",
@@ -250,7 +250,7 @@ expectancy); it's the model's own knowledge of these countries, which is exactly
 `@render.text` built from the same four rows could never produce.
 
 Nothing in this app reads `plot.selected_rows()` before `get_selection()` is called, and
-that is the point: `listen_to=["selected"]` opts the app into the selection stream once,
+that is the point: `listen_to=["selected_rows"]` opts the app into the selection stream once,
 on the decorator, and from then on the accessor records every lasso from the moment
 `plot` renders -- long before the user typed a word -- so the gesture is still there
 when the tool finally reads it.

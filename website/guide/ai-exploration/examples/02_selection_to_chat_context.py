@@ -22,7 +22,7 @@ with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
         ui.card_header("Lasso some countries")
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df, x="gdpPercap", y="lifeExp", color="continent",
