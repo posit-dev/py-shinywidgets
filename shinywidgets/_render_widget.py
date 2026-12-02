@@ -933,11 +933,9 @@ class render_embedding_atlas(
         The rate-limit window in seconds (default 0.25). ``0`` disables rate
         limiting.
     listen_to
-        Names of opt-in accessors to enable (e.g. ``listen_to=["predicate"]``).
-        Accessors whose payloads can grow without bound or stream
-        continuously are off unless declared; reading one that wasn't
-        declared raises an error naming it. Additive to the always-on
-        accessors. Unknown names raise at decoration time.
+        Accepted for consistency with other renderers, but not needed here:
+        this renderer's accessors are always on. Unknown names raise at
+        decoration time.
     width
         A CSS length unit (e.g., ``"400px"`` or ``"100%"``) for the output's width.
     height
@@ -3578,11 +3576,9 @@ class render_mosaic_widget(render_widget_base[MosaicWidget, MosaicWidget]):
         The rate-limit window in seconds (default 0.25). ``0`` disables rate
         limiting.
     listen_to
-        Names of opt-in accessors to enable (e.g. ``listen_to=["params"]``).
-        Accessors whose payloads can grow without bound or stream
-        continuously are off unless declared; reading one that wasn't
-        declared raises an error naming it. Additive to the always-on
-        accessors. Unknown names raise at decoration time.
+        Accepted for consistency with other renderers, but not needed here:
+        this renderer's accessors are always on. Unknown names raise at
+        decoration time.
 
     Each accessor can also be read by name -- ``out.read("params")`` --
     which also accepts the widget's bare synced-trait names.
@@ -5915,11 +5911,9 @@ class render_quak(render_widget_base[ValueT, QuakWidget]):
         The rate-limit window in seconds (default 0.25). ``0`` disables rate
         limiting.
     listen_to
-        Names of opt-in accessors to enable (e.g. ``listen_to=["sql"]``).
-        Accessors whose payloads can grow without bound or stream
-        continuously are off unless declared; reading one that wasn't
-        declared raises an error naming it. Additive to the always-on
-        accessors. Unknown names raise at decoration time.
+        Accepted for consistency with other renderers, but not needed here:
+        this renderer's accessors are always on. Unknown names raise at
+        decoration time.
 
     Each accessor can also be read by name -- ``out.read("sql")`` --
     which also accepts the widget's bare synced-trait names.
@@ -6340,12 +6334,9 @@ class render_mols2grid(render_widget_base[Mols2GridValueT, Widget]):
         The rate-limit window in seconds (default 0.25). ``0`` disables rate
         limiting.
     listen_to
-        Names of opt-in accessors to enable (e.g. ``listen_to=["clicked"]``,
-        which also needs ``clicks=True``).
-        Accessors whose payloads can grow without bound or stream
-        continuously are off unless declared; reading one that wasn't
-        declared raises an error naming it. Additive to the always-on
-        accessors. Unknown names raise at decoration time.
+        Accepted for consistency with other renderers, but not needed here:
+        this renderer's accessors are always on (:meth:`clicked` needs
+        ``clicks=True`` instead). Unknown names raise at decoration time.
     kwargs
         Extra keyword arguments forwarded to mols2grid (split between
         `MolGrid()` and its rendering, as described above). The split is by
