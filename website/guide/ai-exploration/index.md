@@ -205,8 +205,7 @@ with ui.layout_columns(col_widths=[7, 5]):
         def get_selection() -> str:
             """The countries the user lassoed on the scatter plot, with their
             GDP per capita and life expectancy."""
-            # Required here -- see Pitfalls, "Tool calls run outside the
-            # reactive graph".
+            # Currently required to read reactive values from a chat tool.
             with reactive.isolate():
                 rows = plot.selected_rows(df)
             return rows[["country", "continent", "gdpPercap", "lifeExp"]].to_csv(
@@ -510,29 +509,12 @@ autoloading off) and non-`SELECT` statements are rejected before a query ever ru
 shinywidgets or of LLM tool-calling in general -- a tool you write yourself that builds
 its own SQL needs the same lockdown applied by hand.
 
-**Tool calls run outside the reactive graph.** `shinychat` streams a `client=` chat's
-reply (and therefore runs every tool call the model makes along the way) inside a
-`reactive.extended_task`, so a long turn doesn't block the rest of the app. An extended
-task's body runs under a context that refuses *any* reactive read outright --
-immediately, with a `RuntimeError`, not a silent miss -- so a tool that reads an
-accessor has to do that read inside `with reactive.isolate():` first. Example 2's
-`get_selection()` and example 4's `summarize_view()` both need it for exactly this
-reason; example 3's `fly_to` doesn't, because it only *writes* to the widget, and
-isolate only matters for reads. (Run either reading example with the `isolate()` removed
-to see the `RuntimeError` yourself.)
-
 **Reactive loops: writing state that an accessor reads.** This is the same hazard
 [Writing back](../updating-in-place/index.md#writing-back) already covers for
-non-LLM code, and it lives in reactive effects, not in tool calls. A tool's reads are
-isolated (the previous pitfall) and the tool only runs when the model calls it, so a
-tool that reads `bounds()` and writes something feeding back into `bounds()` just
-answers from whatever the state is at call time -- it cannot subscribe to the accessor
-and re-run itself. The effect version is the dangerous one: an `@reactive.effect` that
-reads an accessor and writes state the accessor depends on hangs the way an unguarded
-`count.set(count() + 1)` effect does -- silently, with no error, pinning a CPU core (the
-itables and mosaic guides each hit a case of exactly that shape). Example 4's tools stay
-clear of either shape: `fly_to` only ever writes `center`/`zoom`; `summarize_view` only
-ever *reads* `bounds()`.
+non-LLM code: an `@reactive.effect` that reads an accessor and writes state the accessor
+depends on hangs silently, pinning a CPU core. Tools don't share it -- they run only when
+the model calls them, so a tool that reads `bounds()` and then moves the map can't
+re-trigger itself.
 
 **Latency and streaming.** A tool-calling turn is at least two model round trips (decide
 to call a tool, then respond to its result). The accessor read adds nothing to that: the

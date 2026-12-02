@@ -36,8 +36,7 @@ with ui.layout_columns(col_widths=[7, 5]):
         def get_selection() -> str:
             """The countries the user lassoed on the scatter plot, with their
             GDP per capita and life expectancy."""
-            # Required here -- see Pitfalls, "Tool calls run outside the
-            # reactive graph".
+            # Currently required to read reactive values from a chat tool.
             with reactive.isolate():
                 rows = plot.selected_rows(df)
             return rows[["country", "continent", "gdpPercap", "lifeExp"]].to_csv(
