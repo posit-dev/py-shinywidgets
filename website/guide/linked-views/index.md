@@ -363,7 +363,7 @@ with ui.layout_columns(col_widths=[7, 5]):
                 ui.p(f"{car['Horsepower']:.0f} hp, {car['Miles_per_Gallon']:.1f} mpg, {car['Origin']}"),
             )
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly
         def hp_bar():
             # The detail card's second half is a different library entirely: a
             # small plotly bar comparing the clicked car to the fleet average.
@@ -657,7 +657,7 @@ with ui.layout_columns(col_widths=[6, 6]):
     with ui.card(full_screen=True):
         ui.card_header("...to highlight them here")
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly
         def scatter():
             fig = go.FigureWidget(
                 go.Scatter(
