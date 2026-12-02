@@ -3,7 +3,17 @@ from __future__ import annotations
 import asyncio
 import weakref
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Literal, Optional, Sequence, Tuple
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    FrozenSet,
+    List,
+    Literal,
+    Optional,
+    Sequence,
+    Tuple,
+)
 
 from shiny import Session, reactive, req
 from shiny.reactive._core import (
@@ -77,6 +87,12 @@ class AccessorSpec:
         payload, so nothing else should pay for it. `None` (the default)
         for accessors backed by shinywidgets' own bridges, which are
         unaffected by muting.
+    aliases
+        Other `listen_to` names that enable this same accessor -- e.g.
+        plotly's `selected_rows()` reads the `selected` accessor, so
+        `SELECTED`'s spec sets `aliases=("selected_rows",)`, letting
+        `listen_to=["selected_rows"]` turn it on too. Both spellings stay
+        valid, and passing both has no extra effect.
     """
 
     name: str
@@ -89,6 +105,7 @@ class AccessorSpec:
     not_ready: Callable[[Any], bool] = never_ready_check
     opt_in: bool = False
     muted_trait: Optional[str] = None
+    aliases: Tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.name == "value":
@@ -99,6 +116,26 @@ class AccessorSpec:
             raise ValueError(
                 f"Accessor name {self.name!r} can't start with an underscore."
             )
+
+
+def resolve_aliases(
+    listen_to: Sequence[str], specs: Sequence[AccessorSpec]
+) -> FrozenSet[str]:
+    """
+    Maps each `listen_to` name to its accessor's canonical name, resolving
+    `AccessorSpec.aliases` (e.g. "selected_rows" -> "selected"). A name that
+    matches neither a canonical name nor an alias passes through unchanged,
+    for the caller to validate (or, for dynamic accessors, to resolve later).
+    """
+    alias_to_name = {alias: spec.name for spec in specs for alias in spec.aliases}
+    return frozenset(alias_to_name.get(name, name) for name in listen_to)
+
+
+def known_names(specs: Sequence[AccessorSpec]) -> List[str]:
+    """Canonical accessor names and their aliases, for `listen_to` error messages."""
+    names = {spec.name for spec in specs}
+    names.update(alias for spec in specs for alias in spec.aliases)
+    return sorted(names)
 
 
 # (accessor name) -> spec, for accessors named at read time (e.g.,
@@ -222,7 +259,7 @@ class Accessors:
         self._rate_policy: Optional[RatePolicy] = rate_policy
         self._rate_delay = rate_delay
         self._schedule = schedule
-        self._listen_to = frozenset(listen_to or ())
+        self._listen_to = resolve_aliases(listen_to or (), specs)
         for spec in specs:
             self._add_slot(spec)
         # Dynamic specs (render_panel's param()) are named at read time, so
@@ -232,7 +269,7 @@ class Accessors:
             if unknown:
                 raise ValueError(
                     f"listen_to names unknown accessor(s) {sorted(unknown)}; "
-                    f"this renderer's accessors are {sorted(self._slots)}."
+                    f"this renderer's accessors are {known_names(specs)}."
                 )
 
     def _add_slot(self, spec: AccessorSpec) -> Slot:
@@ -287,9 +324,15 @@ class Accessors:
         if slot is None:
             slot = self._resolve_dynamic(name)
         if not self._listened(slot):
+            # `call`, when given, is the method the user actually wrote (e.g.
+            # plotly's `selected_rows()` reading the `selected` accessor) and
+            # is itself a valid listen_to name (typically a registered
+            # alias), so both the displayed method and the suggestion come
+            # from it: write what you read.
+            called = call or name
             raise RuntimeError(
-                f"`{call or f'{name}()'}` requires opting in: pass "
-                f'`listen_to=["{name}"]` to the renderer. Its payload can grow '
+                f"`{called}()` requires opting in: pass "
+                f'`listen_to=["{called}"]` to the renderer. Its payload can grow '
                 "without bound or stream continuously, so it's off unless declared."
             )
         if self._widget is not None and slot.detach is None:

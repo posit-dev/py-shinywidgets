@@ -292,11 +292,32 @@ def test_render_plotly_selected_rows() -> None:
     assert r.selected_rows(df)["a"].tolist() == [10, 30]
 
 
+def test_listen_to_selected_rows_alias_enables_selected_rows() -> None:
+    # "selected_rows" is accepted as an alias for the "selected" accessor, so
+    # a caller who only ever writes `selected_rows()` never has to spell
+    # "selected" in `listen_to`.
+    r, w = rendered("selected_rows")
+    df = pd.DataFrame({"a": [10, 20, 30]})
+    assert len(r.selected_rows(df)) == 0
+    w.message(event("plotly_selected", points=CLICK_POINTS))
+    assert r.selected_rows(df)["a"].tolist() == [10, 30]
+
+
+def test_listen_to_selected_rows_alias_also_enables_selected() -> None:
+    # The alias turns on the same accessor, so direct selected() reads work too.
+    r, w = rendered("selected_rows")
+    assert r.selected() is None
+    w.message(event("plotly_selected", points=CLICK_POINTS))
+    assert r.selected() is not None
+
+
 def test_selected_rows_opt_in_error_names_selected_rows() -> None:
-    # A caller who never wrote `selected()` shouldn't see it in the error.
+    # A caller who never wrote `selected()` shouldn't see it in the error,
+    # and the suggested listen_to name should be the one they'd actually add.
     r, w = rendered()
     with pytest.raises(
-        RuntimeError, match=r'^`selected_rows\(\)` requires opting in.*"selected"'
+        RuntimeError,
+        match=r'^`selected_rows\(\)` requires opting in.*"selected_rows"',
     ):
         r.selected_rows(pd.DataFrame({"a": [1]}))
 
@@ -551,3 +572,16 @@ def test_listen_to_typo_raises_at_decoration() -> None:
 
     with pytest.raises(ValueError, match="selcted"):
         render_plotly(listen_to=["selcted"])
+
+
+def test_listen_to_typo_error_lists_selected_rows_alias() -> None:
+    from shinywidgets import render_plotly
+
+    with pytest.raises(ValueError, match="selected_rows"):
+        render_plotly(listen_to=["selcted"])
+
+
+def test_listen_to_accepts_both_selected_and_selected_rows() -> None:
+    r, w = rendered("selected", "selected_rows")
+    assert r.selected() is None
+    assert len(r.selected_rows(pd.DataFrame({"a": [1]}))) == 0

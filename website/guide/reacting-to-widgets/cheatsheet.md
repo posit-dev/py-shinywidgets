@@ -205,7 +205,7 @@ current one.
 | `double_clicked()` | `Optional[bool]` | `None` | **kept** (pulse: re-fires readers on every subsequent double-click even though the value stays `True`) | none |
 | `legend_clicked()` | `Optional[pd.DataFrame]` | `None` | **kept** (pulse: re-fires on every click, even of the same item) | none |
 | `visible_traces()` | `Optional[pd.DataFrame]` | seeded (the figure's initial trace visibility) | re-seeded | none |
-| `selected_rows(df, *, key=None)` (opt-in via `selected`) | same frame type as `df` | empty frame | derived from `selected` | none |
+| `selected_rows(df, *, key=None)` (opt-in: `listen_to=["selected"]` or `["selected_rows"]`) | same frame type as `df` | empty frame | derived from `selected` | none |
 
 `selected()`/`brushed()` attach at render like every other accessor (#419 -- once declared, in the opt-in
 `selected()`'s case): a box or lasso selection made before the first read is reported, not lost. The opt-in selection frames are slim

@@ -105,7 +105,7 @@ from shinywidgets import render_plotly
 df = px.data.tips().reset_index(drop=True)
 
 
-@render_plotly(listen_to=["selected"])
+@render_plotly(listen_to=["selected_rows"])
 def plot():
     fig = px.scatter(df, x="total_bill", y="tip", custom_data=[df.index])
     return fig.update_layout(dragmode="select")

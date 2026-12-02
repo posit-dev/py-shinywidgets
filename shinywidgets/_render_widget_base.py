@@ -31,7 +31,14 @@ from shiny.render.renderer import Jsonifiable, Renderer, ValueFn
 from shiny.session import get_current_session
 from shiny.types import SilentCancelOutputException, SilentOperationInProgressException
 
-from ._accessors import Accessors, AccessorSpec, RatePolicy, register_rate_policy
+from ._accessors import (
+    Accessors,
+    AccessorSpec,
+    RatePolicy,
+    known_names,
+    register_rate_policy,
+    resolve_aliases,
+)
 from ._as_widget import as_widget, refresh_stale_mpl_canvases
 from ._comm import OrphanedShinyComm
 from ._config import native_events_enabled
@@ -149,7 +156,7 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
         # Fail fast on listen_to typos where the accessor names are all known
         # (subclasses with dynamic accessor names, e.g. render_panel's
         # param(), can't be validated here)
-        self._listen_to = frozenset(listen_to or ())
+        self._listen_to = resolve_aliases(listen_to or (), self._accessor_specs)
         if (
             listen_to is not None
             and type(self)._dynamic_accessor_spec
@@ -160,7 +167,7 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
             if unknown:
                 raise ValueError(
                     f"listen_to names unknown accessor(s) {sorted(unknown)}; "
-                    f"this renderer's accessors are {sorted(known)}."
+                    f"this renderer's accessors are {known_names(self._accessor_specs)}."
                 )
         # Instance attribute, so a renderer can make its set of accessors
         # conditional on its own kwargs (render_mols2grid drops clicked()
@@ -390,7 +397,7 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
             # It would cancel (no widget yet) or reset (a new widget), so the
             # output would never render
             raise RuntimeError(
-                f"`{self.output_id}.{call or f'{name}()'}` can't be read inside "
+                f"`{self.output_id}.{call or name}()` can't be read inside "
                 f"`{self.output_id}`'s own render function, which builds a new "
                 "widget each time it runs. Read it in another output or an effect; "
                 f"to change the plot in response, update `{self.output_id}.widget` "

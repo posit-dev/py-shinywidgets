@@ -254,6 +254,8 @@ SELECTED = AccessorSpec(
     attach=bridge_attach("plotly_selected", points_of, (DESELECT,), payload="points"),
     payload=selection_frame,
     opt_in=True,
+    # selected_rows() reads this accessor, so "selected_rows" turns it on too
+    aliases=("selected_rows",),
 )
 SELECTING = AccessorSpec(
     name="selecting",

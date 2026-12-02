@@ -72,7 +72,7 @@ from shiny import req
 from shiny.express import render
 
 
-@render_plotly(listen_to=["selected"])
+@render_plotly(listen_to=["selected_rows"])
 def plot():
     fig = px.scatter(df, x="gdpPercap", y="lifeExp", custom_data=[df.index])
     return fig.update_layout(dragmode="lasso")

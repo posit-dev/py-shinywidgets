@@ -212,7 +212,7 @@ selected, so they go back to `None`/empty once it reports).
 | `selected_rows(df, key=None)` | rows of `df` | empty frame | re-seeded (follows `selected()`) | follows `selected()` |
 
 Opt-in rows need the matching `listen_to=[...]` on `@render_plotly` (see above); `selected_rows()` reads
-`selected()`, so it needs `listen_to=["selected"]` too.
+`selected()` under the hood, so either name opts it in -- see `selected_rows()` below.
 
 `clicked()` and `hover()` frames have columns `trace_index`, `point_index`, `x`, `y`, and `z`/`customdata`
 when the figure has them. `selected()`/`selecting()` frames are slimmer -- `trace_index`, `point_index`, and
@@ -653,7 +653,9 @@ rows of *your* data frame by matching each point's `customdata` -- so the figure
 
 Calling it without `customdata` on the figure raises a clear `ValueError` pointing at `custom_data=`. It returns
 an empty frame (not `None`) while nothing is selected, so you can pass it straight to `@render.data_frame`.
-`selected_rows()` reads `selected()` under the hood, so it needs the same opt-in: `listen_to=["selected"]`.
+It's opt-in, like `selected()` (which it reads under the hood) -- the rule is to pass the name of the method
+you call: `listen_to=["selected_rows"]` if that's all you ever call, or `["selected"]` if you also call
+`selected()` directly. Both names turn on the same accessor, so passing both is fine too.
 
 Pandas, matched by index:
 
@@ -669,7 +671,7 @@ ui.page_opts(title="Lasso-select countries", fillable=True)
 with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df,
@@ -709,7 +711,7 @@ ui.page_opts(title="Lasso-select countries (polars)", fillable=True)
 with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df,
@@ -745,8 +747,8 @@ a list (one entry per point, even for a single column), so `pts["customdata"].il
 
 An enabled accessor records from the moment the figure renders, regardless of whether anything has read it
 yet, so it's safe to leave an accessor completely unread until some later event -- a button click, a download
-handler, an LLM tool call -- asks for it. For the opt-in `selected_rows()`, the `listen_to=["selected"]` on
-the decorator is the entire up-front cost; the lasso made before that first read still isn't lost:
+handler, an LLM tool call -- asks for it. For the opt-in `selected_rows()`, the `listen_to=["selected_rows"]`
+on the decorator is the entire up-front cost; the lasso made before that first read still isn't lost:
 
 ```{.python file="examples/22_read_on_demand.py"}
 import plotly.express as px
@@ -760,7 +762,7 @@ ui.page_opts(title="Lasso now, read later", fillable=True)
 with ui.layout_columns(col_widths=[8, 4]):
     with ui.card(full_screen=True):
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df,
@@ -945,7 +947,7 @@ ui.page_opts(title="Lasso to table", fillable=True)
 with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df,
@@ -999,7 +1001,7 @@ ui.page_opts(title="Selection highlights a second plot", fillable=True)
 with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def scatter():
             fig = px.scatter(
                 df,
