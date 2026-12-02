@@ -76,6 +76,7 @@ declared, not automatic (the plotly guide's [Reacting to user
 interaction](../../widgets/plotly/index.md#reacting-to-user-interaction) has the whole story). The `with ui.layout_columns()` and `with ui.card()` blocks arrange the page: outputs inside a `with`
 block go inside that column or card.
 
+```{.python file="examples/02_react.py"}
 import plotly.express as px
 from shiny import req
 from shiny.express import render, ui
@@ -136,6 +137,7 @@ summary of the lassoed countries onto the existing figure, as an annotation -- `
 `FigureWidget`, and setting `plot.widget.layout.annotations` pushes the change to the browser without
 rebuilding the chart:
 
+```{.python file="examples/03_update.py"}
 import plotly.express as px
 from shiny import reactive, req
 from shiny.express import render, ui

@@ -633,6 +633,7 @@ the obsplot histogram's spec to the filtered data -- no re-render on either side
 ![before selection](img/11_lasso_before.webp)
 ![after lassoing a cluster of high-income countries](img/11_lasso_after.webp)
 
+```{.python file="examples/11_lasso_filter_linked.py"}
 from __future__ import annotations
 
 import plotly.express as px

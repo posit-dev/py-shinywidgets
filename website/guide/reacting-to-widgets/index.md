@@ -350,6 +350,7 @@ read to arrange.
 once, at the decorator, and nothing in it reads `plot.selected_rows()` until the user clicks a button --
 and the lasso or box selection made *before* that click is still there when it finally runs.
 
+```{.python file="examples/09_read_on_demand.py"}
 # Read on demand: `listen_to=["selected_rows"]` opts this app into the selection
 # stream (the payload grows with the selection, so plotly's selection
 # accessors are off unless declared), but nothing READS
@@ -708,6 +709,7 @@ trace, a row position in a currently-sorted table -- not a row of the data frame
 `selected_rows()` (plotly, altair, bokeh, jscatter, bqplot, lonboard -- itables and reactable call theirs `selected()`) exists to close that gap. Plotly's version is the most explicit about the mechanism,
 because it has the least to go on: a point only carries whatever you told it to.
 
+```{.python file="examples/05_rows_of_data.py"}
 # selected_rows() turns "which points did the user select" into "which rows
 # of MY data frame". Plotly (like most selection-reporting widgets) reports
 # points of the figure, not rows of a data frame, so each point must carry

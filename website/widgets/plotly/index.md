@@ -659,6 +659,7 @@ you call: `listen_to=["selected_rows"]` if that's all you ever call, or `["selec
 
 Pandas, matched by index:
 
+```{.python file="examples/10_selected_rows_pandas.py"}
 import plotly.express as px
 from shiny.express import render, ui
 from shinywidgets import render_plotly
@@ -696,6 +697,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Polars, matched by a key column (here, `country` itself -- any column with unique, stable values works):
 
+```{.python file="examples/11_selected_rows_polars.py"}
 import plotly.express as px
 import polars as pl
 from shiny.express import render, ui
@@ -748,6 +750,7 @@ yet, so it's safe to leave an accessor completely unread until some later event 
 handler, an LLM tool call -- asks for it. For the opt-in `selected_rows()`, the `listen_to=["selected_rows"]`
 on the decorator is the entire up-front cost; the lasso made before that first read still isn't lost:
 
+```{.python file="examples/22_read_on_demand.py"}
 import plotly.express as px
 from shiny.express import input, render, ui
 from shinywidgets import render_plotly
@@ -932,6 +935,7 @@ gallery showcase below for a slider-driven animation built entirely from `batch_
 Pairs with: itables. `selected_rows()` feeds a `render_itables` table and a one-line summary directly; no
 manual row-matching needed beyond what `selected_rows()` already does.
 
+```{.python file="examples/14_lasso_to_table.py"}
 import plotly.express as px
 from shiny.express import render, ui
 from shinywidgets import render_itables, render_plotly
@@ -982,6 +986,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 Lasso points in a scatter plot, and the matching bars in a second, unrelated figure light up -- restyled with
 `batch_update()`, not rebuilt, so the bar chart's own state (and the scatter's selection) survives.
 
+```{.python file="examples/15_linked_highlight.py"}
 import plotly.express as px
 import plotly.graph_objects as go
 from shiny import reactive

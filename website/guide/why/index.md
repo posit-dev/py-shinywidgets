@@ -32,6 +32,7 @@ In theory, [any widget](../any-widget/index.md) works, but dozens of popular lib
 
 Here's a whole app. Lasso some countries, and the table updates to match:
 
+```{.python file="examples/reactive.py"}
 import plotly.express as px
 from shiny.express import render, ui
 from shinywidgets import render_plotly
