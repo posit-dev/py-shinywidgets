@@ -402,11 +402,10 @@ Click the button, and the selection made *before* the click is there in full, do
 ![selection revealed on click](img/09_read_on_demand_after.webp)
 
 The same pattern is what makes it safe to hand a selection to a chat interface or an LLM tool: the user can
-lasso a region of a plot, then start chatting about it, or the model can call a tool that reads
-`plot.selected_rows()` on its own schedule -- in both cases the gesture happened first and the read happens
-whenever it happens, with nothing lost in between. The [ai-exploration article](../ai-exploration/index.md)
-builds this out fully, including a worked chat example that reads a lasso selection from inside a
-`chat.on_user_submit` handler.
+lasso a region of a plot, then start chatting about it, and the model can call a registered tool that reads
+`plot.selected_rows()` on its own schedule -- the gesture happened first and the read happens whenever it
+happens, with nothing lost in between. The [ai-exploration article](../ai-exploration/index.md) builds this
+out fully, including a worked example where a registered tool reads a lasso selection this way.
 
 ## Re-firing and clearing
 
