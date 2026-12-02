@@ -5275,7 +5275,7 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
         straight to ``@render.data_frame``. Like :meth:`selected`, requires
         opting in with ``listen_to=["selected"]`` on the decorator.
         """
-        points = self._read_accessor("selected", raw=True)
+        points = self._read_accessor("selected", raw=True, call="selected_rows()")
         return select_rows(cast(Optional[List[Point]], points), df, key)
 
     def _as_widget(self, value: PlotlyValueT) -> FigureWidget:
