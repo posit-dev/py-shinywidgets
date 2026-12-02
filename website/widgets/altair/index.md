@@ -987,7 +987,7 @@ Verified on current `main` (altair 6.3.0, shiny 1.9.0):
   both gallery apps below during writing. Use a `#`-comment header instead of a triple-quoted string at the top
   of an Express file if you want file-level notes that don't show up in the UI.
 
-## Gallery candidates
+## More examples
 
 **Template** -- [`gallery/template_weather_brush.py`](gallery/template_weather_brush.py): four years of real
 Seattle weather (NOAA, via `altair.datasets`), brushable by date range, with two value boxes and a table computed
@@ -995,6 +995,8 @@ from `timeline.selected_rows()`. About 55 lines; a reasonable starting point for
 the selection" dashboard.
 
 ![gallery template](img/gallery_template_weather_brush_after.webp)
+
+A polished version of this app is also in the gallery: [Weather brush](../../gallery/templates/altair-weather-brush/index.md).
 
 **Showcase** -- [`gallery/showcase_weather_dashboard.py`](gallery/showcase_weather_dashboard.py): the same four
 years of real Seattle weather, with more of the story told. A brushed date range drives three value boxes, a

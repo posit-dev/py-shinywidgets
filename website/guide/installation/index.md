@@ -2,8 +2,6 @@
 title: Installation
 summary: >
   `pip install shinywidgets`, plus one extra for each widget library you use.
-audience: >
-  Anyone installing shinywidgets for the first time.
 widgets: [plotly]
 description: "`pip install shinywidgets`, plus one extra for each widget library you use."
 ---

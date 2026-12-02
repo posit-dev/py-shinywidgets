@@ -5,9 +5,6 @@ summary: >
   difference: the same decorators, `.widget`, and every accessor work identically under Shiny Core's explicit
   `app_ui`/`server`, and inside a Shiny module -- including two instances of the same module, each with its
   own accessor state that the other can't see.
-audience: >
-  Shiny for Python developers building a multi-page or modular app who want the widgets and accessors this
-  roster covers, in Core rather than Express, or split across reusable modules.
 widgets: [plotly]
 hero: img/02_module_after_a_only.webp
 description: "Every other example in this roster is written in Shiny Express. shinywidgets itself doesn't know the difference: the same decorators, `.widget`, and every accessor work identically under Shiny Core's explicit `app_ui`/`server`, and inside a Shiny module -- including two instances of the same module, each with its own accessor state that the other can't see."

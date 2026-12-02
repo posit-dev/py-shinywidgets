@@ -5,9 +5,6 @@ summary: >
   place instead of re-rendering them, pick the right renderer for your data size, share a widget across
   sessions without paying for it per session, and budget for the JavaScript a user downloads before they see
   anything.
-audience: >
-  Shiny for Python developers who have a shinywidgets app running and want it to stay fast as data, traffic,
-  or interaction frequency grows.
 widgets: [plotly, lonboard, ipyleaflet, jscatter, perspective, itables, k3d, matplotlib, ipydatagrid, datashader, embedding-atlas, bokeh, altair, mosaic, quak]
 hero: img/02_lonboard_zoomed.webp
 description: "How to keep a shinywidgets app fast as data, traffic, or interaction frequency grows: update widgets in place instead of re-rendering them, pick the right renderer for your data size, share a widget across sessions without paying for it per session, and budget for the JavaScript a user downloads before they see anything."

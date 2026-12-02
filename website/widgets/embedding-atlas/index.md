@@ -861,7 +861,7 @@ with ui.layout_columns(col_widths=[8, 4]):
   threshold, but a small or sparse subset may not produce any. This looks like the library's intended behavior
   (there's no error, and it's consistent across repeated renders), not a bug.
 
-## Gallery candidates
+## More examples
 
 ### Template: atlas + live stats + detail table
 
@@ -873,6 +873,8 @@ Before any selection, and after clicking the "py-shinywidgets" bar:
 
 ![template, before](img/gallery_template_before.webp)
 ![template, after selecting py-shinywidgets](img/gallery_template_after.webp)
+
+A polished version of this app is also in the gallery: [Atlas explorer](../../gallery/templates/embedding-atlas-explorer/index.md).
 
 ### Showcase: handwritten digits, with the average of your selection
 
@@ -888,6 +890,8 @@ chart (183 digits, and the average image is an unmistakable 3):
 
 ![showcase, before](img/gallery_showcase_before.webp)
 ![showcase, after selecting digit 3](img/gallery_showcase_after.webp)
+
+A polished version of this app is also in the gallery: [Handwritten digits, with the average of your selection](../../gallery/showcases/digits-atlas/index.md).
 
 ## Learn more
 

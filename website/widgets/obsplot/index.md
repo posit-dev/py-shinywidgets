@@ -845,7 +845,7 @@ showcase does), or wrap it with other content below.
   This is inherent to Plot's fixed-height SVGs, not a bug, but it's easy to not notice until you look at the
   rendered page.
 
-## Gallery candidates
+## More examples
 
 ### Template: penguin view switcher
 

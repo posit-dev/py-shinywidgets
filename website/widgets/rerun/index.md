@@ -643,8 +643,8 @@ Verified on current main (shinywidgets, rerun-sdk 0.41.0):
   to one process-global recording; every `Viewer()` with the default `use_global_recording=True` attaches to it.
   In Shiny, that recording is shared by every browser session on the process, so one user's data would appear
   live in every other user's viewer. `rec = rr.RecordingStream(application_id=...)` plus `Viewer(recording=rec)`
-  (as in every example above) isolates sessions completely. This is the single biggest footgun carried over from
-  the pre-accessors evaluation report, still true on main, and the `render_rerun` docstring leads with it.
+  (as in every example above) isolates sessions completely. This is the single biggest footgun here, and the
+  `render_rerun` docstring leads with it.
 - **`rr.notebook_show()` does nothing in Shiny.** It renders through Jupyter's display machinery (a no-op outside
   Jupyter) and *drains* the recording in the process, so the data is gone too. Construct and return a
   `rerun.notebook.Viewer` instead (every example here does).
@@ -671,7 +671,7 @@ Verified on current main (shinywidgets, rerun-sdk 0.41.0):
   icons in a narrow container** (observed under ~650px). Cosmetic, upstream rerun chrome; wider containers aren't
   affected.
 
-## Gallery candidates
+## More examples
 
 - [`gallery/template_live_tracker.py`](gallery/template_live_tracker.py) -- **template** (~70 lines). A point
   that moves every tick via `reactive.invalidate_later`, already attached to an open viewer, plus a

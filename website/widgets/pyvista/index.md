@@ -435,7 +435,7 @@ with ui.layout_columns(col_widths=(8, 4)):
 |---|---|
 | ![scalar before](img/coordinate_scalar_before.webp) | ![scalar after](img/coordinate_scalar_after.webp) |
 
-These three patterns compose: the [gallery showcase](#gallery-candidates) below combines clipping, a field
+These three patterns compose: the [gallery showcase](#more-examples) below combines clipping, a field
 selector, and a `@render.plot` histogram on one dataset.
 
 ## Updating the widget from Python
@@ -587,7 +587,7 @@ dated 2026-11-11.
 - **`pv.OFF_SCREEN = True` is required on a headless server** (every example above sets it); on a machine with a
   display it isn't strictly necessary but doesn't hurt.
 
-## Gallery candidates
+## More examples
 
 **Template** -- [`gallery/template_isosurface_explorer.py`](gallery/template_isosurface_explorer.py): a small,
 adaptable starting point. A threshold slider re-renders an isosurface extracted from a scalar volume

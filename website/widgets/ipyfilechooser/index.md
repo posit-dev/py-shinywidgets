@@ -547,7 +547,7 @@ Verified on current `main`:
 * **The output never fills its container** (see "Layout and sizing") -- don't expect `height=`/`fillable=True`
   to do anything useful here.
 
-## Gallery candidates
+## More examples
 
 ### `template_data_explorer.py`
 
@@ -558,6 +558,8 @@ browse a data directory and explore whatever they pick."
 ![gallery data explorer](img/gallery_data_explorer.webp)
 
 [`gallery/template_data_explorer.py`](gallery/template_data_explorer.py)
+
+A polished version of this app is also in the gallery: [Data file explorer](../../gallery/templates/ipyfilechooser-data-explorer/index.md).
 
 ### `showcase_file_inspector.py`
 

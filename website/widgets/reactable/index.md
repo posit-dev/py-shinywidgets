@@ -818,7 +818,7 @@ package.
   sort/filter/selection/expanded state after an in-place data swap -- see [Updating the widget from
   Python](#updating-the-widget-from-python).
 
-## Gallery candidates
+## More examples
 
 ### Filterable table with a selection summary (template)
 

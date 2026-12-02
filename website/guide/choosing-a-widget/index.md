@@ -3,9 +3,6 @@ title: Choosing a widget
 summary: >
   A by-task guide to picking a widget from shinywidgets' roster -- charts, tables, maps, big data,
   3D, networks, drawing input, and more -- with the trade-offs that matter in a Shiny app.
-audience: >
-  Shiny for Python developers who know they need an interactive widget but don't yet know which of
-  the ~40 options fits their task.
 widgets: [plotly, altair, bokeh, matplotlib, plotnine, bqplot, holoviews, panel, obsplot, itables,
   reactable, ipydatagrid, perspective, quak, pygwalker, mosaic, jscatter, embedding-atlas,
   datashader, ipyleaflet, leafmap, lonboard, maplibre, geolibre, keplergl, geoviews,

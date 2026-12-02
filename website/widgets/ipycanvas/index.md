@@ -481,7 +481,7 @@ both a drawn "1" and a drawn "0", each classified correctly.
 |---|---|---|
 | ![before](img/digit_classifier_before.webp) | ![one](img/digit_classifier_one.webp) | ![zero](img/digit_classifier_zero.webp) |
 
-See the full version, with confidence bars and a running tally, in [Gallery candidates](#gallery-candidates) below.
+See the full version, with confidence bars and a running tally, in [More examples](#more-examples) below.
 
 ## Large data
 
@@ -534,7 +534,7 @@ stretching, on current main.
 - **Size with the constructor, not `layout.height`.** See Layout and sizing above -- both now behave the same
   (shrink, center, preserve aspect), but the constructor is the one place that also controls pixel resolution.
 
-## Gallery candidates
+## More examples
 
 ### `template_game_of_life.py` -- template
 
@@ -547,6 +547,8 @@ Run: `uv run shiny run template_game_of_life.py`
 | Seeded (paused) | Running |
 |---|---|
 | ![seeded](img/gallery_game_of_life_seeded.webp) | ![running](img/gallery_game_of_life_running.webp) |
+
+A polished version of this app is also in the gallery: [Conway's Game of Life](../../gallery/templates/ipycanvas-game-of-life/index.md).
 
 ### `showcase_digit_sketchpad.py` -- showcase
 

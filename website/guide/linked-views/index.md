@@ -4,9 +4,6 @@ summary: >
   Patterns for making two or more widgets react to the same gesture -- a lasso becomes
   a table row, a click becomes a detail card, a pan becomes a filtered chart -- by
   wiring them through Shiny's reactive graph instead of to each other.
-audience: >
-  Shiny for Python developers who have already rendered at least one ipywidget and read
-  the accessor reference, and now want to connect two or more widgets together.
 widgets: [plotly, itables, jscatter, lonboard, ipyleaflet, maplibre, geolibre, ipycytoscape,
   altair, bqplot, mosaic, matplotlib, ipydatagrid, quak, embedding-atlas, perspective, reactable,
   datashader, holoviews]

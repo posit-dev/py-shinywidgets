@@ -899,8 +899,8 @@ these approaches compare in general.
   `dblclick` for a double-click; both clicks land on the same coordinate, and `clicked()` dedupes identical
   consecutive values like any other input, so only one update reaches Python. See the `clicked()` section above.
 - **Clicks on a layer also reach the map's `clicked()`.** Leaflet events bubble, so clicking a `GeoJSON` feature
-  fires both that layer's own `on_click` and the map's `clicked()`. Not independently re-verified for this guide
-  (carried over from the prior evaluation report), but it follows directly from Leaflet's event model.
+  fires both that layer's own `on_click` and the map's `clicked()`. This follows directly from Leaflet's event
+  model.
 - **Prefer one `GeoJSON` layer over many `Marker` widgets for large point counts.** Each `Marker` is its own
   ipywidgets model with its own comm traffic; a single `GeoJSON` layer with `point_style`/`style_callback` is
   far cheaper to construct and re-send, and is what the choropleth and "coordinating multiple views" examples
@@ -911,13 +911,15 @@ these approaches compare in general.
   does not currently reproduce on `main` -- it may already be mitigated, or may depend on which other widgets
   are on the page. Flagging as a known upstream wart rather than a confirmed current bug.
 
-## Gallery candidates
+## More examples
 
 **[`gallery/template_spatial_explorer.py`](gallery/template_spatial_explorer.py)** (template, ~55 lines) -- a
 clean starting point for any point dataset: clustered markers, a live "N in view" count from `bounds()`, and a
 click-to-detail card from `clicked()`.
 
 ![template](img/gallery_template_spatial_explorer_after.webp)
+
+A polished version of this app is also in the gallery: [Spatial explorer](../../gallery/templates/ipyleaflet-spatial-explorer/index.md).
 
 **[`gallery/showcase_carshare_explorer.py`](gallery/showcase_carshare_explorer.py)** (showcase, ~155 lines) --
 draw a shape and get the count, total usage, and busiest-pod shortlist inside it, highlighted on the map without

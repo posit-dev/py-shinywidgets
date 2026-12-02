@@ -4,9 +4,6 @@ summary: >
   Every shinywidgets output fills its container unless you give it a height, and resizes when its card expands
   to full screen. This article covers that behavior, plus which widgets follow
   `ui.input_dark_mode()` for light and dark themes.
-audience: >
-  Shiny for Python developers placing shinywidgets outputs in cards, sidebars, and full-screen layouts, or
-  wiring up a themed (light/dark) app.
 widgets: [plotly, bqplot, altair, bokeh, matplotlib, itables, reactable, ipyleaflet, maplibre, lonboard]
 hero: img/dark_mode_dark.webp
 description: "Every shinywidgets output fills its container unless you give it a height, and resizes when its card expands to full screen. This article covers that behavior, plus which widgets follow `ui.input_dark_mode()` for light and dark themes."

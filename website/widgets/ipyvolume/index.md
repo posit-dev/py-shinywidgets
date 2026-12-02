@@ -868,7 +868,7 @@ on alternating re-renders, caused by ipyvue/ipyvuetify template widgets shared a
 by cleanup. That's fixed on current `main` (process-global widgets now survive re-renders and sessions) --
 both pylab and direct construction re-render cleanly.
 
-## Gallery candidates
+## More examples
 
 ### `gallery/template_3d_scatter.py` (template)
 

@@ -33,12 +33,11 @@ the article's claim (flat vs. growing with N) is actually about.
 With `--timing`, each step's wall-clock `mouse.move` time is also compared against the
 next DOM mutation observed on that app's "linked output" (a `MutationObserver` attached
 before the drag starts), and the script additionally reports median end-to-end latency
-per step. Timing numbers are not collected by Task 6 (the article leaves its latency
-column pending) -- this flag exists for the dedicated timing wave to reuse this same
-script.
+per step. The guide's published numbers don't include timing yet -- this flag exists
+so a later pass can measure it with the same script.
 
-`--timing` fixes (Task 11): the smoke check this script shipped with recorded zero
-MutationObserver events for every app, from two independent bugs.
+Getting `--timing` right required fixing two bugs that made its smoke check record
+zero MutationObserver events for every app.
 
 1. Every app's gesture is a deterministic function of the plot's own bounding box, so
    the warm-up drag and the measured drag used to trace the *exact same path* and
@@ -52,9 +51,9 @@ MutationObserver events for every app, from two independent bugs.
    by running a *decoy* gesture -- a different region (`decoy_18`/`decoy_19`/
    `decoy_20`) -- after the warm-up, only in `--timing` mode. This leaves the linked
    output settled on a region the real, measured gesture's steps will genuinely differ
-   from at every point, without changing the warm-up/measured gesture pair the
-   bytes-only (no `--timing`) path already used and that Task 6's committed numbers
-   were measured with.
+   from at every point, without changing the warm-up/measured gesture pair that the
+   bytes-only (no `--timing`) path -- and the guide's published byte numbers -- already
+   use.
    The observer is attached *before* the decoy drag runs, not right before the
    measured drag: a `page.evaluate()` call (attaching the observer, or even a no-op
    `page.evaluate("() => 1")`) placed immediately ahead of the measured drag was

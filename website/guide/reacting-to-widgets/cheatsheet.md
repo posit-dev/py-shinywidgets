@@ -1,8 +1,6 @@
 # Accessor cheat sheet
 
-Generated from `shinywidgets/_accessors.py`, each renderer's `_accessor_specs` (in the per-library
-`shinywidgets/_<lib>.py` modules), and the accessor methods on each `render_*` class in
-`shinywidgets/_render_widget.py`. Every accessor attaches the
+Every accessor attaches the
 moment its output renders and records interactions whether or not anything has read it yet -- there is no
 warm-up idiom and no "first read" gotcha (see ["The mental model"](index.md#the-mental-model-accessors-are-inputs-that-remember)).
 Accessors marked **(opt-in)** are the one exception to "every": their payloads can grow without bound or
@@ -10,7 +8,7 @@ stream continuously, so they're off unless the renderer declares them (`listen_t
 decorator) -- reading one undeclared raises an error pointing at `listen_to`. Once declared they behave
 exactly like the rest.
 
-Columns, straight from each `AccessorSpec` (not from memory):
+Columns:
 
 - **Before any interaction**: what the accessor reads before the user has ever done the thing it reports --
   `cancels` (like `req(False)`: nothing to check, the output just doesn't render), `None`, `[]`/`{}`, or a
@@ -263,9 +261,8 @@ when the payload does -- unlike plotly's `clicked()`, there's no underlying even
 
 ## render_reactable
 
-All five attach at render and seed from the browser's own `getState()` response (so a sort or selection made
-before the first read is reflected), confirmed working on current `main` -- the `_accessor_specs` typo that
-broke every one of these (missing leading underscore, `shinywidgets/_render_widget.py`) is fixed.
+All five attach at render and seed from the browser's own `getState()` response, so a sort or selection made
+before the first read is reflected.
 
 | Accessor | Returns | Before any interaction | Across re-render | Default rate |
 |---|---|---|---|---|

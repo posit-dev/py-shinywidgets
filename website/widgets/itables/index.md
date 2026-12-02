@@ -580,7 +580,7 @@ Verified on current main (shinywidgets, itables 2.9.1):
   the jQuery fix as `@render_itables`; use `@render_itables` for the typed `.selected()` accessor and the
   narrower `ImportError` message.
 
-Fixed since the earlier PR-era evaluation (`docs/widget-reports/itables/`), confirmed on current main:
+Fixed, confirmed on current main:
 itables' bundled jQuery no longer clobbers Shiny's/bslib's global `$` (verified with bslib card resize,
 full-screen, `ui.input_dark_mode()`, and a page script using `$.fn.myPlugin`); `$.fn.dataTable.render.number(...)`
 and other JS option recipes that depend on DataTables' jQuery plugin now work via a compatibility shim; and
@@ -606,7 +606,7 @@ Choose ITables when you want the DataTables feature set -- global search, export
 Jupyter-familiar look -- and your data comfortably fits in the browser. Choose `render.DataGrid`/`DataTable`
 for large data, cell editing, or finer-grained selection, with no extra dependency.
 
-## Gallery candidates
+## More examples
 
 - [`gallery/template_table_as_input.py`](gallery/template_table_as_input.py) -- **template.** A table with
   search, column filters, and export buttons, whose selection drives a one-paragraph summary panel. Adapt by
@@ -621,6 +621,8 @@ for large data, cell editing, or finer-grained selection, with no extra dependen
 
   ![showcase before](img/gallery_showcase_gapminder_dashboard_before.webp)
   ![showcase after](img/gallery_showcase_gapminder_dashboard_after.webp)
+
+A polished version of this app is also in the gallery: [Table as input](../../gallery/templates/itables-table-as-input/index.md).
 
 ## Learn more
 

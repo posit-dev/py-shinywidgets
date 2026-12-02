@@ -63,6 +63,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 
             def summarize_view() -> str:
                 """Summarize the car-share pods currently visible on the map, by time of day."""
+                # Currently required to read reactive values from a chat tool.
                 with reactive.isolate():
                     (south, west), (north, east) = map.bounds()
                 visible = pods[pods.centroid_lat.between(south, north) & pods.centroid_lon.between(west, east)]

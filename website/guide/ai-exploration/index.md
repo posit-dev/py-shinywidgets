@@ -3,9 +3,6 @@ title: AI-assisted exploration with widgets
 summary: >
   Give an AI model tools that read and change your widgets, so it can see what you're
   exploring and answer on the plot itself.
-audience: >
-  Shiny for Python developers who have rendered a widget with shinywidgets and want to
-  add a chat that can see and change it.
 widgets: [plotly, itables, ipyleaflet]
 hero: img/02_highlight_after.webp
 description: "Give an AI model tools that read and change your widgets, so it can see what you're exploring and answer on the plot itself."
@@ -279,6 +276,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 
             def summarize_view() -> str:
                 """Summarize the car-share pods currently visible on the map, by time of day."""
+                # Currently required to read reactive values from a chat tool.
                 with reactive.isolate():
                     (south, west), (north, east) = map.bounds()
                 visible = pods[pods.centroid_lat.between(south, north) & pods.centroid_lon.between(west, east)]

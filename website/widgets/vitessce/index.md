@@ -578,7 +578,7 @@ Verified on PR #374 (commit `99c41ca7`), current as of this guide.
   zarr spec produces harmless errors in the browser console and network panel; vitessce's own JS logs this as
   informational.
 
-## Gallery candidates
+## More examples
 
 ### `template_dashboard.py` (template)
 

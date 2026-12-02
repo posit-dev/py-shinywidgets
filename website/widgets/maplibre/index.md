@@ -442,7 +442,7 @@ def hexagon_layer() -> pdk.Layer:
 |---|---|
 | ![deck before](img/deck_before.webp) | ![deck after](img/deck_after.webp) |
 
-See [Gallery candidates](#gallery-candidates) for a more complete deck.gl example (140,000 points, click-to-probe,
+See [More examples](#more-examples) for a more complete deck.gl example (140,000 points, click-to-probe,
 viewport count) adapted from the package's own `examples/pydeck/app.py`.
 
 ## Reacting to user interaction
@@ -943,7 +943,7 @@ scale, [`add_deck_layers()`](#deckgl-layers-the-render_pydeck-migration-path) ha
 pipeline instead -- the GPU-in-browser approach. This guide's gallery app
 [`showcase_uk_accidents.py`](gallery/showcase_uk_accidents.py) renders 140,000 points as an extruded hexagon
 layer; it pans, zooms, and restyles smoothly, and restyling never re-sends the underlying point data (see
-[Gallery candidates](#gallery-candidates)). GeoJSON sources added directly, not through deck.gl, have no
+[More examples](#more-examples)). GeoJSON sources added directly, not through deck.gl, have no
 large-data mode of their own and ship the whole feature collection to the browser once, the same as ipyleaflet.
 See the [Large data & performance article](../../guide/performance/index.md#three-approaches-to-large-data)
 for how these approaches compare.
@@ -958,8 +958,8 @@ and it keeps that height instead of growing. Both paths are exercised in
 ![layout sizing](img/layout_sizing.webp)
 
 This matches `MapWidget(height=...)` semantics too: an explicit widget height is respected inside a filling card,
-and the default (`400`) is treated as unset so the map still fills. (An earlier evaluation of this renderer found
-explicit heights broken; that's fixed on current `main`.)
+and the default (`400`) is treated as unset so the map still fills. (This used to be broken; it's fixed on
+current `main`.)
 
 ## Gotchas and limitations
 
@@ -993,7 +993,7 @@ explicit heights broken; that's fixed on current `main`.)
 - **Two maps on one page log a `luma.gl: already been initialized` console warning.** Cosmetic (seen in both the
   rate-limiting and deck.gl gallery examples here); it doesn't affect rendering or interaction.
 
-### Already fixed on `main` (an earlier evaluation of this renderer found these broken)
+### Already fixed on `main`
 
 - **Explicit heights were ignored or cropped the map.** `output_widget(height=...)` and `MapWidget(height=...)`
   both now size the map correctly, including inside a filling card and through `full_screen` -- see
@@ -1005,7 +1005,7 @@ explicit heights broken; that's fixed on current `main`.)
   maps on one page, or a busy first render). shinywidgets now serves a patched copy of anywidget's front end with a
   60-second budget.
 
-## Gallery candidates
+## More examples
 
 ### `template_quake_explorer.py`
 

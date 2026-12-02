@@ -721,10 +721,9 @@ matters).
 
 ## Gotchas and limitations
 
-Verified against `shinywidgets` on current `main`; the project's earlier evaluation report
-(`docs/widget-reports/pythreejs/`) predates the accessor system and flagged an infinite-resize-loop blocker in
-unconstrained containers -- that's fixed on `main` (a content-derived-height card or plain `page_fluid` now
-settles to a stable canvas size instead of growing without bound).
+pythreejs used to have an infinite-resize-loop blocker in unconstrained containers -- that's fixed on current
+`main` (a content-derived-height card or plain `page_fluid` now settles to a stable canvas size instead of
+growing without bound).
 
 - **`mesh.rotation` doesn't render, and spams server tracebacks** -- an upstream bug. pythreejs's Euler-to-quaternion
   conversion lowercases the rotation order string (`'XYZ'` &rarr; `'xyz'`), which three.js's `Quaternion.setFromEuler`
@@ -761,7 +760,7 @@ settles to a stable canvas size instead of growing without bound).
   `castShadow`/`receiveShadow` on the relevant meshes -- out of scope for this guide, see the
   [pythreejs docs](https://pythreejs.readthedocs.io).
 
-## Gallery candidates
+## More examples
 
 ### `template_scene_explorer.py`
 
@@ -779,6 +778,8 @@ single `Picker` covering the whole scene identifies whichever body was clicked, 
 position updates every frame, multi-object picking, and the camera accessor -- in one scene.
 
 ![gallery showcase](img/gallery_orrery_t0.webp) ![gallery showcase picked](img/gallery_orrery_pick.webp)
+
+A polished version of this app is also in the gallery: [pythreejs orrery](../../gallery/showcases/orrery/index.md).
 
 ## Learn more
 

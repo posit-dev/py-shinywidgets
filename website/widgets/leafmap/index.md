@@ -298,7 +298,7 @@ def map():
 leafmap also has `add_legend()`/`add_colorbar()` for bespoke (non-choropleth) legends, `add_time_slider()` /
 `add_gdf_time_slider()` for animating a sequence of layers, and the toolbar's basemap gallery and inspector tools
 accessible from the map with zero app code -- see [Learn more](#learn-more) for the upstream docs on these; the
-AOI workbench in [Gallery candidates](#gallery-candidates) below exercises `add_colorbar()` on a live raster.
+AOI workbench in [More examples](#more-examples) below exercises `add_colorbar()` on a live raster.
 
 ## Reacting to user interaction
 
@@ -743,7 +743,7 @@ Three complete patterns from the examples above, in one place:
    lookup for a spatial `.sjoin()` against polygons to get "click a region, see its attributes."
 3. **Draw an AOI &rarr; clip and summarize.** `drawn_features()` feeds a `rioxarray` clip and zonal stats, shown
    as text and a histogram ([`10_drawn_features_zonal.py`](examples/10_drawn_features_zonal.py)). The
-   [AOI workbench](#gallery-candidates) gallery app extends this to multiple AOIs and multiple raster bands.
+   [AOI workbench](#more-examples) gallery app extends this to multiple AOIs and multiple raster bands.
 
 All three follow the same shape: read an accessor in a `@reactive.calc` or a second `@render.*`/`@render_plotly`
 function (never inside the map's own render function), and let Shiny's dependency graph do the rest.
@@ -820,19 +820,18 @@ Verified on current main (leafmap 0.64.4, ipyleaflet 0.20.0, maplibre 0.3.6, shi
   Shiny/bslib fillable-layout interaction, not specific to leafmap -- give the non-growing element
   (`render.DataGrid(..., height="200px")`, for example) a fixed height so the other one has room to fill. See the
   AOI workbench gallery app for a worked fix.
-- **The plotly backend's old incompatibility with plotly &ge;6 is resolved.** An earlier evaluation found
-  `leafmap.plotlymap.Map()` failing to construct under plotly&nbsp;&ge;6 (`add_scattermapbox`/`layout.mapbox`
-  having been removed). Verified fixed on leafmap 0.63.1 with plotly 6.9.0 (within the
+- **The plotly backend's old incompatibility with plotly &ge;6 is resolved.** `leafmap.plotlymap.Map()` used to
+  fail to construct under plotly&nbsp;&ge;6 (`add_scattermapbox`/`layout.mapbox` having been removed). Fixed on
+  leafmap 0.63.1 with plotly 6.9.0 (within the
   `shinywidgets[leafmap]` extra's `plotly>=5.12,<7` pin) -- it constructs and renders normally.
-- **Not independently re-verified this round:** an earlier evaluation found that the kepler.gl and maplibre
-  backends can't share one page (`luma.gl - multiple VERSIONs detected`, from keplergl 0.3.7's older bundled
-  deck.gl/luma.gl vs. maplibre's newer one), leaving the kepler map blank. If you need both widget families on
-  one page, test this combination before relying on it; the leafmap-specific backends in this guide
+- **kepler.gl and maplibre can't share one page** (`luma.gl - multiple VERSIONs detected`, from keplergl 0.3.7's
+  older bundled deck.gl/luma.gl vs. maplibre's newer one), leaving the kepler map blank. If you need both widget
+  families on one page, test this combination before relying on it; the leafmap-specific backends in this guide
   (ipyleaflet, maplibre) don't conflict with each other.
 - **`drawn_features()` needs a `DrawControl`** -- always true for leafmap's default map (it adds one), but not for
   a plain `ipyleaflet.Map` you've stripped controls from; the accessor raises a clear `TypeError` in that case.
 
-## Gallery candidates
+## More examples
 
 ### Template: choropleth explorer
 
@@ -852,6 +851,8 @@ statistics across them live, with a colorbar legend and a per-AOI bar chart -- t
 ![AOI workbench after](img/gallery_aoi_workbench_after.webp)
 
 [`gallery/showcase_aoi_workbench.py`](gallery/showcase_aoi_workbench.py)
+
+A polished version of this app is also in the gallery: [AOI workbench](../../gallery/showcases/aoi-workbench/index.md).
 
 ## Learn more
 

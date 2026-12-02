@@ -336,7 +336,7 @@ lines up visually with where you drew.
 ![classifier before](img/07_classifier_boundary_before.webp)
 ![classifier after](img/07_classifier_boundary_after.webp)
 
-The [gallery template](#gallery-candidates) below wraps this pattern with a neighbor-count slider and a clear
+The [gallery template](#more-examples) below wraps this pattern with a neighbor-count slider and a clear
 button -- start there if you want a polished version to adapt.
 
 ### Fit on demand, not on every stroke
@@ -507,7 +507,7 @@ Verified on current main (drawdata 0.5.2):
   only after a `.read("data")` elsewhere in the same function; on their own they compute once
   from whatever the trait held at that moment and never refire.
 
-## Gallery candidates
+## More examples
 
 ### Template: classifier playground
 
@@ -521,6 +521,8 @@ uv run --with scikit-learn shiny run website/widgets/drawdata/gallery/template_c
 
 ![template before](img/gallery_template_classifier_playground_before.webp)
 ![template after](img/gallery_template_classifier_playground_after.webp)
+
+A polished version of this app is also in the gallery: [Classifier playground](../../gallery/templates/drawdata-classifier-playground/index.md).
 
 ### Showcase: draw-a-dataset model explorer
 

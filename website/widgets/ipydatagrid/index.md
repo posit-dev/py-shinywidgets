@@ -789,13 +789,15 @@ regardless of theme.
   slower and causes a visible flash. Update the companion figure's trace data in place instead (see
   [Rate limiting](#rate-limiting) and the showcase gallery app).
 
-## Gallery candidates
+## More examples
 
 **[`gallery/template_spreadsheet.py`](gallery/template_spreadsheet.py)** -- a clean, adaptable starting point: an
 editable, cell-selectable grid with a status bar (`.selected()` + `.visible_data()`) and a live edit log
 (`.edited_cell()`). Swap in your own `DataFrame`.
 
 ![template](img/gallery_template_spreadsheet.webp)
+
+A polished version of this app is also in the gallery: [Spreadsheet](../../gallery/templates/ipydatagrid-spreadsheet/index.md).
 
 **[`gallery/showcase_monthly_sales.py`](gallery/showcase_monthly_sales.py)** -- a heatmap-and-bar sales grid:
 editable monthly figures recompute Total and YoY in place after an edit, dragging a block of cells shows a

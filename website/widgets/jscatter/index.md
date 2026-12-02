@@ -862,7 +862,7 @@ Verified on current `main` (shinywidgets, jupyter-scatter 1.0.1):
   (`tests/playwright/render_jscatter/test_render_jscatter.py::test_jscatter_fills_again_after_its_fullscreen_button`,
   and reproduced independently for this guide).
 
-## Gallery candidates
+## More examples
 
 ### Template: linked scatter plots with a selection table
 
@@ -871,6 +871,8 @@ vs. MPG, horsepower vs. MPG) sharing a lasso selection, plus a table of the sele
 starting point for any "explore two views of the same rows" app; swap in your own data frame and column names.
 
 ![template: linked scatter plots](img/gallery_template_after.webp)
+
+A polished version of this app is also in the gallery: [Linked scatter plots](../../gallery/templates/jscatter-linked-scatter/index.md).
 
 ### Showcase: 300,000 cells, lasso to explore
 
@@ -888,6 +890,8 @@ restyles both plots without re-sending any of the 300,000 points' coordinates (b
 marker instead of cell type, selection preserved):
 
 ![showcase: recolored by a continuous marker, selection preserved](img/gallery_showcase_colorby.webp)
+
+A polished version of this app is also in the gallery: [300,000 cells -- lasso to explore](../../gallery/showcases/single-cell-atlas/index.md).
 
 ## Learn more
 
