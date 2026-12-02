@@ -1,7 +1,12 @@
-# shinywidgets[ipyleaflet] and shinywidgets[plotly] are already in the base
-# install; chatlas/anthropic are the ones that need adding explicitly.
-shinywidgets[ipyleaflet,plotly]
+# Shinylive installs the released shinywidgets (0.8.x), which predates the
+# per-renderer extras, so shinywidgets[ipyleaflet,plotly] fails there with
+# "Invalid extras for package shinywidgets". List the packages explicitly.
+# chatlas/anthropic are intentionally absent: anthropic's httpx2 dependency
+# needs idna>=3.18, which conflicts with Shinylive's pinned idna==3.7, and
+# the chat needs ANTHROPIC_API_KEY at runtime anyway -- app.py guards the
+# chat card so the rest of the app runs without them.
+shinywidgets
+ipyleaflet
+plotly
 shinychat
-chatlas
-anthropic
 pandas

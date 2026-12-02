@@ -9,7 +9,18 @@
 #
 # Run: uv run --with chatlas --with anthropic shiny run app.py (needs
 #   ANTHROPIC_API_KEY set; makes real LLM calls)
-import chatlas
+#
+# chatlas/anthropic aren't in requirements.txt: they can't install in
+# Shinylive today (anthropic's httpx2 needs idna>=3.18, conflicting with
+# Shinylive's pinned idna), and the chat needs ANTHROPIC_API_KEY anyway.
+# When the chat client can't be built, the chat card shows a note instead
+# and the rest of the app still runs.
+try:
+    import chatlas
+except ImportError:
+    chatlas = None
+import os
+
 import ipyleaflet as L
 import pandas as pd
 import plotly.express as px
@@ -87,19 +98,30 @@ with ui.layout_columns(col_widths=[7, 5]):
                 map.widget.zoom = zoom
                 return f"Map moved to {place} (zoom {zoom})."
 
-            chat_client = chatlas.ChatAnthropic(
-                model="claude-haiku-5-5",
-                system_prompt="You help explore a map of Montreal car-share pods. "
-                "Use summarize_view to describe what's currently visible, and "
-                "fly_to to move the map to one of its supported places.",
-            )
-            chat_client.register_tool(summarize_view)
-            chat_client.register_tool(fly_to)
+            # ChatAnthropic() needs chatlas + anthropic installed and an
+            # ANTHROPIC_API_KEY; neither is available under Shinylive.
+            chat_client = None
+            if chatlas is not None and os.environ.get("ANTHROPIC_API_KEY"):
+                chat_client = chatlas.ChatAnthropic(
+                    model="claude-haiku-5-5",
+                    system_prompt="You help explore a map of Montreal car-share pods. "
+                    "Use summarize_view to describe what's currently visible, and "
+                    "fly_to to move the map to one of its supported places.",
+                )
+                chat_client.register_tool(summarize_view)
+                chat_client.register_tool(fly_to)
 
-            chat = Chat(
-                "chat",
-                client=chat_client,
-                greeting="Pan the map, or ask what's visible. "
-                "I can also fly to downtown, old port, plateau, or west island.",
-            )
-            chat.ui()
+            if chat_client is None:
+                ui.markdown(
+                    "Chat isn't available here: it needs `chatlas` + `anthropic` "
+                    "installed and an `ANTHROPIC_API_KEY`. Run the app locally "
+                    "(see above) to use it."
+                )
+            else:
+                chat = Chat(
+                    "chat",
+                    client=chat_client,
+                    greeting="Pan the map, or ask what's visible. "
+                    "I can also fly to downtown, old port, plateau, or west island.",
+                )
+                chat.ui()
