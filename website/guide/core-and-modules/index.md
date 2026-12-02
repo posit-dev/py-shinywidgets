@@ -27,7 +27,6 @@ In Core, `output_widget("plot")` goes in `app_ui` instead of appearing wherever 
 and every render function and accessor lives inside `server(input, output, session)`. The renderer itself --
 `@render_plotly`, `.widget`, `.selected_rows(df)` -- is identical to the Express version:
 
-```{.python file="examples/01_core_app.py"}
 # Shiny Core equivalent of the "Your first widget app" walkthrough
 # (../../first-app/article.md): render a plotly scatter, read the user's
 # lasso selection with an accessor, and highlight the selection in place.
@@ -58,7 +57,7 @@ app_ui = ui.page_fillable(
 
 
 def server(input: Inputs, output: Outputs, session: Session):
-    @render_plotly(listen_to=["selected"])
+    @render_plotly(listen_to=["selected_rows"])
     def plot():
         fig = px.scatter(
             df, x="gdpPercap", y="lifeExp", custom_data=[df.index], log_x=True
@@ -112,7 +111,6 @@ instantiated more than once in the same app, each with its own namespaced inputs
 decorators handle namespacing the output's underlying id, and the renderer and its accessors work on whatever
 namespaced output they end up attached to, same as ever.
 
-```{.python file="examples/02_module_two_instances.py"}
 # Two instances of one Shiny module, each rendering its own plotly scatter
 # with its own selection table. The point of this example is namespacing:
 # lassoing points in instance A must not affect instance B's accessor, and
@@ -137,7 +135,7 @@ def scatter_ui(label: str):
 
 @module.server
 def scatter_server(input: Inputs, output: Outputs, session: Session):
-    @render_plotly(listen_to=["selected"])
+    @render_plotly(listen_to=["selected_rows"])
     def plot():
         fig = px.scatter(
             df, x="gdpPercap", y="lifeExp", custom_data=[df.index], log_x=True
@@ -203,7 +201,6 @@ Shiny Express has its own module syntax, `@module` from `shiny.express`, built o
 shinywidgets with no changes at all -- the renderer and its accessors don't know or care that they were
 constructed inside a module-scoped session instead of the top-level one:
 
-```{.python file="examples/03_express_module.py"}
 # The same two-instance module as 02_module_two_instances.py, but written
 # with Shiny Express's module syntax (`@module`, from `shiny.express`)
 # instead of the `@module.ui`/`@module.server` pair. Express modules work
@@ -222,7 +219,7 @@ def scatter(input, output, session, label: str):
     with ui.card(full_screen=True):
         ui.card_header(label)
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df, x="gdpPercap", y="lifeExp", custom_data=[df.index], log_x=True

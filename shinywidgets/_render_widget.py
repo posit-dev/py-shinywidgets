@@ -5012,8 +5012,8 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     app = App(app_ui, server)
     ```
 
-    Reacting to clicks and selections (``selected_rows()`` reads
-    ``selected()``, so it needs the same ``listen_to`` opt-in):
+    Reacting to clicks and selections (pass the name of the method you call
+    to ``listen_to``; see :meth:`selected_rows`):
 
     ```python
     import plotly.express as px
@@ -5024,7 +5024,7 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     df = px.data.iris()
 
 
-    @render_plotly(listen_to=["selected"])
+    @render_plotly(listen_to=["selected_rows"])
     def plot():
         fig = px.scatter(df, x="sepal_width", y="sepal_length", custom_data=[df.index])
         return fig.update_layout(dragmode="select")
@@ -5272,10 +5272,12 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
           column, add one with ``df.with_row_index("id")``.
 
         Returns an empty frame while nothing is selected, so it can be passed
-        straight to ``@render.data_frame``. Like :meth:`selected`, requires
-        opting in with ``listen_to=["selected"]`` on the decorator.
+        straight to ``@render.data_frame``. Requires opting in with
+        ``listen_to=["selected_rows"]`` on the decorator (``"selected"`` is
+        accepted too -- both names turn on the same accessor as
+        :meth:`selected`; pass whichever one you call).
         """
-        points = self._read_accessor("selected", raw=True, call="selected_rows()")
+        points = self._read_accessor("selected", raw=True, call="selected_rows")
         return select_rows(cast(Optional[List[Point]], points), df, key)
 
     def _as_widget(self, value: PlotlyValueT) -> FigureWidget:

@@ -354,3 +354,34 @@ def test_unlistened_native_accessor_read_raises_listened_error(
     render_once(r, slider, widget_session)
     with pytest.raises(RuntimeError, match=r'listen_to=\["watched"\]'):
         r.read("watched")
+
+
+WATCHED_ALIASED = AccessorSpec(
+    name="watched",
+    kind="state",
+    attach=_watched_attach,
+    opt_in=True,
+    muted_trait="value",
+    aliases=("watched_alias",),
+)
+
+
+class render_muting_accessor_aliased(render_widget[ipywidgets.IntSlider]):
+    """Like `render_muting_accessor`, but `watched` also has a `listen_to` alias."""
+
+    _accessor_specs = (WATCHED_ALIASED,)
+
+
+def test_listen_to_alias_mutes_nothing_too(
+    widget_session: Session, flush_to_browser: Flush
+) -> None:
+    with session_context(widget_session):
+        slider = ipywidgets.IntSlider()
+    render_once(
+        render_muting_accessor_aliased(listen_to=["watched_alias"]),
+        slider,
+        widget_session,
+    )
+    assert mute_requests_for(flush_to_browser(), slider) == [
+        {"shinywidgets": "mute", "traits": []}
+    ]

@@ -1,4 +1,4 @@
-# Read on demand: `listen_to=["selected"]` opts this app into the selection
+# Read on demand: `listen_to=["selected_rows"]` opts this app into the selection
 # stream (the payload grows with the selection, so plotly's selection
 # accessors are off unless declared), but nothing READS
 # `plot.selected_rows()` until the button's gated reader runs -- not a
@@ -23,7 +23,7 @@ with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
         ui.card_header("Lasso or box-select points, THEN click the button")
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df, x="sepal_width", y="sepal_length", custom_data=[df.index]

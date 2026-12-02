@@ -32,7 +32,6 @@ In theory, [any widget](../any-widget/index.md) works, but dozens of popular lib
 
 Here's a whole app. Lasso some countries, and the table updates to match:
 
-```{.python file="examples/reactive.py"}
 import plotly.express as px
 from shiny.express import render, ui
 from shinywidgets import render_plotly
@@ -46,7 +45,7 @@ with ui.layout_columns():
     with ui.card(full_screen=True):
         ui.card_header("Lasso some countries")
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df, x="gdpPercap", y="lifeExp", color="continent", log_x=True,

@@ -70,13 +70,12 @@ the user's interaction yet -- that's the next step.
 recent lasso, matched up via the `custom_data` set in step 1. A second output, `@render.data_frame`, calls it,
 and because it does, Shiny reruns it every time the selection changes. The accessor returns an empty data frame
 until the user selects something, so `req(not rows.empty)` holds the table back until there's a real selection
-to show. The `listen_to=["selected"]` on the decorator opts the app into the selection stream those rows come
+to show. The `listen_to=["selected_rows"]` on the decorator opts the app into the selection stream those rows come
 from -- a selection payload grows with the number of points caught, so plotly's selection accessors are
 declared, not automatic (the plotly guide's [Reacting to user
 interaction](../../widgets/plotly/index.md#reacting-to-user-interaction) has the whole story). The `with ui.layout_columns()` and `with ui.card()` blocks arrange the page: outputs inside a `with`
 block go inside that column or card.
 
-```{.python file="examples/02_react.py"}
 import plotly.express as px
 from shiny import req
 from shiny.express import render, ui
@@ -90,7 +89,7 @@ with ui.layout_columns():
     with ui.card(full_screen=True):
         ui.card_header("Lasso a few countries")
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df,
@@ -137,7 +136,6 @@ summary of the lassoed countries onto the existing figure, as an annotation -- `
 `FigureWidget`, and setting `plot.widget.layout.annotations` pushes the change to the browser without
 rebuilding the chart:
 
-```{.python file="examples/03_update.py"}
 import plotly.express as px
 from shiny import reactive, req
 from shiny.express import render, ui
@@ -151,7 +149,7 @@ with ui.layout_columns():
     with ui.card(full_screen=True):
         ui.card_header("Lasso a few countries")
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot():
             fig = px.scatter(
                 df,

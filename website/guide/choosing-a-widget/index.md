@@ -406,7 +406,6 @@ three libraries. Same task, three different selection idioms: plotly's dashed se
 altair's declared `selection_interval` (drawn as a gray brush), bokeh's `BoxSelectTool`. All three
 report back through a `selected_rows()`-shaped accessor.
 
-```{.python file="examples/01_selection_three_libraries.py"}
 # Same lasso-selection task in plotly, altair, and bokeh, side by side.
 # Shows how similar the *shape* of the task is across libraries, and the one
 # real difference: altair's selection is declared in the chart spec (a
@@ -428,7 +427,7 @@ with ui.layout_columns():
     with ui.card(full_screen=True):
         ui.card_header("plotly")
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def plot_plotly():
             fig = px.scatter(df, x="gdpPercap", y="lifeExp", log_x=True, custom_data=[df.index])
             fig.update_layout(dragmode="select", margin=dict(l=16, r=16, t=16, b=16))

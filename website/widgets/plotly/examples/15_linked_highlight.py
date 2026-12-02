@@ -12,7 +12,7 @@ ui.page_opts(title="Selection highlights a second plot", fillable=True)
 with ui.layout_columns(col_widths=[7, 5]):
     with ui.card(full_screen=True):
 
-        @render_plotly(listen_to=["selected"])
+        @render_plotly(listen_to=["selected_rows"])
         def scatter():
             fig = px.scatter(
                 df,
