@@ -1,11 +1,8 @@
 ---
 title: Choosing a widget
 summary: >
-  A by-task guide to the dozens of widget libraries shinywidgets integrates: which one to reach
-  for selection/brushing, tables, maps, big data, 3D and scientific visualization, networks,
-  drawing input, embedding exploration, and the "bring your own widget" escape hatch -- with the
-  trade-offs that actually matter in Shiny (accessors, in-place updates, measured scale, first-load
-  cost, and maturity).
+  A by-task guide to picking a widget from shinywidgets' roster -- charts, tables, maps, big data,
+  3D, networks, drawing input, and more -- with the trade-offs that matter in a Shiny app.
 audience: >
   Shiny for Python developers who know they need an interactive widget but don't yet know which of
   the ~40 options fits their task.
@@ -16,25 +13,16 @@ widgets: [plotly, altair, bokeh, matplotlib, plotnine, bqplot, holoviews, panel,
   ipyaladin, rerun, vizarr, vitessce, ipycytoscape, ipysigma, drawdata, ipycanvas, ipyfilechooser,
   render-widget]
 hero: img/01_selection_after.webp
-description: "A by-task guide to the dozens of widget libraries shinywidgets integrates: which one to reach for selection/brushing, tables, maps, big data, 3D and scientific visualization, networks, drawing input, embedding exploration, and the \"bring your own widget\" escape hatch -- with the trade-offs that actually matter in Shiny (accessors, in-place updates, measured scale, first-load cost, and maturity)."
+description: "A by-task guide to picking a widget from shinywidgets' roster -- charts, tables, maps, big data, 3D, networks, drawing input, and more -- with the trade-offs that matter in a Shiny app."
 shinylive-requirements: [altair, bokeh, geopandas, ipydatagrid, ipyleaflet, itables, lonboard, plotly, shinywidgets]
 ---
 
-shinywidgets integrates dozens of widget libraries. Almost none of them compete head-to-head --
-each earns its place in the roster by doing one task well: GPU scatter plots at a scale DOM-based
-charts choke on, a full desktop-GIS map embedded in a Shiny card, a neuroimaging viewer, a
-molecule grid. The hard part isn't learning any one of them (each has its own guide for that);
-it's knowing which one to reach for, and when the honest answer is "you don't need a widget at
-all -- `render.plot` or `render.data_frame` already does this."
-
-This article is organized by task, not by library. For each task it names a default
-recommendation, the real trade-offs (not a feature-matrix dump), and links to the guide that goes
-deep on each candidate. [Reacting to widgets](../reacting-to-widgets/index.md) explains what a
-*reactive accessor* is and how to read one; this release's headline feature is that most of the
-plotting, table, and map widgets below now have them, so a user's click, lasso, or drag flows back
-into Python as a normal reactive value, no JavaScript required. [Linking widgets](../linked-views/index.md)
-covers the shapes of apps you build once you've picked your widgets. This article answers the
-question one level up: *which* widgets.
+shinywidgets integrates dozens of widget libraries: GPU scatter plots at a scale DOM-based charts
+choke on, a full desktop-GIS map embedded in a Shiny card, a neuroimaging viewer, a molecule grid,
+and more. This page helps you pick by task instead of by library name: each section below names a
+default recommendation, when to reach for something else, and the trade-offs that matter in a Shiny
+app. Sometimes the simplest answer is that you don't need a widget at all -- `render.plot` or
+`render.data_frame` already does the job.
 
 ![three selection accessors, one gesture each: plotly's dashed box, altair's gray brush, bokeh's highlighted points](img/01_selection_after.webp)
 
@@ -44,23 +32,19 @@ Four things matter more in Shiny than they do in a notebook, because a Shiny app
 multi-user, and server-rendered:
 
 - **Accessors.** Does user interaction (click, lasso, pan, edit) come back to Python as a named
-  accessor you can read with `req()`, or do you have to fall back to `.read("trait")` (every
-  renderer output has this, even with zero named accessors), or `reactive_read()` on a *nested*
-  widget the output doesn't wrap directly? More accessors generally means less code for you to
-  write, but it only matters if your app needs that interaction. See
-  [Reacting to widgets](../reacting-to-widgets/index.md#beyond-the-accessors-read-and-reactive_read)
-  for the three tiers.
-- **In-place updates.** Can you change the widget via `.widget.<trait> = ...` inside an effect
-  (preserving zoom, camera, selection, and avoiding re-sending the JS bundle), or does every data
-  change force a full re-render? This is the difference between an app that feels instant and one
-  that flickers on every input change.
-- **Scale.** The point at which a widget stops being usable -- measured by each guide, not
-  guessed. A DOM-based table or map tops out in the thousands of rows; a GPU scatter plot or a
-  server-side-aggregated raster keeps going into the millions or tens of millions.
-- **Maturity and lifetime.** Some integrations in this roster are new, upstream-fragile, or have a
-  known fix sitting on an unmerged branch (see the callout boxes below). A few widgets also have
-  real constraints on being shared across sessions (`shared_lifetime()`), which matters if you're
-  building a dashboard other people will use concurrently.
+  accessor, or do you have to read it a more manual way? More accessors generally means less code
+  for you to write, but it only matters if your app needs that interaction. See
+  [Reacting to widgets](../reacting-to-widgets/index.md) for how a read works either way.
+- **In-place updates.** Can you change the widget in place, preserving zoom, camera, and
+  selection, or does every data change force a full re-render? This is the difference between an
+  app that feels instant and one that flickers on every input change.
+- **Scale.** The point at which a widget stops being usable. A DOM-based table or map tops out in
+  the thousands of rows; a GPU scatter plot or a server-side-aggregated raster keeps going into the
+  millions or tens of millions.
+- **Maturity and lifetime.** How established the integration is, and whether it can be shared
+  safely across a dashboard's concurrent users. A few widgets in this roster are newer,
+  upstream-fragile, or have real multi-session constraints -- see the callout boxes below for
+  which ones.
 
 ---
 
@@ -100,10 +84,7 @@ Reach for something else when:
   accessor (e.g., `slider.param("value")`) reads any rendered object's param value reactively, no
   bridge code needed. HoloViews and [obsplot](../../widgets/obsplot/index.md) still have no dedicated
   accessors -- crossfilter via `hv.link_selections`, or read `.read("trait")`/`reactive_read()` on
-  streams and params directly. See [holoviews](../../widgets/holoviews/index.md). One tip worth knowing up
-  front: a composite `hv.link_selections` `Layout` (several linked elements) defaults to the Pan
-  tool, not box-select, at any canvas width -- set `.opts(active_tools=["box_select"])` on each
-  element so the box-select tool is armed without requiring a manual toolbar click first.
+  streams and params directly. See [holoviews](../../widgets/holoviews/index.md).
 
 **Use a plain `render.plot` instead** when the chart is genuinely static (no zoom, no click, no
 data that changes after render) -- a matplotlib figure doesn't need `render_matplotlib`'s ipympl
@@ -172,11 +153,10 @@ Three different strategies, not three competing widgets:
   color/size/opacity can combine on one chart.
 - **Aggregate on the server into a screen-sized image, and re-aggregate on every zoom.**
   [datashader](../../widgets/datashader/index.md) (via `render_holoviews`) is built for the case where
-  individual marks would be meaningless anyway -- the payload is flat at about 6.9 MB whether
-  you're plotting 100k or 10M points (a plain scatter through the same renderer grows from 2.1 MB
-  to 20.6 MB and doesn't finish at 10M within 90 seconds), and re-aggregating after a wheel-zoom at
-  10M points took 0.24s measured. The cost: no true per-point picking, since a pixel can represent
-  many points.
+  individual marks would be meaningless anyway -- the payload stays flat at about 6.9 MB whether
+  you're plotting 100k or 10M points, where a plain scatter through the same renderer grows with the
+  data and doesn't finish at all at 10M. The cost: no true per-point picking, since a pixel can
+  represent many points.
 - **One widget, several linked views, crossfiltered through DuckDB.**
   [embedding-atlas](../../widgets/embedding-atlas/index.md) packages a GPU map, auto-generated charts for
   every column, a searchable table, and SQL cross-filtering behind one `predicate()`/`selected()`
@@ -224,7 +204,7 @@ Two widgets, and the choice is almost entirely about scale and styling depth, no
   Python. `clicked_node()`/`clicked_edge()` (single click, kept across re-render) and
   `selected_nodes()`/`selected_edges()` (box/multi-select, debounced) accessors exist and work.
 - **[ipysigma](../../widgets/ipysigma/index.md)** for GPU-rendered scale -- 20,000 nodes and 40,000 edges
-  measured rendering promptly, with built-in search, legend filtering, and zoom/pan an SVG renderer
+  rendering promptly, with built-in search, legend filtering, and zoom/pan an SVG renderer
   can't sustain. Trade-off: no named accessors (use the `.read()` tier for `selected_node`,
   `selected_edge`, `camera_state`, and friends), no Python-to-browser trait sync at all (changing a
   trait updates the model but nothing on screen until you re-render), and each `Sigma` view holds 3
@@ -276,13 +256,12 @@ on `.widget`). It has no named accessors of its own and no library-specific bug 
 prefer a dedicated `render_*` when one exists in this roster, and fall back to `render_widget` only
 when one doesn't.
 
-A custom widget message (`widget.send()`, or a method like `add_call()`/`add_basemap()` that sends
-one under the hood) called from the render function itself, or from an effect that runs in the same
-flush as a re-render, is delivered once the widget's comm opens, not dropped -- a plain trait
-assignment always synced normally, and now a custom message does too. Some libraries' own
-JavaScript still won't visibly act on an early call until a later, genuine user gesture (browser
-autoplay-style restrictions, not a shinywidgets limitation) -- see k3d's Gotchas section for a
-worked example.
+A custom widget message (`widget.send()`, or a method like `add_call()`/`add_basemap()` built on it)
+sent from the render function, or from an effect that runs in the same flush as a re-render, is
+delivered once the widget is on screen, not dropped -- the same guarantee a plain trait assignment
+has always had. Some libraries' own JavaScript still won't visibly act on an early call until a
+later, real user gesture (a browser autoplay-style restriction, not a shinywidgets limitation) --
+see k3d's Gotchas section for a worked example.
 
 ---
 
@@ -318,16 +297,16 @@ guess -- "not benchmarked" means no guide measured a ceiling, not that one doesn
 | Data exploration | [embedding-atlas](../../widgets/embedding-atlas/index.md) | 2 | yes | thousands to millions (map view needs WebGPU) | one-widget embedding workbench (map+charts+table+SQL) |
 | Maps & geospatial | [ipyleaflet](../../widgets/ipyleaflet/index.md) | 5 | yes | DOM-based; prefer one GeoJSON layer past a few hundred markers | map as interactive input, per-layer control |
 | Maps & geospatial | [leafmap](../../widgets/leafmap/index.md) | 5 (default backend) | yes (inherits backend) | inherits chosen backend | one high-level API across 3 map engines |
-| Maps & geospatial | [maplibre](../../widgets/maplibre/index.md) | 3 | yes (restyle in place, verified) | comfortable to a few hundred thousand features (140k demoed) | styled vector tiles, 3D/globe, deck.gl layers |
+| Maps & geospatial | [maplibre](../../widgets/maplibre/index.md) | 3 | yes (restyle in place) | comfortable to a few hundred thousand features (140k demoed) | styled vector tiles, 3D/globe, deck.gl layers |
 | Maps & geospatial | [lonboard](../../widgets/lonboard/index.md) | 5 | yes (preserves zoom/camera) | tens/hundreds of thousands of GPU points, smooth | GPU map scale + data-driven styling |
 | Maps & geospatial | [geolibre](../../widgets/geolibre/index.md) | 0 | yes (two-way project-state sync) | not benchmarked (full app UI) | embedded desktop-GIS authoring app for end users |
-| Maps & geospatial | [kepler.gl](../../widgets/keplergl/index.md) | 0 | yes (matters more: ~12.9 MB bundle/render) | not benchmarked numerically this pass | no-code geospatial analysis studio, time playback |
+| Maps & geospatial | [kepler.gl](../../widgets/keplergl/index.md) | 0 | yes (matters more: ~12.9 MB bundle/render) | not benchmarked | no-code geospatial analysis studio, time playback |
 | Maps & geospatial | [geoviews](../../widgets/geoviews/index.md) | 0 | yes (idempotent subscriber required) | 200k points demoed raw vs. rasterized | real cartographic projections + Datashader scale path |
-| Maps & geospatial | [localtileserver](../../widgets/localtileserver/index.md) | 0 | yes (band/colormap/vmin-vmax restyle verified) | n/a -- raster tile server, not a feature-count renderer | local/remote raster (GeoTIFF/COG) on a map |
+| Maps & geospatial | [localtileserver](../../widgets/localtileserver/index.md) | 0 | yes (band/colormap/vmin-vmax restyle) | n/a -- raster tile server, not a feature-count renderer | local/remote raster (GeoTIFF/COG) on a map |
 | Maps & geospatial | [pydeck](../../widgets/pydeck/index.md) (deprecated) | 0 | n/a | historically 140k points before breaking | none -- migrate to maplibre or lonboard |
 | 3D | [k3d](../../widgets/k3d/index.md) | 1 | yes (gate behind user action) | 1M points interactive, even on software rendering | generic do-everything scientific 3D scene |
 | 3D | [pythreejs](../../widgets/pythreejs/index.md) | 1 | yes | not a scale play (scene-graph flexibility) | arbitrary custom 3D scene graph |
-| 3D | [pyvista](../../widgets/pyvista/index.md) | 0 | limited (snapshot-based) | payload ~proportional to mesh size (12 KB - 800 KB measured) | VTK meshes/volumes/point clouds (CFD, geoscience, medical) |
+| 3D | [pyvista](../../widgets/pyvista/index.md) | 0 | limited (snapshot-based) | payload ~proportional to mesh size (12 KB - 800 KB) | VTK meshes/volumes/point clouds (CFD, geoscience, medical) |
 | 3D | [ipyvolume](../../widgets/ipyvolume/index.md) | 1 | yes | tens of thousands (GPU-instanced); unmaintained upstream | ray-marched volumetric rendering |
 | Scientific | [mols2grid](../../widgets/mols2grid/index.md) | 2 | see guide | tens of thousands of molecules approach the websocket limit | 2D chemistry grid, SMARTS substructure search |
 | Scientific | [nglview](../../widgets/nglview/index.md) | 0 | yes (`.frame` bidirectional) | streams only changed atom coordinates per frame | molecular structures and MD trajectories |
@@ -337,7 +316,7 @@ guess -- "not benchmarked" means no guide measured a ceiling, not that one doesn
 | Scientific | [ipyaladin](../../widgets/ipyaladin/index.md) | 4 | yes (`target`/`fov` follow Python) | not a point-count story | real navigable sky atlas (astronomy) |
 | Scientific | [rerun](../../widgets/rerun/index.md) | 1 | yes (streams live, no re-render) | built for continuous streaming, not a fixed ceiling | multimodal, time-indexed logs (robotics) |
 | Networks | [ipycytoscape](../../widgets/ipycytoscape/index.md) | 4 | limited (zoom-from-Python has no effect) | comfortable into the low thousands of nodes | themed/styled graph, community/shortest-path coloring |
-| Networks | [ipysigma](../../widgets/ipysigma/index.md) | 0 | no (no Python-to-browser trait sync at all) | 20,000 nodes / 40,000 edges verified | GPU network explorer for large graphs |
+| Networks | [ipysigma](../../widgets/ipysigma/index.md) | 0 | no (no Python-to-browser trait sync at all) | 20,000 nodes / 40,000 edges | GPU network explorer for large graphs |
 | Input & drawing | [drawdata](../../widgets/drawdata/index.md) | 0 | no (`BarWidget` ignores post-render writes) | n/a (small hand-drawn datasets) | freehand dataset drawing for ML demos |
 | Input & drawing | [ipycanvas](../../widgets/ipycanvas/index.md) | 0 | yes (draw commands; content is stateless per session) | thousands of shapes, or a full-res image, quickly | raw canvas drawing/game-loop input |
 | Input & drawing | [ipyfilechooser](../../widgets/ipyfilechooser/index.md) | 0 | n/a | n/a | server-side file picker (sandboxed) |
@@ -479,9 +458,9 @@ Before and after a real box-select drag on all three panels:
 ![after: plotly's dashed selection box (14 selected), altair's gray brush (4 selected), bokeh's highlighted points (46 selected)](img/01_selection_after.webp)
 
 The counts differ because each library's own axis scaling puts the drag box over a different data
-range -- not a bug. The point is the shape of the code: plotly and bokeh read an accessor on the
+range -- not a bug. What differs is the shape of the code: plotly and bokeh read an accessor on the
 *renderer*; altair reads an accessor keyed by the *selection's name*, because in Vega-Lite the
-selection is part of the chart spec, not an afterthought bolted onto the renderer.
+selection is part of the chart spec.
 
 ### Tables: plain Shiny vs. itables vs. ipydatagrid
 
@@ -637,4 +616,4 @@ with ui.layout_columns():
 - [Linking widgets](../linked-views/index.md) -- the shapes of apps built from these accessors
   (selection to table, map to chart, table to plot, crossfilter, bidirectional linking).
 - Every widget named above has its own guide at `../../<slug>/guide.md` with the full accessor
-  reference, verified code, and a Gotchas section.
+  reference and a Gotchas section.

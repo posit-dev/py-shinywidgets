@@ -56,8 +56,7 @@ with ui.card():
         if widget is not None:
             # A plain ipywidgets.Layout(height=...) set after the figure is
             # already on screen and filling: the trait changes (height_trait()
-            # above re-renders to show it), but the figure's size doesn't,
-            # because filling is CSS (flex: 1 1 auto) applied once at render
-            # time -- set_layout_defaults() only reads layout.height to decide
-            # the *initial* fill flag, not on every later change.
+            # above re-renders to show it), but the figure's size doesn't --
+            # the fill decision is made once, at render time, not re-applied
+            # on every later change.
             widget.layout.height = "150px"
