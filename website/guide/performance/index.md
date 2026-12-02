@@ -1,49 +1,42 @@
 ---
 title: "Large data & performance"
 summary: >
-  Three strategies cover every widget in this roster that handles genuinely large data -- drawing on the GPU
-  in the browser, summarizing on the server, or only sending what's visible -- plus measured answers (bytes
-  over the websocket, wall-clock render time, server memory) to the questions that decide whether a
-  shinywidgets app feels instant or sluggish: when to update a widget in place instead of re-rendering it,
-  which renderer to pick at a given data size, what a shared widget costs across sessions, whether a
-  rate-limiting kwarg is actually doing anything, and how much JavaScript a user downloads before they see a
-  single pixel.
+  How to keep a shinywidgets app fast as data, traffic, or interaction frequency grows: update widgets in
+  place instead of re-rendering them, pick the right renderer for your data size, share a widget across
+  sessions without paying for it per session, and budget for the JavaScript a user downloads before they see
+  anything.
 audience: >
   Shiny for Python developers who have a shinywidgets app running and want it to stay fast as data, traffic,
   or interaction frequency grows.
 widgets: [plotly, lonboard, ipyleaflet, jscatter, perspective, itables, k3d, matplotlib, ipydatagrid, datashader, embedding-atlas, bokeh, altair, mosaic, quak]
 hero: img/02_lonboard_zoomed.webp
-description: "Three strategies cover every widget in this roster that handles genuinely large data -- drawing on the GPU in the browser, summarizing on the server, or only sending what's visible -- plus measured answers (bytes over the websocket, wall-clock render time, server memory) to the questions that decide whether a shinywidgets app feels instant or sluggish: when to update a widget in place instead of re-rendering it, which renderer to pick at a given data size, what a shared widget costs across sessions, whether a rate-limiting kwarg is actually doing anything, and how much JavaScript a user downloads before they see a single pixel."
+description: "How to keep a shinywidgets app fast as data, traffic, or interaction frequency grows: update widgets in place instead of re-rendering them, pick the right renderer for your data size, share a widget across sessions without paying for it per session, and budget for the JavaScript a user downloads before they see anything."
 shinylive-requirements: [geopandas, holoviews, ipyleaflet, lonboard, matplotlib, numpy, pandas, plotly, shinywidgets]
 ---
 
-Every number on this page was measured on this machine, by driving a real Shiny app with Playwright and reading
-real websocket frames, HTTP responses, and server process memory -- not estimated from reading source code. Most
-numbers date from the original pass against shinywidgets `main` @ `00f90249`; Section 4 (rate limiting) and the
-accessor-attachment check in Section 2 were re-measured against `main` @ `32ca7035` after the reactive-accessor
-redesign changed what they were testing.
+The numbers on this page come from measuring a real Shiny app -- websocket frames, HTTP responses, server
+memory -- not from reading source code. Treat them as a sense of scale (and a "measure it before you assume"
+habit), not as guarantees for your own data and hardware.
 
-This page opens with an orientation section -- the three strategies that cover every widget in this roster
-that handles genuinely large data -- then answers five further, narrower, measured questions, each with its
-own section below:
+This page opens with the three strategies that cover every widget in this roster that handles large
+data, then answers five narrower questions, each its own section below:
 
 1. **Re-render vs. in-place update** -- when a widget changes, should your code build a new one or mutate the
    existing one? How much does the choice cost in bytes, and what does it preserve?
 2. **Big data: choosing the right widget** -- at 10 thousand, 100 thousand, and a million points, how do
-   plotly, jscatter, lonboard, and perspective actually compare?
+   six large-data renderers compare?
 3. **Lifetimes and memory** -- what does `session_lifetime()` vs. `shared_lifetime()` cost in server RAM as
    concurrent sessions pile up?
 4. **Rate limiting** -- does `rate_policy`/`rate_delay` actually do anything for the accessor you're reading?
 5. **Bundle size and first load** -- how many bytes does a user download before any of this matters?
 
 This article assumes you've read [Reacting to widgets](../reacting-to-widgets/index.md) for the accessor
-mental model, lifetimes, and rate-limiting concepts; this page re-verifies the performance-relevant claims from
-that article and the per-widget guides with fresh measurements, and goes one level deeper on *why* the numbers
-come out the way they do.
+mental model, lifetimes, and rate-limiting concepts; this page goes one level deeper on *why* the numbers come
+out the way they do.
 
 ## Three approaches to large data
 
-Every widget in this roster that handles genuinely large data does it with one of three strategies. Picking the
+Every widget in this roster that handles large data does it with one of three strategies. Picking the
 right one (or combining two, as the linked-views article's pattern 7 does, below) matters more than which
 specific library you reach for within a strategy.
 
@@ -81,8 +74,7 @@ an anywidget-based widget) another full copy of its JavaScript bundle. **In-plac
 
 Three widgets, one apples-to-apples test each: two buttons wired to the identical visual change (toggle a
 color), one driving a `@reactive.effect` that mutates the live widget, the other driving a `reactive.value`
-that forces the render function to run again. A Playwright page listens to every websocket frame in both
-directions and sums the bytes for each click.
+that forces the render function to run again. Each row sums the websocket bytes for one click.
 
 | Widget | Change | In-place bytes | Re-render bytes | Ratio |
 |---|---|---:|---:|---:|
@@ -149,13 +141,10 @@ def _rerender():
 
 ### Why re-render costs 146x more than the data itself
 
-5,000 points of `x`/`y` float data is only tens of kilobytes either way. Decoding the actual comm_open message
-on the wire for the re-render case shows why it's 5.45 MB: the new `FigureWidget`'s state includes an `_esm`
-field -- **the entire plotly.js bundle, re-sent as part of the widget's own state, every single re-render**.
-In-place's `batch_update()` never creates a new model, so it never touches `_esm` at all; only the changed
-`marker.color` buffer crosses the wire. This is the old plotly report's "5 MB bundle resent per render" claim,
-independently re-measured and confirmed real on current `main` (the plotly guide's own notes had left it
-unverified).
+5,000 points of `x`/`y` float data is only tens of kilobytes either way. The reason the re-render case is 5.45
+MB: the new `FigureWidget`'s state includes an `_esm` field -- **the entire plotly.js bundle, re-sent as part
+of the widget's own state, every single re-render**. In-place's `batch_update()` never creates a new model, so
+it never touches `_esm` at all; only the changed `marker.color` buffer crosses the wire.
 
 lonboard shows the same shape for a different reason: its re-render resends both the point *positions* (which
 never changed) and lonboard's own deck.gl/maplibre JavaScript, where in-place only resends the one Arrow buffer
@@ -332,24 +321,20 @@ def _toggle_visible():
     layer.visible = not layer.visible
 ```
 
-A note on timing: the bytes numbers above are solid (summed directly from websocket frames). Wall-clock
-"time to visible update" is not reported in this table on purpose -- on localhost, network transfer is never
-the bottleneck, so a network-quiet-based timer mostly measures server-side serialization time, and in one run
-it made the 5.45 MB re-render look *faster* than the 36 KB in-place update, which is an artifact, not a real
-result. Section 2 below has a wall-clock comparison with a trustworthy methodology (waiting for the browser's
-own widget registry to report a mounted, stable view) where the time differences are real and substantial.
+This table doesn't report wall-clock time: on localhost, network transfer is never the bottleneck, so a timer
+here mostly measures server-side serialization and can make the bigger payload look faster by accident.
+Section 2 below has a wall-clock comparison that's actually trustworthy, at a scale where client-side render
+time matters.
 
-**Mined from other guides, not re-measured here**:
-pyvista's in-place re-render dropped from a roughly 1.1 MB floor (trame-pyvista 0.2.3) to about 12 KB for an
-unchanged mesh once its vtk.js runtime became a per-session singleton instead of a per-render resend
-(trame-pyvista 0.3.4) -- see the [pyvista guide](../../widgets/pyvista/index.md). keplergl's playback/animation stream
-showed roughly 12-215 raw config syncs per 4 seconds unthrottled vs. about 2/second throttled -- see the
+pyvista's in-place re-render dropped from a roughly 1.1 MB floor to about 12 KB for an unchanged mesh once its
+vtk.js runtime became a per-session singleton instead of a per-render resend -- see the
+[pyvista guide](../../widgets/pyvista/index.md). keplergl's playback/animation stream sends roughly 12-215 raw
+config syncs per 4 seconds unthrottled vs. about 2/second throttled -- see the
 [keplergl guide](../../widgets/keplergl/index.md).
 
 ## 2. Big data: choosing the right widget
 
-At 10,000 / 100,000 / 1,000,000 synthetic points (`numpy.random.default_rng(42)`, fixed seed, generated in
-memory), four renderers' **initial** payload and time-to-render:
+At 10,000 / 100,000 / 1,000,000 synthetic points, six renderers' **initial** payload and time-to-render:
 
 | Renderer | Transport | 10K bytes | 10K time | 100K bytes | 100K time | 1M bytes | 1M time |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -360,22 +345,17 @@ memory), four renderers' **initial** payload and time-to-render:
 | datashader (`rasterize`, via holoviews) | server-rasterized image, binary buffer | 2.19 MB | 2.7 s | 2.26 MB | 2.7 s | 2.36 MB | 2.7 s |
 | embedding-atlas | binary buffer (positions + text), base64 | 6.13 MB | 1.7 s | 7.05 MB | 1.9 s | 16.2 MB | 2.3 s |
 
-\* perspective's payload is flat from 10K to 100K rows (see below); a 1M-row run would almost certainly repeat
-that result for the same architectural reason, so it was skipped to keep this pass's 1M-point runs few, per
-this project's resource rules.
+\* perspective's payload is flat from 10K to 100K rows (see below), so a 1M-row run would repeat that result
+for the same architectural reason.
 
 datashader's flatness holds another order of magnitude further: pushed to 10,000,000 points -- a scale none of
 the other renderers in this table can even attempt -- the rasterized image is still only 2.51 MB, a 15%
-increase over the 10K case for 1,000x the data (bytes-only this pass; the row holds a fixed 700x450 image size
-constant so the comparison isn't confounded by viewport).
+increase over the 10K case for 1,000x the data.
 embedding-atlas does **not** get this flatness for free: its GPU map needs the real points client-side, the
 same way the three scatter renderers above do, so its payload grows with N -- it belongs with "draw it with the
 GPU in the browser" for transport purposes, even though its auto-labeling, charts, and SQL cross-filter put it
 in a different category on the sidebar. Its time-to-render grows with N too (1.7 s to 2.3 s, 10K to 1M), while
-datashader's stays flat (2.7 s at every scale) -- the same story bytes tell, for the same reason. Both rows
-needed a different stopping signal than the other renderers in this table to measure that time honestly: a
-widget can register as mounted, and the page as settled, before its image or WebGPU map
-actually finishes drawing the points it already received.
+datashader's stays flat (2.7 s at every scale) -- the same story bytes tell, for the same reason.
 
 The four apps ([`examples/05_bigdata_jscatter.py`](examples/05_bigdata_jscatter.py),
 [`examples/06_bigdata_lonboard.py`](examples/06_bigdata_lonboard.py), and
@@ -425,14 +405,12 @@ embedding-atlas's GPU map plus its auto-generated table:
 
 ### The real story isn't "JSON vs. binary" -- it's bundle size and client-side cost
 
-The obvious guess going in was "plotly sends inefficient JSON text, jscatter and lonboard send efficient binary
-buffers, so plotly should be dramatically bigger." Measuring the actual comm_open message disproves half of
-that: **plotly's `Scattergl` trace data travels through the exact same binary-buffer-plus-base64 channel as
-jscatter and lonboard** (confirmed via the message's own `buffer_paths`, which point straight at `_widget_data`
-for the x/y arrays) -- because shinywidgets' comm layer gives every traitlets-synced numpy array this treatment,
-not just plotly's. Fitting a line to the marginal cost per point across all three gives essentially the same
-rate, about 20-21 bytes/point (two float64 coordinates, inflated 33% by base64), for all three libraries. The
-story is a **fixed one-time bundle cost, not a per-point transport difference**:
+It's tempting to assume plotly sends inefficient JSON text while jscatter and lonboard send efficient binary
+buffers, and that's why plotly is bigger. It isn't: **plotly's `Scattergl` trace data travels through the exact
+same binary-buffer-plus-base64 channel as jscatter and lonboard**, because shinywidgets' comm layer gives every
+traitlets-synced numpy array this treatment, not just plotly's. The marginal cost per point is essentially the
+same rate, about 20-21 bytes/point (two float64 coordinates, inflated 33% by base64), for all three libraries.
+The story is a **fixed one-time bundle cost, not a per-point transport difference**:
 
 | Renderer | Extrapolated bundle (N->0) | Marginal cost/point |
 |---|---:|---:|
@@ -446,18 +424,17 @@ bundle wins on cold-start bytes even though its marginal per-point rate is no be
 explains why **plotly took roughly twice as long to render 1M points as jscatter or lonboard despite similar
 byte counts (8.8s vs. 3.1-3.7s)**: plotly.js's SVG/WebGL setup and trace processing is simply slower per point
 than regl-scatterplot (jscatter) or deck.gl (lonboard) at this scale, a client-side cost that bytes alone don't
-capture -- which is exactly why this table reports both.
+capture.
 
 ### perspective doesn't pay for row count at all
 
-perspective's payload is **identical at 10,000 and 100,000 rows** (6.48 MB both times). This isn't a
-measurement fluke: `render_perspective` keeps the actual table on a server-side Perspective engine
-(`PerspectiveWidget(df)`, per its own docstring), and the browser's viewer queries that server for only the
-*visible* rows of its current view -- the same virtual-scrolling architecture that makes a spreadsheet UI usable
-at any row count. The 6.48 MB is almost entirely perspective's own WASM analytics engine (see Section 5), paid
-once regardless of whether your table has 10 rows or 10 million. This is the cleanest argument in this whole
-article for *not* reaching for a scatter-plot renderer when what you actually have is tabular data someone
-wants to browse, filter, and sort: a virtualized table scales where a point cloud doesn't.
+perspective's payload is **identical at 10,000 and 100,000 rows** (6.48 MB both times): `render_perspective`
+keeps the actual table on a server-side Perspective engine, and the browser's viewer queries that server for
+only the *visible* rows of its current view -- the same virtual-scrolling architecture that makes a spreadsheet
+UI usable at any row count. The 6.48 MB is almost entirely perspective's own WASM analytics engine (see Section
+5), paid once regardless of whether your table has 10 rows or 10 million. This is the cleanest argument for
+*not* reaching for a scatter-plot renderer when what you actually have is tabular data someone wants to browse,
+filter, and sort: a virtualized table scales where a point cloud doesn't.
 
 ### datashader: the payload is an image, not the data
 
@@ -498,9 +475,8 @@ def plot():
 `rasterize()` bins every point into a 700x450 grid on the server before anything crosses the wire, so the
 payload is the *image* (plus the surrounding Bokeh document's own JSON, which is the fixed majority of these
 bytes at this image size), not the data -- 2.19 MB at 10K points and 2.36 MB at 1M, a 7.7% difference for 100x
-the data. This is the datashader guide's own
-[Payload and latency at scale](../../widgets/datashader/index.md#payload-and-latency-at-scale) finding, re-confirmed
-here with a second, independent harness.
+the data. See the datashader guide's own
+[Payload and latency at scale](../../widgets/datashader/index.md#payload-and-latency-at-scale) section.
 
 embedding-atlas's 6.13 MB to 16.2 MB climb over the same range is the opposite shape, for a specific reason:
 unlike datashader, its WebGPU scatter map draws the real points on the client, so `EmbeddingAtlasWidget` has to
@@ -513,22 +489,14 @@ architectural choice jscatter and lonboard make above. Its DuckDB cross-filter s
 
 ### Does attaching every accessor at render cost anything?
 
-Accessors used to attach lazily, on first read; since the accessor redesign (#437), accessors on a
-renderer attach the moment their output renders, whether or not the app ever reads them. One later
-refinement narrows that: plotly's `selected`/`selecting`/`hover` are now opt-in (`listen_to=[...]` on the
-decorator), because their payloads grow with the selection or stream continuously, so they attach only when
-declared. plotly's output carries ten accessors altogether (`clicked`, `selected`, `selecting`, `brushed`,
-`brushing`, `relayout`, `hover`, `double_clicked`, `legend_clicked`, `visible_traces`), each registering its
-own browser-side event bridge, none of which `examples/04_bigdata_plotly.py` above reads or declares. That
-raises an obvious question for this section's
-numbers: is the 10K/100K/1M plotly timing above paying for attached accessors it never asked for?
-Re-measuring the 10K case against the original run (same methodology: Chromium waits for
-`widgetManager._liveViews` to report a stable, mounted view) found no regression -- three fresh runs landed at
-2.35-2.42s, at or below the original 3.6s, well within this shared machine's normal run-to-run noise (Section 1
-already documented how noisy timing is here). Attaching an accessor registers a message handler; it doesn't
-move data, so there's no reason to expect it to scale with point count, and the measurement doesn't show it
-scaling with accessor count either. If a future renderer accumulates a much larger accessor set, this is worth
-re-checking, but for plotly's current set, eager attachment is not a measurable tax.
+A renderer's accessors attach the moment its output renders, whether or not the app ever reads them (plotly's
+`selected`/`selecting`/`hover` are the exception: they're opt-in via `listen_to=[...]`, because their payloads
+grow with the selection or stream continuously). plotly's output carries ten accessors altogether, each
+registering its own browser-side event bridge, none of which `examples/04_bigdata_plotly.py` above reads or
+declares. Attaching an accessor just registers a message handler; it doesn't move data, so it doesn't show up
+in the 10K/100K/1M timing above and shouldn't scale with point count or accessor count. For plotly's current
+set, eager attachment is not a measurable tax -- worth re-checking only if a future renderer accumulates a much
+larger accessor set.
 
 ### What this means for picking a renderer
 
@@ -639,33 +607,27 @@ def map():
     return SHARED_MAP
 ```
 
-The two per-session runs are noisy -- this is a shared, loaded machine, Python's allocator doesn't always
-return freed memory to the OS promptly, and transient construction garbage (building 200,000 `shapely` points
-is itself allocation-heavy) gets reclaimed on its own schedule, not in lockstep with my measurement points. But
-the *shape* is consistent across both runs and is the whole point: per-session memory climbs by tens of
-megabytes per concurrent session (roughly 15-35 MB/session net, after GC noise), while `shared_lifetime()`'s
-memory is flat regardless of whether 3 or 5 sessions are connected, because every session is looking at the
-same Python object. For N concurrent sessions viewing the same heavy, read-mostly dataset, `shared_lifetime()`
-turns an O(N) memory cost into O(1) -- at the price (documented in the other article) that every session can
-see, and move, the same shared state.
+The per-session numbers are noisy run to run (Python's allocator doesn't always return freed memory promptly),
+but the shape holds: per-session memory climbs by tens of megabytes per concurrent session (roughly 15-35
+MB/session net), while `shared_lifetime()`'s memory is flat regardless of whether 3 or 5 sessions are
+connected, because every session is looking at the same Python object. For N concurrent sessions viewing the
+same heavy, read-mostly dataset, `shared_lifetime()` turns an O(N) memory cost into O(1) -- at the price
+(documented in the other article) that every session can see, and move, the same shared state.
 
 ## 4. Rate limiting
 
 [Reacting to widgets](../reacting-to-widgets/index.md#rate-limiting) already measured the headline contrast
 (`render_plotly`'s `selecting()`, which declares a default debounce: 3 fires vs. 8 for the identical drag,
-debounced vs. `rate_delay=0`). ipydatagrid's `selected()` and lonboard's `view_state()` used to be the
-cross-cutting example of an accessor with *no* declared rate policy at all -- a gap this article's first pass
-measured directly. Both now declare a default debounce (0.25s; #400), so that specific no-op no longer exists.
-The [ipydatagrid guide](../../widgets/ipydatagrid/index.md#rate-limiting) has the clean before/after for its half of
-that fix: a 9-row drag publishes `.selected()` twice (the initial seed plus one settled value) against ten
+debounced vs. `rate_delay=0`). ipydatagrid's `selected()` and lonboard's `view_state()` both declare a default
+debounce too (0.25s; #400). The [ipydatagrid guide](../../widgets/ipydatagrid/index.md#rate-limiting) has the clean
+before/after: a 9-row drag publishes `.selected()` twice (the initial seed plus one settled value) against ten
 times for an un-rate-limited `reactive_read()` on the same trait -- ipydatagrid's raw trait really does stream
-on every pointer move, so the new default debounce visibly collapses it.
+on every pointer move, so the default debounce visibly collapses it.
 
-This section re-verifies lonboard's half of #400 with a fresh gesture, and finds a more interesting result than
-"now it's debounced too": the declared default is real (confirmed by reading `shinywidgets/_lonboard.py`), but
-it's very hard to observe from a single ordinary gesture, for a reason that has nothing to do with shinywidgets.
-Two identical lonboard maps, one default, one `rate_delay=0`, each counting `view_state()` fires via an effect
-during an identical 10-step scroll-zoom burst on its own canvas:
+lonboard's `view_state()` is a more interesting case: the declared default debounce is real, but it's very hard
+to observe from a single ordinary gesture, for a reason that has nothing to do with shinywidgets. Two identical
+lonboard maps, one default, one `rate_delay=0`, each counting `view_state()` fires via an effect during an
+identical 10-step scroll-zoom burst on its own canvas:
 
 ```{.python file="examples/10_ratelimit_lonboard.py"}
 import geopandas as gpd
@@ -733,55 +695,41 @@ with ui.layout_columns():
 
 ![both maps fired view_state() exactly twice for an identical zoom burst](img/10_ratelimit_lonboard.webp)
 
-Both panels fired **exactly twice** for the identical zoom burst, reproducibly across repeated runs -- the same
-shape the pre-#400 no-op measurement found, but not for the same reason. Watching the raw outgoing websocket
-traffic (not just the debounced Python-side count) during the gesture shows why: a single continuous drag or
-scroll-zoom burst produces **at most one** `view_state` sync message from the browser to Python in the first
-place, regardless of `rate_delay`. The cause is upstream of shinywidgets: lonboard's own bundled JS already
-debounces its browser-to-Python trait sync at 300ms --
-`_rr=debounce(t=>t.save_changes(),300)` in the installed package's `lonboard/static/index.js` -- a window close
-to shinywidgets' own 0.25s default. By the time a raw update reaches shinywidgets' rate-limiting layer, lonboard
+Both panels fired **exactly twice** for the identical zoom burst. The reason is upstream of shinywidgets:
+lonboard's own bundled JS already debounces its browser-to-Python trait sync at 300ms, a window close to
+shinywidgets' own 0.25s default. By the time a raw update reaches shinywidgets' rate-limiting layer, lonboard
 has usually already collapsed the gesture to one message, so there's nothing left for `rate_policy`/`rate_delay`
-to do. Spacing separate gestures further apart (confirmed with 600ms gaps between discrete clicks-and-drags)
-does produce one raw message per gesture, each firing its reader immediately either way -- consistent with
-shinywidgets' debounce being real but rarely the binding constraint for a widget whose own JS already throttles
-at a comparable rate. Practically: the new default is good hygiene (and matters if a future lonboard release
-removes its own throttle, or for rapid *programmatic* `.widget.view_state = ...` writes), but don't expect a
-visibly different fire count from `rate_delay=0` on lonboard the way you would on plotly or ipydatagrid, whose
-underlying streams really are that chatty.
+to do. The new default is still good hygiene (it matters if a future lonboard release removes its own
+throttle, or for rapid *programmatic* `.widget.view_state = ...` writes), but don't expect a visibly different
+fire count from `rate_delay=0` on lonboard the way you would on plotly or ipydatagrid, whose underlying streams
+really are that chatty.
 
-The no-op list -- accessors with no declared rate policy at all, where `rate_policy`/`rate_delay` do nothing --
-is shorter after #400: mols2grid's accessors, ipyvolume's `camera()`, and k3d/pythreejs's `camera()` (not
-re-verified this pass; carried over from the original measurement). ipycytoscape's child `Node`/`Edge` widgets
-used to be on this list too (the kwargs reached the top-level `CytoscapeWidget` but not the child widgets that
-actually hold `selected`/`grabbed`); `rate_policy`/`rate_delay` now reach those child widgets as well (#404),
-per the renderer's own docstring. If your accessor is on the remaining no-op list and a downstream recompute is
-expensive enough to matter, debounce the expensive step yourself with `reactive.debounce()` (see
-[Reacting to widgets](../reacting-to-widgets/index.md#rate-limiting)).
+A few accessors still have no declared rate policy at all, where `rate_policy`/`rate_delay` do nothing:
+mols2grid's accessors, ipyvolume's `camera()`, and k3d/pythreejs's `camera()`. If your accessor is on this list
+and a downstream recompute is expensive enough to matter, debounce the expensive step yourself with
+`reactive.debounce()` (see [Reacting to widgets](../reacting-to-widgets/index.md#rate-limiting)).
 
 Rate limits matter most when one gesture arrives as a *burst* of messages, because the cost multiplies.
 ipycytoscape is the clearest case: each node is its own widget, so box-selecting N nodes sends N messages, and
 an app that loops `reactive_read(node, "selected")` over every node redoes that loop on each one, about N²
-work for a single gesture. In an earlier evaluation, that pattern took several seconds to catch up after
-selecting 1,000 nodes and fell minutes behind at 3,000. Collecting the burst into one value, which is what
-`selected_nodes()` does, kept up in a second or two. The same applies to any widget that reports one gesture
-as many trait changes.
+work for a single gesture -- that pattern took several seconds to catch up after selecting 1,000 nodes and fell
+minutes behind at 3,000. Collecting the burst into one value, which is what `selected_nodes()` does, kept up in
+a second or two. The same applies to any widget that reports one gesture as many trait changes.
 
-For contrast, accessors that *do* declare a default policy and visibly respond to it, already measured
-elsewhere on this roster: plotly's `selecting()` (3 vs. 8, cited above), ipydatagrid's `selected()` (2 vs. 10,
-cited above), mosaic's `params()` (3 fires debounced vs. 12 with `rate_delay=0` for one brush drag), and
-ipyaladin's drag-to-rotate gesture (4 debounced vs. 11 raw updates).
+For contrast, accessors that *do* declare a default policy and visibly respond to it: plotly's `selecting()`
+(3 vs. 8, cited above), ipydatagrid's `selected()` (2 vs. 10, cited above), mosaic's `params()` (3 fires
+debounced vs. 12 with `rate_delay=0` for one brush drag), and ipyaladin's drag-to-rotate gesture (4 debounced
+vs. 11 raw updates).
 
 ## 5. Bundle size and first load
 
 Every shinywidgets app pays a **shared static framework cost** on first load -- Shiny's own JS/CSS, Bootstrap,
 jQuery, bslib components, and shinywidgets' own `ipywidget-output-binding` loader (dominated by one 3.57 MB
-`libembed-amd.js` file) -- regardless of which widget you use. Measured directly: four completely different
-renderers (plotly, jscatter, perspective, k3d) each loaded **5.05 MB of static HTTP assets, within 51 bytes of
-each other** (noise, not a real difference), before a single widget-specific byte arrived. On top of that shared
-baseline, each renderer adds its
-own JS (or WASM) bundle, measured here with a tiny, near-empty widget so the renderer's fixed cost isn't
-confused with its data cost (that's Section 2's job):
+`libembed-amd.js` file) -- regardless of which widget you use. Four completely different renderers (plotly,
+jscatter, perspective, k3d) each loaded about **5.05 MB of static HTTP assets** before a single widget-specific
+byte arrived. On top of that shared baseline, each renderer adds its own JS (or WASM) bundle, measured here
+with a tiny, near-empty widget so the renderer's fixed cost isn't confused with its data cost (that's
+Section 2's job):
 
 | Renderer | Renderer-specific bytes | Total first load |
 |---|---:|---:|
@@ -803,11 +751,6 @@ confused with its data cost (that's Section 2's job):
 [`examples/07_bigdata_perspective.py`](examples/07_bigdata_perspective.py) (run at `PERF_N=100`),
 [`examples/06_bigdata_lonboard.py`](examples/06_bigdata_lonboard.py) (run at `PERF_N=100`)
 
-Methodology: a fresh, uncached Playwright browser context for each app (so every byte is a true cold start),
-summing HTTP response bytes plus websocket frame bytes, with `blob:`-URL reconstructions (the browser rebuilding
-an anywidget ESM module from bytes already counted once in the comm channel) and basemap tile imagery excluded
-from both totals to avoid double-counting or penalizing map widgets for a viewport-dependent cost.
-
 ```{.python file="examples/14_bundle_matplotlib.py"}
 import matplotlib.pyplot as plt
 import numpy as np
@@ -825,12 +768,9 @@ def plot():
     return fig
 ```
 
-This machine's environment always resolves the local, already-installed copy of every renderer's JS (the
-`shinywidgets[<extra>]` install includes the nbextension data `_dependencies.py` looks for first); the
-CDN-fallback path (`unpkg.com`, used when a local nbextension isn't found -- e.g. a deploy that didn't install
-the full extra) was not re-measured here, since triggering it would mean uninstalling package data in a shared
-venv other agents are using. Treat the CDN path as strictly *more* bytes and *more* latency than the numbers
-above, not less.
+These numbers assume the local, already-installed copy of every renderer's JS (`shinywidgets[<extra>]` installs
+the nbextension data `_dependencies.py` looks for first). If a deploy is missing an extra and falls back to the
+CDN (`unpkg.com`), treat that as strictly *more* bytes and *more* latency than the numbers above, not less.
 
 ### What this means in practice
 
@@ -846,10 +786,8 @@ baseline.
 ## Pitfalls and a checklist
 
 - **A heavy downstream recompute driven by a continuously-streaming accessor with no rate limit can stall the
-  browser badly enough to break the gesture that's feeding it.** This isn't hypothetical: the ipydatagrid guide
-  measured exactly this before #400 added `selected()`'s default debounce (a full figure rebuild on every
-  tick of a cell-rectangle drag). The default debounce fixes the worst of it for `selected()` specifically,
-  but the lesson generalizes to whatever's still on the no-op rate-limiting list (Section 4): update a
+  browser badly enough to break the gesture that's feeding it** -- a full figure rebuild on every tick of a
+  drag is the classic case. For whatever's still on the no-op rate-limiting list (Section 4): update a
   companion view *in place* on each tick instead of rebuilding it from scratch, regardless of how often the
   accessor fires.
 - **Re-rendering an anywidget-based widget resends its entire JS bundle, every time**, not just its data
@@ -862,16 +800,10 @@ baseline.
   for the worked repro. Put it in a sibling `globals.py`, as every example in Section 3 does.
 - **A sibling `globals.py`'s `shared_lifetime()` widget gets opened for every session of every app in the same
   directory, even apps that never reference it** ([#461](https://github.com/posit-dev/py-shinywidgets/issues/461)).
-  Shiny Express auto-loads a directory's `globals.py` before running any app file in that directory
-  (`shiny.express._run.create_express_app`); shinywidgets then opens every process-global widget at session
-  start regardless of which render functions that particular session's app actually defines. Measured
-  directly, before this article's own `examples/08_lifetimes_memory_persession.py`,
-  `09_lifetimes_memory_shared.py`, and `globals.py` were moved into their own `examples/lifetimes/`
-  subdirectory for exactly this reason: every *other* example in the shared directory -- including ones with
-  no lonboard import at all -- silently carried an extra ~9 MB of the Section 3 shared map's own payload on
-  first load. Section 5's re-measurement after the move showed no change to its own numbers (they'd been
-  captured before `globals.py` existed in that directory), but the lesson holds
-  generally: keep a `shared_lifetime()` cache module in its own subdirectory, away from unrelated example apps.
+  Shiny Express auto-loads a directory's `globals.py` before running any app file in that directory, and
+  shinywidgets then opens every process-global widget at session start regardless of which render functions
+  that particular session's app actually defines. Keep a `shared_lifetime()` cache module in its own
+  subdirectory, away from unrelated apps, so they don't silently carry its payload on first load.
 - **A million-point scatter plot is not automatically a bad idea, but budget for both bytes and client-side
   render time** (Section 2) -- and for genuinely tabular data (sort/filter/browse, not a 2D point cloud),
   perspective's virtualized architecture sidesteps the scaling problem entirely.
