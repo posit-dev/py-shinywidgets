@@ -4261,7 +4261,10 @@ class render_panel(render_widget_base[ValueT, BokehModel]):
         object on re-render. Raises if ``.value`` isn't a
         `param.Parameterized` or has no ``name`` parameter.
         """
-        return self._read_accessor(f"{PARAM_PREFIX}{name}", call=f"param({name!r})")
+        # `call` is the bare method name, per its contract (a name that's
+        # also valid in `listen_to`); the opt-in error it feeds never fires
+        # for params, which aren't opt-in
+        return self._read_accessor(f"{PARAM_PREFIX}{name}", call="param")
 
     def _dynamic_accessor_spec(self, name: str) -> Optional[AccessorSpec]:
         return dynamic_accessor_spec(self, name)

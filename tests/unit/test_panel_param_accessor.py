@@ -229,7 +229,11 @@ def test_param_cant_be_read_inside_its_own_render(widget_session: Session) -> No
         context = Context()
         with context():
             with WidgetRenderContext():
-                with pytest.raises(RuntimeError, match="own render function"):
+                # Names the bare method (`out.param()`), not a doubled call
+                # (`out.param('value')()`)
+                with pytest.raises(
+                    RuntimeError, match=r"`out\.param\(\)` can't be read"
+                ):
                     asyncio.run(out._render())
 
 
