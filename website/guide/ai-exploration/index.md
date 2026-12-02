@@ -523,17 +523,22 @@ to see the `RuntimeError` yourself.)
 
 **Reactive loops: writing state that an accessor reads.** This is the same hazard
 [Writing back](../updating-in-place/index.md#writing-back) already covers for
-non-LLM code, and it does not get worse with an LLM in the loop -- a tool that writes a
-widget trait is just another `@reactive.effect`-shaped write. Example 4's `fly_to` only
-ever writes `center`/`zoom`; `summarize_view` only ever *reads* `bounds()`. Had a tool
-instead read `bounds()` and written something that fed back into `bounds()`, it would
-hang the same way an unguarded `count.set(count() + 1)` effect does -- silently, with no
-error, pinning a CPU core (the itables and mosaic guides each hit a case of exactly that
-shape).
+non-LLM code, and it lives in reactive effects, not in tool calls. A tool's reads are
+isolated (the previous pitfall) and the tool only runs when the model calls it, so a
+tool that reads `bounds()` and writes something feeding back into `bounds()` just
+answers from whatever the state is at call time -- it cannot subscribe to the accessor
+and re-run itself. The effect version is the dangerous one: an `@reactive.effect` that
+reads an accessor and writes state the accessor depends on hangs the way an unguarded
+`count.set(count() + 1)` effect does -- silently, with no error, pinning a CPU core (the
+itables and mosaic guides each hit a case of exactly that shape). Example 4's tools stay
+clear of either shape: `fly_to` only ever writes `center`/`zoom`; `summarize_view` only
+ever *reads* `bounds()`.
 
 **Latency and streaming.** A tool-calling turn is at least two model round trips (decide
-to call a tool, then respond to its result), and a lasso-to-chat turn like example 2 adds
-a websocket round trip for the accessor itself before the prompt is even built.
+to call a tool, then respond to its result). The accessor read adds nothing to that: the
+widget has already synced the lasso to the server as the user drew it, so example 2's
+`get_selection()` reads the selection already sitting on the server the moment the model
+calls it.
 `Chat(id, client=...)` streams the reply automatically, token by token, so the user
 doesn't stare at a blank bubble for the whole turn -- every example above gets this for
 free; call `chat.append_message_stream()` yourself only when you're driving the chat
