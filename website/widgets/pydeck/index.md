@@ -18,7 +18,7 @@ image: "img/restyle_before.webp"
 arcs, heatmaps, 3D columns). For years, `pydeck.Deck` was a Jupyter widget you could render live, and
 shinywidgets shipped `@render_pydeck` to bring that into Shiny.
 
-That stopped working with pydeck 0.9 (2024): pydeck dropped its Jupyter widget entirely.
+That stopped working with pydeck 0.9: pydeck dropped its Jupyter widget entirely.
 `Deck.show()` now returns static HTML instead of a widget, and `Deck.update()` raises. No ipywidgets
 bridge -- shinywidgets included -- can render a live `pydeck.Deck` on pydeck >= 0.9, so
 `render_pydeck` is deprecated and raises an explanatory error instead of a blank map.
@@ -105,7 +105,8 @@ the earlier, decoration-time signal, and current main makes sure you'll actually
 `add_deck_layers()` / `set_deck_layers()` -- no layer rewriting needed, because maplibre's Python
 package embeds the same deck.gl layer catalog under the hood. This is the supported replacement for
 `render_pydeck`, and it's strictly more capable: you get an in-place restyle that keeps the camera, and
-`.read()` access to the map's viewport and clicks, neither of which pydeck's own widget ever had.
+`view_state()`/`clicked()` accessors for the map's viewport and clicks, neither of which pydeck's own
+widget ever had.
 
 ```sh
 pip install 'shinywidgets[maplibre]' pydeck
@@ -122,7 +123,7 @@ maplibre `Map`:
 |---|---|
 | `pdk.Deck(layers=[layer], initial_view_state=pdk.ViewState(latitude=37.7749, longitude=-122.4194, zoom=12))` | `Map(MapOptions(center=(-122.4194, 37.7749), zoom=12))` then `m.add_deck_layers([layer])` |
 | `deck.update()` after changing a layer property | `map.widget.set_deck_layers([layer])` from a `@reactive.effect` |
-| no events back to Python | `map.read("view_state")`, `map.read("clicked")` |
+| no events back to Python | `map.view_state()`, `map.clicked()` accessors |
 
 The example renders the overlay empty, then fills and restyles it from an effect so the slider's radius
 change restyles **in place** -- the 2,520-row dataset isn't resent on every drag, only the layer's style
@@ -194,14 +195,13 @@ The map was panned slightly off-center before either screenshot; dragging the ra
 
 pydeck's widget had no equivalent of this: pydeck only gave you Python callbacks
 (`on_click`/`on_hover`/`on_view_state_change`) wired through ipywidgets 8's incompatible `tooltip`
-trait, and that stopped working after 0.8. On a maplibre map, `.read()` turns the same information into
-values you read like `input.x()` -- maplibre has no accessor for either trait, so this is a documented
-shortcut for `reactive_read(map.widget, ...)`, not a behavior change -- see the [maplibre accessor
-reference](../maplibre/index.md#accessor-reference) for the full trait list. The two most useful ones
+trait, and that stopped working after 0.8. On a maplibre map, the `view_state()` and `clicked()`
+accessors turn the same information into values you read like `input.x()` -- see the [maplibre accessor
+reference](../maplibre/index.md#accessor-reference) for the full list. The two most useful ones
 for a migrated pydeck app:
 
-- `view_state["bounds"]` -- the visible viewport, for an "N features in view" counter.
-- `clicked` -- the clicked point's `{lng, lat}` (not the picked deck.gl object -- see
+- `view_state()["bounds"]` -- the visible viewport, for an "N features in view" counter.
+- `clicked()` -- the clicked point's `{lng, lat}` (not the picked deck.gl object -- see
   [Gotchas](#gotchas-and-limitations)). Find the nearest row in Python to get a detail panel.
 
 [`examples/03_view_state_clicked.py`](examples/03_view_state_clicked.py) links both to a single text
@@ -252,18 +252,16 @@ with ui.layout_columns(col_widths=[8, 4]):
 
         @render.ui
         def summary():
-            vs = bike_racks.read("view_state")
-            if vs:
-                sw, ne = vs["bounds"]["_sw"], vs["bounds"]["_ne"]
-                mask = (LNG >= sw["lng"]) & (LNG <= ne["lng"]) & (LAT >= sw["lat"]) & (LAT <= ne["lat"])
-                in_view = f"{int(mask.sum())} of {len(BIKE_RACKS)} racks in view"
-            else:
-                in_view = f"{len(BIKE_RACKS)} racks (unzoomed)"
+            # Cancels (req(False)) until the map's first view_state report
+            vs = bike_racks.view_state()
+            sw, ne = vs["bounds"]["_sw"], vs["bounds"]["_ne"]
+            mask = (LNG >= sw["lng"]) & (LNG <= ne["lng"]) & (LAT >= sw["lat"]) & (LAT <= ne["lat"])
+            in_view = f"{int(mask.sum())} of {len(BIKE_RACKS)} racks in view"
 
-            # `clicked` is the map click's lng/lat, not the picked deck.gl
+            # `clicked()` is the map click's lng/lat, not the picked deck.gl
             # object -- find the nearest rack in Python, same workaround the
-            # maplibre guide uses for its own `clicked` trait.
-            ll = bike_racks.read("clicked")
+            # maplibre guide uses for its own `clicked()` accessor.
+            ll = bike_racks.clicked()
             if not ll:
                 detail = "Click a dot on the map."
             else:
@@ -429,7 +427,7 @@ once and never react to anything.
 | `pdk.Layer("ScatterplotLayer"/"HexagonLayer"/..., data, get_*=...)` | passed through unchanged to `add_deck_layers()` | re-expressed as a native lonboard layer (`ScatterplotLayer.from_geopandas()`, etc.) + Arrow/GeoArrow data |
 | `pdk.ViewState(latitude=, longitude=, zoom=, pitch=, bearing=)` | `MapOptions(center=(lng, lat), zoom=, pitch=, bearing=)` -- note the lng-first tuple | `Map(view_state=...)`, auto-fit by default |
 | `deck.update()` | `map.widget.set_deck_layers([...])` from a `@reactive.effect` | set a layer trait directly (e.g. `map.widget.layers[0].get_fill_color = ...`) from a `@reactive.effect` |
-| `on_click` / `on_hover` / `on_view_state_change` callbacks | `map.read("clicked" / "view_state")` (no accessor; a documented shortcut for `reactive_read(map.widget, ...)`) | `map.clicked()`, `map.view_state()`, `map.selected()`, `map.selected_bounds()` accessors |
+| `on_click` / `on_hover` / `on_view_state_change` callbacks | `map.clicked()`, `map.view_state()` accessors | `map.clicked()`, `map.view_state()`, `map.selected()`, `map.selected_bounds()` accessors |
 | `tooltip={"html": ...}` | `add_deck_layers(layers, tooltip={...})` (same mustache-template dict) | no built-in tooltip; build one from `clicked()`/hover state yourself |
 | `map_style` / `map_provider` | `MapOptions(style=...)`, `maplibre.basemaps.Carto` / `OpenFreeMap` | `Map(basemap=...)` |
 | `views=[...]` (multiple/orbit/orthographic viewports) | not supported (one MapLibre map per output) | not supported |

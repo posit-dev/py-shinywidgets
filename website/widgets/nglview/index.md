@@ -669,7 +669,7 @@ with any shinywidgets renderer.
 
 ## Gotchas and limitations
 
-Verified on current `main` (shiny 1.9.0, nglview 4.0.1):
+Verified on current `main`:
 
 - **The NGL GUI (`view.gui_style = "ngl"`) renders unstyled.** Its theme CSS ships as a separate file
   (`nglview/theme/{light,main}.css`) that a notebook loads implicitly; Shiny never does, so the panel shows as

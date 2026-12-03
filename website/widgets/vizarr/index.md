@@ -39,8 +39,9 @@ raster (see `../lonboard/guide.md`, `../maplibre/guide.md`). For molecule-level 
 pip install 'shinywidgets[vizarr]'
 ```
 
-vizarr pins `zarr<3`, which is why it's a separate extra rather than bundled with the rest of shinywidgets' test
-matrix: if your project also needs `zarr>=3` for something else, it can't share an environment with vizarr. The
+vizarr pins an older `zarr` major version, which is why it's a separate extra rather than bundled with the rest
+of shinywidgets' test matrix: if your project also needs a newer `zarr` for something else, it can't share an
+environment with vizarr. The
 viewer's own JavaScript (vizarr + Viv) loads from a CDN at render time, so the app needs internet access.
 
 ## Quick start
@@ -275,9 +276,9 @@ browser's camera, and back out through `.read()`.
 
 ### Rate limiting
 
-There's no `rate_policy`/`rate_delay` parameter on `render_vizarr` -- those exist on renderers whose accessors
-route through shinywidgets' own rate-limiting layer, and vizarr has no accessors. The ~200ms debounce on
-`view_state` is baked into vizarr's bundled JavaScript and isn't configurable from Python.
+`render_vizarr` accepts the standard `rate_policy`/`rate_delay` parameters, and they apply to
+`viewer.read("view_state")` on the Python side. The ~200ms debounce on `view_state` is baked into vizarr's
+bundled JavaScript, upstream of that, and isn't configurable from Python.
 
 ## Updating the widget from Python
 
@@ -625,7 +626,6 @@ yourself (`vizarr.Viewer(height="300px")`) opts out of filling, and an explicit 
   serves chunks over the widget comm, base64-encoded (Shiny has no binary message channel). A remote URL is
   fetched by the browser directly and scales far better for large images.
 - **Requires internet access.** The viewer's JavaScript (vizarr + Viv) loads from a CDN at render time.
-- **`zarr<3` pin.** vizarr can't share a virtual environment with anything that needs `zarr>=3`.
 
 ## More examples
 

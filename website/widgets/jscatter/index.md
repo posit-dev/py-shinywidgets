@@ -832,7 +832,7 @@ the height at construction if you need a specific, unchanging size.
 
 ## Gotchas and limitations
 
-Verified on current `main` (shinywidgets, jupyter-scatter 1.0.1):
+Verified on current `main`:
 
 - **At most 2 distinct data dimensions can drive color/size/opacity at once.** A third distinct column raises
   `AssertionError: Only 2 data encodings are supported` at render time. Reuse a dimension across channels (as in

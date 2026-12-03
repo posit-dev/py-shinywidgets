@@ -554,7 +554,7 @@ for that if you also set a short explicit height.
 
 ## Gotchas and limitations
 
-Verified on current main (shinywidgets, itables 2.9.1):
+Verified on current main:
 
 - **Client-side only.** The whole data frame is serialized to the browser. itables downsamples anything over
   `maxBytes` (64KB by default, applied after JSON-encoding) and shows a note in the info line ("downsampled from

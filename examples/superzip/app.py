@@ -308,8 +308,6 @@ def server(input: Inputs, output: Outputs, session: Session):
     def create_marker(row, **kwargs):
         m = leaf.CircleMarker(
             location=(row.Lat, row.Long),
-            # Currently doesn't work with ipywidgets >8.0
-            # https://github.com/posit-dev/py-shinywidgets/issues/101
             popup=ipywidgets.HTML(
                 f"""
             {row.City}, {row.State} ({row.Zipcode})<br/>

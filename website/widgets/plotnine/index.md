@@ -826,7 +826,7 @@ than useful).
 
 ## Gotchas and limitations
 
-Verified on current `main` (plotnine 0.15.9, shinywidgets `main` @ `32ca7035`, shiny 1.9).
+Verified on current `main`.
 
 - **Zooming in close enough can leave an axis with no tick labels at all.** plotnine computes its axis breaks
   once, when it draws (a `FixedLocator`/`FixedFormatter` pair), so a toolbar zoom into a narrow enough window can

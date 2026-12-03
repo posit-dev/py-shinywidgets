@@ -43,11 +43,9 @@ styled vector-tile basemap with code-driven restyling and deck.gl layers, prefer
 pip install 'shinywidgets[keplergl]'
 ```
 
-This installs `keplergl>=0.4.0` (0.4 is an [anywidget](https://anywidget.dev) rewrite; 0.3.x imports
-`pkg_resources`, which setuptools >= 82 no longer ships, so `@render_keplergl` raises a clear
-install-hint error rather than a confusing one on an older version). It also pulls in `geopandas`,
-`pyarrow`, `shapely`, and `pyproj`, because kepler.gl's own serializer imports geopandas and pyarrow
-even for plain-DataFrame input.
+This installs `keplergl` (0.4 or newer; the extra requires it, and `@render_keplergl` raises a clear
+install-hint error on older versions). It also pulls in `geopandas`, `pyarrow`, `shapely`, and `pyproj`,
+because kepler.gl's own serializer imports geopandas and pyarrow even for plain-DataFrame input.
 
 ## Quick start
 
@@ -720,7 +718,7 @@ Fill, cards, `full_screen`, hidden tabs, and explicit pixel/vh/% heights are all
 
 ## Gotchas and limitations
 
-Verified on current `main` (shinywidgets at `00f90249`, keplergl 0.4.0, shiny 1.9.0):
+Verified on current `main`:
 
 - **No CRS reprojection.** kepler.gl assumes EPSG:4326 (WGS84 lon/lat) and does not reproject; a
   GeoDataFrame in a projected CRS (e.g. EPSG:3857) renders silently in the wrong place. Reproject with
@@ -755,8 +753,6 @@ Verified on current `main` (shinywidgets at `00f90249`, keplergl 0.4.0, shiny 1.
   warning on every mount (an uncleared `setTimeout`), `[keplergl-data]` debug logging, and a "Mapbox
   Token not valid" warning even when using a token-free basemap (CARTO dark-matter/positron/voyager,
   no_map). Mapbox-hosted styles do need `mapbox_token=`.
-- **0.4.0 is a young release** (an anywidget rewrite of what had been an ipywidgets-7 widget); expect
-  the usual early-release rough edges upstream.
 
 What's *not* a bug, verified this pass: a DataFrame with missing values renders and does not crash the
 session (`use_arrow=True` is NaN-safe); a `pd.Series` or other non-DataFrame pandas object is rejected

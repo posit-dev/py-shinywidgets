@@ -41,8 +41,8 @@ offer). See [Learn more](#learn-more) for a fuller comparison.
 pip install 'shinywidgets[holoviews]' datashader hvplot
 ```
 
-`shinywidgets[holoviews]` brings in `holoviews`, `panel`, and `jupyter_bokeh>=4.1` (see the
-[HoloViews guide's Installation section](../holoviews/index.md#installation) for why the version floor matters).
+`shinywidgets[holoviews]` brings in `holoviews`, `panel`, and `jupyter_bokeh` (which serves its JavaScript
+locally, so apps work offline).
 `datashader` and `hvplot` are not part of that extra -- add them yourself. Every example below uses hvPlot's
 `rasterize=`/`datashade=` kwargs, the fastest way in; the lower-level `holoviews.operation.datashader` functions
 (`rasterize()`, `datashade()`, `dynspread()`) are equivalent and used directly in a couple of examples.
@@ -724,8 +724,7 @@ re-aggregates at the new pixel dimensions) the same way a plain Bokeh plot does.
 
 ## Gotchas and limitations
 
-Verified on current main (shiny 1.9.0, holoviews 1.23.2, hvplot 0.12.2, datashader 0.19.1, panel 1.10.0, bokeh
-3.10.1, jupyter_bokeh 4.1.0).
+Verified on current main.
 
 - **Build the plot inside the render function, never at module level.** This is the HoloViews guide's
   cross-session leak finding, and it matters even more here: a module-level `DynamicMap` is shared by every

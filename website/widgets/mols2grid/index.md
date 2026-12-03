@@ -43,7 +43,7 @@ pip install 'shinywidgets[mols2grid]'
 
 This installs `mols2grid`, `rdkit` (the Python bindings used for SDF parsing and server-side descriptors; RDKit's
 own JavaScript build is fetched separately, from a CDN, at render time -- see Gotchas), `pandas`, and `anywidget`.
-`shinywidgets` currently pins `mols2grid>=2.2.0,<3`; see Gotchas for why.
+shinywidgets supports mols2grid 2.x (the extra pins a compatible version); see Gotchas for why.
 
 ## Quick start
 
@@ -719,8 +719,8 @@ card rather than one with dead space below the grid.
 - **`MolGrid()` logs its own `repr()` to the server console on every construction** -- a leftover
   `IPython.display.display()` call in mols2grid's constructor, harmless but noisy; you'll see one
   `<mols2grid.widget.MolGridWidget object at 0x...>` line per render in your server logs.
-- **shinywidgets supports mols2grid 2.x only** (`mols2grid>=2.2.0,<3`); a future shinywidgets release may add
-  support for mols2grid 3.x, which changes several of the internals this integration depends on.
+- **shinywidgets supports mols2grid 2.x only**; 3.x changes several of the internals this integration depends
+  on.
 
 ## More examples
 

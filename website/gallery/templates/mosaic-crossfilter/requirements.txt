@@ -1,2 +1,2 @@
-shinywidgets[mosaic]
+shinywidgets[mosaic_widget]
 pandas
