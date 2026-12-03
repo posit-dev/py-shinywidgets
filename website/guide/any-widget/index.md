@@ -11,38 +11,19 @@ description: "Render any ipywidgets.Widget in Shiny -- including one you wrote y
 image: "img/03_trait_sync_clicked.webp"
 ---
 
-**Your widget isn't on the list? Here's how.** Every other guide in this roster covers one library's dedicated
-`render_*` decorator. This guide covers the decorator underneath all of them: `render_widget`, which renders
-*any* `ipywidgets.Widget` subclass, does no library-specific coercion, and has no accessors of its own. It's the
-answer to three different questions: "the widget I want isn't on the roster yet," "I want to build my own
-interactive widget," and "I just need a plain ipywidgets control." All three go through the same decorator,
-because all three are, underneath, just an `ipywidgets.Widget` -- a slider is one,
-[anywidget](https://anywidget.dev/)'s `AnyWidget` base class is one, and
+**Your widget isn't on the list? Here's how.** `render_widget` renders *any* `ipywidgets.Widget` subclass in
+Shiny -- one you found with no dedicated renderer yet, one you wrote yourself, or a plain ipywidgets control --
+with no library-specific coercion and no accessors of its own. All three are just an `ipywidgets.Widget`
+underneath: a slider is one, [anywidget](https://anywidget.dev/)'s `AnyWidget` base class is one, and
 [ipyreact](https://github.com/widgetti/ipyreact)'s JSX components are one.
 
-The decorator itself does very little: it coerces non-widget return values with the same
-[`as_widget()`](https://github.com/posit-dev/py-shinywidgets/blob/main/shinywidgets/_as_widget.py) used everywhere else (so a `plotly.graph_objects.Figure`
-or an `altair.Chart` still renders, just without that library's layout fixes or accessors), applies the same
-generic fill-sizing logic every renderer shares, and gives you `.widget` to mutate the live instance, plus
-`.read("trait")` to reactively read one of its traits (a documented shortcut for `reactive_read(.widget,
-"trait")`). Reach for a dedicated `render_*` instead whenever one exists for your library: it adds layout
-defaults tuned to that widget's quirks, and usually a handful of accessors (`clicked()`, `selected_rows()`,
-...) that turn a raw trait into a documented, rate-limited, typed read. Reach for plain `render_widget` when
-there is no dedicated decorator (yet), or when you're building a widget yourself and there's nothing to be
-dedicated *to*.
+Prefer a dedicated `render_*` whenever one exists for your library: it adds sizing tuned to that widget and
+accessors like `clicked()` or `selected_rows()`. Reach for `render_widget` when there's no dedicated decorator
+yet, or when you're building the widget yourself. You still get `.widget` to change the live widget and
+`.read("trait")` to reactively read one of its traits.
 
-Every example on this page is Shiny Express, where a render function displays itself wherever it's defined. In
-Shiny Core, pair any renderer -- `render_widget` or a dedicated one -- with
-[`output_widget("id")`](https://github.com/posit-dev/py-shinywidgets/blob/main/shinywidgets/_output_widget.py) in `app_ui`, the placeholder every renderer in
-this roster fills at render time; see [Shiny Core & modules](../core-and-modules/index.md) for a
-full app written both ways.
-
-This guide is also the anywidget guide. If you've never built a custom ipywidget before, "What you can build"
-walks through a small, real one -- a canvas sparkline -- covering Python-to-JS trait sync, JS-to-Python trait
-sync, custom messages in both directions, a binary trait for bigger payloads, and the three ways to load a
-widget's JavaScript. It also covers two third-party widgets that have no dedicated renderer yet (so
-`render_widget` is the only way to use them today), and ipyreact, a different way to write a custom widget
-entirely in JSX.
+Every example on this page is Shiny Express; in Shiny Core, pair `render_widget` with `output_widget("id")` in
+`app_ui` instead -- see [Shiny Core & modules](../core-and-modules/index.md).
 
 ![A custom anywidget sparkline: Python pushes new data in place, and a click reports the nearest point back to Python](img/03_trait_sync_clicked.webp)
 
@@ -132,11 +113,8 @@ with ui.card():
 
 The two sliders stay in sync with the label entirely through their own `.observe()` callback -- no Shiny
 reactivity involved -- while `reactive_read()` on a *child* widget (`panel.widget.children[0]`) still lets Shiny
-watch one piece of it. (`with out: print(...)` inside an `ipywidgets.Output()` writes to the server's own
-process stdout, not into the widget -- there's no live Jupyter kernel here for it to hook into. Use
-`out.append_stdout(...)`/`out.append_display_data(...)` instead, which write directly to the widget's state the
-same way any other trait sync does; a plain `Label` with a `.value` assignment, as used here, is an even simpler
-option when you don't need `Output`'s own API -- see [Gotchas](#gotchas-and-limitations).)
+watch one piece of it. (Printing inside an `ipywidgets.Output()` doesn't work here the way it would in a
+notebook -- see [Gotchas](#gotchas-and-limitations) for why, and for the fix.)
 
 ### anywidget, the star
 
@@ -400,7 +378,7 @@ with a different shape, with no re-render and no new JS bundle sent:
 
 This is the whole anywidget trait-sync contract: `model.get("values")`/`model.on("change:values", ...)` on the
 JS side, and plain attribute assignment (`spark.widget.values = ...`) on the Python side -- the same mechanism
-every built-in widget in the roster uses internally.
+every widget shinywidgets ships a renderer for uses internally.
 
 #### JS -> Python: model.set() + save_changes()
 
@@ -438,13 +416,10 @@ with ui.layout_columns(col_widths=[7, 5]):
             return Sparkline(values=list(rng.normal(size=40).cumsum()))
 
         # Python -> JS, a custom message: `widget.send(...)` arrives in JS as
-        # a "msg:custom" event (see sparkline_widget.py). A widget gets a
-        # placeholder comm until the first post-render flush opens the real
-        # one; a send made before then -- even from inside the render
-        # function itself -- queues on that placeholder and is delivered, in
-        # order, once the real comm opens, so it's never lost (see "Reacting
-        # to user interaction" in the guide). The button click here is just
-        # this toy app's trigger for "flash on demand," not a workaround.
+        # a "msg:custom" event (see sparkline_widget.py). Even sent before
+        # the widget's comm is fully open -- from inside the render function
+        # itself, or an effect with no dependency -- it's queued and
+        # delivered once the comm opens, so nothing is lost.
         @reactive.effect
         @reactive.event(input.flash)
         def _flash():
@@ -477,20 +452,15 @@ Double-clicking the line sends a message to Python, counted on the right:
 ![double-click message received](img/04_messages_after_dblclick.webp)
 
 Clicking "Flash the line" sends a message the other way; the screenshot below was taken mid-flash (the line
-genuinely brightens for 200ms, driven entirely by the browser-side `setTimeout`):
+brightens for 200ms, driven entirely by the browser-side `setTimeout`):
 
 ![Python-triggered flash, mid-animation](img/04_messages_flash.webp)
 
-**A widget's comm starts as a placeholder and is swapped for the real one on a later reactive flush.** A
-`widget.send(...)` issued before that swap -- including from inside the render function that builds the
-widget, or from a bare `@reactive.effect` with no dependency -- used to be silently dropped. It no longer is:
-the placeholder now queues every send and replays it, in order, once the real comm opens, so a message is
-never lost regardless of when it's sent. Verified directly: a `widget.send(...)` call placed literally inside
-the render function above, and a bare effect with no `@reactive.event` gate, both reached the browser in this
-pass's testing. This guide's own [mapwidget example](#third-party-widgets-with-no-dedicated-renderer) hits the
-same mechanism through `add_call()` (mapwidget's own custom-call queue, a trait write rather than a literal
-`widget.send()`); the showcase gallery app's engine-swap scenario is verified to deliver correctly too, even
-across a re-render.
+**A message sent before a widget's comm is fully open isn't lost.** A `widget.send(...)` issued that early --
+including from inside the render function that builds the widget, or from a bare `@reactive.effect` with no
+dependency -- is queued and delivered, in order, once the comm opens. The same applies to anything that writes
+to the widget through a queued call rather than a plain trait assignment, like mapwidget's `add_call()` in the
+[third-party widget example](#third-party-widgets-with-no-dedicated-renderer) below.
 
 #### Binary traits for bigger data
 
@@ -537,11 +507,11 @@ with ui.card():
 
 ![binary trait, with measured payload](img/05_binary_trait.webp)
 
-For this 20,000-point array: a JSON list trait measures 384,625 bytes; the identical data as a `Bytes` trait
-(base64-encoded for transport) measures 106,668 bytes -- about 3.6x smaller, and the gap widens with array size
-(JSON's per-number overhead is fixed; the binary encoding's 33% base64 inflation is constant). The JS side reads
-it back with `new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4)` -- see
-[`sparkline_widget.py`](examples/sparkline_widget.py)'s `BinarySparkline` class for the complete widget.
+The screenshot shows the sizes for this run: the `Bytes` trait comes in several times smaller than the JSON
+list, even after base64 encoding, and the gap widens as the array grows (JSON's per-number overhead scales
+with the array; base64's overhead is a fixed 33%). See
+[`sparkline_widget.py`](examples/sparkline_widget.py)'s `BinarySparkline` class for how the JS side reads the
+buffer back (`new Float32Array(buf.buffer, buf.byteOffset, buf.byteLength / 4)`).
 
 #### Three ways to load `_esm`
 
@@ -651,16 +621,15 @@ The inline box is interactive like the others; clicking it updates its own synce
 ![clicking the inline-string widget](img/06_esm_sources_after.webp)
 
 All three render identically -- `InlineBox` and `FileBox` are byte-for-byte the same widget. Prefer the file
-form while actively developing a widget (faster edit loop via hot reload, outside headless test environments);
-prefer inline for a widget that's done, so the whole class is self-contained in one file. A CDN import needs
-nothing installed locally, at the cost of a network dependency on every render (and, for widgets that aren't
-trivial like this one, real bytes downloaded by the browser each time).
+form while actively developing a widget (faster edit loop via hot reload); prefer inline for a widget that's
+done, so the whole class is self-contained in one file. A CDN import needs nothing installed locally, but costs
+a network dependency and, for a non-trivial widget, real bytes downloaded by the browser on every render.
 
 ### Third-party widgets with no dedicated renderer
 
 If a package's own `pip install` gives you a class that's already an `ipywidgets.Widget` (every anywidget-based
 package qualifies automatically), plain `render_widget` just works -- no coercion needed, no renderer PR
-required. Two real packages without a roster entry demonstrate this.
+required. Two real packages with no dedicated renderer demonstrate this.
 
 **[mapwidget](https://github.com/opengeos/mapwidget)** wraps MapLibre GL, Leaflet, and OpenLayers behind one
 small anywidget API (`center`, `zoom`, `clicked_latlng`, plus `add_call()`/`add_basemap()` for driving the map
@@ -672,9 +641,9 @@ from Python).
 # mapwidget (https://github.com/opengeos/mapwidget) has no dedicated
 # shinywidgets renderer -- plain `render_widget` is enough, because
 # mapwidget.maplibre.Map is already an ipywidgets.Widget subclass; there is
-# nothing to coerce. This is the common case for "my widget isn't on the
-# roster": if `pip install <library>` gives you an anywidget/ipywidgets class
-# directly, `@render_widget` just works.
+# nothing to coerce. This is the common case for a widget with no dedicated
+# renderer: if `pip install <library>` gives you an anywidget/ipywidgets
+# class directly, `@render_widget` just works.
 import mapwidget.maplibre as maplibregl
 from shiny import reactive
 from shiny.express import input, render, ui
@@ -691,14 +660,10 @@ with ui.layout_columns(col_widths=[8, 4]):
         def map():
             return maplibregl.Map(center=[40.7128, -74.0060], zoom=10)
 
-        # Python -> JS state changes on this widget are forwarded with
-        # `add_call(method, args)`, not by assigning a trait (assigning
-        # `map.widget.center = ...` changes the Python-side trait but never
-        # moves the rendered map -- documented, verified upstream behavior).
-        # A call made before the widget's real comm opens -- even from
-        # inside the render function above -- is no longer dropped (see
-        # "Reacting to user interaction"); the button here is just this toy
-        # app's trigger for "restyle on demand," not a workaround.
+        # Python -> JS state changes go through `add_call(method, args)`, not
+        # trait assignment: `map.widget.center = ...` changes the Python-side
+        # trait but never moves the rendered map. The button is just this
+        # app's trigger for restyling the map on demand.
         @reactive.effect
         @reactive.event(input.dark)
         def _dark_style():
@@ -721,12 +686,12 @@ Default style, after a click (nearby lat/lng reported):
 
 ![mapwidget default style, after a click](img/08_mapwidget_before.webp)
 
-Clicking "Switch to dark style" applies it correctly:
+Clicking "Switch to dark style" applies the new style:
 
 ![mapwidget dark style applied](img/08_mapwidget_after_click.webp)
 
 **[ipydeck](https://github.com/ozekik/ipydeck)** wraps deck.gl layers directly. It's a good second example
-precisely because it has a sharp, verified upstream edge: deck.gl's own "accessor" properties
+because it has a sharp upstream edge: deck.gl's own "accessor" properties
 (`get_position`, `get_fill_color`, ...) only become functions when the Python value is a string prefixed `@@=`
 -- a plain column name (the way `pydeck` itself accepts it) silently renders nothing, with no error anywhere.
 
@@ -786,17 +751,15 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 ![ipydeck scatterplot layer, four cities](img/09_ipydeck_before.webp)
 
-A pick reports the full data row back to Python (verified via a model-level `set()`, since real clicks under
-headless Chromium + swiftshader landed between deck.gl's picking buffer and the visible marker radius more
-often than not -- see [Gotchas](#gotchas-and-limitations)):
+A pick reports the full data row back to Python:
 
 ![picked object reported to Python](img/09_ipydeck_after_click.webp)
 
 A third option worth knowing about (not demonstrated here): **[carbonplan-maps](https://github.com/manzt/carbonplan-maps)**,
 an experimental anywidget that renders cloud-native Zarr pyramids as GPU map tiles -- the browser streams chunks
 straight from S3, with no tile server and no Python in the render loop. It works in Shiny with one required CSS
-fix (its raster layer paints at `z-index: -1`, which an opaque `bslib::card` background hides without an
-override rule) -- not re-verified in this pass.
+fix: its raster layer paints at `z-index: -1`, which an opaque `bslib::card` background hides without an
+override rule.
 
 ### ipyreact: JSX widgets, no build step
 
@@ -861,26 +824,24 @@ needed on your part.
 internally by reactable-py, and available for your own reusable JS modules) register process-wide dependency
 widgets that every ipyreact consumer waits on by name. shinywidgets detects these and mirrors them into every
 session automatically, the same way it handles `shared_lifetime()` widgets -- you don't need to do anything
-differently to use them in Shiny. The one thing to know: a `Module`'s `code`/`url` are Python-authored and
-guarded against being overwritten by a browser-sent message (only its `status` field, which the frontend uses to
-report load progress, can come from the client) -- see `shinywidgets/_ipyreact.py` if you're curious about the
-mechanism.
+differently to use them in Shiny.
 
 ## Reacting to user interaction
 
-`render_widget` has no accessors (it's the one renderer in the roster that doesn't -- see the cheat sheet's
-"Renderers with no accessors" list in `../articles/reacting-to-widgets/cheatsheet.md`), because there's no
-single library's semantics to build one against. That leaves the other two tiers described in
-[Reacting to widgets](../reacting-to-widgets/index.md#the-mental-model-accessors-are-inputs-that-remember):
+`render_widget` has no accessors -- there's no single library's semantics to build one against. Read state
+directly instead:
 
-1. **`output.read("trait")`** for a trait of the output's *own* rendered widget -- every example above uses
-   this (`spark.read("clicked_index")`, `map.read("zoom")`, `button.read("value")`, ...). It's a documented
-   shortcut for `reactive_read(output.widget, "trait")` with one practical edge: an unknown name raises with a
-   "did you mean?" hint instead of silently returning `None`, which catches a typo'd trait name immediately
-   instead of showing an empty-looking UI.
-2. **`reactive_read(widget, "trait")`** for a widget that *isn't* the output itself -- a child widget a parent
-   owns, like `panel.widget.children[0]` in [Plain ipywidgets](#plain-ipywidgets-composing-controls-without-a-shiny-input)
-   above. There's no `.read()` for these, because there's no renderer output wrapping them.
+- **`output.read("trait")`** for a trait of the output's *own* rendered widget -- every example above uses
+  this (`spark.read("clicked_index")`, `map.read("zoom")`, `button.read("value")`, ...). It's a shortcut for
+  `reactive_read(output.widget, "trait")` with one practical edge: an unknown name raises with a "did you
+  mean?" hint instead of silently returning `None`, which catches a typo'd trait name immediately instead of
+  showing an empty-looking UI.
+- **`reactive_read(widget, "trait")`** for a widget that *isn't* the output itself -- a child widget a parent
+  owns, like `panel.widget.children[0]` in [Plain ipywidgets](#plain-ipywidgets-composing-controls-without-a-shiny-input)
+  above. There's no `.read()` for these, because there's no renderer output wrapping them.
+
+See [Reacting to widgets](../reacting-to-widgets/index.md#the-mental-model-accessors-are-inputs-that-remember)
+for how these relate to a dedicated renderer's own accessors.
 
 ### Beyond the accessors: which traits are worth reading
 
@@ -895,12 +856,10 @@ For the widgets in this guide:
 | ipydeck `Deck` | `click` | The picked object (`{"object": {...}, "index": N}` or `{}`); requires `pickable=True, on_click=True` on the layer. |
 | ipyreact `ValueWidget` | `value` | Whatever your component passes to `setValue()`. |
 
-For a widget you didn't write, the method is the same one used to find these: skim `widget.trait_names()` for
-anything that looks user-facing, then `.read()` it (or `reactive_read()`, for a child widget) and confirm with
-a real gesture that it actually updates (some traits -- especially ones an upstream library treats as internal
--- don't sync reliably; this guide's own `mapwidget` example has one: assigning `.center`/`.zoom` *from Python*
-changes the trait but never moves the rendered map, because none of mapwidget's three backends register a
-`change:center`/`change:zoom` JS-side handler -- state flows browser-to-Python only there).
+For a widget you didn't write, use the same method to find these: skim `widget.trait_names()` for anything
+that looks user-facing, then `.read()` it (or `reactive_read()` for a child widget) and confirm with a real
+gesture that it actually updates -- some traits, especially ones an upstream library treats as internal, don't
+sync reliably (see the mapwidget caveat in [Gotchas](#gotchas-and-limitations)).
 
 ### Rate limiting, and a reusable accessor-like helper
 
@@ -910,10 +869,8 @@ The contrast below drives a slow drag across two separate `Sparkline` instances 
 `@render_widget(rate_policy="debounce", rate_delay=0.5)` -- and counts how many times each reader actually
 fires.
 
-Custom widgets also don't come with built-in accessors the way `render_plotly`'s `clicked()` does -- but
-nothing stops you from writing the equivalent yourself: a small function that wraps `.read()` in a
-`@reactive.calc`, giving every call site the same typed, documented value instead of repeating a raw
-index-to-row lookup.
+Custom widgets don't come with built-in accessors the way `render_plotly`'s `clicked()` does -- but nothing
+stops you from writing the equivalent yourself, as the helper below does.
 
 ```{.python file="examples/07_accessor_helper.py" files="sparkline_widget.py"}
 import numpy as np
@@ -1002,11 +959,11 @@ One slow drag across each sparkline, plus a click on the left one:
 
 ![rate limiting contrast and the accessor helper](img/07_accessor_helper.webp)
 
-The same drag produces 11 raw updates against the debounced reader's 2 -- `rate_delay` only governs
-`.read()`/`reactive_read()` calls on that specific widget instance (keyed by `id(widget)`), so two outputs
-built from two separate instances can have independently tuned rates. The `nearest_point()` helper at the
-bottom shows the payoff: callers get a typed data value, not an index they have to look up themselves every
-time.
+The default reader fires on every drag update; the debounced one waits out a pause, so the same drag fires it
+far fewer times. `rate_delay` only governs `.read()`/`reactive_read()` calls on that specific widget instance
+(keyed by `id(widget)`), so two outputs built from two separate instances can have independently tuned rates.
+The `nearest_point()` helper at the bottom shows the payoff: callers get a typed data value, not an index they
+have to look up themselves every time.
 
 ## Updating the widget from Python
 
@@ -1125,18 +1082,18 @@ This is the reverse pairing: a *built-in* Shiny output (`render.data_frame`'s ow
 custom widget. Nothing about the custom widget needs to know it's being driven by a table -- it just has a
 `highlight` trait, and anything that can compute a list of indices can set it.
 
-(These two patterns generalize directly to the roster's own widgets: swap `render.data_frame` for
+These two patterns generalize directly to shinywidgets' dedicated renderers: swap `render.data_frame` for
 `render_plotly`/`render_itables`/`render_reactable` and their selection accessors (`selected_rows()`, or
-`selected()` for reactable) are drop-in
-replacements for `table.cell_selection()["rows"]`; swap the custom `Sparkline` for any roster widget's `.widget`
-and the same "read one side, write the other's trait in place" shape applies.)
+`selected()` for reactable) are drop-in replacements for `table.cell_selection()["rows"]`; swap the custom
+`Sparkline` for any of their `.widget`s and the same "read one side, write the other's trait in place" shape
+applies.
 
 ## Layout and sizing
 
-`render_widget` applies the same generic fill logic every renderer shares (`set_layout_defaults()` in
-`_render_widget_base.py`): a `DOMWidget` fills its container by default, unless it has an explicit
-`Layout(height=...)` (other than `"auto"`), in which case it renders at its natural size instead. One
-case is specific to the generic path, and worth knowing before you build your own widget:
+`render_widget` applies the same generic fill logic every renderer shares: a `DOMWidget` fills its container by
+default, unless it has an explicit `Layout(height=...)` (other than `"auto"`), in which case it renders at its
+natural size instead. One case is specific to the generic path, and worth knowing before you build your own
+widget:
 
 - **Plain ipywidgets *controls* never fill**, regardless of layout. Any widget whose `_model_module` is
   `@jupyter-widgets/controls` (every slider, dropdown, checkbox, ...) opts out of fill sizing entirely -- see the
@@ -1149,9 +1106,9 @@ case is specific to the generic path, and worth knowing before you build your ow
   for that rule's purposes, only an explicit `style.width`/`style.height` does. This guide's `Sparkline` widget
   pins its CSS size to its buffer size (see the comment in
   [`sparkline_widget.py`](examples/sparkline_widget.py)) to stay crisp at a fixed size; a widget that should
-  genuinely scale with its container instead needs a `ResizeObserver` that resizes the canvas's drawing buffer
-  (ideally by `window.devicePixelRatio`) and redraws whenever the container's size changes -- not built in this
-  guide's examples, but worth knowing if your widget needs to fill a resizable card.
+  scale with its container instead needs a `ResizeObserver` that resizes the canvas's drawing buffer (ideally
+  by `window.devicePixelRatio`) and redraws whenever the container's size changes -- not built in this guide's
+  examples, but worth knowing if your widget needs to fill a resizable card.
 
 ## For widget-library authors
 
@@ -1220,15 +1177,13 @@ asyncio.run(main())
 # Prints: effect runs after unrelated val.set(): 2 (expected 1)
 ```
 
-(Verified against shiny 1.9.0 and py-shiny `main`.) Contextvars inheritance is correct for child tasks the
-effect actually *awaits* -- those reads are genuine dependencies -- and detached-vs-awaited is unknowable at
+Contextvars inheritance is correct for child tasks the effect actually *awaits* -- those reads are genuine
+dependencies -- and detached-vs-awaited is unknowable at
 `create_task()` time, so this can't be fixed framework-side either: if your library dispatches work onto
 tasks it doesn't await, run the reactive-reading parts under `reactive.isolate()`, or read the values you
 need *before* spawning the task and pass them in.
 
 ## Gotchas and limitations
-
-Verified on current `main` (commit `d882da46`):
 
 - **`ipydeck`'s deck.gl-style accessor properties require a literal `@@=` string prefix** (`get_position="@@=position"`,
   not `get_position="position"`); the plain form silently renders nothing, with no console error. This is the
@@ -1237,22 +1192,16 @@ Verified on current `main` (commit `d882da46`):
   `map.widget.center = [...]` from Python changes the Python-side trait, but none of the three backends register
   a JS-side `change:center` handler, so the rendered map never moves. Use `add_call("flyTo", ...)` (maplibre) or
   re-render instead.
-- **`with out: print(...)` inside an `ipywidgets.Output()` renders nothing** -- not a shinywidgets limitation,
-  but expected: `Output.__enter__`/`__exit__` work by recording the current Jupyter kernel's message id so the
-  *frontend* can later match incoming IOPub stream messages to that output, the same mechanism any notebook cell
-  uses for its stdout. shinywidgets has no real IPython kernel, so that id is never set, and `print()` just
-  writes to the server process's literal stdout (verified: the printed text shows up in the server log, not the
-  browser). **Use `out.append_stdout(...)` / `out.append_display_data(...)` / `out.clear_output()` instead** --
-  these mutate the widget's `outputs` trait directly, which is the normal state-sync path shinywidgets already
-  handles correctly, and render exactly as expected (verified). A plain `ipywidgets.Label` with direct `.value`
-  assignment, as used in [Plain ipywidgets](#plain-ipywidgets-composing-controls-without-a-shiny-input), is a
-  simpler substitute for the common "compute and show a short message" case when you don't need `Output`'s own
-  API.
+- **`with out: print(...)` inside an `ipywidgets.Output()` renders nothing.** Shiny has no real IPython kernel
+  for `Output` to route through, so the print goes to the server's own stdout instead of the browser. **Use
+  `out.append_stdout(...)` / `out.append_display_data(...)` / `out.clear_output()` instead** -- these mutate the
+  widget's `outputs` trait directly, the same state-sync path shinywidgets already handles. A plain
+  `ipywidgets.Label` with a `.value` assignment, as in
+  [Plain ipywidgets](#plain-ipywidgets-composing-controls-without-a-shiny-input), is a simpler substitute when
+  you don't need `Output`'s own API.
 - **Pick your output function's name carefully.** It becomes a plain module-level name like any other; naming a
   `@render_widget` output `map`, `list`, `type`, `input`, `filter`, or similar shadows the Python builtin (or a
-  Shiny import) of the same name for the rest of that module. Caught during this guide's own verification: a
-  showcase app named its map output `map`, which broke an unrelated helper function's use of the builtin
-  `map()`.
+  Shiny import) of the same name for the rest of that module.
 
 ## Gallery candidates
 
@@ -1278,16 +1227,16 @@ with an animated `add_call("flyTo", ...)`.
 ![flew to Tokyo, dark style preserved](img/gallery_showcase_flew.webp)
 ![swapped to the Leaflet engine](img/gallery_showcase_leaflet.webp)
 
-The chosen style also survives an engine swap: switch from MapLibre back to a brand-new MapLibre widget (via
-Leaflet) with Fiord selected, and the dark style is still applied on the new widget, with no need to touch the
-style control again -- the queued `add_call()` is delivered once the new widget's comm opens, not dropped:
+The chosen style survives an engine swap too: switch from MapLibre back to a brand-new MapLibre widget (via
+Leaflet) with Fiord selected, and the dark style is still applied, with no need to touch the style control
+again:
 
 ![style still applied after swapping engines and back](img/gallery_showcase_style_survives_swap.webp)
 
 ## Learn more
 
 - [ipywidgets documentation](https://ipywidgets.readthedocs.io/) -- the base `Widget`/`DOMWidget` API every
-  renderer in the roster (and this guide) builds on.
+  dedicated renderer (and this guide) builds on.
 - [anywidget documentation](https://anywidget.dev/) -- the full `_esm`/`_css`/trait contract, plus its own guide
   to custom serializers for complex trait types.
 - [ipyreact on GitHub](https://github.com/widgetti/ipyreact) -- the JSX-component approach to custom widgets,
@@ -1295,7 +1244,8 @@ style control again -- the queued `add_call()` is delivered once the new widget'
 - [Reacting to widgets](../reacting-to-widgets/index.md) -- the cross-cutting article this guide
   leans on throughout: the three kinds of "nothing yet," re-fire/clearing rules, rate limiting, `.read()` vs.
   `reactive_read()`, writing back without looping, and the three widget lifetimes
-  (`session_lifetime()`/`shared_lifetime()`), all demonstrated with roster widgets rather than custom ones.
+  (`session_lifetime()`/`shared_lifetime()`), all demonstrated with shinywidgets' own widgets rather than
+  custom ones.
 - Any dedicated renderer's guide (start with [plotly](../../widgets/plotly/index.md) or [ipyleaflet](../../widgets/ipyleaflet/index.md))
   for what a library-specific `render_*` adds on top of everything in this guide: layout defaults tuned to that
   library's quirks, input coercion, and accessors.

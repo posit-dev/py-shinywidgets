@@ -18,13 +18,10 @@ with ui.layout_columns(col_widths=[7, 5]):
             return Sparkline(values=list(rng.normal(size=40).cumsum()))
 
         # Python -> JS, a custom message: `widget.send(...)` arrives in JS as
-        # a "msg:custom" event (see sparkline_widget.py). A widget gets a
-        # placeholder comm until the first post-render flush opens the real
-        # one; a send made before then -- even from inside the render
-        # function itself -- queues on that placeholder and is delivered, in
-        # order, once the real comm opens, so it's never lost (see "Reacting
-        # to user interaction" in the guide). The button click here is just
-        # this toy app's trigger for "flash on demand," not a workaround.
+        # a "msg:custom" event (see sparkline_widget.py). Even sent before
+        # the widget's comm is fully open -- from inside the render function
+        # itself, or an effect with no dependency -- it's queued and
+        # delivered once the comm opens, so nothing is lost.
         @reactive.effect
         @reactive.event(input.flash)
         def _flash():

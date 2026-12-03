@@ -44,8 +44,7 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
 ## Accessors demonstrated
 
 - `map.bounds()` -- the map's current `((south, west), (north, east))` viewport. Read by the
-  chart on every render, and again inside the `summarize_view` tool via
-  `reactive.isolate()` (so the tool doesn't create a reactive dependency on the map).
+  chart on every render, and again by the `summarize_view` tool.
 
 ## Read on demand
 
@@ -69,4 +68,4 @@ making real calls to `claude-haiku-5-5` via `ANTHROPIC_API_KEY`:
   confirmed in `img/after_fly_to.webp`.
 
 Source: promoted from
-`website/guide/ai-exploration/examples/04_map_chart_chat_combined.py`.
+`website/guide/ai-exploration/examples/03_map_chart_chat.py`.

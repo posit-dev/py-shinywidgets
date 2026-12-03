@@ -1,28 +1,23 @@
 ---
 title: Layout & theming
 summary: >
-  Every shinywidgets output goes through one shared layout engine, not a separate story per widget: whether it
-  fills its card, what an explicit height does, what happens if you mutate a widget's height after it has
-  already rendered, and how `full_screen=True` resizes it. This article states those shared rules once; each
-  per-widget guide's own "Layout and sizing" section covers only what's specific to that widget. It ends with a
-  measured answer to the one thing that genuinely varies by widget: which ones follow `ui.input_dark_mode()`
-  and which don't.
+  By default, a shinywidgets output fills its container unless you give it a height, and resizes when its card expands
+  to full screen. This article covers that behavior, plus which widgets follow
+  `ui.input_dark_mode()` for light and dark themes.
 widgets: [plotly, bqplot, altair, bokeh, matplotlib, itables, reactable, ipyleaflet, maplibre, lonboard]
 hero: img/dark_mode_dark.webp
-description: "Every shinywidgets output goes through one shared layout engine, not a separate story per widget: whether it fills its card, what an explicit height does, what happens if you mutate a widget's height after it has already rendered, and how `full_screen=True` resizes it. This article states those shared rules once; each per-widget guide's own \"Layout and sizing\" section covers only what's specific to that widget. It ends with a measured answer to the one thing that genuinely varies by widget: which ones follow `ui.input_dark_mode()` and which don't."
+description: "By default, a shinywidgets output fills its container unless you give it a height, and resizes when its card expands to full screen. This article covers that behavior, plus which widgets follow `ui.input_dark_mode()` for light and dark themes."
 shinylive-requirements: [altair, bokeh, bqplot, geopandas, ipyleaflet, itables, lonboard, maplibre, matplotlib, pandas, plotly, reactable, shinywidgets]
 ---
 
-Every `@render_*` decorator in shinywidgets runs the same widget through one shared layout pass before it
-reaches the browser. That's why every guide's "Layout and sizing" section tells a similar story -- "fills its
-card unless you give it a height" -- no matter which library the page is about: the fill logic lives in one
-place, and most widgets only layer a small, package-specific adjustment on top of it (how to tell their own
-default height apart from a real one). This page states the shared story once; go to a specific guide's own
-section for that widget's exceptions and numbers.
+A shinywidgets output fills whatever space you put it in -- a card, a sidebar, a column -- unless you give it
+an explicit height, in which case it renders at that fixed size instead. Most widgets follow this rule, so
+this page states it once; a widget's own guide covers its exceptions (plain ipywidgets controls such as
+sliders keep their natural size, and Panel components need a `sizing_mode` to stretch).
 
 Dark mode and theming are the other half of this page. There's no shinywidgets-wide dark mode feature --
 `ui.input_dark_mode()` is a plain Shiny input, and each widget decides for itself whether it listens to the
-page's theme. The table near the end says exactly which of nine widgets do.
+page's theme. The table near the end says which of nine widgets do.
 
 ## Fill is the default
 
@@ -89,26 +84,23 @@ with ui.card():
         if widget is not None:
             # A plain ipywidgets.Layout(height=...) set after the figure is
             # already on screen and filling: the trait changes (height_trait()
-            # above re-renders to show it), but the figure's size doesn't,
-            # because filling is CSS (flex: 1 1 auto) applied once at render
-            # time -- set_layout_defaults() only reads layout.height to decide
-            # the *initial* fill flag, not on every later change.
+            # above re-renders to show it), but the figure's size doesn't --
+            # the fill decision is made once, at render time, not re-applied
+            # on every later change.
             widget.layout.height = "150px"
 ```
 
 ![fill vs. fixed height](img/fill_vs_fixed.webp)
 
-The two plotly cards above show the two ends of the same mechanism: the left card has no height anywhere, so
-the figure fills its card and tracks resizes; the right card's `render_plotly(height="220px")` gives the
-*output* an explicit height, which steps the widget out of filling. Three equivalent ways to give a widget an
+The left card has no height, so it fills and tracks resizes; the right card's
+`render_plotly(height="220px")` gives it a fixed size instead. Three equivalent ways to give a widget an
 explicit height, across the whole roster:
 
 - The decorator or `output_widget()`'s own `height=` (as above) -- sizes the *output container*.
 - The widget's own constructor height, when the library has one (`Scatter(height=300)`, `k3d.plot(height=250)`,
   Reactable's `height=` prop, ...).
-- A plain `ipywidgets.Layout(height=...)` assigned to `.layout` -- the generic path `set_layout_defaults()`
-  reads directly: "if the ipywidget `Layout()` height is set to something other than `'auto'`, then don't do
-  filling layout."
+- A plain `ipywidgets.Layout(height=...)` assigned to `.layout` -- any height other than `'auto'` opts the
+  widget out of filling.
 
 Any of the three flips the per-render `fill` flag to `False`, and the widget renders at its own (or the
 output's) size instead of stretching to the container.
@@ -134,15 +126,13 @@ The figure's size does not move at all:
 |---|---|
 | ![before](img/layout_override_before.webp) | ![after](img/layout_override_after.webp) |
 
-This is the one layout behavior that isn't obvious from reading a guide's "Layout and sizing" section, because
-it isn't about any one widget: `set_layout_defaults()` reads `.layout.height` exactly once, at render time, to
-decide the `fill` flag it sends to the browser for *that render*. Filling itself is plain CSS (`flex: 1 1 auto`
-on the widget's direct child element), applied once the payload reaches the browser. Changing `.layout.height`
-from a `@reactive.effect` afterwards updates the ipywidgets trait -- any code reading it with `reactive_read()`
-sees the new value, as `height_trait()` does above -- but there's no later CSS pass that goes back and reads it
-again. If you want a widget's size to actually change in place, resize its *container* (the card, the
-`output_widget()`), not the widget's own `.layout.height`; or re-render it, which runs
-`set_layout_defaults()` fresh and picks the new height up as a real opt-out.
+This isn't about any one widget: whether a widget fills is decided once, at render time, and sent to the
+browser as plain CSS (`flex: 1 1 auto` on the widget's direct child element). Changing `.layout.height` from a
+`@reactive.effect` afterwards updates the ipywidgets trait -- any code reading it with `reactive_read()` sees
+the new value, as `height_trait()` does above -- but there's no later pass that re-applies the CSS. If you
+want a widget's size to actually change in place, resize its *container* (the card, the `output_widget()`)
+instead of the widget's own `.layout.height`, or re-render it so the fill decision runs again with the new
+height.
 
 ## `full_screen=True`
 
@@ -225,10 +215,8 @@ cars = px.data.tips()
 ui.page_opts(title="Dark mode: who follows, who doesn't", fillable=True)
 ui.input_dark_mode(id="mode")
 
-# lonboard is covered separately, in 04_dark_mode_lonboard.py: on the same
-# page as maplibre it fails to render at all (the two widgets' bundled
-# copies of deck.gl collide: "deck.gl - multiple versions detected"),
-# unrelated to dark mode.
+# lonboard is covered separately, in 04_dark_mode_lonboard.py (see Gotchas
+# below for why).
 with ui.layout_columns(col_widths=[4, 4, 4]):
     with ui.card():
         ui.card_header("plotly")
@@ -315,7 +303,7 @@ Click the real `ui.input_dark_mode()` toggle and compare:
 | reactable | No -- and a low-contrast trap | The table's background stays hard-coded white, but its text switches to Bootstrap's dark-mode font color (light gray) -- the result is *harder* to read than either theme on its own ([#460](https://github.com/posit-dev/py-shinywidgets/issues/460)). |
 | ipyleaflet | Partial | The zoom control and attribution strip go dark; the OpenStreetMap tile imagery itself doesn't (it's a raster image from the tile server, not page CSS). |
 | maplibre | No | Basemap style and colors are unchanged. |
-| lonboard | No | Verified in its own page (below); scatter layer and basemap are unchanged. |
+| lonboard | No | Shown on its own page below; scatter layer and basemap are unchanged. |
 
 itables follows because shinywidgets ships a CSS rule mapping `:root[data-bs-theme=dark] .itables_anywidget`
 onto DataTables' own dark-palette variables (DataTables only switches itself on a `.dark`/`data-theme` marker
@@ -342,10 +330,8 @@ import pandas as pd
 from shiny.express import ui
 from shinywidgets import render_lonboard
 
-# Kept separate from 03_dark_mode.py: rendering a lonboard map on the same
-# page as a maplibre map crashes lonboard's view (the two widgets load
-# conflicting bundled copies of deck.gl), unrelated to dark
-# mode. This file isolates lonboard to get a clean dark-mode screenshot.
+# Kept separate from 03_dark_mode.py so lonboard renders at all -- see
+# Gotchas below for why.
 ui.page_opts(title="lonboard: dark mode", fillable=True)
 ui.input_dark_mode(id="mode")
 
@@ -376,8 +362,7 @@ toggle changes nothing in either screenshot beyond the page chrome around it.
 - **reactable in dark mode is lower-contrast than in light mode**, not merely unchanged -- see the table above
   and [#460](https://github.com/posit-dev/py-shinywidgets/issues/460).
 - **Rendering a lonboard map and a maplibre map on the same page breaks the lonboard map** (a `deck.gl -
-  multiple versions detected` error from lonboard's own anywidget bundle). Verified on current `main`; not
-  specific to dark mode.
+  multiple versions detected` error from lonboard's own anywidget bundle), unrelated to dark mode.
 
 ## Where to go next
 

@@ -65,13 +65,13 @@ the user's interaction yet -- that's the next step.
 
 `plot.selected_rows(df)` is a reactive accessor: it returns the rows of `df` whose points are inside the most
 recent lasso, matched up via the `custom_data` set in step 1. A second output, `@render.data_frame`, calls it,
-and because it does, Shiny reruns it every time the selection changes. The accessor returns an empty data frame
-until the user selects something, so `req(not rows.empty)` holds the table back until there's a real selection
-to show. The `listen_to=["selected_rows"]` on the decorator opts the app into the selection stream those rows come
-from -- a selection payload grows with the number of points caught, so plotly's selection accessors are
-declared, not automatic (the plotly guide's [Reacting to user
-interaction](../../widgets/plotly/index.md#reacting-to-user-interaction) has the whole story). The `with ui.layout_columns()` and `with ui.card()` blocks arrange the page: outputs inside a `with`
-block go inside that column or card.
+so Shiny reruns that table every time the selection changes. The accessor returns an empty data frame until the
+user selects something, so `req(not rows.empty)` holds the table back until there's a real selection to show.
+
+The `listen_to=["selected_rows"]` on the decorator opts the app into that selection stream -- plotly's selection
+accessors are declared, not automatic, since a selection payload grows with the number of points caught. The
+`with ui.layout_columns()` and `with ui.card()` blocks arrange the page: outputs inside a `with` block go
+inside that column or card.
 
 ```{.python file="examples/02_react.py"}
 import plotly.express as px
@@ -178,12 +178,9 @@ with ui.layout_columns():
 
 # Summarize the lassoed countries directly on the existing figure, as an
 # annotation, without rebuilding the plot: a re-render would clear the lasso
-# itself and reset any zoom the user made first. No `reactive.isolate()`
-# around the write below: restyling `plot.widget` doesn't feed back into
-# `selected_rows()`, which only updates from the browser's own selection
-# events. See "Writing back" in the Updating in place guide for the pattern
-# where isolate() IS required (an effect that reads and writes the SAME reactive
-# state).
+# and reset any zoom the user made first. No `reactive.isolate()` needed here
+# -- this effect reads `selected_rows()` but writes a different trait, so it
+# never retriggers itself.
 @reactive.effect
 def _summarize():
     rows = plot.selected_rows(df)

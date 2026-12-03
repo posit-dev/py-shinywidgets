@@ -1,18 +1,14 @@
 ---
 title: Linking widgets
 summary: >
-  Eight patterns for coordinating two or more widgets through Shiny's reactive graph:
-  a selection that becomes a table, a click that becomes a detail card, a viewport that
-  becomes a summary, a table that drives a plot or a map, two widgets that stay in sync
-  without looping, crossfilter done inside one widget vs. through Shiny, brushing
-  millions of rows by pushing summaries instead of points, and one selection feeding
-  many outputs at once. Each pattern is shown with 2-3 short, verified examples that
-  cross different widget libraries.
+  Patterns for making two or more widgets react to the same gesture -- a lasso becomes
+  a table row, a click becomes a detail card, a pan becomes a filtered chart -- by
+  wiring them through Shiny's reactive graph instead of to each other.
 widgets: [plotly, itables, jscatter, lonboard, ipyleaflet, maplibre, geolibre, ipycytoscape,
   altair, bqplot, mosaic, matplotlib, ipydatagrid, quak, embedding-atlas, perspective, reactable,
   datashader, holoviews]
 hero: img/12_lonboard_plotly_bidirectional_after_chart_click.webp
-description: "Eight patterns for coordinating two or more widgets through Shiny's reactive graph: a selection that becomes a table, a click that becomes a detail card, a viewport that becomes a summary, a table that drives a plot or a map, two widgets that stay in sync without looping, crossfilter done inside one widget vs. through Shiny, brushing millions of rows by pushing summaries instead of points, and one selection feeding many outputs at once. Each pattern is shown with 2-3 short, verified examples that cross different widget libraries."
+description: "Patterns for making two or more widgets react to the same gesture -- a lasso becomes a table row, a click becomes a detail card, a pan becomes a filtered chart -- by wiring them through Shiny's reactive graph instead of to each other."
 shinylive-requirements: [altair, geolibre, geopandas, holoviews, ipycytoscape, ipyleaflet, itables, jscatter, lonboard, maplibre, matplotlib, mosaic_widget, networkx, numpy, pandas, param, plotly, requests, shinywidgets]
 ---
 
@@ -20,28 +16,10 @@ A single widget answers one question at a time. Most real dashboards need two or
 views of the same data talking to each other: lasso a cluster in a scatter plot and see
 those rows in a table; click a map feature and see its detail; pan the map and watch a
 chart update to describe only what's on screen. [Reacting to widgets](../reacting-to-widgets/index.md)
-covers the mechanism one accessor at a time -- what a value returns, when it fires, how
-to rate-limit it, how to write back without looping. This article is the next layer up:
-**shapes of apps**, built out of those accessors, that recur across almost every pairing
-of widgets in the roster.
-
-Each pattern below gets: when you'd reach for it, the one-paragraph idea, and 2-3 short
-verified examples using different widget combinations, so you can see the shape
-generalize rather than memorize one library's syntax. Every pattern includes at least
-one example that crosses a library boundary -- a map driving a plot, a scatter plot
-driving a table, two unrelated libraries pointed at the same selection -- because that's
-where accessors earn their keep: gluing together widgets that have never heard of each
-other.
-
-Thirteen of the twenty examples below are reused verbatim from already-verified
-per-widget guides; one (the maplibre viewport example) is adapted from its guide to use
-`.read()` instead of `reactive_read()` directly, per the current accessor narrative. The
-three examples original to this article -- a click-to-detail card that crosses altair
-into plotly, a lonboard/plotly bidirectional broker, and a three-output
-`@reactive.calc` -- were built and driven with real Playwright gestures specifically for
-it. All seventeen of those were re-verified against the exact commit this article is
-checked against. Three more (18-20), built for the
-large-data brushing pattern below, are new in this same pass.
+covers the accessor mechanics on their own -- what a value returns, when it fires, how
+to write back without looping. The patterns below are the shapes those accessors
+combine into, and each one works the same way regardless of which widget libraries
+you're connecting.
 
 ## 1. Selection &rarr; table of rows
 
@@ -49,17 +27,13 @@ large-data brushing pattern below, are new in this same pass.
 underlying records -- to read the exact values, sort them, export them, or just prove
 the selection means what you think it means.
 
-**The idea**: almost every plotting widget's selection accessor reports points in its
-*own* coordinate space (a point index into a trace, a row position in a currently-sorted
-view) -- not a row of your data frame. `selected_rows()` (plotly, altair, bokeh, jscatter,
-bqplot, lonboard) and the equivalent methods on itables/reactable close that gap, and
-a table renderer (itables, reactable, or plain `render.data_frame`) is the natural place
-to put the result: it already knows how to show rows, sort them, and page through them.
+**The idea**: `selected_rows()` (plotly, altair, bokeh, jscatter, bqplot, lonboard)
+turns a selection into rows of your data frame, and a table output (itables, reactable,
+or plain `render.data_frame`) is the natural place to show them.
 
 ### plotly lasso &rarr; itables table
 
-[`examples/01_plotly_lasso_to_itables.py`](examples/01_plotly_lasso_to_itables.py)
-(reused verbatim from the [plotly guide](../../widgets/plotly/index.md#coordinating-multiple-views)):
+[`examples/01_plotly_lasso_to_itables.py`](examples/01_plotly_lasso_to_itables.py):
 
 ```{.python file="examples/01_plotly_lasso_to_itables.py"}
 import plotly.express as px
@@ -105,16 +79,15 @@ with ui.layout_columns(col_widths=[7, 5]):
             )
 ```
 
-`custom_data=[df.index]` is the contract that makes `selected_rows(df)` possible: every
-point carries its row's pandas index as `customdata`, so plotly's reported selection can
-be matched back to `df` by label, surviving any later filter or sort.
+`custom_data=[df.index]` is what makes `selected_rows(df)` possible: it attaches each
+point's pandas index as `customdata`, so plotly's reported selection can be matched
+back to `df` by label.
 
 ![plotly lasso to itables](img/01_plotly_lasso_to_itables_after.webp)
 
 ### jscatter lasso &rarr; itables table
 
-[`examples/02_jscatter_lasso_to_itables.py`](examples/02_jscatter_lasso_to_itables.py)
-(reused verbatim from the [jscatter guide](../../widgets/jscatter/index.md#coordinating-multiple-views)):
+[`examples/02_jscatter_lasso_to_itables.py`](examples/02_jscatter_lasso_to_itables.py):
 
 ```{.python file="examples/02_jscatter_lasso_to_itables.py"}
 import numpy as np
@@ -155,21 +128,15 @@ plot's own data frame, empty while nothing is selected.
 
 ![jscatter lasso to itables](img/02_jscatter_lasso_to_itables_after.webp)
 
-A third variant worth knowing: bqplot's `selected_rows(df)` maps one mark's selected
-positions back into a data frame the same way (`df` is required -- a figure retains no
-frame of its own), and feeds a plain `render.data_frame` instead of a
-dedicated table widget -- see the [bqplot guide](../../widgets/bqplot/index.md#coordinating-multiple-views)'s
-"Brush select &rarr; filtered table" for the full snippet. All three converge on the same
-shape: an accessor that returns rows of your data frame, straight into a table output.
+bqplot's `selected_rows(df)` works the same way, feeding a plain `render.data_frame`
+instead of a dedicated table widget -- see the
+[bqplot guide](../../widgets/bqplot/index.md#coordinating-multiple-views).
 
 The selection doesn't have to come from a drag at all: plotly's `visible_traces()`
-reports which traces a legend click (or double-click-to-isolate) left visible, seeded
-from the figure as drawn and updated after every toggle -- filter a summary table or
-chart by *which categories are currently shown* instead of which points are lassoed.
-See the [plotly guide's `legend_clicked()` and `visible_traces()`
-section](../../widgets/plotly/index.md#legend_clicked-and-visible_traces) for the full, verified
-snippet (a `render.data_frame` summary that drops a continent's row the moment its
-legend entry is hidden).
+reports which traces a legend click left visible, so you can filter a table or chart by
+which categories are currently shown instead of which points are lassoed. See the
+[plotly guide](../../widgets/plotly/index.md#legend_clicked-and-visible_traces) for the
+full example.
 
 ## 2. Click &rarr; detail card
 
@@ -187,8 +154,7 @@ lines.
 
 ### lonboard click &rarr; detail card (map feature)
 
-[`examples/03_lonboard_click_to_detail.py`](examples/03_lonboard_click_to_detail.py)
-(reused verbatim from the [lonboard guide](../../widgets/lonboard/index.md#coordinating-multiple-views)):
+[`examples/03_lonboard_click_to_detail.py`](examples/03_lonboard_click_to_detail.py):
 
 ```{.python file="examples/03_lonboard_click_to_detail.py"}
 import geopandas as gpd
@@ -242,8 +208,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 ### ipycytoscape click &rarr; detail (graph node)
 
-[`examples/04_ipycytoscape_click_to_detail.py`](examples/04_ipycytoscape_click_to_detail.py)
-(reused verbatim from the [ipycytoscape guide](../../widgets/ipycytoscape/index.md#coordinating-multiple-views)):
+[`examples/04_ipycytoscape_click_to_detail.py`](examples/04_ipycytoscape_click_to_detail.py):
 
 ```{.python file="examples/04_ipycytoscape_click_to_detail.py"}
 import networkx as nx
@@ -385,14 +350,11 @@ average, 53 hp vs. roughly 105 hp:
 ### plotly hover &rarr; detail card, without a click
 
 A detail card doesn't have to wait for a click. `hover()` reports the same columns as
-`clicked()`, but fires continuously as the pointer moves over points and clears back to
-`None` the moment it leaves them (debounced 250ms by default, so a reader updates once
-the pointer settles rather than on every pixel) -- a frictionless upgrade over `clicked()`
-for a card whose only job is to preview whatever's under the cursor. Hover streams, so
-it's one of plotly's opt-in accessors: `listen_to=["hover"]` on the decorator enables it:
+`clicked()`, but fires continuously as the pointer moves and clears back to `None` when
+it leaves (debounced 250ms by default). It's opt-in, so enable it with
+`listen_to=["hover"]`:
 
-[`examples/17_plotly_hover_to_detail.py`](examples/17_plotly_hover_to_detail.py)
-(reused verbatim from the [plotly guide](../../widgets/plotly/index.md#hover)):
+[`examples/17_plotly_hover_to_detail.py`](examples/17_plotly_hover_to_detail.py):
 
 ```{.python file="examples/17_plotly_hover_to_detail.py"}
 import plotly.express as px
@@ -438,10 +400,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 ![plotly hover to detail, before](img/17_plotly_hover_to_detail_before.webp)
 ![plotly hover to detail, after hovering Afghanistan](img/17_plotly_hover_to_detail_after.webp)
 
-Unlike `clicked()`, nothing here needs a `req()` for the "not hovering anything" case to
-read cleanly -- `hover()` is already `None` there, same as before any interaction -- and
-there's no extra state to clear when the pointer moves on, since the next hover (or
-leaving the plot entirely) does that for you.
+Unlike `clicked()`, this needs no `req()` -- `hover()` is already `None` until something
+is under the pointer, and clears itself when the pointer moves on.
 
 ## 3. Viewport &rarr; "what's visible" summary
 
@@ -457,8 +417,7 @@ rectangle the user is currently inside.
 
 ### ipyleaflet viewport &rarr; plotly bar chart
 
-[`examples/06_ipyleaflet_bounds_to_plotly.py`](examples/06_ipyleaflet_bounds_to_plotly.py)
-(reused verbatim from the [ipyleaflet guide](../../widgets/ipyleaflet/index.md#coordinating-multiple-views)):
+[`examples/06_ipyleaflet_bounds_to_plotly.py`](examples/06_ipyleaflet_bounds_to_plotly.py):
 
 ```{.python file="examples/06_ipyleaflet_bounds_to_plotly.py"}
 import pandas as pd
@@ -503,9 +462,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 ### maplibre viewport &rarr; matplotlib histogram
 
-[`examples/07_maplibre_viewport_to_matplotlib.py`](examples/07_maplibre_viewport_to_matplotlib.py)
-(adapted from the [maplibre guide](../../widgets/maplibre/index.md#coordinating-multiple-views),
-using its `view_state()` accessor):
+[`examples/07_maplibre_viewport_to_matplotlib.py`](examples/07_maplibre_viewport_to_matplotlib.py):
 
 ```{.python file="examples/07_maplibre_viewport_to_matplotlib.py"}
 import matplotlib.pyplot as plt
@@ -602,7 +559,6 @@ with ui.layout_columns(col_widths=[7, 5]):
 ```
 
 [`examples/08_plotly_relayout_to_plotly.py`](examples/08_plotly_relayout_to_plotly.py)
-(reused verbatim from the [plotly guide](../../widgets/plotly/index.md#coordinating-multiple-views))
 
 ![plotly relayout to plotly, before](img/08_plotly_relayout_to_plotly_before.webp)
 ![plotly relayout to plotly, after zooming to high life expectancy](img/08_plotly_relayout_to_plotly_after.webp)
@@ -619,13 +575,12 @@ re-rendering. Re-rendering would rebuild the whole figure or map -- a fresh zoom
 fresh WebGL context, the JS bundle sent again. An in-place write changes only what needs
 to change and keeps everything else (zoom, pan, the user's own in-progress gesture on
 that widget) untouched. This is the same `reactive.isolate()`-guarded write-back idiom
-from [Writing back](../updating-in-place/index.md#writing-back), just triggered by a
-table instead of a click.
+as [Writing back](../updating-in-place/index.md#writing-back), triggered by a table
+instead of a click.
 
 ### itables selection &rarr; plotly marker colors, in place
 
-[`examples/09_itables_selection_to_plotly_inplace.py`](examples/09_itables_selection_to_plotly_inplace.py)
-(reused verbatim from the [itables guide](../../widgets/itables/index.md#coordinating-multiple-views)):
+[`examples/09_itables_selection_to_plotly_inplace.py`](examples/09_itables_selection_to_plotly_inplace.py):
 
 ```{.python file="examples/09_itables_selection_to_plotly_inplace.py"}
 from __future__ import annotations
@@ -686,8 +641,7 @@ def _highlight_selection():
 
 ### Table row &rarr; geolibre map re-centers, in place
 
-[`examples/10_geolibre_table_to_map.py`](examples/10_geolibre_table_to_map.py)
-(reused verbatim from the [geolibre guide](../../widgets/geolibre/index.md#coordinating-multiple-views)):
+[`examples/10_geolibre_table_to_map.py`](examples/10_geolibre_table_to_map.py):
 
 ```{.python file="examples/10_geolibre_table_to_map.py"}
 from __future__ import annotations
@@ -755,7 +709,7 @@ version of this bug). Two *different* widgets' selection traits linking to each 
 have the same shape of risk. Two techniques handle it:
 
 - **Direct trait mirroring with an equality guard**: when both widgets expose a
-  genuinely compatible, Python-settable selection trait (jscatter's `.widget.selection`
+  compatible, Python-settable selection trait (jscatter's `.widget.selection`
   is the same array the `selected()` accessor reads), write to the *other* widget's
   trait, but only when the incoming value actually differs from what's already there.
   The guard breaks the cycle: A sets B (different, so it writes); B's effect reads the
@@ -769,8 +723,7 @@ have the same shape of risk. Two techniques handle it:
 
 ### jscatter &harr; jscatter: direct trait mirroring
 
-[`examples/11_jscatter_bidirectional.py`](examples/11_jscatter_bidirectional.py)
-(reused verbatim from the [jscatter guide](../../widgets/jscatter/index.md#coordinating-multiple-views)):
+[`examples/11_jscatter_bidirectional.py`](examples/11_jscatter_bidirectional.py):
 
 ```{.python file="examples/11_jscatter_bidirectional.py"}
 import numpy as np
@@ -831,16 +784,14 @@ other's `selection` would trigger the other effect right back -- it would still
 converge (both ends end up holding the same array), but on every gesture it'd do the
 work twice over.
 
-**bqplot's version of this same idea has a sharp edge worth knowing before you try it**:
-bqplot's own idiom for linked brushing is sharing one `Selector` object across marks that
-belong to two separately-rendered `Figure`s. In shinywidgets this fails outright --
-`Could not create a view for model id ...`, the brush overlay never renders on either
-figure. It's not an upstream bqplot bug (the identical code works in a plain Jupyter
-notebook); it reproduces every time in this frontend. The
+**bqplot's own linked-brushing idiom doesn't work here**: sharing one `Selector` object
+across marks that belong to two separately-rendered `Figure`s fails outright in
+shinywidgets (`Could not create a view for model id ...`; the brush overlay never
+renders on either figure). The same code works in a plain Jupyter notebook, so this is a
+shinywidgets limitation, not a bqplot bug. The
 [bqplot guide](../../widgets/bqplot/index.md#gotchas-and-limitations) works around it with the
 same Python round-trip as above (read one mark's `selected()`, write the other mark's
-`.selected` trait) instead of the shared-`Selector` idiom -- **if you're linking two
-bqplot figures, start from that pattern, not bqplot's own notebook examples.**
+`.selected` trait) -- start from that pattern instead of bqplot's own notebook examples.
 
 ### lonboard &harr; plotly: a shared broker value (cross-library)
 
@@ -959,35 +910,28 @@ Clicking a pod on the map highlights it red on both widgets:
 brushes any one of them.
 
 **The idea**: some libraries express crossfiltering as a declarative spec the library
-re-executes itself on every brush step, instead of a `@reactive.effect` you write.
-Vega-Lite's `transform_filter(selection)` genuinely has no round trip: the filter runs
-in the browser's own dataflow graph. Mosaic's `filterBy` *looks* the same from the spec,
-but where it actually runs depends on where its DuckDB connection lives -- and for
-`render_mosaic_widget` built from a `pandas.DataFrame` (how every Mosaic example in this
-roster builds one), that connection is in **Python**, so each brush step still re-queries
-DuckDB server-side and ships the result back over the Shiny websocket as an Arrow buffer.
-[Pattern 7](#7-brushing-large-data-push-summaries-not-points) measures this directly: about
-3 MB per query at Gaia-5M scale, still small because it's an aggregate, not raw rows, but
-not "no round trip" either. Shiny's accessors add a second tier on top of either case:
-read the same selection in Python and do something the browser-side grammar can't --
-arbitrary pandas/DuckDB, a call to a model, a totally different kind of output, or a
-crossfilter against data too large to ship to the browser in the first place. The two
-tiers aren't exclusive; the clearest apps use both on the same chart.
+runs itself on every brush step. Vega-Lite's `transform_filter(selection)` has no round
+trip: the filter runs in the browser. Mosaic's `filterBy` looks the same from the spec,
+but for `render_mosaic_widget` built from a `pandas.DataFrame` (how every Mosaic example
+here builds one), the DuckDB connection lives in **Python**, so each brush step still
+round-trips over the websocket as an Arrow buffer -- about 3 MB per query at the scale
+in [pattern 7](#7-brushing-large-data-push-summaries-not-points). Shiny's own accessors
+add a second tier on top of either case: read the selection in Python and do something
+the spec can't -- arbitrary pandas/DuckDB, a call to a model, a different kind of
+output, or filtering data too large to ship to the browser at all. The two tiers aren't
+exclusive; the clearest apps use both on the same chart.
 
-**When each wins**: in-widget crossfiltering (true zero-round-trip, i.e. Vega-Lite) keeps
-working offline of Shiny entirely, but it's confined to that library's own grammar and to
-data already loaded in the browser. Through Shiny -- or through a spec whose own engine
-happens to live server-side, like Mosaic's DuckDB connection here -- costs a round trip
-(plus whatever debounce the accessor declares -- typically 250ms) but can cross into a
-completely different widget library, run arbitrary Python, or filter server-side against
-data orders of magnitude
-larger than what the browser could hold (Mosaic and quak both push the actual filtering
-into DuckDB for exactly this reason).
+**When each wins**: fully browser-side crossfiltering (Vega-Lite) keeps working without
+Shiny at all, but it's confined to that library's grammar and to data already in the
+browser. Server-backed in-widget filtering (Mosaic) still needs the Shiny connection but
+not the browser memory. Through
+Shiny costs a round trip (plus whatever debounce the accessor declares, typically
+250ms) but can cross into a different widget library, run arbitrary Python, or filter
+data orders of magnitude larger than the browser could hold.
 
 ### altair: both tiers on one chart
 
-[`examples/13_altair_crossfilter_in_widget_vs_shiny.py`](examples/13_altair_crossfilter_in_widget_vs_shiny.py)
-(reused verbatim from the [altair guide](../../widgets/altair/index.md#coordinating-multiple-views)):
+[`examples/13_altair_crossfilter_in_widget_vs_shiny.py`](examples/13_altair_crossfilter_in_widget_vs_shiny.py):
 
 ```{.python file="examples/13_altair_crossfilter_in_widget_vs_shiny.py"}
 import altair as alt
@@ -1047,8 +991,7 @@ because averaging isn't something Vega-Lite's grammar can express:
 Mosaic's own spec already crossfilters: the `"filterBy": "$brush"` on the plot mark is
 the in-widget tier. `params()`/`data()` add the through-Shiny tier -- a per-species
 breakdown DuckDB can compute but the chart spec alone can't
-([`examples/14_mosaic_crossfilter_stats_table.py`](examples/14_mosaic_crossfilter_stats_table.py), reused
-verbatim from the [mosaic guide](../../widgets/mosaic/index.md#coordinating-multiple-views)):
+([`examples/14_mosaic_crossfilter_stats_table.py`](examples/14_mosaic_crossfilter_stats_table.py)):
 
 ```{.python file="examples/14_mosaic_crossfilter_stats_table.py"}
 # Linked view: a brush drives a stat line and an aggregated table.
@@ -1125,8 +1068,7 @@ syntax only applies to Mosaic's own marks. Getting the same brush to highlight p
 a lonboard map has to go through Shiny -- `params()` triggers an effect that recolors the
 map's layer in place:
 
-[`examples/15_mosaic_crossfilter_to_lonboard.py`](examples/15_mosaic_crossfilter_to_lonboard.py)
-(reused verbatim from the [mosaic guide](../../widgets/mosaic/index.md#coordinating-multiple-views)):
+[`examples/15_mosaic_crossfilter_to_lonboard.py`](examples/15_mosaic_crossfilter_to_lonboard.py):
 
 ```{.python file="examples/15_mosaic_crossfilter_to_lonboard.py"}
 # Linked view: a Mosaic brush highlights matching points on a lonboard map.
@@ -1225,9 +1167,9 @@ applies) -- browser-sent SQL can no longer read or write server files. Pass
 `allow_unrestricted_connection=True` to opt out if you need the shared connection to
 reach outside data it was explicitly given.
 
-Also worth knowing about: [embedding-atlas](../../widgets/embedding-atlas/index.md#coordinating-multiple-views)'s
-`predicate()` is the same "through Shiny" idea applied to its own lasso/click crossfilter
--- a DuckDB `WHERE` clause you can replay against a second connection to drive a `plotly`
+[embedding-atlas](../../widgets/embedding-atlas/index.md#coordinating-multiple-views)'s
+`predicate()` applies the same "through Shiny" idea to its own lasso/click crossfilter:
+a DuckDB `WHERE` clause you can replay against a second connection to drive a `plotly`
 breakdown chart, since the atlas itself can only be driven one way (out, never in).
 
 ## 7. Brushing large data: push summaries, not points
@@ -1237,16 +1179,14 @@ of brushing is that it should feel *fluid* -- every step of a drag should redraw
 as it would over a thousand rows.
 
 **The idea**: a brush step's cost is a function of what it *ships*, not what it's
-*computed from*. A step that ships a summary -- an image, a handful of bin counts --
-costs the same whether it was aggregated from a thousand rows or five million, because
-the summary's size depends on the output (screen pixels, bin count), not the input. A
-step that ships rows -- every point inside a lasso, every selected marker's coordinates
--- grows with the selection, because there's no fixed size capping it: a bigger lasso is
-just a bigger payload. The two examples below run the identical gesture (a 20-step,
-one-second drag) over the identical dataset (5,000,000 real
+computed from. A step that ships a summary -- an image, a handful of bin counts --
+costs the same whether it's aggregated from a thousand rows or five million, because
+its size depends on the output, not the input. A step that ships rows -- every point
+inside a lasso -- grows with the selection, since there's no fixed size capping it. The
+two examples below run the same gesture over the same dataset (5,000,000 real
 [Gaia](https://www.cosmos.esa.int/web/gaia) stars, via the
-[Mosaic datasets](https://github.com/uwdata/mosaic-datasets) collection) and differ only
-in which of these two shapes each one takes.
+[Mosaic datasets](https://github.com/uwdata/mosaic-datasets) collection) and differ
+only in which shape they take.
 
 ### Push a summary: datashader raster + linked histograms
 
@@ -1398,9 +1338,9 @@ accessors of its own). Neither figure is rebuilt, so the sky map's zoom survives
 ### The anti-pattern: lasso raw points at scale
 
 [`examples/19_scattergl_lasso_raw_points.py`](examples/19_scattergl_lasso_raw_points.py)
-(1,000,000 of the same 5,000,000 rows, plotted individually). This is exactly the traffic
-plotly's opt-in gate exists for: `listen_to=["selecting"]` is what opts the app into a
-stream whose payload grows with the selection:
+(1,000,000 of the same 5,000,000 rows, plotted individually). This is the traffic
+plotly's opt-in gate exists for: `listen_to=["selecting"]` opts the app into a stream
+whose payload grows with the selection:
 
 ```{.python file="examples/19_scattergl_lasso_raw_points.py"}
 # The anti-pattern: lassoing raw points at scale. Same Gaia data as 18, but
@@ -1482,50 +1422,42 @@ scaled up 5x with the interactor moved onto the histograms.
 
 ### Measured
 
-20-step, one-second drag, real Playwright mouse gestures, websocket frames captured
-after the first render and a full warm-up drag (script: [`measure/brush_payload.py`](measure/brush_payload.py)):
+A 20-step, one-second drag against each example, with websocket traffic captured after
+a warm-up drag (script: [`measure/brush_payload.py`](measure/brush_payload.py)):
 
 | Example | Scale | Browser &rarr; server | Server &rarr; browser | Latency/step |
 |---|---|---|---|---|
 | 18 datashader (push summary) | 1,000,000 rows | 142 KB/drag | 2.12 MB/drag | 526 ms |
 | 18 datashader (push summary) | 5,000,000 rows (full) | 206 KB/drag | 2.12 MB/drag | 592 ms |
 | 19 Scattergl (raw points, anti-pattern) | 1,000,000 rows | 9.45 MB/drag | 4.93 MB/drag | 87 ms |
-| 19 Scattergl (raw points, anti-pattern) | 5,000,000 rows (full) | widget's comm channel failed outright (see below) | -- | -- |
+| 19 Scattergl (raw points, anti-pattern) | 5,000,000 rows (full) | comm channel failed outright | -- | -- |
 | 20 Mosaic (in-widget crossfilter) | 5,000,000 rows (full) | 33 KB/drag | 40.9 MB/drag | 3 ms |
 
-18's server-to-browser bytes barely move between 1,000,000 rows and the full dataset
-(2.12 MB both times, under a 0.01% difference) -- the raster is one image-sized frame
-regardless of row count, exactly the claim. 19 costs more at *one fifth* the row count
-than 18 does at any scale, and driving the identical gesture against the full
-5,000,000-row `Scattergl` broke the plotly widget's comm channel outright
-(`no comm channel defined`, then repeated `Cannot read properties of undefined (reading
-'_hoverlayer')` page errors) -- not just slower, unusable. This is the browser-to-server
-side of [#459](https://github.com/posit-dev/py-shinywidgets/issues/459): a lasso over
-that many points serializes to a single widget-to-server message too large for the
-default websocket frame limit. That measurement predates the fix in
-[#481](https://github.com/posit-dev/py-shinywidgets/pull/481): since then an oversized
-widget-to-server message is dropped client-side with a sticky error notification (the app
-keeps running, but that action has no effect) instead of taking the session down, and
-restarting with `shiny run --ws-max-size <bytes>` -- plus `SHINYWIDGETS_WS_MAX_SIZE` set
-to match -- raises the limit. Per this task's instructions, that row is left blank rather
-than estimated; 1,000,000 rows is 19's only verified scale.
+18's server-to-browser bytes barely move between 1,000,000 rows and the full dataset --
+the raster is one image-sized frame regardless of row count. 19 costs more at *one
+fifth* the row count than 18 does at any scale, and the full 5,000,000-row `Scattergl`
+broke the plotly widget's comm channel outright when measured, instead of just running slower: a lasso
+over that many points serializes to a single widget-to-server message too large for the
+default websocket frame limit ([#459](https://github.com/posit-dev/py-shinywidgets/issues/459)).
+As of [#481](https://github.com/posit-dev/py-shinywidgets/pull/481), an oversized message
+is dropped client-side with an error notification instead of taking the session down;
+raise the limit with `shiny run --ws-max-size <bytes>` plus a matching
+`SHINYWIDGETS_WS_MAX_SIZE` if you need it.
 
-**Latency/step doesn't tell the same story as bytes**: 18's 526-592 ms is *slower per
-step* than 19's 87 ms, even though 18 ships two orders of magnitude fewer bytes -- because
-18's debounced `brushing()` pays for a full datashader `rasterize()` over up to 5,000,000
-points per commit, while 19's per-step cost is just a cheap pandas boolean filter over
-1,000,000 rows, run more often. 18 is cheap in total traffic but pays a real compute cost
-per update; 19 is fast per update but its *total* cost scales with the selection -- exactly
-the failure mode "push summaries, not points" warns about. Latency per step was never the
-claim bytes/drag makes.
+**Latency per step tells a different story than bytes.** 18 is slower per step (526-592
+ms) than 19 (87 ms) even though it ships far fewer bytes, because its debounced
+`brushing()` pays for a full datashader `rasterize()` over up to 5,000,000 points on
+every commit, while 19's per-step cost is a cheap pandas filter run more often. 18 is
+cheap in total traffic but pays a real compute cost per update; 19 is fast per update but
+its total cost scales with the selection -- the failure mode this pattern warns about.
 
-20 is a genuine surprise: the heaviest number in the table, in absolute bytes. Mosaic's
-crossfilter grammar needs no Python glue code, but `render_mosaic_widget`'s DuckDB
-connection lives in **Python**, not browser-side WASM, so every query the browser's
-`vgplot` layer issues still round-trips over the websocket -- each result an Arrow buffer
-close to 3 MB. It's still an *aggregate* (a density grid, not one row per star), so it
-doesn't grow with row count the way 19's does, but "in the widget" doesn't always mean
-"off the network" -- see [Crossfilter](#6-crossfilter-in-widget-vs-through-shiny) above.
+20 is the heaviest number in the table despite running entirely through Mosaic's own
+crossfilter grammar: `render_mosaic_widget`'s DuckDB connection lives in **Python**, not
+browser-side WASM, so every query the browser's `vgplot` layer issues still round-trips
+over the websocket as a roughly 3 MB Arrow buffer. It's still an aggregate (a density
+grid, not one row per star), so it doesn't grow with row count the way 19's does, but
+"in the widget" doesn't always mean "off the network" -- see
+[Crossfilter](#6-crossfilter-in-widget-vs-through-shiny) above.
 
 ### When to use which
 
@@ -1541,8 +1473,8 @@ doesn't grow with row count the way 19's does, but "in the widget" doesn't alway
   `render_mosaic_widget` does here) still queries server-side, even though the pattern
   reads the same as a true in-browser case.
 - **Select raw points or rows** only at sizes the browser can already show you
-  comfortably -- tens of thousands, not millions. Past that, the payload (and, as
-  measured here, the widget itself) scales with the selection, not a fixed output size.
+  comfortably -- tens of thousands, not millions. Past that, the payload (and, as shown
+  above, the widget itself) scales with the selection, not a fixed output size.
 
 ## 8. One selection, many views
 
@@ -1675,10 +1607,3 @@ different libraries, one shared calc:
   [embedding-atlas](../../widgets/embedding-atlas/index.md#coordinating-multiple-views),
   [datashader](../../widgets/datashader/index.md#coordinating-multiple-views), and
   [holoviews](../../widgets/holoviews/index.md#coordinating-multiple-views).
-- One cross-cutting bug worth calling out here since an earlier version of this
-  article routed around it: the `render_reactable` accessor regression
-  (`_accessor_specs` vs. `accessor_specs`, all five accessors dead) is **fixed on
-  current `main`** (#394), confirmed directly against `render_reactable`'s source for
-  this update. Reactable is a fine choice for pattern 1 or 8 now; this article still
-  only builds itables-based examples of those patterns, not because reactable doesn't
-  work.

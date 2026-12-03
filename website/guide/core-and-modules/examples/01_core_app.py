@@ -1,8 +1,8 @@
-# Shiny Core equivalent of the "Your first widget app" walkthrough
-# (../../first-app/index.md): render a plotly scatter, read the user's
-# lasso selection with an accessor, and highlight the selection in place.
-# Everything about shinywidgets is identical to Express -- only the app's
-# own scaffolding (app_ui/server, output_widget() in the UI) changes.
+# Shiny Core equivalent of the "Your first widget app" walkthrough: render a
+# plotly scatter, read the user's lasso selection with an accessor, and
+# highlight the selection in place. Everything about shinywidgets is
+# identical to Express -- only the app's own scaffolding (app_ui/server,
+# output_widget() in the UI) changes.
 import plotly.express as px
 from shiny import App, Inputs, Outputs, Session, reactive, render, ui
 from shinywidgets import output_widget, render_plotly
@@ -42,16 +42,9 @@ def server(input: Inputs, output: Outputs, session: Session):
 
     # Highlighting in place, not re-rendering: the effect only mutates
     # `plot.widget`'s existing marker-color trait, so the SAME FigureWidget
-    # keeps running in the browser. A zoom the user made before lassoing is
-    # untouched, because nothing about the figure itself was rebuilt --
-    # compare a render function that read `plot.selected_rows(df)` and
-    # returned a brand new `px.scatter(...)`, which would reset the zoom on
-    # every selection. No `reactive.isolate()` around the write below:
-    # restyling `plot.widget` doesn't feed back into `selected_rows()`,
-    # which only updates from the browser's own selection events -- see
-    # "Writing back" in ../../updating-in-place/index.md#writing-back for
-    # the pattern where isolate() IS required (an effect that reads and
-    # writes the SAME reactive state).
+    # keeps running and a zoom made before lassoing survives. No
+    # `reactive.isolate()` needed here -- this effect reads `selected_rows()`
+    # but writes a different trait, so it never retriggers itself.
     @reactive.effect
     def _highlight_selection():
         rows = plot.selected_rows(df)

@@ -3,9 +3,9 @@
 # mapwidget (https://github.com/opengeos/mapwidget) has no dedicated
 # shinywidgets renderer -- plain `render_widget` is enough, because
 # mapwidget.maplibre.Map is already an ipywidgets.Widget subclass; there is
-# nothing to coerce. This is the common case for "my widget isn't on the
-# roster": if `pip install <library>` gives you an anywidget/ipywidgets class
-# directly, `@render_widget` just works.
+# nothing to coerce. This is the common case for a widget with no dedicated
+# renderer: if `pip install <library>` gives you an anywidget/ipywidgets
+# class directly, `@render_widget` just works.
 import mapwidget.maplibre as maplibregl
 from shiny import reactive
 from shiny.express import input, render, ui
@@ -22,14 +22,10 @@ with ui.layout_columns(col_widths=[8, 4]):
         def map():
             return maplibregl.Map(center=[40.7128, -74.0060], zoom=10)
 
-        # Python -> JS state changes on this widget are forwarded with
-        # `add_call(method, args)`, not by assigning a trait (assigning
-        # `map.widget.center = ...` changes the Python-side trait but never
-        # moves the rendered map -- documented, verified upstream behavior).
-        # A call made before the widget's real comm opens -- even from
-        # inside the render function above -- is no longer dropped (see
-        # "Reacting to user interaction"); the button here is just this toy
-        # app's trigger for "restyle on demand," not a workaround.
+        # Python -> JS state changes go through `add_call(method, args)`, not
+        # trait assignment: `map.widget.center = ...` changes the Python-side
+        # trait but never moves the rendered map. The button is just this
+        # app's trigger for restyling the map on demand.
         @reactive.effect
         @reactive.event(input.dark)
         def _dark_style():

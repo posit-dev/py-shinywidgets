@@ -41,12 +41,9 @@ with ui.layout_columns():
 
 # Summarize the lassoed countries directly on the existing figure, as an
 # annotation, without rebuilding the plot: a re-render would clear the lasso
-# itself and reset any zoom the user made first. No `reactive.isolate()`
-# around the write below: restyling `plot.widget` doesn't feed back into
-# `selected_rows()`, which only updates from the browser's own selection
-# events. See "Writing back" in the Updating in place guide for the pattern
-# where isolate() IS required (an effect that reads and writes the SAME reactive
-# state).
+# and reset any zoom the user made first. No `reactive.isolate()` needed here
+# -- this effect reads `selected_rows()` but writes a different trait, so it
+# never retriggers itself.
 @reactive.effect
 def _summarize():
     rows = plot.selected_rows(df)

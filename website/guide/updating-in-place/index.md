@@ -106,8 +106,8 @@ fires without looping, if you want a second worked example.
 
 Every renderer exposes a read-only `.widget` (or, for a handful, a `.value`) once it has rendered -- the live
 object the browser is already showing. What's worth mutating on it is different per library, because each
-library's own object model is different. Each guide's own **Updating the widget from Python** section is the
-full, verified version with a runnable example; this table is the index into all of them, in one place:
+library's own object model is different. Each guide's own **Updating the widget from Python** section has the
+full version with a runnable example; this table is the index into all of them, in one place:
 
 | Widget | In-place API |
 |---|---|
@@ -287,17 +287,15 @@ with shared_lifetime():
     THE_SHARED_MAP = Map(center=(48.85, 2.35), zoom=11)
 ```
 
-[`examples/globals.py`](examples/globals.py), imported by the `shared_map` output already shown in full above
-(`from globals import THE_SHARED_MAP`) in [`examples/03_lifetimes.py`](examples/03_lifetimes.py).
+[`examples/globals.py`](examples/globals.py), imported by the `shared_map` output in
+[`examples/03_lifetimes.py`](examples/03_lifetimes.py) above via `from globals import THE_SHARED_MAP`.
 
-**`globals.py` is not guaranteed to run exactly once.** A probe that prints its own process ID shows it can
-execute at least twice before the first session even connects (once while Express builds the page's static
-UI, again per session's module import), and Shiny's own module loader logs "already loaded, but is being
-loaded again" each time it reruns. `shared_lifetime()` tolerates this fine -- re-running it just rebuilds the
-widget harmlessly, so nothing user-visible breaks in the example above. But treat `globals.py` as **running
-at least once, possibly more, and write idempotent setup code**: anything that can only safely happen once
-(acquiring a lock, setting a database flag that can't be unset) needs its own guard, e.g. checking the
-current state before acting, rather than assuming the module body is a one-shot.
+**`globals.py` can run more than once before the first session connects** (once while Express builds the
+page's static UI, again per session's module import). `shared_lifetime()` tolerates this fine -- re-running
+it just rebuilds the widget harmlessly, so nothing user-visible breaks in the example above. But treat
+`globals.py` as **running at least once, possibly more, and write idempotent setup code**: anything that can
+only safely happen once (acquiring a lock, setting a database flag that can't be unset) needs its own guard,
+e.g. checking the current state before acting, rather than assuming the module body is a one-shot.
 
 With that fix, two separate browser tabs against the same running app genuinely mirror each other: zooming
 the map in one tab --
@@ -309,12 +307,6 @@ the map in one tab --
 ![tab B before tab A's zoom](img/03_shared_tabB_before.webp)
 ![tab B after tab A's zoom](img/03_shared_tabB_after.webp)
 
-(Before the fix, tab B's map never moved, even after several seconds -- confirmed both through the browser
-view and through `reactive_read()` on the trait in tab B's own session, which never invalidated either.
-This was a bug in the test app, not in shinywidgets: the two tabs were reading two different `Map` objects
-the whole time, because the per-session re-execution that `shared_lifetime()`'s own docstring warns about
-had silently defeated it. It's a sharp edge to watch for, not a shinywidgets bug to wait on a fix for.)
-
 One more thing worth knowing about shared widgets: **accessors on a shared widget aren't scoped to a
 session.** If two users are both looking at the same `shared_lifetime()` map, `map.clicked()` reports
 whichever session's click arrived most recently -- to *every* session reading it, not just the one that
@@ -322,14 +314,9 @@ clicked. For state that should mean something different per user, don't make the
 in the first place; use `session_lifetime()` (or just a plain render) and let each session hold its own
 accessor values.
 
-**A `shared_lifetime()` widget is currently opened for every session that connects, even ones that never
-display it** ([#461](https://github.com/posit-dev/py-shinywidgets/issues/461)). Every session pays that
-widget's full payload on first load, regardless of whether any of its own render functions reference the
-widget -- and if the widget lives in a `globals.py` next to other Shiny Express apps in the same directory,
-*every one of those apps'* sessions pays it too, since Express auto-imports a directory's `globals.py` before
-running any app file in it (see the [performance article's own pitfall](../performance/index.md#pitfalls-and-a-checklist)
-for a measured example: one directory, one unrelated 9 MB map, every app in it taxed). Until this is fixed,
-keep each `shared_lifetime()` cache module in its own directory, away from apps that don't use it.
+**Keep a `shared_lifetime()` cache module in its own directory.** Shiny Express imports a directory's
+`globals.py` before running any app in it, so every app there builds the shared widget, even apps that never
+show it. Sessions are only sent the shared widgets they display.
 
 ## Where to go next
 
@@ -339,4 +326,4 @@ keep each `shared_lifetime()` cache module in its own directory, away from apps 
   vs. in-place, what a trait write actually costs, and what `session_lifetime()`/`shared_lifetime()` cost in
   server memory as concurrent sessions pile up.
 - Each widget's own guide's **Updating the widget from Python** section (linked from the table above) for a
-  verified, runnable example specific to that widget.
+  runnable example specific to that widget.
