@@ -89,9 +89,8 @@ panel = ["panel", "jupyter_bokeh>=4.1"]
 # widget's ESM a second time in the same page (a second viewer, or a re-render),
 # the module-scope init() throws "viewer wasm is already initialized" -- seen as
 # flaky console-error failures in tests/playwright/render_perspective. Verified
-# broken on 5.7.0-5.9.0. The fix (perspective-dev/perspective#3287) is merged
-# upstream; the !=-exclusions let CI pick up a release containing it (>5.9.0)
-# automatically and re-validate.
+# broken on 5.7.0-5.9.0. The fix (perspective-dev/perspective#3287) shipped in
+# 5.9.1, which the !=-exclusions let CI resolve to automatically.
 perspective = ["perspective-python>=3.0,!=5.7.0,!=5.8.0,!=5.9.0", "pyarrow"]
 plotly = ["plotly>=5.12.0", "narwhals", "pandas"]
 plotnine = ["plotnine", "ipympl"]
