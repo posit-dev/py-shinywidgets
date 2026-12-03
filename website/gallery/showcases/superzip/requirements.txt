@@ -1,0 +1,9 @@
+# shinywidgets[plotly] pulls plotly + pandas; ipyleaflet is the map widget,
+# matplotlib provides the viridis palette, scipy backs plotly's density
+# estimate, pyarrow reads the committed parquet.
+shinywidgets[plotly]
+ipyleaflet
+matplotlib
+scipy
+pyarrow
+faicons

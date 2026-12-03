@@ -270,8 +270,8 @@ def gallery(page: Page, base: str) -> list[str]:
     problems: list[str] = []
     page.goto(base + "gallery/index.html")
     items = page.locator(".quarto-listing .quarto-grid-item")
-    if items.count() != 35:
-        problems.append(f"{items.count()} gallery items, expected 35")
+    if items.count() != 36:
+        problems.append(f"{items.count()} gallery items, expected 36")
     # Cards show a crop of each app's widgets (img/card.webp), not the whole-app screenshot.
     srcs = page.evaluate(
         "[...document.querySelectorAll('.quarto-grid-item img.thumbnail-image')].map(i => i.getAttribute('src'))"

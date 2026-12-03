@@ -1,0 +1,36 @@
+.sidebar .plotly {
+  height: 200px;
+}
+
+/* FigureWidget doesn't support config, so hide the modebar in CSS */
+.plotly .modebar-container {
+  display: none;
+}
+
+/* Map fills its card; also positions the selected-zip overlay */
+.card-body:has(.leaflet-container) {
+  padding: 0;
+  position: relative;
+}
+
+.selected-zip {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1001;
+  max-width: 280px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(0, 0, 0, 0.125);
+  border-radius: var(--bs-border-radius);
+  box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+
+.card-footer p {
+  margin-bottom: 0;
+}
+
+.popover-body p {
+  margin-bottom: 0;
+}

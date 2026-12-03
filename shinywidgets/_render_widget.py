@@ -1298,7 +1298,7 @@ class _IpyleafletAccessors(_IpyleafletBase):
         at gesture end, so not rate-limited. Reading it in a hidden (e.g.
         inactive tab) map reports the browser's last known bounds, which
         ipyleaflet may corrupt while hidden -- guard with your own visibility
-        check if that matters (see ``examples/superzip``).
+        check if that matters (see ``website/gallery/showcases/superzip``).
         """
         return cast(
             Tuple[Tuple[float, float], Tuple[float, float]],
