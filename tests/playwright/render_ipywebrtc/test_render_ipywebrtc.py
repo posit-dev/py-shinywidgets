@@ -60,9 +60,7 @@ def test_camera_renders_and_fills_card(webrtc_page: Page, local_app) -> None:
     assert_no_unexpected_errors(errors, failed_requests)
 
 
-def test_image_recorder_browser_and_python_driven(
-    webrtc_page: Page, local_app
-) -> None:
+def test_image_recorder_browser_and_python_driven(webrtc_page: Page, local_app) -> None:
     page = webrtc_page
     errors, failed_requests = collect_errors(page)
     page.goto(local_app.url)

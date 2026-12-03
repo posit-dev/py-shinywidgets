@@ -12,7 +12,7 @@ child's `value` instead, which is the read users actually mean.
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING, Callable, cast
+from typing import TYPE_CHECKING, Callable, Union, cast
 
 from ipywidgets import Widget
 
@@ -20,6 +20,11 @@ from ._accessors import AccessorSpec, Emit
 
 if TYPE_CHECKING:
     from ipywebrtc import Recorder
+    from ipywidgets.widgets import Audio, Image, Video
+
+    # The media widgets a Recorder's bytes land on (see the module docstring);
+    # plain `Widget` has no `value` trait
+    MediaChild = Union[Image, Video, Audio]
 
 # The Recorder subclass's trait holding the child widget whose `value` receives
 # the recorded bytes (ImageRecorder.image, VideoRecorder.video,
@@ -27,7 +32,7 @@ if TYPE_CHECKING:
 _DATA_CHILDREN = ("image", "video", "audio")
 
 
-def data_widget(widget: Widget) -> Widget:
+def data_widget(widget: Widget) -> "MediaChild":
     """
     The child widget whose `value` trait receives a `Recorder`'s recorded
     bytes (e.g. `ImageRecorder.image`).
@@ -40,7 +45,7 @@ def data_widget(widget: Widget) -> Widget:
 
     if isinstance(widget, Recorder):
         for name in _DATA_CHILDREN:
-            child = cast("Widget | None", getattr(widget, name, None))
+            child = cast("MediaChild | None", getattr(widget, name, None))
             if isinstance(child, Widget):
                 return child
     raise TypeError(

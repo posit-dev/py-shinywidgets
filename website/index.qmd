@@ -40,7 +40,7 @@ include-after-body:
     <a class="cat" href="widgets/itables/index.html"><img src="assets/landing/img/cat-tables-grids.webp" alt="" loading="lazy"><div><h3>Tables &amp; grids</h3><p>itables · reactable · perspective · ipydatagrid</p></div></a>
     <a class="cat" href="widgets/pygwalker/index.html"><img src="assets/landing/img/cat-data-exploration.webp" alt="" loading="lazy"><div><h3>Data exploration</h3><p>embedding-atlas · mosaic · quak · pygwalker</p></div></a>
     <a class="cat" href="widgets/ipycytoscape/index.html"><img src="assets/landing/img/cat-networks.webp" alt="" loading="lazy"><div><h3>Networks</h3><p>ipycytoscape · ipysigma</p></div></a>
-    <a class="cat" href="widgets/drawdata/index.html"><img src="assets/landing/img/cat-input-drawing.webp" alt="" loading="lazy"><div><h3>Input &amp; drawing</h3><p>drawdata · ipycanvas · ipyfilechooser</p></div></a>
+    <a class="cat" href="widgets/drawdata/index.html"><img src="assets/landing/img/cat-input-drawing.webp" alt="" loading="lazy"><div><h3>Input &amp; drawing</h3><p>drawdata · ipycanvas · ipyfilechooser · ipywebrtc</p></div></a>
   </div>
 </section>
 
