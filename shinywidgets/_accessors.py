@@ -3,13 +3,25 @@ from __future__ import annotations
 import asyncio
 import weakref
 from dataclasses import dataclass
-from typing import Any, Callable, Dict, Literal, Optional, Sequence, Tuple
+from typing import (
+    Any,
+    Callable,
+    Dict,
+    FrozenSet,
+    List,
+    Literal,
+    Optional,
+    Sequence,
+    Tuple,
+)
 
 from shiny import Session, reactive, req
 from shiny.reactive._core import (
     get_current_context,  # pyright: ignore[reportPrivateImportUsage]
 )
 from shiny.session import get_current_session
+
+from ._config import native_events_enabled
 
 RatePolicy = Literal["debounce", "throttle"]
 
@@ -63,6 +75,24 @@ class AccessorSpec:
     not_ready
         True for raw values that mean "the widget hasn't reported yet"; reads
         then cancel (`req(False)`) instead of returning a value.
+    opt_in
+        Opt-in accessors only attach (and only read) when the renderer is
+        created with `listen_to=[name, ...]`; use for accessors whose payloads
+        are unbounded or stream continuously, so default apps don't pay for
+        events they never read.
+    muted_trait
+        The widget's own synced trait this accessor reads, which the
+        renderer mutes (stops the browser syncing to Python) unless the
+        accessor is listened to -- the trait's traffic is the accessor's
+        payload, so nothing else should pay for it. `None` (the default)
+        for accessors backed by shinywidgets' own bridges, which are
+        unaffected by muting.
+    aliases
+        Other `listen_to` names that enable this same accessor -- e.g.
+        plotly's `selected_rows()` reads the `selected` accessor, so
+        `SELECTED`'s spec sets `aliases=("selected_rows",)`, letting
+        `listen_to=["selected_rows"]` turn it on too. Both spellings stay
+        valid, and passing both has no extra effect.
     """
 
     name: str
@@ -73,6 +103,9 @@ class AccessorSpec:
     rate_policy: Optional[RatePolicy] = None
     rate_delay: float = 0.25
     not_ready: Callable[[Any], bool] = never_ready_check
+    opt_in: bool = False
+    muted_trait: Optional[str] = None
+    aliases: Tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if self.name == "value":
@@ -83,6 +116,26 @@ class AccessorSpec:
             raise ValueError(
                 f"Accessor name {self.name!r} can't start with an underscore."
             )
+
+
+def resolve_aliases(
+    listen_to: Sequence[str], specs: Sequence[AccessorSpec]
+) -> FrozenSet[str]:
+    """
+    Maps each `listen_to` name to its accessor's canonical name, resolving
+    `AccessorSpec.aliases` (e.g. "selected_rows" -> "selected"). A name that
+    matches neither a canonical name nor an alias passes through unchanged,
+    for the caller to validate (or, for dynamic accessors, to resolve later).
+    """
+    alias_to_name = {alias: spec.name for spec in specs for alias in spec.aliases}
+    return frozenset(alias_to_name.get(name, name) for name in listen_to)
+
+
+def known_names(specs: Sequence[AccessorSpec]) -> List[str]:
+    """Canonical accessor names and their aliases, for `listen_to` error messages."""
+    names = {spec.name for spec in specs}
+    names.update(alias for spec in specs for alias in spec.aliases)
+    return sorted(names)
 
 
 # (accessor name) -> spec, for accessors named at read time (e.g.,
@@ -192,6 +245,7 @@ class Accessors:
         rate_policy: Optional[RatePolicy] = None,
         rate_delay: Optional[float] = None,
         schedule: Optional[Schedule] = None,
+        listen_to: Optional[Sequence[str]] = None,
     ) -> None:
         self._widget: object = None
         # Bumped on each render, so emits from an old widget's handlers are
@@ -205,8 +259,18 @@ class Accessors:
         self._rate_policy: Optional[RatePolicy] = rate_policy
         self._rate_delay = rate_delay
         self._schedule = schedule
+        self._listen_to = resolve_aliases(listen_to or (), specs)
         for spec in specs:
             self._add_slot(spec)
+        # Dynamic specs (render_panel's param()) are named at read time, so
+        # their names can't be validated here
+        if dynamic_specs is None:
+            unknown = self._listen_to.difference(self._slots)
+            if unknown:
+                raise ValueError(
+                    f"listen_to names unknown accessor(s) {sorted(unknown)}; "
+                    f"this renderer's accessors are {known_names(specs)}."
+                )
 
     def _add_slot(self, spec: AccessorSpec) -> Slot:
         slot = Slot(spec)
@@ -225,6 +289,13 @@ class Accessors:
     def names(self) -> Tuple[str, ...]:
         return tuple(self._slots)
 
+    def _listened(self, slot: "Slot") -> bool:
+        if not slot.spec.opt_in or slot.spec.name in self._listen_to:
+            return True
+        # With native events on app-wide, a native-trait-backed accessor's
+        # payload flows anyway, so gating its read would be a double-gate
+        return slot.spec.muted_trait is not None and native_events_enabled()
+
     def on_render(self, widget: object) -> None:
         self._generation += 1
         self._widget = widget
@@ -236,7 +307,7 @@ class Accessors:
                 # Drop a value the limiter was holding: the new widget reports
                 # its own state, which must not be deduped against it.
                 slot.latest = self._published(slot)
-            if widget is not None:
+            if widget is not None and self._listened(slot):
                 try:
                     self._attach(slot)
                 except Exception:
@@ -246,10 +317,24 @@ class Accessors:
                     # than keep the previous widget's value.
                     self._publish(slot)
 
-    def read(self, name: str, *, raw: bool = False) -> object:
+    def read(
+        self, name: str, *, raw: bool = False, call: Optional[str] = None
+    ) -> object:
         slot = self._slots.get(name)
         if slot is None:
             slot = self._resolve_dynamic(name)
+        if not self._listened(slot):
+            # `call`, when given, is the method the user actually wrote (e.g.
+            # plotly's `selected_rows()` reading the `selected` accessor) and
+            # is itself a valid listen_to name (typically a registered
+            # alias), so both the displayed method and the suggestion come
+            # from it: write what you read.
+            called = call or name
+            raise RuntimeError(
+                f"`{called}()` requires opting in: pass "
+                f'`listen_to=["{called}"]` to the renderer. Its payload can grow '
+                "without bound or stream continuously, so it's off unless declared."
+            )
         if self._widget is not None and slot.detach is None:
             # Attach before taking the dependency, so a value the attach
             # emits right away doesn't invalidate this reader.

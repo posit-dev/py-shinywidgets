@@ -128,3 +128,14 @@ sandbox/
 
 # uv lockfile: library CI resolves fresh against PyPI (see #319)
 uv.lock
+
+.superpowers/
+
+# Gallery showcase data, downloaded at app startup from cpsievert/py-shinywidgets-data
+website/gallery/showcases/whale-slowdown/data/
+website/gallery/showcases/nearby-stars/data/
+website/gallery/showcases/issue-atlas/data/
+
+# county-clusters commits its small counties.parquet, but caches plotly's public
+# counties GeoJSON (~3 MB) on first run instead
+website/gallery/showcases/county-clusters/data/geojson-counties-fips.json

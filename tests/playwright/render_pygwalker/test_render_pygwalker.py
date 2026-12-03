@@ -195,8 +195,9 @@ def test_pygwalker_browser_sql_cannot_touch_server_files(
     def run_sql(sql: str) -> dict:
         return page.evaluate(PYG_REQUEST_JS, ["get_datas", {"sql": sql}])
 
-    # Any visitor can send PyGWalker's SQL requests; with DuckDB locked down
-    # (which render_pygwalker requires), they can't read or write server files
+    # Any visitor can send PyGWalker's SQL requests, but PyGWalker runs them on
+    # its own locked-down connection, so they can't read or write server files
+    # (the app leaves DuckDB's default connection unlocked to show this)
     secret = tmp_path / "secret.csv"
     secret.write_text("x\nserver-only\n")
     reply = run_sql(f"SELECT * FROM read_csv('{secret}')")
@@ -226,11 +227,11 @@ def test_pygwalker_rejects_unsafe_requests(page: Page, local_app) -> None:
 
     # A visitor can send any request, but not set the server's Kanaries
     # credentials (pygwalker would save the token to its config file)
+    # (PyGWalker replaces the reason with a generic message; the unit tests check
+    # that it's shinywidgets doing the rejecting)
     reply = send("upload_spec_to_cloud", {"newToken": "visitor", "fileName": "x"})
     assert reply["code"] != 0
-    assert "token" in reply["message"].lower()
 
     # ... nor make the server launch its gw:// protocol handler
     reply = send("open_in_desktop", {"spec": {}, "fields": {}})
     assert reply["code"] != 0
-    assert "open_in_desktop" in reply["message"]

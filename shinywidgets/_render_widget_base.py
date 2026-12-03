@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import difflib
 import warnings
 from contextlib import contextmanager
@@ -10,7 +11,9 @@ from typing import (
     Callable,
     Generic,
     Iterator,
+    List,
     Optional,
+    Sequence,
     Tuple,
     TypeVar,
     cast,
@@ -26,10 +29,19 @@ from shiny.reactive._core import (
 )
 from shiny.render.renderer import Jsonifiable, Renderer, ValueFn
 from shiny.session import get_current_session
+from shiny.types import SilentCancelOutputException, SilentOperationInProgressException
 
-from ._accessors import Accessors, AccessorSpec, RatePolicy, register_rate_policy
+from ._accessors import (
+    Accessors,
+    AccessorSpec,
+    RatePolicy,
+    known_names,
+    register_rate_policy,
+    resolve_aliases,
+)
 from ._as_widget import as_widget, refresh_stale_mpl_canvases
 from ._comm import OrphanedShinyComm
+from ._config import native_events_enabled
 from ._dependencies import widget_pkg
 from ._output_widget import output_widget
 from ._widget_registry import WIDGET_INSTANCE_MAP
@@ -64,6 +76,20 @@ rendering_renderer: ContextVar[Optional[object]] = ContextVar(
     "rendering_renderer", default=None
 )
 
+# Render-function exceptions after which Shiny keeps the output's previous
+# view (per the session's output handling): SilentCancelOutputException
+# (req(..., cancel_output=True)) sends nothing, SilentOperationInProgress-
+# Exception (cancel_output="progress") only a progress message, and an
+# asyncio.CancelledError unwinds the render task before anything is sent --
+# so the browser keeps showing the last widget, and this render must not
+# touch browser-visible state (e.g. the widget's muted-traits set) on the
+# way out.
+_OUTPUT_RETAINING_EXCEPTIONS = (
+    SilentCancelOutputException,
+    SilentOperationInProgressException,
+    asyncio.CancelledError,
+)
+
 
 class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
     """
@@ -76,6 +102,14 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
     Subclasses declare accessors (methods such as `clicked()` that read widget
     events reactively) in `_accessor_specs`, and implement each one as
     `self._read_accessor(name)`.
+
+    Parameters
+    ----------
+    listen_to
+        Names of opt-in accessors to enable (e.g. ``listen_to=["selected"]``).
+        Accessors whose payloads can grow without bound or stream continuously
+        are off unless declared; reading one that wasn't declared raises an
+        error naming it. Additive to the always-on accessors.
     """
 
     # Subclasses normally set this at class level; render_mols2grid also
@@ -102,6 +136,7 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
         fillable: Optional[bool] = None,
         rate_policy: Optional[RatePolicy] = None,
         rate_delay: Optional[float] = None,
+        listen_to: Optional[Sequence[str]] = None,
     ):
         super().__init__(_fn)
         self.width = width
@@ -118,14 +153,39 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
         self._value: ValueT | None = None
         self._widget: WidgetT | None = None
         self._contexts: set[Context] = set()
+        # Fail fast on listen_to typos where the accessor names are all known
+        # (subclasses with dynamic accessor names, e.g. render_panel's
+        # param(), can't be validated here)
+        self._listen_to = resolve_aliases(listen_to or (), self._accessor_specs)
+        if (
+            listen_to is not None
+            and type(self)._dynamic_accessor_spec
+            is render_widget_base._dynamic_accessor_spec
+        ):
+            known = {spec.name for spec in self._accessor_specs}
+            unknown = self._listen_to - known
+            if unknown:
+                raise ValueError(
+                    f"listen_to names unknown accessor(s) {sorted(unknown)}; "
+                    f"this renderer's accessors are {known_names(self._accessor_specs)}."
+                )
         # Instance attribute, so a renderer can make its set of accessors
         # conditional on its own kwargs (render_mols2grid drops clicked()
         # unless the click channel is enabled)
         self._accessors = Accessors(
             self._accessor_specs,
-            dynamic_specs=self._dynamic_accessor_spec,
+            # The base method is a no-op; storing it bound would pin the
+            # renderer for as long as anything keeps the Accessors (a
+            # session's on_destroy() registration does)
+            dynamic_specs=(
+                None
+                if type(self)._dynamic_accessor_spec
+                is render_widget_base._dynamic_accessor_spec
+                else self._dynamic_accessor_spec
+            ),
             rate_policy=rate_policy,
             rate_delay=rate_delay,
+            listen_to=sorted(self._listen_to),
         )
         self._closes_accessors_on_destroy = False
 
@@ -137,6 +197,8 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
         token = rendering_renderer.set(self)
         try:
             value = await self.fn()
+        except _OUTPUT_RETAINING_EXCEPTIONS:
+            raise
         finally:
             rendering_renderer.reset(token)
 
@@ -175,6 +237,7 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
             foreign_or_closed_widget,
             open_process_global_widgets,
             ownership_error,
+            send_muted_traits,
         )
 
         # Outside a real session (the Express UI-discovery pass, or a unit test
@@ -207,6 +270,21 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
         for w in self._rate_policy_widgets(self._widget):
             register_rate_policy(w, self._rate_policy, self._rate_delay)
         self._accessors.on_render(widget)
+        # The browser replaces the model's muted set with each message, so
+        # state the whole set on every render (an empty one clears the set a
+        # reused widget's earlier render left there)
+        muted = (
+            []
+            if native_events_enabled()
+            else self._spec_muted_traits() + list(self._muted_traits(self._widget))
+        )
+        if session is not None and not session.is_stub_session():
+            send_muted_traits(widget, session, muted)
+        else:
+            # No session to scope to (the Express UI-discovery pass, or a test
+            # calling _render() directly): the widget's comm is inert, or
+            # queues the send for the comm that opens in its own session
+            widget.send({"shinywidgets": "mute", "traits": muted})
         if (
             session is not None
             and not session.is_stub_session()
@@ -242,6 +320,27 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
         (e.g., ipycytoscape's Node/Edge widgets).
         """
         return (widget,)
+
+    def _spec_muted_traits(self) -> List[str]:
+        """
+        The `muted_trait` of each accessor this render didn't opt into (see
+        `AccessorSpec.muted_trait`). The accessor is the trait's consumer,
+        so an unlistened accessor's trait is muted; a listened one's flows.
+        """
+        return [
+            spec.muted_trait
+            for spec in self._accessor_specs
+            if spec.muted_trait is not None and spec.name not in self._listen_to
+        ]
+
+    def _muted_traits(self, widget: WidgetT) -> Sequence[str]:
+        """
+        Traits of the rendered widget whose browser-side changes aren't
+        synced to Python (the browser drops them before sending; see
+        `ShinyComm.setMutedTraits()` in `js/src/comm.ts`). For traits that
+        cost a lot to sync and that nothing on the server reads.
+        """
+        return ()
 
     @property
     def value(self) -> ValueT | None:
@@ -298,7 +397,7 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
             # It would cancel (no widget yet) or reset (a new widget), so the
             # output would never render
             raise RuntimeError(
-                f"`{self.output_id}.{call or f'{name}()'}` can't be read inside "
+                f"`{self.output_id}.{call or name}()` can't be read inside "
                 f"`{self.output_id}`'s own render function, which builds a new "
                 "widget each time it runs. Read it in another output or an effect; "
                 f"to change the plot in response, update `{self.output_id}.widget` "
@@ -313,7 +412,7 @@ class render_widget_base(Renderer[ValueT], Generic[ValueT, WidgetT]):
         # which does take the render dependency: a new widget can report the
         # same accessor value as the previous one.
         try:
-            return self._accessors.read(name, raw=raw)
+            return self._accessors.read(name, raw=raw, call=call)
         except Exception:
             # A read that cancelled (nothing rendered yet) or raised (the
             # attach failed) does depend on the render: the next one can make
@@ -867,6 +966,15 @@ def ipycanvas_layout_defaults(widget: DOMWidget, fill: bool) -> bool:
     return fill
 
 
+def ipyfilechooser_layout_defaults(widget: DOMWidget, fill: bool) -> bool:
+    # Mark the chooser so shinywidgets.css can scope its dark-mode label fix
+    # to it (the "No selection" label has no class hook of its own). Without
+    # this handler the chooser would early-return above as an input-like
+    # controls widget, so preserve that: it doesn't fill.
+    widget.add_class("shinywidgets-ipyfilechooser")
+    return False
+
+
 def maplibre_layout_defaults(widget: DOMWidget, fill: bool) -> bool:
     from maplibre.ipywidget import MapWidget
 
@@ -1058,6 +1166,7 @@ _LAYOUT_DEFAULTS: dict[str, Callable[[DOMWidget, bool], bool]] = {
     "ipyvolume": ipyvolume_layout_defaults,
     "ipyaladin": ipyaladin_layout_defaults,
     "ipycanvas": ipycanvas_layout_defaults,
+    "ipyfilechooser": ipyfilechooser_layout_defaults,
     "ipysigma": ipysigma_layout_defaults,
     "itables": itables_layout_defaults,
     "jscatter": jscatter_layout_defaults,

@@ -16,6 +16,7 @@ from typing import (
     Iterable,
     List,
     Optional,
+    Sequence,
     Tuple,
     TypeVar,
     Union,
@@ -133,7 +134,18 @@ from shiny.render.renderer import Jsonifiable, ValueFn
 from shiny.session import get_current_session
 
 from ._accessors import AccessorSpec, Emit, RatePolicy
-from ._altair import ALTAIR_ACCESSORS, chart_frame, filter_selection, pick_selection
+from ._altair import (
+    ALTAIR_ACCESSORS,
+    chart_datasets,
+    chart_frame,
+    check_index_selection,
+    filter_selection,
+    filter_selection_by_unit,
+    is_frame,
+    pick_selection,
+    selection_views,
+    view_frames,
+)
 from ._as_widget import (
     PYDECK_NO_WIDGET_MESSAGE,
     as_widget_panel,
@@ -153,14 +165,17 @@ from ._ipyleaflet import IPYLEAFLET_ACCESSORS
 from ._itables import ITABLES_ACCESSORS
 from ._jscatter import JSCATTER_ACCESSORS, scatter_frame
 from ._k3d import CAMERA as K3D_CAMERA
+from ._keplergl import CONFIG as KEPLERGL_CONFIG
 from ._lonboard import LONBOARD_ACCESSORS, pick_frame
 from ._maplibre import MAPLIBRE_ACCESSORS
 from ._matplotlib import CLICKED, LIMITS, MATPLOTLIB_ACCESSORS, AxesLimits
 from ._mosaic_widget import MOSAIC_ACCESSORS
+from ._nglview import CAMERA_ORIENTATION as NGLVIEW_CAMERA_ORIENTATION
 from ._niivue import LOCATION
 from ._panel import PARAM_PREFIX, dynamic_accessor_spec
 from ._perspective import PERSPECTIVE_ACCESSORS
 from ._plotly import PLOTLY_ACCESSORS, Point, select_rows
+from ._plotly import muted_traits as plotly_muted_traits
 from ._pythreejs import CAMERA as PYTHREEJS_CAMERA
 from ._quak import QUAK_ACCESSORS
 from ._reactable import REACTABLE_ACCESSORS
@@ -351,6 +366,77 @@ class render_widget(render_widget_base[WidgetT, WidgetT]):
     defined).
     """
 
+    async def _render(self) -> Jsonifiable | None:
+        res = await super()._render()
+        warn_if_unrestricted_sql_widget(self._widget)
+        return res
+
+
+# Widgets that execute browser-sent SQL on a DuckDB connection, keyed by
+# widget_pkg() (matched over the widget's MRO, as in _LAYOUT_DEFAULTS). The
+# dedicated renderers lock the connection down (restrict_duckdb_connection());
+# plain @render_widget can't, so it warns instead. Values are the attribute
+# holding the connection (as in restrict_*_connection()) and the dedicated
+# renderer to point the user at.
+SQL_WIDGET_CONNECTIONS: Dict[str, Tuple[str, str]] = {
+    "quak": ("_conn", "render_quak"),
+    "mosaic_widget": ("con", "render_mosaic_widget"),
+    "embedding_atlas": ("_connection", "render_embedding_atlas"),
+}
+
+
+def warn_if_unrestricted_sql_widget(widget: Optional[Widget]) -> None:
+    """
+    Warn when a SQL-executing widget (see `SQL_WIDGET_CONNECTIONS`) is
+    rendered without its DuckDB connection locked down: the browser can
+    otherwise run arbitrary SQL on it (e.g., read server files). A connection
+    the author locked down completely (configuration locked and external
+    access off) is left unwarned: its owner took control of its settings.
+    """
+    if widget is None:
+        return
+    # A SQL-executing widget nested in the returned widget (e.g., a VBox
+    # child) has its own live comm the browser can send SQL over, so check
+    # every reachable widget, not just the root. Local import: _shinywidgets
+    # imports this module.
+    from ._shinywidgets import walk_widget_tree
+
+    for w in walk_widget_tree((widget,)):
+        entry: Optional[Tuple[str, str]] = None
+        for cls in type(w).__mro__:
+            entry = SQL_WIDGET_CONNECTIONS.get(widget_pkg(cls))
+            if entry is not None:
+                break
+        if entry is None:
+            continue
+        attr, renderer = entry
+        con = getattr(w, attr, None)
+        if con is not None:
+            try:
+                external_access, locked = duckdb_settings(con)
+            except Exception:
+                # Not (or no longer) a DuckDB connection: warn below, as if
+                # the attribute were missing
+                external_access, locked = True, False
+            # An author that locked the connection down themselves took
+            # control of its settings. Locking the configuration alone still
+            # allows read_csv() etc., so only a complete lockdown is left
+            # unwarned
+            if locked and not external_access:
+                continue
+        warnings.warn(
+            f"A `{type(w).__name__}` rendered with `@render_widget` has a "
+            "DuckDB connection that isn't locked down: any visitor can run "
+            "SQL on it that reads server files. Use `@shinywidgets."
+            f"{renderer}` instead, which locks the connection down by default, "
+            "or lock it down yourself (`SET enable_external_access = false`, "
+            "then `SET lock_configuration = true`) before returning the "
+            "widget. If you already locked the configuration, recreate the "
+            "connection first: a locked connection rejects further SET "
+            "commands.",
+            stacklevel=2,
+        )
+
 
 class render_drawdata(render_widget_base[DrawdataWidgetT, DrawdataWidgetT]):
     """
@@ -388,7 +474,12 @@ class render_drawdata(render_widget_base[DrawdataWidgetT, DrawdataWidgetT]):
     read-only attributes: `.value` and `.widget`, both the rendered widget.
 
     **Responding to user interaction**: read the drawn points reactively
-    with ``canvas.read("data")``.
+    with ``canvas.read("data")``; each point is a dict with ``x``, ``y``,
+    ``color`` (a hex string), and ``label``. Note that the widget's own
+    ``data_as_X_y`` property reports those hex colors as ``y`` for
+    classification (once more than one class is drawn), not the labels --
+    build class labels from the ``data`` trait (or
+    ``data_as_pandas["label"]``) instead.
 
     **Mutating the widget**: use `.widget` to update the widget in place. For
     `BarWidget`, re-render instead: it ignores Python-side trait updates
@@ -615,24 +706,141 @@ class render_altair(render_widget_base[ValueT, JupyterChart]):
         return pick_selection(selections, name)
 
     def selected_rows(
-        self, name: Optional[str] = None, *, df: Optional[IntoDataFrameT] = None
-    ) -> IntoDataFrameT:
+        self,
+        name: Optional[str] = None,
+        *,
+        df: Optional[Union[IntoDataFrameT, Dict[str, IntoDataFrameT]]] = None,
+    ) -> Union[IntoDataFrameT, Dict[str, IntoDataFrameT]]:
         """
         The rows of `df` in a selection (see :meth:`selected`), evaluated the
         way Vega-Lite does (including binned and temporal fields).
 
-        `df` defaults to the chart's own data frame (pandas or polars); pass it
-        for charts whose data is a URL, or that concatenate charts with
-        different data. For a layered chart, the default only resolves when
-        every layer uses the *identical* data frame object (the same object,
-        not an equal copy) -- otherwise pass `df` explicitly. Returns an empty
-        frame while nothing is selected. Dates are compared in UTC, reading
-        time-zone-naive columns in the browser's time zone, as Vega-Lite does.
+        `df` defaults to the chart's own data frame (pandas or polars); pass
+        it for charts whose data is a URL. When the selection touches several
+        views with different data -- a layered or concatenated chart whose
+        subcharts use different data frames -- each view's data is filtered
+        by its own selection entries and the return is a ``dict`` of frames
+        keyed by view name (give subcharts a ``name=`` for readable keys);
+        `df` may then be passed as a dict keyed by view name. When the
+        selection touches one view, or views sharing the *identical* data
+        frame object, a single frame is returned. Identical means the same
+        object, not an equal one: layers built from separate copies of one
+        frame (e.g. ``alt.Chart(df.copy())`` per layer) don't count as
+        shared, so the return is a dict -- give every subchart the same
+        frame object, or pass the frames as a dict keyed by view name.
+        Returns an empty frame (or
+        a dict of empty frames) while nothing is selected. Dates are compared
+        in UTC, reading time-zone-naive columns in the browser's time zone,
+        as Vega-Lite does. A bare point selection (positional row indices,
+        from `alt.selection_point()` without ``fields=``/``encodings=``)
+        isn't supported on a chart with several datasets -- declare the
+        selection with ``fields=`` or ``encodings=`` instead.
         """
         selection = self.selected(name)
         widget = cast(JupyterChart, self.widget)
-        frame = chart_frame(widget) if df is None else df
-        return filter_selection(selection, frame, widget.local_tz)
+        chart = widget.chart
+        check_index_selection(selection, chart)
+        views = selection_views(chart, selection.name)
+
+        if isinstance(df, dict):
+            if views is not None and set(df) != set(views):
+                raise ValueError(
+                    f"The keys of `df` ({', '.join(sorted(df))}) don't match "
+                    f"the selection's views ({', '.join(views)})."
+                )
+            return filter_selection_by_unit(selection, df, widget.local_tz)
+
+        if views is None:
+            # The selection's param isn't readable from the chart object
+            # (e.g. a chart built with alt.Chart.from_dict): fall back to the
+            # views the store reports
+            views = sorted({entry.get("unit", "") for entry in selection.store} - {""})
+            if len(chart_datasets(chart)) > 1:
+                # Participation is unknown beyond what the store reports,
+                # so views can't be matched to their datasets safely (the
+                # store only shows views with active selections, and a
+                # scalar df's dataset is anyone's guess)
+                raise ValueError(
+                    "Which views this selection participates in can't be "
+                    "read from the chart (e.g. one built with "
+                    "`alt.Chart.from_dict`), and the chart has several "
+                    "datasets, so the selection can't be mapped to data "
+                    "frames safely. Pass the frames as a dict keyed by "
+                    "view name: `selected_rows(df={...})`."
+                )
+
+        if len(views) <= 1:
+            frame: Any = df
+            if frame is None:
+                if not views:
+                    frame = chart_frame(chart)
+                else:
+                    resolved_view = view_frames(chart)
+                    if views[0] in resolved_view:
+                        frame = resolved_view[views[0]]
+                    else:
+                        # A view view_frames() can't name -- e.g. a repeat
+                        # chart's generated view: resolve it to the chart's
+                        # data frame only when the chart declares exactly
+                        # one dataset (a nested repeat may declare its own)
+                        datasets = chart_datasets(chart)
+                        frame = datasets[0] if len(datasets) == 1 else None
+                    if not is_frame(frame):
+                        raise ValueError(
+                            f"Can't find a data frame for the view named "
+                            f"{views[0]!r} (its data isn't a data frame -- "
+                            "maybe a URL or inline `alt.Data`?). Pass the "
+                            "frame to filter as `selected_rows(df=...)`."
+                        )
+            return filter_selection(selection, frame, widget.local_tz)
+
+        # Several views participate. When they all resolve to the same data
+        # frame object (typically hoisted onto the chart), there's one frame
+        # to filter, as before -- and a scalar `df` can stand in for it
+        resolved = view_frames(chart)
+        datasets = chart_datasets(chart)
+        # Views view_frames() can't name -- e.g. a repeat chart's generated
+        # views: resolve them to the chart's data frame only when the chart
+        # declares exactly one dataset (a nested repeat may declare its
+        # own); otherwise leave them unresolvable rather than risk
+        # filtering the wrong frame
+        unnamed = [view for view in views if view not in resolved]
+        if unnamed:
+            root: Any = (
+                datasets[0] if len(datasets) == 1 and is_frame(datasets[0]) else None
+            )
+            for view in unnamed:
+                resolved[view] = root
+        shared = (
+            all(is_frame(resolved.get(view)) for view in views)
+            and len({id(resolved[view]) for view in views}) == 1
+        )
+        if shared:
+            frame = df if df is not None else resolved[views[0]]
+            return filter_selection(selection, frame, widget.local_tz)
+        if df is not None and len(datasets) == 1:
+            # The views share a single dataset that isn't a data frame (e.g.
+            # subcharts over one URL), so a scalar `df` can stand in for it
+            return filter_selection(selection, df, widget.local_tz)
+        if df is not None:
+            raise ValueError(
+                f"The selection spans several views ({', '.join(views)}), "
+                "each with its own data, so a single data frame can't be "
+                "filtered by it. Pass the frames as a dict keyed by view "
+                "name, e.g. `selected_rows(df={'left': df1, 'right': df2})`."
+            )
+        frames: Dict[str, Any] = {}
+        for view in views:
+            data = resolved.get(view)
+            if not is_frame(data):
+                raise ValueError(
+                    f"Can't find a data frame for the view named {view!r} "
+                    "(is it a named subchart of the chart, built from a data "
+                    "frame?). Pass the frames to filter as a dict keyed by "
+                    "view name: `selected_rows(df={...})`."
+                )
+            frames[view] = data
+        return filter_selection_by_unit(selection, frames, widget.local_tz)
 
 
 class render_embedding_atlas(
@@ -685,7 +893,7 @@ class render_embedding_atlas(
 
     **Responding to user interaction**: the filter a user builds in the
     browser is synced to the widget's (upstream-internal) `_predicate`
-    trait: read ``atlas.selected()`` for the filtered rows, or
+    trait: read ``atlas.selected_rows()`` for the filtered rows, or
     ``atlas.predicate()`` for the filter as a SQL expression, reactively
     (``atlas.read("_predicate")`` remains available for the raw trait).
 
@@ -699,7 +907,8 @@ class render_embedding_atlas(
     display (``SET enable_external_access = false``; ``SET lock_configuration =
     true``), so that only the data you gave the widget is reachable. If you locked
     the connection's configuration yourself (``SET lock_configuration = true``),
-    the renderer leaves your configuration untouched. Pass
+    the renderer leaves your configuration untouched (warning if external access
+    is still on, since that alone doesn't stop ``read_csv()`` and friends). Pass
     ``allow_unrestricted_connection=True`` to opt out of the lockdown (e.g., for a
     local, single-user app).
 
@@ -715,14 +924,18 @@ class render_embedding_atlas(
         connection lets any visitor run arbitrary SQL with the server process's
         permissions.
     rate_policy
-        How to rate-limit :meth:`predicate` and :meth:`selected` (debounced
-        by default) and :func:`~shinywidgets.reactive_read` on the widget:
+        How to rate-limit :meth:`predicate` and :meth:`selected_rows`
+        (debounced by default) and :func:`~shinywidgets.reactive_read` on the widget:
         ``"debounce"`` or ``"throttle"``. ``None`` (the default) keeps the
         debounce, and debounces ``reactive_read()`` only if ``rate_delay`` is
         given.
     rate_delay
         The rate-limit window in seconds (default 0.25). ``0`` disables rate
         limiting.
+    listen_to
+        Accepted for consistency with other renderers, but not needed here:
+        this renderer's accessors are always on. Unknown names raise at
+        decoration time.
     width
         A CSS length unit (e.g., ``"400px"`` or ``"100%"``) for the output's width.
     height
@@ -757,6 +970,7 @@ class render_embedding_atlas(
         fillable: Optional[bool] = None,
         rate_policy: Optional[RatePolicy] = None,
         rate_delay: Optional[float] = None,
+        listen_to: Optional[Sequence[str]] = None,
         allow_unrestricted_connection: bool = False,
     ):
         super().__init__(
@@ -767,6 +981,7 @@ class render_embedding_atlas(
             fillable=fillable,
             rate_policy=rate_policy,
             rate_delay=rate_delay,
+            listen_to=listen_to,
         )
         self.allow_unrestricted_connection = allow_unrestricted_connection
 
@@ -780,13 +995,13 @@ class render_embedding_atlas(
         and brushes and the embedding view's lasso.
 
         For pushing the filter into your own SQL or aggregation; use
-        :meth:`selected` for the filtered rows themselves. Debounced
+        :meth:`selected_rows` for the filtered rows themselves. Debounced
         (250 ms) by default; see the ``rate_policy`` and ``rate_delay``
         parameters.
         """
         return cast(Optional[str], self._read_accessor("predicate"))
 
-    def selected(self) -> Any:
+    def selected_rows(self) -> Any:
         """
         The rows passing the explorer's current cross-filter (see
         :meth:`predicate`), as the same frame type (pandas or polars) the
@@ -830,20 +1045,18 @@ def restrict_embedding_atlas_connection(widget: EmbeddingAtlasWidget) -> None:
     restrict_duckdb_connection(con)
 
 
-def duckdb_settings(
-    con: Optional[duckdb.DuckDBPyConnection] = None,
-) -> Tuple[bool, bool]:
-    """
-    DuckDB's ``(enable_external_access, lock_configuration)`` for `con`, which
-    defaults to the default connection.
-    """
-    import duckdb  # pyright: ignore[reportMissingImports]
-
-    target = duckdb if con is None else con
-    settings = target.execute(
-        "SELECT current_setting('enable_external_access'),"
-        " current_setting('lock_configuration')"
-    ).fetchone()
+def duckdb_settings(con: duckdb.DuckDBPyConnection) -> Tuple[bool, bool]:
+    """DuckDB's ``(enable_external_access, lock_configuration)`` for `con`."""
+    # Read via a cursor: results on `con` itself would clobber (be clobbered
+    # by) a pending result the app left there for another callback to fetch
+    settings = (
+        con.cursor()
+        .execute(
+            "SELECT current_setting('enable_external_access'),"
+            " current_setting('lock_configuration')"
+        )
+        .fetchone()
+    )
     assert settings is not None  # the query always returns its two settings
     external_access, locked = settings
     return bool(external_access), bool(locked)
@@ -853,14 +1066,31 @@ def restrict_duckdb_connection(con: duckdb.DuckDBPyConnection) -> None:
     """
     Lock down a DuckDB connection, so SQL run on it can't reach server files or
     change the connection's configuration. A connection whose configuration is
-    already locked is left untouched: its owner took control of its settings
-    (possibly keeping external access on deliberately), and a locked connection
-    rejects further SET commands.
+    already locked is left untouched: its owner took control of its settings,
+    and a locked connection rejects further SET commands. A locked connection
+    that still allows external access (`read_csv()` etc. still work) is likely
+    an accidental misconfiguration, though, so it earns a warning.
     """
-    if duckdb_settings(con)[1]:
+    external_access, locked = duckdb_settings(con)
+    if locked:
+        if external_access:
+            warnings.warn(
+                "This widget's DuckDB connection has `lock_configuration = true` "
+                "but `enable_external_access` is still on, so SQL sent by the "
+                "browser can still read server files (e.g., `read_csv()`). "
+                "Shinywidgets leaves author-locked connections untouched, and "
+                "a locked connection rejects further SET commands, so if "
+                "keeping external access on isn't deliberate, recreate the "
+                "connection and run `SET enable_external_access = false` "
+                "before locking its configuration.",
+                stacklevel=2,
+            )
         return
-    con.execute("SET enable_external_access = false")
-    con.execute("SET lock_configuration = true")
+    # SET via a cursor for the same reason duckdb_settings() reads through
+    # one; the settings apply to (and lock) the connection itself
+    cur = con.cursor()
+    cur.execute("SET enable_external_access = false")
+    cur.execute("SET lock_configuration = true")
 
 
 class render_ipyaladin(render_widget_base[ValueT, Aladin]):
@@ -936,7 +1166,14 @@ class render_ipyaladin(render_widget_base[ValueT, Aladin]):
 
     **Network access**: the viewer loads its JavaScript from a CDN and its sky
     imagery (HiPS tiles) from CDS servers at render time, so it requires an
-    internet connection.
+    internet connection. A constructor ``target=`` given as an object *name*
+    (``Aladin(target="M31")``) resolves the name to coordinates with a
+    blocking call to CDS's Sesame service while the render function runs;
+    an unresolvable name (or an unreachable service) raises
+    (``NameResolveError``, or a misleading ``WidgetNotReadyError`` in
+    ipyaladin 0.8.x, whose ``_ready`` trait is never set) and fails the
+    render outright. Prefer coordinate strings (``"83.63 22.01"``, parsed
+    locally) or a `SkyCoord` for anything set programmatically.
 
     Parameters
     ----------
@@ -1321,7 +1558,7 @@ class render_itables(render_widget_base[ValueT, ITable]):
     (a shortcut for :func:`~shinywidgets.reactive_read` on `.widget`).
 
     **Responding to user interaction**: read the selected rows reactively
-    with ``.selected_rows()``.
+    with ``.selected()``.
 
     **Mutating the widget**: use `.widget` to update the rendered table in
     place; trait changes on the widget are synced to the browser.
@@ -1349,7 +1586,7 @@ class render_itables(render_widget_base[ValueT, ITable]):
         The rate-limit window in seconds (default 0.25). ``0`` disables rate
         limiting.
 
-    Each accessor can also be read by name -- ``out.read("selected_rows")`` --
+    Each accessor can also be read by name -- ``out.read("selected")`` --
     which also accepts the widget's bare synced-trait names.
 
     See also
@@ -1361,10 +1598,10 @@ class render_itables(render_widget_base[ValueT, ITable]):
 
     _accessor_specs = ITABLES_ACCESSORS
 
-    def selected_rows(self) -> List[int]:
+    def selected(self) -> List[int]:
         """
         The currently selected rows as a list of positions into the table's
-        data frame (use ``df.iloc[table.selected_rows()]``), or ``[]`` while
+        data frame (use ``df.iloc[table.selected()]``), or ``[]`` while
         nothing is selected.
 
         Positions are in data order, not display order: they survive sorting
@@ -1373,7 +1610,7 @@ class render_itables(render_widget_base[ValueT, ITable]):
         `itables.widget.ITable` (a plain data frame return has no selection).
         Not rate-limited.
         """
-        return cast(List[int], self._read_accessor("selected_rows"))
+        return cast(List[int], self._read_accessor("selected"))
 
     def _as_widget(self, value: ValueT) -> ITable:
         if isinstance(value, Widget):
@@ -1439,8 +1676,14 @@ class render_jscatter(render_widget_base[ValueT, JupyterScatter]):
     ``"lasso_selection_polygon"`` (the lasso path in data coordinates).
 
     **Large selections**: selecting more than about 3 million points sends the
-    server a message larger than the default 16 MiB websocket limit, which
-    disconnects the session. Raise the limit with ``shiny run --ws-max-size``.
+    server a message larger than the default 16 MiB websocket limit. The
+    message is dropped client-side before it can close the connection: the
+    session stays up and the rest of the app keeps working, but the
+    selection is lost and the user sees a sticky error notification. Raise
+    the limit with ``shiny run --ws-max-size`` and set the
+    ``SHINYWIDGETS_WS_MAX_SIZE`` environment variable to match (Shiny
+    doesn't expose its real limit to sessions, so the client enforces the
+    env var's value).
 
     **Mutating the widget**: use `.widget` to update the rendered plot in
     place; trait changes on the widget are synced to the browser.
@@ -2150,8 +2393,11 @@ class render_keplergl(render_widget_base[ValueT, KeplerGl]):
     be read reactively with ``.read("some_trait")`` (a shortcut for
     :func:`~shinywidgets.reactive_read` on `.widget`).
 
-    **Responding to user interaction**: there are no accessors on this
-    renderer; read the map's configuration traits with ``.read()``.
+    **Responding to user interaction**: ``map.config()`` reads the map's
+    kepler.gl configuration as the user pans, zooms, and edits. It's opt-in
+    (``listen_to=["config"]``); see :meth:`config`. For anything beyond it,
+    use ``map.read()`` (a shortcut for :func:`~shinywidgets.reactive_read`
+    on ``map.widget``).
 
     **Mutating the widget**: use `.widget` to update the rendered map in
     place; trait changes on the widget are synced to the browser. The output
@@ -2180,6 +2426,23 @@ class render_keplergl(render_widget_base[ValueT, KeplerGl]):
     hold the output (Shiny Express displays it where the render function is
     defined).
     """
+
+    _accessor_specs = (KEPLERGL_CONFIG,)
+
+    def config(self) -> Dict[str, Any]:
+        """
+        The map's kepler.gl configuration (layers, filters, viewport, map
+        style), as the browser last reported it.
+
+        Opt-in (``listen_to=["config"]``): kepler.gl syncs the whole config
+        on every store dispatch -- per animation frame while
+        panning/zooming, with no debounce -- so the trait is muted unless
+        the accessor is enabled. Debounced (250 ms) by default; see
+        ``rate_policy``/``rate_delay``. For a one-off read, or to read
+        ``.widget.config`` directly, turn native events on app-wide with
+        ``shinywidgets.config(native_events=True)``.
+        """
+        return cast(Dict[str, Any], self._read_accessor("config"))
 
     def _as_widget(self, value: ValueT) -> KeplerGl:
         # A DataFrame is generic (several renderers accept one), so it's only
@@ -3120,9 +3383,12 @@ class render_nglview(render_widget_base[ValueT, NGLWidget]):
     read-only attributes: `.value`, the value it most recently returned, and
     `.widget`, the rendered `NGLWidget` instance.
 
-    **Responding to user interaction**: read viewer state reactively with
-    :func:`~shinywidgets.reactive_read` on `.widget` (e.g., the picked atom
-    via ``"picked"``).
+    **Responding to user interaction**: ``viewer.camera_orientation()`` reads
+    the camera's 4x4 orientation matrix as the user orbits. It's opt-in
+    (``listen_to=["camera_orientation"]``); see :meth:`camera_orientation`.
+    For other viewer state, read it reactively with ``.read()`` (a shortcut
+    for :func:`~shinywidgets.reactive_read` on `.widget`, e.g., the picked
+    atom via ``"picked"``).
 
     **Mutating the widget**: use `.widget` to update the rendered viewer in
     place; trait changes on the widget are synced to the browser. Changes
@@ -3152,6 +3418,23 @@ class render_nglview(render_widget_base[ValueT, NGLWidget]):
     hold the output (Shiny Express displays it where the render function is
     defined).
     """
+
+    _accessor_specs = (NGLVIEW_CAMERA_ORIENTATION,)
+
+    def camera_orientation(self) -> Optional[List[float]]:
+        """
+        The camera's flattened 4x4 orientation matrix, as the browser last
+        reported it (``None`` until the camera first moves).
+
+        Opt-in (``listen_to=["camera_orientation"]``): nglview streams the
+        matrix to Python every ~100 ms while the camera moves, so the trait
+        is muted unless the accessor is enabled. Debounced (250 ms) by
+        default; see ``rate_policy``/``rate_delay``. nglview calls camera
+        control "unstable" API; this trait is what nglview itself uses to
+        sync cameras between linked views. For a one-off read, turn native
+        events on app-wide with ``shinywidgets.config(native_events=True)``.
+        """
+        return cast(Optional[List[float]], self._read_accessor("camera_orientation"))
 
 
 class render_mosaic_widget(render_widget_base[MosaicWidget, MosaicWidget]):
@@ -3248,7 +3531,9 @@ class render_mosaic_widget(render_widget_base[MosaicWidget, MosaicWidget]):
     display (``SET enable_external_access = false``; ``SET lock_configuration =
     true``); pass ``allow_unrestricted_connection=True`` to opt out (e.g., a
     local, single-user app). A connection whose configuration is already locked
-    is left untouched (its owner took control of its settings). This lockdown
+    is left untouched (its owner took control of its settings), with a warning
+    if external access is still on, since that alone doesn't stop
+    ``read_csv()`` and friends. This lockdown
     can reach a connection the app is still using elsewhere: DuckDB's lockdown
     is permanent (it can't be undone) and database-wide (it also locks every
     other cursor on the same database, not just the one it was set on). So for
@@ -3290,6 +3575,10 @@ class render_mosaic_widget(render_widget_base[MosaicWidget, MosaicWidget]):
     rate_delay
         The rate-limit window in seconds (default 0.25). ``0`` disables rate
         limiting.
+    listen_to
+        Accepted for consistency with other renderers, but not needed here:
+        this renderer's accessors are always on. Unknown names raise at
+        decoration time.
 
     Each accessor can also be read by name -- ``out.read("params")`` --
     which also accepts the widget's bare synced-trait names.
@@ -3311,6 +3600,7 @@ class render_mosaic_widget(render_widget_base[MosaicWidget, MosaicWidget]):
         fillable: Optional[bool] = None,
         rate_policy: Optional[RatePolicy] = None,
         rate_delay: Optional[float] = None,
+        listen_to: Optional[Sequence[str]] = None,
         allow_unrestricted_connection: bool = False,
     ):
         super().__init__(
@@ -3321,6 +3611,7 @@ class render_mosaic_widget(render_widget_base[MosaicWidget, MosaicWidget]):
             fillable=fillable,
             rate_policy=rate_policy,
             rate_delay=rate_delay,
+            listen_to=listen_to,
         )
         self.allow_unrestricted_connection = allow_unrestricted_connection
 
@@ -3674,9 +3965,9 @@ class render_bokeh(render_widget_base[ValueT, BokehModel]):
     widget, or a `jupyter_bokeh.BokehModel` widget (requires ``pip install
     'shinywidgets[bokeh]'``).
 
-    A `figure` fills its output by default (i.e., it gets
-    ``sizing_mode="stretch_both"``), unless you give it a ``width``, ``height``,
-    ``sizing_mode``, or ``aspect_ratio``, in which case bokeh's own sizing applies.
+    A `figure` fills its output in any direction you don't give it a size:
+    ``figure()`` fills both ways, and ``figure(height=300)`` fills the width at
+    300px tall. An explicit ``sizing_mode`` or ``aspect_ratio`` turns this off.
     Other models (e.g., a `column` or `row` layout) fill only if their
     ``sizing_mode`` stretches vertically (e.g., ``sizing_mode="stretch_both"`` on the
     layout and its children).
@@ -3784,7 +4075,10 @@ class render_bokeh(render_widget_base[ValueT, BokehModel]):
     def selected(self) -> List[int]:
         """
         The row indices (into the plot's `ColumnDataSource`) of the current
-        selection, from a tap, box, or lasso select tool.
+        selection, from a tap, box, or lasso select tool. A tap on a `line`
+        reports the row of the tapped segment's first point; a tap on a
+        `multi_line` reports its lines. (Box and lasso selects never hit
+        line glyphs -- that's bokeh's own behavior.)
 
         Returns ``[]`` while nothing is selected. Seeded with the plot's
         current selection at render, so a selection made before the first read
@@ -3967,7 +4261,10 @@ class render_panel(render_widget_base[ValueT, BokehModel]):
         object on re-render. Raises if ``.value`` isn't a
         `param.Parameterized` or has no ``name`` parameter.
         """
-        return self._read_accessor(f"{PARAM_PREFIX}{name}", call=f"param({name!r})")
+        # `call` is the bare method name, per its contract (a name that's
+        # also valid in `listen_to`); the opt-in error it feeds never fires
+        # for params, which aren't opt-in
+        return self._read_accessor(f"{PARAM_PREFIX}{name}", call="param")
 
     def _dynamic_accessor_spec(self, name: str) -> Optional[AccessorSpec]:
         return dynamic_accessor_spec(self, name)
@@ -4280,6 +4577,10 @@ class render_ipydatagrid(render_widget_base[ValueT, DataGrid]):
     * `selections` index the grid as displayed (after any sort or filter), so map
       them through ``.widget.get_visible_data()``; ``.visible_data()`` returns
       those displayed rows as a data frame, reactively.
+    * The grid's light/dark palette follows the app's bslib color mode (e.g.,
+      `ui.input_dark_mode`). ipydatagrid freezes the palette when a grid view is
+      created, so toggling dark mode re-themes only grids rendered after the
+      toggle (re-render the output to re-theme an existing grid).
     * ``DataGrid.select()``, ``DataGrid.clear_selection()`` and cell edits modify the
       widget's state in place, which doesn't trigger
       :func:`~shinywidgets.reactive_read`. Assign a new list to ``.widget.selections``
@@ -4569,10 +4870,14 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     ``@reactive.effect``), which then re-runs whenever the interaction changes:
 
     * ``clicked()``: the clicked points.
-    * ``hover()``: the points under the mouse.
+    * ``hover()``: the points under the mouse (opt in with
+      ``listen_to=["hover"]``; see below).
     * ``selected()``: the points of a box or lasso selection, once the drag ends
-      (``selecting()``: the same, while the user drags).
-    * ``brushed()``: the selected region itself (``brushing()``: while dragging).
+      (``selecting()``: the same, while the user drags). Both are opt-in
+      (``listen_to=["selected", "selecting"]``; see below).
+    * ``brushed()``: the selected region itself (``brushing()``: while
+      dragging; opt-in with ``listen_to=["brushing"]``, since it streams on
+      every mouse move of the drag).
     * ``relayout()``: the axis ranges after a zoom, pan, or autoscale.
     * ``double_clicked()``: a pulse on every double-click (e.g. a view reset).
     * ``legend_clicked()``: the traces of the most recent legend click.
@@ -4608,6 +4913,11 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     * The streaming ones, ``hover()``, ``selecting()``, and ``brushing()``,
       update at most once the user pauses for 250 ms (see ``rate_policy`` and
       ``rate_delay``).
+    * ``selected()``, ``selecting()``, ``brushing()``, and ``hover()`` are
+      opt-in: their payloads grow with the selection (or stream
+      continuously), so pass ``listen_to=["selected"]`` (etc.) to the
+      decorator to enable them. Reading one that wasn't declared raises an
+      error naming it.
     * They can't be read inside this output's own render function, which builds
       a new plot each time it runs. To change the plot in response to a click,
       modify ``.widget`` from a ``@reactive.effect`` instead (see the example).
@@ -4624,6 +4934,31 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     ``output_widget("id", height="450px", fillable=True)``: without
     ``fillable=True``, the plot renders at plotly's default height (360px)
     regardless of the output's height.
+
+    **Large selections**: selection points are opt-in because their payload
+    grows with the selection. For big data, don't opt in: read ``brushed()``
+    and filter your own frame -- a box is a range filter
+    (``df[(df.x >= lo) & (df.x <= hi) & (df.y >= lo) & (df.y <= hi)]``) and a
+    lasso is a point-in-polygon test over the ``lassoPoints`` vertices (e.g.
+    ``matplotlib.path.Path.contains_points``). Date axes report their bounds as
+    strings; parse them before comparing. An update that exceeds the
+    websocket limit (16 MiB by default) is dropped client-side: the session
+    stays connected and the rest of the app keeps working, but that update is
+    lost (with an error logged to the browser console). Raise the limit with
+    ``shiny run --ws-max-size <bytes>`` and set the
+    ``SHINYWIDGETS_WS_MAX_SIZE`` environment variable to the same value, so
+    the client-side guard matches the raised server limit.
+
+    **plotly.py's own events**: plotly.py's widget can also report every
+    click, hover, and selection to the server itself, with an entry for each
+    point, so that is off unless something needs it. Trace callbacks
+    (``on_click()``, ``on_hover()``, ``on_unhover()``, ``on_selection()``,
+    ``on_deselect()``) registered inside the render function are noticed and
+    keep working. For callbacks registered later, or to read
+    ``.widget.data[i].selectedpoints`` after the user selects, turn native
+    events on app-wide with ``shinywidgets.config(native_events=True)`` (or
+    the ``SHINYWIDGETS_NATIVE_EVENTS=1`` environment variable, e.g. in a
+    deployment).
 
     **Typing**: no return-type annotation is needed -- the renderer's value
     type is statically bounded, so type checkers flag unsupported return
@@ -4680,7 +5015,8 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     app = App(app_ui, server)
     ```
 
-    Reacting to clicks and selections:
+    Reacting to clicks and selections (pass the name of the method you call
+    to ``listen_to``; see :meth:`selected_rows`):
 
     ```python
     import plotly.express as px
@@ -4691,7 +5027,7 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     df = px.data.iris()
 
 
-    @render_plotly
+    @render_plotly(listen_to=["selected_rows"])
     def plot():
         fig = px.scatter(df, x="sepal_width", y="sepal_length", custom_data=[df.index])
         return fig.update_layout(dragmode="select")
@@ -4721,6 +5057,39 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
 
     _accessor_specs = PLOTLY_ACCESSORS
 
+    def __init__(
+        self,
+        _fn: Optional[ValueFn[PlotlyValueT]] = None,
+        *,
+        width: Optional[str] = None,
+        height: Optional[str] = None,
+        fill: Optional[bool] = None,
+        fillable: Optional[bool] = None,
+        rate_policy: Optional[RatePolicy] = None,
+        rate_delay: Optional[float] = None,
+        listen_to: Optional[Sequence[str]] = None,
+    ) -> None:
+        if listen_to is not None and "native" in listen_to:
+            raise ValueError(
+                '"native" is not a listen_to name: plotly.py\'s own events '
+                "are an app-wide setting -- use shinywidgets.config("
+                "native_events=True) (or the SHINYWIDGETS_NATIVE_EVENTS=1 "
+                "environment variable) to receive them."
+            )
+        super().__init__(
+            _fn,
+            width=width,
+            height=height,
+            fill=fill,
+            fillable=fillable,
+            rate_policy=rate_policy,
+            rate_delay=rate_delay,
+            listen_to=listen_to,
+        )
+
+    def _muted_traits(self, widget: FigureWidget) -> Sequence[str]:
+        return plotly_muted_traits(widget)
+
     def clicked(self) -> Optional[pd.DataFrame]:
         """
         The points of the most recent click, one row per point.
@@ -4743,7 +5112,14 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     def selected(self) -> Optional[pd.DataFrame]:
         """
         The points of the most recent box or lasso selection, once the gesture
-        ends, with the same columns as :meth:`clicked`.
+        ends. Opt in with ``listen_to=["selected"]`` (the payload grows with
+        the selection; see **Large selections** above).
+
+        Columns are ``trace_index``, ``point_index`` (the point's position
+        within its trace, not a row of your data), and ``customdata`` when
+        the figure has it -- no ``x``/``y``; recover coordinates from your
+        own data (``df.iloc`` or the ``customdata`` key, as
+        :meth:`selected_rows` does).
 
         Selection must be enabled on the plot: set ``dragmode="select"`` or
         ``"lasso"`` on the figure's layout, or leave the modebar visible so
@@ -4763,8 +5139,8 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     def selecting(self) -> Optional[pd.DataFrame]:
         """
         Like :meth:`selected`, but updates while the user drags the selection.
-        Debounced (250 ms) by default; see the ``rate_policy`` and
-        ``rate_delay`` parameters.
+        Opt in with ``listen_to=["selecting"]``. Debounced (250 ms) by
+        default; see the ``rate_policy`` and ``rate_delay`` parameters.
         """
         return cast(Optional["pd.DataFrame"], self._read_accessor("selecting"))
 
@@ -4784,8 +5160,9 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     def brushing(self) -> Optional[Dict[str, Any]]:
         """
         Like :meth:`brushed`, but updates while the user drags the selection.
-        Debounced (250 ms) by default; see the ``rate_policy`` and
-        ``rate_delay`` parameters.
+        Opt in with ``listen_to=["brushing"]`` (it streams on every mouse
+        move of the drag). Debounced (250 ms) by default; see the
+        ``rate_policy`` and ``rate_delay`` parameters.
         """
         return cast(Optional[Dict[str, Any]], self._read_accessor("brushing"))
 
@@ -4810,6 +5187,8 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
     def hover(self) -> Optional[pd.DataFrame]:
         """
         The points under the mouse, with the same columns as :meth:`clicked`.
+        Opt in with ``listen_to=["hover"]`` (hover events stream
+        continuously).
 
         Returns ``None`` until the mouse first crosses a point, and again when
         it leaves the points (plotly.js's ``plotly_unhover``), so check for
@@ -4896,9 +5275,12 @@ class render_plotly(render_widget_base[PlotlyValueT, FigureWidget]):
           column, add one with ``df.with_row_index("id")``.
 
         Returns an empty frame while nothing is selected, so it can be passed
-        straight to ``@render.data_frame``.
+        straight to ``@render.data_frame``. Requires opting in with
+        ``listen_to=["selected_rows"]`` on the decorator (``"selected"`` is
+        accepted too -- both names turn on the same accessor as
+        :meth:`selected`; pass whichever one you call).
         """
-        points = self._read_accessor("selected", raw=True)
+        points = self._read_accessor("selected", raw=True, call="selected_rows")
         return select_rows(cast(Optional[List[Point]], points), df, key)
 
     def _as_widget(self, value: PlotlyValueT) -> FigureWidget:
@@ -5191,6 +5573,7 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
 
     from shinywidgets import render_pygwalker
 
+    # Optional: stop PyGWalker's update checks (server and browser)
     pygwalker.GlobalVarManager.set_privacy("offline")
 
     df = pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]})
@@ -5227,46 +5610,10 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
     Outside of filling layouts, give it a height (e.g., ``"800px"``) that
     fits PyGWalker's UI.
 
-    **Privacy**: by default, PyGWalker sends usage events and checks for updates,
-    from both the Python process and each visitor's browser. Call
-    ``pygwalker.GlobalVarManager.set_privacy("offline")`` (before rendering) to
-    disable both.
-
-    **Security**: PyGWalker computes charts by running SQL that the browser sends on
-    DuckDB's process-wide default connection, and any visitor can send arbitrary SQL,
-    including SQL that reads or writes files on the server. So, this renderer
-    *requires* that connection to be locked down before it renders anything; if it
-    isn't, rendering raises an error. Do this when the app starts (this also applies
-    to any other code in the process that uses ``duckdb.sql()`` and friends without a
-    connection):
-
-    ```python
-    import duckdb
-
-    # Set first: PyGWalker sets it per query, which a locked configuration refuses
-    duckdb.execute("SET TimeZone = 'UTC'")
-    duckdb.execute("SET enable_external_access = false")
-    duckdb.execute("SET lock_configuration = true")
-    ```
-
-    ``lock_configuration`` is permanent for the connection, so set anything else you
-    need first (e.g., ``SET memory_limit = '2GB'``). shinywidgets also restricts the
-    SQL the browser can send to single ``SELECT`` statements against the widget's own
-    data (no DDL and no other tables or views, which the connection shared with every
-    other PyGWalker widget in the process would otherwise expose to every visitor),
-    and rejects the browser actions that can't be made safe: ``upload_spec_to_cloud``
-    with a visitor-supplied Kanaries token (it would overwrite the server's stored
-    credentials) and ``open_in_desktop`` (it launches the server's ``gw://`` handler).
-
-    Even then, the explorer is best suited to trusted users. Every PyGWalker widget
-    in the process shares the one connection and one table name
-    (``pygwalker_mid_table``), so per-user data is kept apart only by each request
-    re-registering its own data right before it queries -- which holds while Shiny
-    handles requests on a single thread, but is not a boundary you can build on. And
-    a visitor can still send expensive queries, which block the Python process (every
-    session, not just theirs) while they run. If different users must explore
-    different, mutually private datasets, prefer a renderer that keeps data apart by
-    design.
+    **Security**: PyGWalker computes charts by running SQL that the browser sends,
+    sandboxed so visitors can only query the widget's own data. Nothing limits how
+    expensive a query is, though, and a slow one blocks every session while it
+    runs, so PyGWalker is best suited to trusted users.
 
     Parameters
     ----------
@@ -5304,10 +5651,16 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
             )
         if not (is_dataframe(value, "pandas") or is_dataframe(value, "polars")):
             widget = super()._as_widget(value)
-            # A widget from walk() is PyGWalker's too, and needs the same lockdown and
-            # the same rejected actions as one this renderer creates
+            # A widget from walk() is PyGWalker's too, and needs the same checks as
+            # one this renderer creates
             if is_walker_widget(widget):
-                require_duckdb_lockdown()
+                try:
+                    require_sandboxed_pygwalker()
+                except ImportError:
+                    # Close it, or its comm opens anyway and the browser can reach
+                    # the unsandboxed SQL handlers
+                    widget.close()
+                    raise
                 harden_walker_widget(widget)
             return widget
 
@@ -5318,7 +5671,7 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
                 "Install the pygwalker package to use render_pygwalker with shinywidgets (pip install 'shinywidgets[pygwalker]')."
             )
 
-        require_duckdb_lockdown()
+        require_sandboxed_pygwalker()
         return harden_walker_widget(walk(value))
 
 
@@ -5327,41 +5680,15 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
 # Kanaries token from the browser (which pygwalker writes to its config file and to
 # process-wide state), so harden_walker_widget makes it refuse one; `open_in_desktop`
 # has no safe form at all (it shells out to the server's `gw://` protocol handler with
-# the whole data source in the URL), so it's rejected outright.
+# the whole data source in the URL), so it's rejected outright. pygwalker itself
+# sandboxes the SQL handlers (one locked-down DuckDB connection per widget, and only
+# read-only queries of the widget's own data) and drops open_in_desktop for some
+# frameworks, but not for anywidget.
 _WALKER_BLOCKED_ACTIONS = ("open_in_desktop",)
 
-# Three more handlers run SQL verbatim from the browser (`get_datas` takes "sql",
-# batch_get_datas_by_sql a "queryList", export_dataframe_by_sql a "sql") on DuckDB's
-# default connection, which every PyGWalker widget in the process shares (under one
-# fixed view name, pygwalker_mid_table). harden_walker_widget wraps them so a visitor
-# can only read their own widget's data: no DDL (a CREATE TABLE would persist in the
-# shared database for every visitor to see), no other statements, and no tables or
-# views other than the widget's own. Per-widget connections upstream would make this
-# unnecessary (https://github.com/Kanaries/pygwalker/issues/747).
-_WALKER_SQL_ACTIONS = (
-    "get_datas",
-    "batch_get_datas_by_sql",
-    "export_dataframe_by_sql",
-)
-
-_WALKER_TABLE_NAME = "pygwalker_mid_table"
-
-_DUCKDB_UNLOCKED_MESSAGE = """\
-Can't render a PyGWalker explorer: DuckDB's default connection isn't locked down.
-
-PyGWalker computes charts by running the SQL its browser sends on that connection, and
-any visitor can send arbitrary SQL -- including SQL that reads or writes files on the
-server. Lock the connection down when the app starts:
-
-    import duckdb
-
-    # Set first: PyGWalker sets it per query, which a locked configuration refuses
-    duckdb.execute("SET TimeZone = 'UTC'")
-    duckdb.execute("SET enable_external_access = false")
-    duckdb.execute("SET lock_configuration = true")
-
-lock_configuration can't be undone, so set anything else you need (e.g.
-SET memory_limit = '2GB') before it."""
+# The first release that sandboxes the browser's SQL (keep in sync with the
+# `pygwalker` extra in pyproject.toml)
+_WALKER_MIN_VERSION = "0.5.0.3"
 
 
 # The browser picks both the name and the value of this setting, and pygwalker writes
@@ -5371,13 +5698,6 @@ _WALKER_TOKEN_MESSAGE = """\
 shinywidgets rejected PyGWalker's upload_spec_to_cloud because the request supplied a
 Kanaries token. Visitors can't set the server's credentials: pass kanaries_api_key to
 pygwalker.api.anywidget.walk() (or set it in the environment) instead."""
-
-
-_WALKER_SQL_MESSAGE = """\
-shinywidgets rejected a SQL query from PyGWalker's browser because it isn't a single
-SELECT against the widget's own data. PyGWalker runs the SQL its browser sends on
-DuckDB's default connection, which every PyGWalker widget in the process shares, so
-visitors may only read their own widget's data (no DDL and no other tables or views)."""
 
 
 def is_walker_widget(x: object) -> bool:
@@ -5411,11 +5731,23 @@ def polars_supported() -> bool:
     return hasattr(polars_parser, "_is_numeric_dtype")
 
 
-def require_duckdb_lockdown() -> None:
-    """Raise unless DuckDB's default connection can't reach outside of DuckDB."""
-    external_access, locked = duckdb_settings()
-    if external_access or not locked:
-        raise RuntimeError(_DUCKDB_UNLOCKED_MESSAGE)
+def require_sandboxed_pygwalker() -> None:
+    """
+    Raise unless the installed pygwalker sandboxes the SQL its browser sends.
+
+    Older releases run it unsandboxed on DuckDB's default connection, and pygwalker
+    can be installed without the extra that pins this minimum. Reads the imported
+    module's version, not the installed metadata, which a checkout on the path can
+    shadow.
+    """
+    import pygwalker  # pyright: ignore[reportMissingImports]
+
+    installed: str = pygwalker.__version__
+    if Version(installed) < Version(_WALKER_MIN_VERSION):
+        raise ImportError(
+            f"@render_pygwalker requires pygwalker>={_WALKER_MIN_VERSION}, but "
+            f"{installed} is installed (pip install 'shinywidgets[pygwalker]')."
+        )
 
 
 def walker_comm(widget: Widget) -> Optional[Any]:
@@ -5433,9 +5765,8 @@ def walker_comm(widget: Widget) -> Optional[Any]:
 def harden_walker_widget(widget: WidgetT) -> WidgetT:
     """
     Stop the browser requests `widget` handles from reaching outside the app: it refuses
-    a visitor-supplied Kanaries token (see `_WALKER_TOKEN_MESSAGE`), rejects the actions
-    in `_WALKER_BLOCKED_ACTIONS`, and validates the SQL of the actions in
-    `_WALKER_SQL_ACTIONS` (see `validate_visitor_sql`).
+    a visitor-supplied Kanaries token (see `_WALKER_TOKEN_MESSAGE`) and rejects the
+    actions in `_WALKER_BLOCKED_ACTIONS`.
 
     Works on any PyGWalker widget, including one from `pygwalker.api.anywidget.walk()`,
     and is a no-op the second time round (widgets can be rendered again).
@@ -5466,65 +5797,7 @@ def harden_walker_widget(widget: WidgetT) -> WidgetT:
     for action in _WALKER_BLOCKED_ACTIONS:
         comm.register(action, _reject_walker_action(action))
 
-    for action in _WALKER_SQL_ACTIONS:
-        handler = handlers.get(action)
-        if handler is None or getattr(handler, "_shinywidgets_validates_sql", False):
-            continue
-
-        def validate_then_handle(
-            data: Dict[str, Any],
-            _handler: Callable[[Dict[str, Any]], Any] = handler,
-            _action: str = action,
-        ) -> Any:
-            for sql in _walker_action_sql(_action, data):
-                validate_visitor_sql(sql)
-            return _handler(data)
-
-        validate_then_handle._shinywidgets_validates_sql = True  # pyright: ignore[reportFunctionMemberAccess]
-        comm.register(action, validate_then_handle)
-
     return widget
-
-
-def _walker_action_sql(action: str, data: Dict[str, Any]) -> List[str]:
-    """The SQL strings a `_WALKER_SQL_ACTIONS` handler would run."""
-    if action == "batch_get_datas_by_sql":
-        return [sql for sql in data.get("queryList", []) if isinstance(sql, str)]
-    sql = data.get("sql")
-    return [sql] if isinstance(sql, str) else []
-
-
-def validate_visitor_sql(sql: str) -> None:
-    """
-    Raise unless `sql` (sent by a PyGWalker browser) is a single SELECT that reads
-    only the widget's own data.
-
-    PyGWalker runs the SQL its browser sends on DuckDB's default connection, which
-    every PyGWalker widget in the process shares, so a visitor's query may reference
-    the widget's registered view and its own CTEs only: no DDL (a ``CREATE TABLE``
-    would persist in the shared database for every visitor to read), no other
-    statements, and no other tables or views. Reading outside DuckDB (e.g.,
-    ``read_csv``) is covered separately: the renderer requires the connection to be
-    locked down first (see `require_duckdb_lockdown`).
-    """
-    import sqlglot  # pyright: ignore[reportMissingImports]
-    from sqlglot import exp  # pyright: ignore[reportMissingImports]
-
-    try:
-        statements = sqlglot.parse(sql, dialect="duckdb")
-    except Exception:
-        statements = []
-    if len(statements) != 1 or statements[0] is None:
-        raise RuntimeError(_WALKER_SQL_MESSAGE)
-    statement = statements[0]
-    while isinstance(statement, (exp.Subquery, exp.Paren)):
-        statement = statement.this
-    if not isinstance(statement, (exp.Select, exp.Union, exp.Except, exp.Intersect)):
-        raise RuntimeError(_WALKER_SQL_MESSAGE)
-    cte_names = {cte.alias for cte in statement.find_all(exp.CTE)}
-    for table in statement.find_all(exp.Table):
-        if table.name != _WALKER_TABLE_NAME and table.name not in cte_names:
-            raise RuntimeError(_WALKER_SQL_MESSAGE)
 
 
 def _reject_walker_action(action: str) -> Callable[[Dict[str, Any]], Any]:
@@ -5602,7 +5875,8 @@ class render_quak(render_widget_base[ValueT, QuakWidget]):
     lock_configuration = true``); pass ``allow_unrestricted_connection=True`` to
     opt out (e.g., a local, single-user app). A connection whose configuration
     is already locked is left untouched (its owner took control of its
-    settings). If you build the `quak.Widget` yourself from a DuckDB connection
+    settings), with a warning if external access is still on, since that alone
+    doesn't stop ``read_csv()`` and friends. If you build the `quak.Widget` yourself from a DuckDB connection
     (``quak.Widget(con)``), the widget uses that connection directly, and
     DuckDB's lockdown is permanent (it can't be undone) and database-wide, so
     the first render locks it for every other use in the process: do any
@@ -5641,6 +5915,10 @@ class render_quak(render_widget_base[ValueT, QuakWidget]):
     rate_delay
         The rate-limit window in seconds (default 0.25). ``0`` disables rate
         limiting.
+    listen_to
+        Accepted for consistency with other renderers, but not needed here:
+        this renderer's accessors are always on. Unknown names raise at
+        decoration time.
 
     Each accessor can also be read by name -- ``out.read("sql")`` --
     which also accepts the widget's bare synced-trait names.
@@ -5662,6 +5940,7 @@ class render_quak(render_widget_base[ValueT, QuakWidget]):
         fillable: Optional[bool] = None,
         rate_policy: Optional[RatePolicy] = None,
         rate_delay: Optional[float] = None,
+        listen_to: Optional[Sequence[str]] = None,
         allow_unrestricted_connection: bool = False,
     ):
         super().__init__(
@@ -5672,6 +5951,7 @@ class render_quak(render_widget_base[ValueT, QuakWidget]):
             fillable=fillable,
             rate_policy=rate_policy,
             rate_delay=rate_delay,
+            listen_to=listen_to,
         )
         self.allow_unrestricted_connection = allow_unrestricted_connection
 
@@ -5954,12 +6234,13 @@ class render_mols2grid(render_widget_base[Mols2GridValueT, Widget]):
     * **Clicks (browser -> Python):** with ``clicks=True``, clicking a
       molecule's image (a distinct gesture from the selection checkbox)
       makes its row's data available reactively as ``grid.clicked()`` --
-      every displayed column plus ``mols2grid-id`` -- for click-to-inspect
-      panels and drill-downs. The payload can be wide (it includes the
-      cell's image markup), so pick the keys you display rather than
-      stringifying the whole dict -- and ``clicked()`` raises without
-      ``clicks=True`` or a Python ``callback``. ``clicked()`` is `None`
-      until the first click and
+      the displayed columns plus ``mols2grid-id``, the cell's ``img``
+      markup, the SMILES column, and any tooltip-only columns -- for
+      click-to-inspect panels and drill-downs. The payload can be wide
+      (``img`` alone is the full SVG markup), so pick the keys you
+      display rather than stringifying the whole dict -- and
+      ``clicked()`` raises without ``clicks=True`` or a Python
+      ``callback``. ``clicked()`` is `None` until the first click and
       keeps its value across re-renders (the last click still happened,
       though its row data refers to the previous render's grid).
     **Mutating the widget**: ``grid.grid.filter(mask)`` (a boolean
@@ -5999,9 +6280,11 @@ class render_mols2grid(render_widget_base[Mols2GridValueT, Widget]):
       filling container; an explicit ``height`` on the output acts as a viewport
       that clips the grid. Grid data is inlined into the iframe document
       (roughly 0.5-1 KB per molecule, depending on how many columns are
-      shown), so grids in the tens of thousands of molecules can approach
-      Shiny's default 16 MiB websocket message limit (raise it with ``shiny
-      run --ws-max-size``). To bound the *grid* rather than
+      shown), so a grid of tens of thousands of molecules makes each
+      render a large server-to-browser message. No websocket limit
+      rejects it (Shiny's 16 MiB ``--ws-max-size`` limit applies only to
+      browser-to-server messages), so expect a slow first paint, not an
+      error. To bound the *grid* rather than
       its container, pass ``iframe_height`` (e.g.
       ``render_mols2grid(iframe_height="400px")``): it sets the iframe element's
       height, which switches off mols2grid's auto-fit so the grid scrolls
@@ -6044,13 +6327,21 @@ class render_mols2grid(render_widget_base[Mols2GridValueT, Widget]):
     rate_policy
         How to rate-limit :func:`~shinywidgets.reactive_read` on the widget:
         ``"debounce"`` or ``"throttle"``. ``None`` (the default) debounces
-        ``reactive_read()`` only if ``rate_delay`` is given; no accessor on
-        this renderer declares a default, so ``rate_policy``/``rate_delay``
-        don't affect :meth:`selected` or :meth:`clicked` (each fires at
-        most once per gesture).
+        ``reactive_read()`` only if ``rate_delay`` is given; in practice
+        both are inert for this renderer -- no accessor declares a
+        default policy, so ``rate_policy``/``rate_delay`` don't affect
+        :meth:`selected` or :meth:`clicked` (each fires at most once per
+        gesture), and the policy registers on the rendered `Box`, not
+        the inner `MolGridWidget` whose ``selection``/``callback_kwargs``
+        traits hold the state, so reads of those aren't rate-limited
+        either.
     rate_delay
         The rate-limit window in seconds (default 0.25). ``0`` disables rate
         limiting.
+    listen_to
+        Accepted for consistency with other renderers, but not needed here:
+        this renderer's accessors are always on (:meth:`clicked` needs
+        ``clicks=True`` instead). Unknown names raise at decoration time.
     kwargs
         Extra keyword arguments forwarded to mols2grid (split between
         `MolGrid()` and its rendering, as described above). The split is by
@@ -6126,6 +6417,7 @@ class render_mols2grid(render_widget_base[Mols2GridValueT, Widget]):
         fillable: Optional[bool] = None,
         rate_policy: Optional[RatePolicy] = None,
         rate_delay: Optional[int] = None,
+        listen_to: Optional[Sequence[str]] = None,
         **kwargs: Any,
     ):
         # The click channel only exists when the grid document is rendered
@@ -6148,6 +6440,7 @@ class render_mols2grid(render_widget_base[Mols2GridValueT, Widget]):
             fillable=fillable,
             rate_policy=rate_policy,
             rate_delay=rate_delay,
+            listen_to=listen_to,
         )
         self.smiles_col = smiles_col
         self.mol_col = mol_col
@@ -6239,9 +6532,12 @@ class render_mols2grid(render_widget_base[Mols2GridValueT, Widget]):
         ``callback``).
 
         Unlike `.selected()` (the checkbox set), a click is retained
-        last-click state: it carries the clicked row's data (every displayed
-        column, plus ``mols2grid-id``) and keeps its value across re-renders
-        until the user clicks the new grid. All values are
+        last-click state: it carries the clicked row's data and keeps its
+        value across re-renders until the user clicks the new grid. The
+        payload holds every displayed column plus ``mols2grid-id``, and
+        always also includes ``img`` (the cell's full SVG markup) and the
+        SMILES column, even when they aren't displayed, as well as any
+        tooltip-only columns. All values are
         strings except ``mols2grid-id`` (an int), and clicking the same
         molecule twice in a row does not re-fire (a mols2grid limitation:
         the trait only changes when the payload does). Raises without
@@ -6952,7 +7248,7 @@ class render_reactable(render_widget_base[ReactableValueT, ReactableWidget]):
     `.widget`, the rendered `ReactableWidget` instance.
 
     **Responding to user interaction**: read the output's accessors in a
-    reactive context, e.g. ``tbl.selected_rows()`` or ``tbl.sorted()`` (see
+    reactive context, e.g. ``tbl.selected()`` or ``tbl.sorted()`` (see
     the methods below). Each silently cancels (like ``req(False)``) until
     the browser has reported the table's state, shortly after the table first
     renders.
@@ -7037,7 +7333,7 @@ class render_reactable(render_widget_base[ReactableValueT, ReactableWidget]):
         )
     ```
 
-    Each accessor can also be read by name -- ``out.read("selected_rows")`` --
+    Each accessor can also be read by name -- ``out.read("selected")`` --
     which also accepts the widget's bare synced-trait names.
 
     See also
@@ -7049,7 +7345,7 @@ class render_reactable(render_widget_base[ReactableValueT, ReactableWidget]):
 
     _accessor_specs = REACTABLE_ACCESSORS
 
-    def selected_rows(self) -> List[int]:
+    def selected(self) -> List[int]:
         """
         The currently selected rows, as 0-based positions in the table's data.
 
@@ -7065,9 +7361,9 @@ class render_reactable(render_widget_base[ReactableValueT, ReactableWidget]):
         can point at a different row until the table re-reports. To track
         rows across data changes, include an ID column and resolve positions
         against the data the table currently shows
-        (``df.iloc[tbl.selected_rows()]["id"]``).
+        (``df.iloc[tbl.selected()]["id"]``).
         """
-        return cast("List[int]", self._read_accessor("selected_rows"))
+        return cast("List[int]", self._read_accessor("selected"))
 
     def page(self) -> int:
         """

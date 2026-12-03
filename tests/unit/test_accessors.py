@@ -615,3 +615,140 @@ def test_loop_schedule_cancel_also_drops_a_queued_run(
     cancel()  # e.g. a re-render between the timer and the next cycle
     session.queued[0]()
     assert calls == []
+
+
+def _attach_recorder(
+    calls: List[str], name: str, emits: Optional[List[acc.Emit]] = None
+) -> acc.Attach:
+    def attach(widget: object, emit: acc.Emit) -> Callable[[], None]:
+        calls.append(name)
+        if emits is not None:
+            emits.append(emit)
+        return lambda: None
+
+    return attach
+
+
+def test_opt_in_accessor_attaches_and_reads_when_listened() -> None:
+    calls: List[str] = []
+    emits: List[acc.Emit] = []
+    spec = acc.AccessorSpec(
+        name="selected",
+        kind="state",
+        attach=_attach_recorder(calls, "selected", emits),
+        opt_in=True,
+    )
+    a = acc.Accessors([spec], listen_to=["selected"])
+    a.on_render(object())
+    assert calls == ["selected"]
+    emits[0]({"ids": [1, 2]})
+    assert a.read("selected") == {"ids": [1, 2]}
+
+
+def test_opt_in_accessor_not_attached_without_listen_to() -> None:
+    calls: List[str] = []
+    spec = acc.AccessorSpec(
+        name="selected",
+        kind="state",
+        attach=_attach_recorder(calls, "selected"),
+        opt_in=True,
+    )
+    a = acc.Accessors([spec])
+    a.on_render(object())
+    assert calls == []
+
+
+def test_opt_in_accessor_read_raises_without_listen_to() -> None:
+    spec = acc.AccessorSpec(
+        name="selected",
+        kind="state",
+        attach=_attach_recorder([], "selected"),
+        opt_in=True,
+    )
+    a = acc.Accessors([spec])
+    a.on_render(object())
+    with pytest.raises(RuntimeError, match="listen_to=.*selected"):
+        a.read("selected")
+
+
+def test_opt_in_accessor_read_raises_naming_the_call_and_suggesting_it() -> None:
+    # A method that reads an opt-in accessor under another name (e.g.
+    # `selected_rows()` reading "selected") should see itself named in the
+    # error, and `listen_to=` should suggest that same name back -- `call=`
+    # is only passed for a name that's also valid in `listen_to` (typically
+    # a registered alias), so the displayed method and the suggestion come
+    # from the same value.
+    spec = acc.AccessorSpec(
+        name="selected",
+        kind="state",
+        attach=_attach_recorder([], "selected"),
+        opt_in=True,
+    )
+    a = acc.Accessors([spec])
+    a.on_render(object())
+    with pytest.raises(
+        RuntimeError,
+        match=r'^`selected_rows\(\)` requires opting in.*"selected_rows"',
+    ):
+        a.read("selected", call="selected_rows")
+
+
+def test_listen_to_unknown_name_raises() -> None:
+    spec = acc.AccessorSpec(
+        name="selected",
+        kind="state",
+        attach=_attach_recorder([], "selected"),
+        opt_in=True,
+    )
+    with pytest.raises(ValueError, match="bogus"):
+        acc.Accessors([spec], listen_to=["bogus"])
+
+
+def test_default_on_accessor_ignores_listen_to() -> None:
+    calls: List[str] = []
+    spec = acc.AccessorSpec(
+        name="clicked", kind="state", attach=_attach_recorder(calls, "clicked")
+    )
+    a = acc.Accessors([spec], listen_to=[])
+    a.on_render(object())
+    assert calls == ["clicked"]
+
+
+def test_alias_enables_the_canonical_accessor() -> None:
+    calls: List[str] = []
+    spec = acc.AccessorSpec(
+        name="selected",
+        kind="state",
+        attach=_attach_recorder(calls, "selected"),
+        opt_in=True,
+        aliases=("selected_rows",),
+    )
+    a = acc.Accessors([spec], listen_to=["selected_rows"])
+    a.on_render(object())
+    assert calls == ["selected"]
+    assert a.read("selected") is None
+
+
+def test_both_canonical_name_and_alias_are_accepted_together() -> None:
+    spec = acc.AccessorSpec(
+        name="selected",
+        kind="state",
+        attach=_attach_recorder([], "selected"),
+        opt_in=True,
+        aliases=("selected_rows",),
+    )
+    a = acc.Accessors([spec], listen_to=["selected", "selected_rows"])
+    a.on_render(object())
+    assert a.read("selected") is None
+
+
+def test_unknown_listen_to_error_lists_aliases_among_valid_names() -> None:
+    spec = acc.AccessorSpec(
+        name="selected",
+        kind="state",
+        attach=_attach_recorder([], "selected"),
+        opt_in=True,
+        aliases=("selected_rows",),
+    )
+    with pytest.raises(ValueError, match="selected_rows"):
+        acc.Accessors([spec], listen_to=["bogus"])

@@ -111,7 +111,9 @@ jobs:
       - name: Run Playwright tests (shard ${{ matrix.shard }}/4)
         # Healthy shards finish in ~5 minutes; kill stragglers quickly
         timeout-minutes: 10
-        run: make test-playwright PYTEST_PLAYWRIGHT_ARGS="--num-shards 4 --shard-id ${{ matrix.shard }} -n 3"
+        # Retry failures twice: several browser tests flake in CI only (e.g.,
+        # waiting on a slow remote basemap), and a flake shouldn't fail main
+        run: make test-playwright PYTEST_PLAYWRIGHT_ARGS="--num-shards 4 --shard-id ${{ matrix.shard }} -n 3 --reruns 2 --reruns-delay 5"
 
       # reactable needs its own dependency overlay (see REACTABLE_OVERLAY in
       # the Makefile), which would break other widgets' nbextension lookup if

@@ -9,10 +9,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### New features
 
+* shinywidgets now ships an [Agent Skill](https://agentskills.io) that teaches coding agents (Claude, etc.) how to render widgets, read selections/clicks back as reactive accessors, and update a widget in place instead of re-rendering it. Install it into a project with `uvx library-skills -s shinywidgets` (add `--claude` for Claude Code).
 * Added more than 30 new `@render_*` decorators, bringing many more visualization and widget ecosystems into Shiny. Unless noted, each output fills its container in filling layouts and respects an explicit `output_widget(height=...)`, and the methods listed are reactive accessors (see the next item). Install each one's dependencies with its extra, e.g., `pip install 'shinywidgets[holoviews]'` (see the README for the full list).
   * `@render_bqplot` for [bqplot](https://bqplot.github.io/bqplot/) figures, including those built with `bqplot.pyplot`. Figures follow Shiny's light/dark theme. Accessors: `selected()`, `brush()`, and `selected_rows()` (the selected rows of a data frame at a mark's selected positions, ready for a table or download). (#278)
   * `@render_drawdata` for [drawdata](https://github.com/koaning/drawdata) drawing canvases. Users draw a dataset (or sculpt histogram bars), and Python sees every stroke via `reactive_read(widget, "data")`. See `examples/drawdata`. (#278)
-  * `@render_embedding_atlas` for [Embedding Atlas](https://apple.github.io/embedding-atlas/) explorers (Python 3.11+). Accessors: `selected()`, `predicate()`. (#278, #294)
+  * `@render_embedding_atlas` for [Embedding Atlas](https://apple.github.io/embedding-atlas/) explorers (Python 3.11+). Accessors: `selected_rows()`, `predicate()`. (#278, #294)
   * `@render_geolibre` for the [GeoLibre](https://geolibre.app) GIS workbench. Project changes (e.g., `add_geojson()`, `set_center()`) update the live map in place, `on_click()` and `reactive_read(widget, "project")` bring interactions back to Python, and it works deployed, including layers read from the server's disk. (#341, #360)
   * `@render_holoviews` for [HoloViews](https://holoviews.org), [hvPlot](https://hvplot.holoviz.org), and [geoviews](https://geoviews.org) objects, including [datashader](https://datashader.org) plots that re-aggregate as you zoom and pan. Pass `responsive=True` to make plots fill their container. (#87, #250, #253, #278)
   * `@render_ipyaladin` for [ipyaladin](https://cds-astro.github.io/ipyaladin/) sky viewers. Accessors: `clicked_object()`, `selected()`, `target()`, `fov()`. (#278)
@@ -23,17 +24,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   * `@render_ipyleaflet` for [ipyleaflet](https://ipyleaflet.readthedocs.io) maps and subclasses. Accessors: `bounds()`, `zoom()`, `center()`, `clicked()`, `drawn_features()`. Maps now respect an explicit `height` instead of always being 400px tall. (#278)
   * `@render_ipysigma` for WebGL network graphs with [ipysigma](https://github.com/medialab/ipysigma), from a networkx graph or a `Sigma` widget. The selected node is readable with `reactive_read()`. This is a widget-based option for [pyvis](https://pyvis.readthedocs.io) users. (#63, #278)
   * `@render_ipyvolume` for [ipyvolume](https://ipyvolume.readthedocs.io) 3D scatter, quiver, and volume plots, built with either the pylab API or direct construction. Accessor: `camera()`. (#278)
-  * `@render_itables` for pandas and polars data frames as interactive [itables](https://itables.org) tables. Return an `itables.widget.ITable` to pass options such as `select=True`. Accessor: `selected_rows()`. (#54, #278)
+  * `@render_itables` for pandas and polars data frames as interactive [itables](https://itables.org) tables. Return an `itables.widget.ITable` to pass options such as `select=True`. Accessor: `selected()`. (#54, #278)
   * `@render_jscatter` for [jupyter-scatter](https://jupyter-scatter.dev) GPU-accelerated scatter plots. Accessors: `selected()` (e.g., to link brushing across plots and tables) and `selected_rows()` (the selected rows of the plot's data frame, ready for a table or download). (#278, #293)
   * `@render_k3d` for [k3d](https://k3d-jupyter.org) 3D plots. Accessor: `camera()`. (#278)
-  * `@render_keplergl` for [kepler.gl](https://kepler.gl) maps, from a pandas `DataFrame`, a geopandas `GeoDataFrame`, or a `KeplerGl` widget. Use `reactive_read()` to react to the map's configuration. (#278)
+  * `@render_keplergl` for [kepler.gl](https://kepler.gl) maps, from a pandas `DataFrame`, a geopandas `GeoDataFrame`, or a `KeplerGl` widget. Accessor: `config()` (opt-in). (#278)
   * `@render_leafmap` for [leafmap](https://leafmap.org) maps, covering its ipyleaflet (with the same accessors as `@render_ipyleaflet`), maplibre, plotly, and kepler.gl backends. Its folium and pydeck backends aren't widgets, so they raise an error that points to an alternative. (#278)
   * `@render_lonboard` for [lonboard](https://developmentseed.org/lonboard/) maps, from a `Map`, one or more layers, or any data `lonboard.viz()` accepts. Accessors: `view_state()`, `selected()`, `selected_bounds()`, `clicked()`, and `selected_rows()` (the picked row of a data frame, defaulting to the pickable layer's own data, ready for a table or download). (#278)
   * `@render_maplibre` for [maplibre](https://eoda-dev.github.io/py-maplibregl/) maps. Accessors: `view_state()`, `clicked()`, `drawn_features()`. Compared to maplibre's own Shiny bindings, maps fill their container (including `full_screen` cards), any effect can update a map in place (e.g., `.widget.set_paint_property()`), and the same code runs in Jupyter.
   * `@render_matplotlib` for matplotlib figures, covering anything that produces one (seaborn, `pandas.DataFrame.plot()`, scikit-learn displays, etc.), rendered as interactive [ipympl](https://matplotlib.org/ipympl/) widgets that resize with their container. Accessors: `clicked()`, `picked()`, `limits()`.
   * `@render_mols2grid` for [mols2grid](https://mols2grid.readthedocs.io) molecule grids, from a `MolGrid` or a DataFrame with a SMILES column. Accessors: `selected()`, and `clicked()` when `clicks=True`. Filter the grid from Python with `grid.grid.filter(mask)`. Requires an internet connection. (#55)
   * `@render_mosaic_widget` for [Mosaic](https://idl.uw.edu/mosaic/) dashboards of linked, DuckDB-backed views. Accessors: `params()`, `data()` (the rows matching the current selections, optionally narrowed with `filter_by=`). (#278, #403)
-  * `@render_nglview` for [nglview](https://nglviewer.org/nglview/latest/) molecular viewers. Method calls like `.widget.add_representation()` update the viewer in place, picked atoms are readable with `reactive_read()`, and custom color schemes registered on `ColormakerRegistry` work in every session. (#57, #278)
+  * `@render_nglview` for [nglview](https://nglviewer.org/nglview/latest/) molecular viewers. Method calls like `.widget.add_representation()` update the viewer in place, picked atoms are readable with `reactive_read()`, and custom color schemes registered on `ColormakerRegistry` work in every session. Accessor: `camera_orientation()` (opt-in). (#57, #278)
   * `@render_niivue` for [NiiVue](https://niivue.com) neuroimaging viewers: multiplanar and 3D volume rendering with overlays and meshes. Colormap, opacity, and slice-type changes apply live via `.widget` methods. Accessor: `location()` (the crosshair's coordinates and voxel intensities).
   * `@render_obsplot` for [Observable Plot](https://observablehq.com/plot/) charts built with [pyobsplot](https://juba.github.io/pyobsplot/). Update charts in place with `.widget.spec = {...}`. (#359)
   * `@render_panel` for [panel](https://panel.holoviz.org) widgets and layouts, accepting anything `pn.panel()` accepts. Accessor: `param(name)`, which reads any Panel parameter reactively (e.g., `slider.param("value")` for a `pn.widgets.IntSlider`). (#82, #88, #253, #438)
@@ -43,11 +44,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   * `@render_pythreejs` for [pythreejs](https://pythreejs.readthedocs.io) 3D scenes. Accessor: `camera()`, which follows `OrbitControls` gestures. (#278)
   * `@render_pyvista` for [pyvista](https://pyvista.org) 3D plots (Python 3.11+). Scenes rotate, zoom, and pan in the browser without running a separate trame server. (#278)
   * `@render_quak` for [quak](https://github.com/manzt/quak) data tables, from any DataFrame-like object. Accessors: `sql()` (the current sort and filter as a SQL query), `data()`. (#278, #286)
-  * `@render_reactable` for [reactable](https://machow.github.io/reactable-py/) tables, with client-side sorting, filtering, searching, pagination, selection, grouping, and expandable details. Accessors: `selected_rows()`, `page()`, `sorted()`, `filtered()`, `search()`.
+  * `@render_reactable` for [reactable](https://machow.github.io/reactable-py/) tables, with client-side sorting, filtering, searching, pagination, selection, grouping, and expandable details. Accessors: `selected()`, `page()`, `sorted()`, `filtered()`, `search()`.
   * `@render_rerun` for [rerun](https://rerun.io) viewers of time-indexed multimodal data (Python 3.11+). Data logged to the viewer's `RecordingStream` streams live to the browser. Create the `RecordingStream` inside the render function, since rerun's global recording is shared by every session. Accessor: `selected()`. (#362)
   * `@render_vizarr` for [vizarr](https://github.com/hms-dbmi/vizarr) viewers of OME-NGFF (zarr) bioimages, from a local store or a URL. The camera syncs both ways via the `view_state` trait, and `add_image()` adds layers in place. Requires an internet connection. (#358)
 
-  The DuckDB-backed renderers (`@render_embedding_atlas`, `@render_mosaic_widget`, `@render_quak`) lock down their DuckDB connection by default, so app visitors can't read or write server files through the widget; pass `allow_unrestricted_connection=True` to opt out. `@render_pygwalker`, which runs SQL sent from the browser, goes further: it refuses to render until DuckDB's default connection is locked down (see its docstring). (#278, #294, #395)
+  The DuckDB-backed renderers (`@render_embedding_atlas`, `@render_mosaic_widget`, `@render_quak`) lock down their DuckDB connection by default, so app visitors can't read or write server files through the widget; pass `allow_unrestricted_connection=True` to opt out. `@render_pygwalker` requires pygwalker 0.5.0.3 or later, which runs the SQL sent from the browser on its own locked-down connection. (#278, #294, #395)
 
 * Rendered outputs gain reactive accessors: methods that read what the user does in a widget, much like reading an input. Read one in a reactive function and the function re-runs when the user interacts:
 
@@ -58,10 +59,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
   @render.data_frame
   def picked():
-      return plot.selected()
+      return plot.clicked()
   ```
 
-  `@render_plotly` has `clicked()`, `hover()`, `selected()`, `brushed()`, `relayout()`, `double_clicked()`, `legend_clicked()`, and `visible_traces()`. `@render_altair` has `selected(name)` and `selected_rows(name)`. `@render_bokeh` has `selected()`, `selected_rows()`, `tapped()`, and `zoomed()`. Many of the new renderers have their own (see above). Accessors keep their value across re-renders. Continuous streams, such as a selection while the user drags, are debounced by 250 ms by default; adjust this with the decorator's `rate_policy` and `rate_delay` parameters. `.read(name)` reads an accessor, or any widget trait, by name. (#379, #437, #443)
+  `@render_plotly` has `clicked()`, `hover()`, `selected()`, `brushed()`, `relayout()`, `double_clicked()`, `legend_clicked()`, and `visible_traces()`. `@render_altair` has `selected(name)` and `selected_rows(name)`. `@render_bokeh` has `selected()`, `selected_rows()`, `tapped()`, and `zoomed()`. Many of the new renderers have their own (see above). Accessors keep their value across re-renders. Continuous streams, such as a selection while the user drags, are debounced by 250 ms by default; adjust this with the decorator's `rate_policy` and `rate_delay` parameters. Accessors whose payloads can grow without bound or stream continuously — plotly's `selected()`, `selecting()`, `brushing()`, and `hover()` — are opt-in: pass `listen_to=["selected"]` (etc.) to the renderer, and reading one you didn't declare raises an error pointing at `listen_to`. Plotly's `selected()`/`selecting()` frames report `trace_index`, `point_index`, and `customdata`, without `x`/`y` columns (you already have the coordinates in your data, so selection messages stay small). `.read(name)` reads an accessor, or any widget trait, by name. (#379, #437, #443, #459)
+
+* Added `shinywidgets.config()`, a single front door for app-wide settings — currently `native_events` (see the breaking change below) and the CDN settings (`cdn`, `cdn_only`, `extension_warning`). Every setting can also be set with a `SHINYWIDGETS_*` environment variable, which remains the deployment-time alternative.
 
 * Added per-renderer extras, so you can install a decorator's widget dependencies in one command (e.g., `pip install 'shinywidgets[plotly]'` or `'shinywidgets[maplibre,bokeh]'`). See the README for the full list.
 
@@ -77,11 +80,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * `@render_plotly` (and `@render_widget`) now warn when given a figure with animation frames, which `FigureWidget` silently drops. The warning points to a `@render.ui` + `fig.to_html()` workaround. (#156)
 
+* There's now a `shinywidgets[geoviews]` extra for the [GeoViews guide](https://shinywidgets.org/widgets/geoviews/)'s install line; it combines the `holoviews` extra with `geoviews` and the `cartopy<0.26` pin geoviews currently needs.
+
 ### Breaking changes
 
 * shinywidgets now requires ipywidgets 8.1 or newer, and the bundled JavaScript widget manager was upgraded to `@jupyter-widgets/html-manager` 1.0. Together these fix many long-standing issues with ipywidgets 8 (see the bug fixes below). (#237, #259)
 * shinywidgets now requires shiny 1.9.0 or newer. With it, widget updates made from a background thread (e.g., nglview's, or your own `threading.Thread`) reach the browser right away instead of waiting for the next unrelated input. (#377)
 * shinywidgets now requires plotly 5.12 or newer for plotly widgets. With an older plotly, you now get an error explaining how to upgrade instead of a blank output. (#332)
+* `render_plotly` no longer sends plotly.py's per-point click/hover/selection reports to Python unless the app uses them — they fired on every interaction with an entry per point, whether or not anything read them (#479, #488). Trace callbacks (`on_click()`, `on_hover()`, etc.) registered inside the render function are detected automatically and keep working. To turn plotly.py's native events on app-wide (e.g. to read `.widget.data[i].selectedpoints`, or for callbacks registered outside the render function), use the new `shinywidgets.config(native_events=True)` setting (or the `SHINYWIDGETS_NATIVE_EVENTS=1` environment variable).
 
 ### Deprecated
 
@@ -90,6 +96,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug fixes
 
+* Widget-to-server messages larger than the websocket limit are now dropped client-side instead of disconnecting the whole session: the user sees a sticky error notification (once per widget), and the console error names the widget and the `--ws-max-size` workaround. Set `SHINYWIDGETS_WS_MAX_SIZE` if you run with a raised limit. (#459)
+* A widget that fails after its render function returns (e.g., an Altair/VegaFusion chart without `vl-convert-python` installed) now shows the user an error notification instead of leaving the output blank. (#320)
 * Fixed many issues with widgets nested inside other widgets and with widget outputs inserted dynamically (e.g., `output_widget()` inside `@render.ui`). With ipywidgets 8, these either didn't render at all (e.g., a Plotly `FigureWidget` or a styled `HTML` widget inside an ipyleaflet popup) or rendered while logging errors like `Class HTMLStyleModel not found` (e.g., ipyleaflet popups, `WidgetControl` children, and leafmap legends). (#75, #101, #137, #157, #194, #237)
 * Re-rendering, replacing, hiding/showing, or removing widget outputs no longer leaks memory on the server or in the browser. Re-rendered widgets, and the data they hold, are now freed right away instead of when the session ends. (#246, #258, #260, #261, #262, #263, #303, #405) Related fixes:
   * pythreejs widgets no longer cause Shiny sessions to hang indefinitely with ipywidgets 8. (#244)
@@ -108,7 +116,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * `@render_plotly` outputs with an explicit height (e.g., `output_widget("fig", height="300px")`) now use that height instead of 360px, and the compact default margins now survive an in-place template change (e.g., `fig.widget.update_layout(template="plotly_dark")`). (#401)
 * Plotly widgets no longer render as a blank output when an outdated copy of the plotly JavaScript is installed in another Jupyter data directory (e.g., `/usr/local/share/jupyter`). (#332)
 * Fixed several sizing issues with bokeh-based outputs (`@render_bokeh`, `@render_panel`, and `@render_holoviews`):
-  * A bokeh `figure` given an explicit `width`, `height`, `sizing_mode`, or `aspect_ratio` now keeps that size instead of always stretching to fill its output.
+  * A bokeh `figure` now keeps the `width`, `height`, `sizing_mode`, or `aspect_ratio` you give it instead of always stretching to fill its output. It still fills in any direction you don't size (e.g., `figure(height=300)` fills the available width).
   * A plot that stretches to fill no longer collapses to a sliver inside an output with an explicit height.
   * Content with its own size no longer reserves empty space below it in non-filling layouts.
 * An Altair chart in an output with an explicit height no longer collapses to a sliver.
@@ -119,6 +127,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Error messages for objects that can't be rendered as widgets are clearer. Subclasses of supported types (e.g., `leafmap.deck.Map`) get their base package's guidance, unsupported builtins (e.g., a string) get the intended `TypeError` instead of an `AttributeError`, and messages no longer include huge object reprs. (#287)
 * Reading `.widget` or `.value` inside the output's own render function now raises an error instead of silently returning the previous render's widget or value.
 * With shinywidgets imported, constructing a `pydeck.Deck` outside a Shiny session (e.g., at module level) no longer raises "shinywidgets requires that all ipywidgets be constructed within an active Shiny session".
+* ipydatagrid grids (and other widgets that detect JupyterLab's theme) now follow the app's light/dark color mode instead of always rendering light. Toggling the mode re-themes grids rendered after the toggle; grids already on screen keep their palette, an ipydatagrid limitation. (#439)
 
 ## [0.8.2] - 2026-10-15
 
