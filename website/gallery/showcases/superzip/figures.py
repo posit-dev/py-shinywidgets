@@ -12,37 +12,33 @@ from ipyleaflet import basemaps
 
 
 def create_map(**kwargs):
-    map = leaf.Map(
+    m = leaf.Map(
         center=(37.45, -88.85),
         zoom=4,
         scroll_wheel_zoom=True,
-        attribution_control=False,
         **kwargs,
     )
-    map.add_layer(leaf.basemap_to_tiles(basemaps.CartoDB.DarkMatter))
-    search = leaf.SearchControl(
-        url="https://nominatim.openstreetmap.org/search?format=json&q={s}",
-        position="topleft",
-        zoom=10,
-    )
-    map.add(search)
-    return map
+    # A neutral light-gray canvas keeps the viridis heatmap readable; Esri's
+    # tiles need no API key (CartoDB's DarkMatter started requiring one).
+    m.add(leaf.basemap_to_tiles(basemaps.Esri.WorldGrayCanvas))
+    return m
+
 
 def density_plot(
     overall: pd.DataFrame,
     in_bounds: pd.DataFrame,
     var: str,
-    selected: Optional[pd.DataFrame] = None,
+    selected: Optional[pd.Series] = None,
     title: Optional[str] = None,
     showlegend: bool = False,
 ):
-    shiny.req(not in_bounds.empty)
+    # A kernel density estimate needs at least two points
+    shiny.req(len(in_bounds) >= 2)
 
     dat = [overall[var], in_bounds[var]]
     if var == "Population":
         dat = [np.log10(x) for x in dat]
 
-    # Create distplot with curve_type set to 'normal'
     fig = ff.create_distplot(
         dat,
         ["Overall", "In bounds"],
@@ -50,9 +46,7 @@ def density_plot(
         show_rug=False,
         show_hist=False,
     )
-    # Remove tick labels
     fig.update_layout(
-        # hovermode="x",
         height=200,
         showlegend=showlegend,
         margin=dict(l=0, r=0, t=0, b=0),
@@ -68,14 +62,14 @@ def density_plot(
             showticklabels=False,
             zeroline=False,
         ),
-        template="plotly_white"
+        template="plotly_white",
     )
-    # hovermode itsn't working properly when dynamically, absolutely positioned
-    for _, trace in enumerate(fig.data):
+    # hovermode isn't reliable when the plots re-render on every pan
+    for trace in fig.data:
         trace.update(hoverinfo="none")
 
     if selected is not None:
-        x = selected[var].tolist()[0]
+        x = float(selected[var])
         if var == "Population":
             x = np.log10(x)
         fig.add_shape(
@@ -93,7 +87,7 @@ def density_plot(
 
 color_palette = plt.get_cmap("viridis", 10)
 
-# TODO: how to handle nas (pd.isna)?
+
 def col_numeric(domain: Tuple[float, float], na_color: str = "#808080"):
     rescale = mpl.colors.Normalize(domain[0], domain[1])
 
@@ -104,8 +98,9 @@ def col_numeric(domain: Tuple[float, float], na_color: str = "#808080"):
     return _
 
 
-# R> cat(paste0(round(scales::rescale(log10(1:10), to = c(0.05, 1)), 2), ": '", viridis::viridis(10), "'"), sep = "\n")
-heatmap_gradient = {
+# Viridis stops for the leaflet heatmap, positioned like
+# scales::rescale(log10(1:10), to = c(0.05, 1)) in the original R app.
+HEATMAP_GRADIENT = {
     0.05: "#440154",
     0.34: "#482878",
     0.5: "#3E4A89",
