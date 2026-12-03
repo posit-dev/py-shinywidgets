@@ -103,7 +103,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
       return base_map()
   ```
 
-  The re-run closes the widgets its previous run built, including the one the calc cached, so it now raises `Map was closed (its render was invalidated, or it was closed explicitly), so it can't be displayed again...` instead of showing the map, as 0.8.2 did. Build the widget inside `with session_lifetime():` in the calc. (#258, #262)
+  The re-run closes the widgets its previous run built, including the one the calc cached. In 0.8.2 this showed a blank output or a widget that no longer responded to Python; it now raises a clear error: `Map was closed (its render was invalidated, or it was closed explicitly), so it can't be displayed again...`. Build the widget inside `with session_lifetime():` in the calc. Note that such a widget stays open until the session ends, even after the calc recomputes and builds a new one, so a calc that recomputes often keeps every widget it built; keep the calc's inputs to what decides which widget to build. (#258, #262)
 
 ### Deprecated
 

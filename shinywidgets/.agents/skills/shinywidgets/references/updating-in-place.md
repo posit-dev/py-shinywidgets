@@ -100,7 +100,9 @@ first called it. If that render re-runs for a reason the calc doesn't share (e.g
 input), its re-run closes the widgets it built last time, including the one the calc cached — so the calc
 hands back an already-closed widget, raising `... was closed (its render was invalidated, or it was closed
 explicitly), so it can't be displayed again...`. Build the widget inside `with session_lifetime():` (below)
-to decouple it.
+to decouple it. The cost: that widget stays open until the session ends, even after the calc recomputes, so
+a calc that recomputes often keeps every widget it built. Keep the calc's inputs to what decides which widget
+to build, and write back to it for everything else.
 
 ```python
 from shiny import reactive
