@@ -1,4 +1,0 @@
-shiny
-shinywidgets[embedding_atlas]
-pandas
-numpy
