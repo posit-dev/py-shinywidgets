@@ -13,8 +13,7 @@ media letterboxed (aspect preserved); `<audio>` keeps its natural height.
 Camera/mic capture needs a **secure context** (HTTPS or `localhost`) and
 the user's permission. Recording formats are the browser's
 (`MediaRecorder`): webm in Chrome/Firefox, mp4 in Safari; `png` snapshots
-work everywhere. ipywebrtc's last release was 0.6.0 (2021) and upstream is
-unmaintained — pin it in deployed apps.
+work everywhere.
 
 ## Quick start
 
@@ -51,7 +50,7 @@ def snapshot():
   `PIL.Image.open(io.BytesIO(data))`; `webm` → ffmpeg or a transcription
   service (e.g. Whisper).
 - `recording()` tracks **Python-driven recording only**: the recorder's
-  own record button doesn't sync its state (upstream never saves it), so
+  own record button doesn't sync its state to Python, so
   browser-driven recording is invisible to it — `data()` firing is the
   "recording completed" signal there. For a Python-driven snapshot,
   `recording()` flips `True` → `False` when the browser confirms, which is

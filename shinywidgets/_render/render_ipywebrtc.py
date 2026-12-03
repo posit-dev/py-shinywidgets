@@ -81,9 +81,8 @@ class render_ipywebrtc(render_widget_base[IpywebrtcValueT, IpywebrtcValueT]):
     error pointing at the recorder classes. A re-render builds a new widget,
     so ``data()`` starts over at ``None``. Note that ``recording()`` only
     tracks Python-driven recording: the recorder's own record button doesn't
-    sync its state back (ipywebrtc's view never saves it), so after a
-    browser-driven recording, ``data()`` -- not ``recording()`` -- is the
-    signal that it completed.
+    sync its state back, so after a browser-driven recording, ``data()`` --
+    not ``recording()`` -- is the signal that it completed.
 
     **Mutating the widget**: use `.widget` to update the rendered widget in
     place; trait changes on the widget are synced to the browser. Setting
@@ -102,11 +101,6 @@ class render_ipywebrtc(render_widget_base[IpywebrtcValueT, IpywebrtcValueT]):
     bytes according to the recorder's ``format`` (e.g., ``png`` ->
     ``PIL.Image.open(io.BytesIO(...))``; ``webm`` -> ffmpeg or a
     transcription service).
-
-    **Upstream status**: ipywebrtc's latest release is from 2021 and the
-    project is unmaintained. The released artifact works with current
-    ipywidgets (which is why this renderer exists), but future ipywidgets
-    changes could break it without a fix upstream.
 
     Parameters
     ----------
@@ -188,9 +182,8 @@ class render_ipywebrtc(render_widget_base[IpywebrtcValueT, IpywebrtcValueT]):
         state, so a recording started before the first read is reflected in
         that read.
 
-        The recorder's own record button does *not* sync its state
-        (ipywebrtc's view sets the trait in the browser without saving it),
-        so a browser-driven recording never shows up here -- read
+        The recorder's own record button does *not* sync its state to
+        Python, so a browser-driven recording never shows up here -- read
         :meth:`data` to react when one completes.
 
         Reading this on a media stream output (e.g., a `CameraStream`)

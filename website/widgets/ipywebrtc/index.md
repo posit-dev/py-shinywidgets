@@ -25,11 +25,8 @@ the recorded bytes from the place ipywebrtc actually delivers them (not the plac
 [Reacting to user interaction](#reacting-to-user-interaction)), and sizing that fits the media element to its
 container in filling layouts.
 
-One thing to know up front: **ipywebrtc's last release was 0.6.0 in 2021 and the project is unmaintained.**
-The released artifact works with current ipywidgets (which is why this integration exists), and the surface
-shinywidgets depends on is small -- but a future ipywidgets change could break it without an upstream fix.
-Also note that camera/microphone capture requires a **secure context**: your app must be served over HTTPS
-(or from `localhost`), and the user must grant the browser's permission prompt.
+Camera/microphone capture requires a **secure context**: your app must be served over HTTPS (or from
+`localhost`), and the user must grant the browser's permission prompt.
 
 ![hero](img/02_record_video.webp)
 
@@ -345,7 +342,5 @@ All verified against ipywebrtc 0.6.0:
 - **`data()` returns `bytes`, but the underlying trait is a `memoryview`**: if you read
   `recorder.image.value` yourself (e.g. in an `observe` callback), wrap it in `bytes()` before comparing or
   storing.
-- **A displayed `WidgetStream`'s live preview can render blank** (it streams through an html2canvas alpha
-  release), while snapshots taken from it -- the useful direction -- work fine.
-- **Upstream is unmaintained** (last release 2021): pin `ipywebrtc` in deployed apps, and prefer the local
-  nbextension it ships (which is what shinywidgets serves) over any CDN copy.
+- **A displayed `WidgetStream`'s live preview can render blank**, while snapshots taken from it -- the
+  useful direction -- work fine.
