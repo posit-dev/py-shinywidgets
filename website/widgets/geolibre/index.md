@@ -49,7 +49,7 @@ pip install 'shinywidgets[geolibre]'
 ```
 
 This pulls in `geolibre>=3.6.0` (the version floor with `*_async()` command-method variants; see "Updating the
-widget from Python" below) and is only installable on Python 3.11+.
+widget from Python" below).
 
 ## Quick start
 

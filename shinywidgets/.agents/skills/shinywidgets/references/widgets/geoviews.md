@@ -6,9 +6,7 @@
 no dedicated `render_geoviews` — GeoViews maps render through the same
 [`@render_holoviews`](holoviews.md) decorator as plain
 HoloViews/hvPlot. Cartopy-projected, tile-backed Bokeh maps from
-HoloViews/hvPlot elements. The extra installs `geoviews`/`cartopy` only
-on Python 3.10–3.13 (a current geoviews/cartopy incompatibility) — on
-3.14+ you get just the HoloViews stack.
+HoloViews/hvPlot elements.
 
 ## Quick start
 

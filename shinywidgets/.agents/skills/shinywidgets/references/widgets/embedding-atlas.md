@@ -2,7 +2,7 @@
 
 ## Overview
 
-`pip install 'shinywidgets[embedding_atlas]'` (needs Python 3.11+). A full
+`pip install 'shinywidgets[embedding_atlas]'`. A full
 embedding explorer — GPU map, auto-generated per-column charts, a
 searchable table, and SQL cross-filtering — behind one accessor pair. Built
 for thousands to millions of rows. Unlike other renderers, a bare data

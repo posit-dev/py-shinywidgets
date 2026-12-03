@@ -47,8 +47,7 @@ view under the hood.
 pip install 'shinywidgets[quak]'
 ```
 
-This installs `quak` and its dependencies (`duckdb`, `pyarrow`, `anywidget`). Requires Python 3.10-3.14
-(duckdb has no 3.15 wheels yet).
+This installs `quak` and its dependencies (`duckdb`, `pyarrow`, `anywidget`).
 
 ## Quick start
 

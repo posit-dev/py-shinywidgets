@@ -39,9 +39,7 @@ pip install 'shinywidgets[pyvista]'
 ```
 
 This installs PyVista with its `jupyter` extra (`trame`, `trame-vtk`, `trame-pyvista`, `anywidget`), which is what
-`@render_pyvista` exports through. Requires Python 3.11-3.14: `trame-pyvista` >= 0.3 (the version this renderer
-targets) needs 3.11+, and the underlying `vtk` wheels aren't published for 3.15+ at the time of writing;
-shinywidgets' extra mirrors both constraints.
+`@render_pyvista` exports through.
 
 ## Quick start
 
@@ -567,8 +565,7 @@ with ui.layout_columns():
 
 ## Gotchas and limitations
 
-Everything below was verified on current `main` (pyvista 0.49.2, trame-pyvista 0.3.6, shiny 1.9.0, Python 3.13),
-dated 2026-11-11.
+Everything below was verified on current `main`.
 
 - **`pl.show()` returns `None` outside Jupyter -- the #1 copy-paste trap.** Every pyvista tutorial ends with
   `pl.show(jupyter_backend=...)`. Outside Jupyter, `show()` ignores the backend argument entirely and returns

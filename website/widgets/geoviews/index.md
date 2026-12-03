@@ -46,8 +46,7 @@ pip install 'shinywidgets[geoviews]'
 ```
 
 The `geoviews` extra pulls in the `holoviews` extra (GeoViews renders through the same renderer) plus `geoviews`
-and `cartopy`. Because of a current geoviews/cartopy incompatibility, `geoviews` and `cartopy` install only on
-Python 3.10-3.13 -- on 3.14+ you get just the HoloViews stack and `import geoviews` fails. Call
+and `cartopy`. Call
 `hv.extension("bokeh")` (or `gv.extension("bokeh")`) once per app, same as plain HoloViews, if you aren't also
 importing `hvplot.pandas`.
 
