@@ -2,173 +2,137 @@
 
 ## Overview
 
-An LLM chat (shinychat + chatlas, or querychat) pairs naturally with
-shinywidgets: the model **reads** what the user did to a widget (a lasso, a
-click, a pan) through the same reactive accessors app code uses, and
-**writes** back to the widget's live state through `.widget` in a registered
-tool. The enabler is **read on demand** (see `reacting-to-widgets.md`): an
-accessor records the user's gestures from the moment the output renders —
-provided `listen_to` was declared up front where the widget requires it — so
-a `chat.on_user_submit` handler or a tool call can read it for the first
-time long after the gesture happened, with nothing lost in between.
+Pair an LLM chat (shinychat + chatlas, or querychat) with widgets by giving
+the model **tools**: functions that *read* an accessor (so the model can see
+what the user lassoed, clicked, or panned to) and functions that *write* to
+`.widget` in place (so the model answers by pointing — highlighting points,
+flying a map). Accessors record the user's gestures from the moment the
+output renders (read on demand, see `reacting-to-widgets.md`), so a tool
+reads fresh state even if nothing read the accessor before. Register tools
+with `chat_client.register_tool(fn)` and use `Chat(id, client=chat_client)`'s
+auto-wiring — no manual `@chat.on_user_submit` handler is needed when widget
+state reaches the model through tools.
 
 ## Install
 
 ```
-pip install querychat shinychat chatlas anthropic
+pip install shinychat chatlas anthropic querychat
 ```
 
-None of these are shinywidgets extras. `shinychat` ships the chat UI and
-`Chat` server class; `chatlas` is the LLM client; `querychat` is a
-natural-language-to-SQL layer. Every example needs a live API key (e.g.
-`ANTHROPIC_API_KEY`); without one the app still renders, only chat turns
-fail.
+None of these are shinywidgets extras; `querychat` is only needed for its
+pattern below. Examples need a live API key (e.g. `ANTHROPIC_API_KEY`); swap
+`chatlas.ChatAnthropic` for another chatlas client to change providers.
 
-## querychat's filtered frame drives widgets
+## A tool that reads a widget
 
-`qc.df()` is an ordinary reactive value, so any renderer reads it with no
-querychat-specific code. In Express use `querychat.express.QueryChat` (it
-calls `.server()` for you and hands you `qc.df()` directly); pass
-`tools=("filter", "query")` to skip querychat's own chart tool. Update a
-chart **in place** so zoom/pan survive each new question; just re-render a
-table — it has no camera state worth preserving:
+Three pieces: an accessor (opt-in via `listen_to` where the widget requires
+it), a plain function with a good docstring that reads it, and a chat whose
+client has the tool registered. Wrap the accessor read in
+`reactive.isolate()` — currently required to read reactive values from a
+chat tool:
 
 ```python
 import chatlas
-from querychat.express import QueryChat
 from shiny import reactive
-from shinywidgets import render_plotly
-
-qc = QueryChat(df, "df", client=chatlas.ChatAnthropic(), tools=("filter", "query"))
-
-
-@render_plotly
-def scatter(): ...
-
-
-@reactive.effect
-def _highlight_matches():
-    matched = set(qc.df()["country"])
-    with reactive.isolate():
-        scatter.widget.data[0].marker.color = [
-            "#e41a1c" if c in matched else "#ccc" for c in df["country"]
-        ]
-```
-
-## A widget's selection becomes chat context
-
-The reverse direction: read an accessor inside the chat's submit handler
-and splice a **summary** — never raw rows — into the prompt.
-`shinychat.Chat(id, client=...)` auto-wires submission, but that only works
-when the model's reply needs nothing beyond the user's literal text; when
-the prompt needs widget state spliced in, drive the chat manually:
-
-```python
-import chatlas
-from shiny.express import ui
 from shinychat.express import Chat
 
 from shinywidgets import render_plotly
 
-chat_client = chatlas.ChatAnthropic(system_prompt="...")
 
-
-@render_plotly(listen_to=["selected"])
+@render_plotly(listen_to=["selected_rows"])
 def plot(): ...
 
 
-chat = Chat("chat")
+def get_selection() -> str:
+    """The rows the user lassoed on the scatter plot."""
+    with reactive.isolate():
+        rows = plot.selected_rows(df)
+    return rows.to_csv(index=False)
+
+
+client = chatlas.ChatAnthropic(model="claude-haiku-5-5", system_prompt="...")
+client.register_tool(get_selection)
+
+chat = Chat("chat", client=client, greeting="Lasso some points, then ask me.")
 chat.ui()
-
-
-@chat.on_user_submit
-async def _respond(user_input: str):
-    rows = plot.selected_rows(df)
-    summary = (
-        f"{len(rows)} rows, mean y {rows['y'].mean():.1f}"
-        if not rows.empty
-        else "Nothing is selected."
-    )
-    prompt = f"Selection summary: {summary}\n\nQuestion: {user_input}"
-    await chat.append_message_stream(await chat_client.stream_async(prompt))
 ```
 
-`listen_to=["selected"]` is declared once, up front — from then on the
-accessor records every lasso whether or not anything has read it yet, so
-the first read can happen after the user's first message.
+## A tool that changes a widget
 
-## A registered tool moves a widget
-
-`chat_client.register_tool(fn)` turns a plain Python function (type hints +
-docstring become the schema) into a tool the model calls. The tool body is
-ordinary Python: **validate the argument first — the model's arguments are
-untrusted text** — then write to `.widget` in place:
+The tool body is ordinary Python: validate the model's argument, then write
+to `.widget` in place. **The model's arguments are untrusted text** — the
+system prompt is guidance, not enforcement, so check in the tool itself:
+intersect names with known data and report misses back (so the model can
+correct itself), or validate against an allow-list before touching widget
+state (and doubly so for anything ending up in a file path, URL, or SQL
+string):
 
 ```python
-CITIES = {"paris": (48.86, 2.35, 11), "tokyo": (35.68, 139.65, 10)}
+PLACES = {"downtown": (45.50, -73.57, 13), "old port": (45.51, -73.55, 15)}
 
 
-def fly_to(city: str) -> str:
+def fly_to(place: str) -> str:
     """
-    Move the map to a named city.
+    Move the map to a named place.
 
     Parameters
     ----------
-    city : str
-        One of: paris, tokyo.
+    place : str
+        One of: downtown, old port.
     """
-    key = city.strip().lower()
-    if key not in CITIES:
-        return f"Unknown city {city!r}. Valid cities: {', '.join(CITIES)}."
-    lat, lng, zoom = CITIES[key]
+    key = place.strip().lower()
+    if key not in PLACES:
+        return f"Unknown place {place!r}. Valid places: {', '.join(PLACES)}."
+    lat, lng, zoom = PLACES[key]
     map.widget.center = (lat, lng)
     map.widget.zoom = zoom
-    return f"Map moved to {city} (zoom {zoom})."
-
-
-chat_client.register_tool(fly_to)
+    return f"Map moved to {place} (zoom {zoom})."
 ```
 
-shinychat discloses the call in the UI ("Used `fly_to`") — which doubles as
-a debugging aid: if a widget didn't update, check the tool was actually
-called.
+## Several widgets, one view
 
-## Tools and outputs agree when they read the same accessor
-
-Give the model a *reading* tool that reads the same accessor an output
+Give the model a reading tool that reads the *same* accessor an output
 reads — a chart filtering to `map.bounds()` and a `summarize_view()` tool
-reading `map.bounds()` — and the chat's answers are guaranteed to agree
-with what's on screen. Keep the flow one-way: a writing tool sets
-`center`/`zoom`; the browser reports a new viewport; `bounds()` updates;
-readers see the new value. Tools run outside any reactive context, so wrap
-their accessor reads in `reactive.isolate()`.
+reading `map.bounds()` — and the chat's answers agree with what's on
+screen. When a writing tool moves the map, the browser reports the new
+viewport, `bounds()` updates, and the chart follows reactively; the tool
+itself only ever writes `center`/`zoom`.
+
+## querychat writes the queries for you
+
+querychat packages the common "filter the data in plain English" tool:
+`qc.df()` is an ordinary reactive value any renderer can read. In Express
+use `querychat.express.QueryChat` (it calls `.server()` for you); pass
+`tools=("filter", "query")` to skip querychat's own chart tool. Update a
+chart **in place** so zoom/pan survive each new question (an effect that
+reads `qc.df()` and writes `.widget` under `reactive.isolate()`); just
+re-render a table — it has no camera state worth preserving.
 
 ## Pitfalls
 
-- **Send summaries, not rows.** A lasso over 50,000 points or a querychat
-  match over most of a table blows up the prompt. Compute what the prompt
-  needs (counts, aggregates, a few representative rows); never interpolate
-  `df.to_string()`/`df.to_json()`.
-- **Validate tool arguments in the tool, not the system prompt.** A system
-  prompt is guidance, not enforcement. Goes double for arguments that end
-  up in a file path, URL, or SQL string — a tool that builds its own SQL
-  needs a locked-down DuckDB connection (querychat's own SQL tool already
-  is: external access off, non-`SELECT` rejected).
-- **Reactive loops.** A tool writing a widget trait is just another write;
-  the same `reactive.isolate()` discipline as `updating-in-place.md`
-  applies. Never write state that feeds back into an accessor the same
-  tool reads — it hangs silently, pinning a CPU core.
-- **Latency.** A tool-calling turn is at least two model round trips; a
-  lasso-to-chat turn adds a websocket round trip for the accessor. Always
-  stream (`chat.append_message_stream(...)`).
+- **Keep what a tool returns small.** Returning every selected row is fine
+  for 142 countries; when a selection or query match could be large, return
+  a capped sample (`.head(n)`) or a summary.
+- **Validate tool arguments in the tool.** See above — anything the model
+  can put in an argument will eventually appear in one.
+- **Reactive loops are an `@reactive.effect` hazard, not a tool hazard.**
+  Tools run on demand and accessor reads outside a reactive context don't
+  subscribe, so a read-modify-write tool is safe. But an *effect* that
+  writes state it also reads re-triggers itself silently and pins a CPU
+  core — guard such writes with `reactive.isolate()` (see
+  `updating-in-place.md`).
+- **A missing `listen_to` fails loudly, not emptily.** Reading an opt-in
+  accessor without declaring it raises `RuntimeError` naming the
+  `listen_to` to add — don't misread it as "nothing is selected".
 
 ## Common mistakes
 
-- Using `Chat("chat", client=...)`'s auto-wiring and then wondering why the
-  model can't see the widget — auto-wiring sends only the user's text; use
-  `@chat.on_user_submit` when the prompt needs widget state.
-- Reading a selection accessor without declaring `listen_to` on the
-  decorator and getting an empty result.
-- Dumping a raw data frame into the prompt instead of a computed summary.
+- Driving the chat manually with `@chat.on_user_submit` to inject widget
+  state into the prompt when a registered tool would do — auto-wiring
+  handles tool calls for you. (Manual driving is for splicing state into
+  every prompt's text, a pattern the tools approach usually replaces.)
+- Forgetting `reactive.isolate()` around an accessor read inside a tool.
+- Returning an unbounded data frame from a tool that can select or match
+  many rows.
 
 **More:** <https://shinywidgets.org/guide/ai-exploration/>
