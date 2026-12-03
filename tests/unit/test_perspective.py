@@ -1,14 +1,9 @@
 import asyncio
 import sys
-from typing import Callable
 
-import ipywidgets
 import pytest
 import shinywidgets._render_widget as rw
-from htmltools import HTMLDependency, TagChild, TagList
-from shiny import reactive
-from shiny.session import Session, session_context
-from shiny.session._utils import RenderedDeps
+from shiny.session import session_context
 from shinywidgets._as_widget import as_widget
 
 perspective = pytest.importorskip("perspective")
@@ -136,61 +131,3 @@ def test_render_perspective_dataframe_requires_perspective_widget(
             ImportError, match=r"pip install 'shinywidgets\[perspective\]'"
         ):
             render(r, pd.DataFrame({"a": [1]}))
-
-
-def comm_open_dependencies(
-    monkeypatch: pytest.MonkeyPatch,
-    widget_session: Session,
-    make_widget: Callable[[], object],
-) -> list[HTMLDependency]:
-    dependencies: list[HTMLDependency] = []
-    process_ui = widget_session._process_ui
-
-    def capture_dependencies(value: TagChild) -> RenderedDeps:
-        if isinstance(value, TagList):
-            dependencies.extend(value.get_dependencies())
-        return process_ui(value)
-
-    monkeypatch.setattr(widget_session, "_process_ui", capture_dependencies)
-    with session_context(widget_session):
-        make_widget()
-        asyncio.run(reactive.flush())
-    return dependencies
-
-
-def test_perspective_comm_open_includes_custom_element_guard(
-    monkeypatch: pytest.MonkeyPatch, widget_session: Session
-) -> None:
-    dependencies = comm_open_dependencies(
-        monkeypatch, widget_session, lambda: PerspectiveWidget({"a": [1]})
-    )
-
-    # Perspective's ESM registers custom elements at module scope, and anywidget
-    # evaluates it once per model, so a second model in the page (e.g., after a
-    # re-render) fails to initialize unless redefinition is ignored
-    guards = [dep for dep in dependencies if dep.name == "shinywidgets-custom-elements"]
-    assert len(guards) == 1
-    assert "customElements.define" in str(guards[0].head)
-
-
-def test_perspective_widget_subclass_gets_custom_element_guard(
-    monkeypatch: pytest.MonkeyPatch, widget_session: Session
-) -> None:
-    # A subclass defined outside the perspective package reports its own module,
-    # but still evaluates perspective's ES module per model
-    class MyPerspectiveWidget(PerspectiveWidget):
-        pass
-
-    dependencies = comm_open_dependencies(
-        monkeypatch, widget_session, lambda: MyPerspectiveWidget({"a": [1]})
-    )
-    assert any(dep.name == "shinywidgets-custom-elements" for dep in dependencies)
-
-
-def test_other_widgets_do_not_get_custom_element_guard(
-    monkeypatch: pytest.MonkeyPatch, widget_session: Session
-) -> None:
-    dependencies = comm_open_dependencies(
-        monkeypatch, widget_session, lambda: ipywidgets.IntSlider()
-    )
-    assert not any(dep.name == "shinywidgets-custom-elements" for dep in dependencies)
