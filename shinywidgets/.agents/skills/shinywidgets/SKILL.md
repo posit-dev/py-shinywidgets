@@ -1,6 +1,6 @@
 ---
 name: shinywidgets
-description: "Adding interactive widgets to a Shiny for Python app with shinywidgets - `from shinywidgets import ...`, `@render_widget`, `output_widget`, and `@render_<library>` for plotly, altair, bokeh, matplotlib, itables, ipyleaflet, maplibre, lonboard, pydeck, k3d, pyvista, ipycytoscape, anywidget, and 30+ more. Index skill: read this, then open the linked reference. Covers how widgets fit Shiny's reactivity, reading selections/clicks/zoom back with reactive accessors, updating a widget in place, linked views, choosing a widget, custom widgets, sizing, performance, and troubleshooting. Use when rendering any Jupyter widget or plotting library in Shiny, or when tempted to re-render a widget just to change it, wire hidden inputs or custom JavaScript to get widget state, or poll a widget for changes."
+description: "Adding interactive widgets to a Shiny for Python app with shinywidgets - `from shinywidgets import ...`, `@render_widget`, `output_widget`, and `@render_<library>` for plotly, altair, bokeh, matplotlib, itables, ipyleaflet, maplibre, lonboard, pydeck, k3d, pyvista, ipycytoscape, anywidget, and 30+ more. Index skill: read this, then open the linked reference. Covers how widgets fit Shiny's reactivity, reading selections/clicks/zoom back with reactive accessors, updating a widget in place, linked views, choosing a widget, custom widgets, sizing, performance, troubleshooting, and pairing an LLM chat (shinychat, chatlas, querychat) with widgets. Use when rendering any Jupyter widget or plotting library in Shiny, or when tempted to re-render a widget just to change it, wire hidden inputs or custom JavaScript to get widget state, or poll a widget for changes."
 ---
 
 # shinywidgets
@@ -26,6 +26,7 @@ your task — each one is short and has the facts this index leaves out.
 | Any widget | The library has no dedicated `render_<x>`, or using anywidget / `as_widget()` directly | `references/any-widget.md` |
 | Layout and sizing | Sizing a widget's output, fill layouts, or matching the app's light/dark theme | `references/layout-and-sizing.md` |
 | Performance | Large data, slow renders, or payloads that make the browser sluggish | `references/performance.md` |
+| AI exploration | Adding an LLM chat (shinychat, chatlas, querychat) that reads a widget's selection/viewport or moves a widget via tools | `references/ai-exploration.md` |
 | Troubleshooting | A widget doesn't show, its JS fails to load, or deploying an app that uses widgets | `references/troubleshooting.md` |
 
 ## Widgets

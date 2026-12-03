@@ -26,6 +26,7 @@ website:
   title: shinywidgets
   site-url: https://shinywidgets.org/
   page-navigation: true
+  llms-txt: true
   # Draft pages (vitessce, until render_vitessce ships) are not rendered at all.
   draft-mode: gone
   search:

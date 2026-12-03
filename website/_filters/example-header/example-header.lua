@@ -183,8 +183,16 @@ local function code_block(cb)
   if collapsed then
     table.insert(classes, "sw-collapsed")
   end
+  -- The header bar is interactive UI (toggle/copy/Shinylive icons); hide it from
+  -- Quarto's .llms.md output, where it converts to base64 SVG noise. Source-level
+  -- content-hidden/when-format="llms-txt" doesn't reach filter-generated divs, so
+  -- mark it with the internal class llms.lua drops instead (Quarto >= 1.9).
+  local bar = pandoc.Div(
+    { pandoc.RawBlock("html", bar_html(key, extras, meta_text(cb.text, file_text), collapsed, code_id)) },
+    pandoc.Attr("", { "llms-hidden-content" })
+  )
   return pandoc.Div({
-    pandoc.RawBlock("html", bar_html(key, extras, meta_text(cb.text, file_text), collapsed, code_id)),
+    bar,
     pandoc.Div({ cb }, pandoc.Attr(code_id, { "sw-example-code" })),
   }, pandoc.Attr("", classes, { ["data-example"] = key }))
 end
