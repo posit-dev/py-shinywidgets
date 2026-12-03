@@ -39,7 +39,7 @@ df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
 
 with ui.layout_columns():
 
-    @render_plotly
+    @render_plotly(listen_to=["selected_rows"])
     def plot():
         fig = px.scatter(
             df, x="gdpPercap", y="lifeExp", color="continent",

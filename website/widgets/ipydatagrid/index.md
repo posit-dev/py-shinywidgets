@@ -39,7 +39,7 @@ pip install 'shinywidgets[ipydatagrid]'
 ```
 
 This pulls in `ipydatagrid`, `bqscales` (for `LinearScale`/`ColorScale`), and `py2vega` (for `VegaExpr`), all pure
-Python.
+Python. Requires `ipydatagrid` 1.2 or newer (the extra pins it).
 
 ## Quick start
 

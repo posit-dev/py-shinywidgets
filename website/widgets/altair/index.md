@@ -44,9 +44,9 @@ views" below for exactly where the line falls.
 pip install 'shinywidgets[altair]'
 ```
 
-This installs `altair` and `vl-convert-python` (needed for `JupyterChart.enable_offline()`, below). The sample
-datasets used below (`cars`, `seattle_weather`) come from `altair.datasets`, which is bundled with altair itself
--- nothing else to install.
+This installs `altair` and `narwhals`. The sample datasets used below (`cars`, `seattle_weather`) come from
+`altair.datasets`, which is bundled with altair itself. `JupyterChart.enable_offline()` (below) additionally
+needs `pip install vl-convert-python`, which the extra doesn't include.
 
 ## Quick start
 
@@ -942,7 +942,7 @@ container.
 
 ## Gotchas and limitations
 
-Verified on current `main` (altair 6.3.0, shiny 1.9.0):
+Verified on current `main`:
 
 - **A point selection's own highlight can fail to show on an aggregated, binned bar chart.** In
   `06_binned_temporal.py`, clicking a histogram bar correctly updates `selected()`/`selected_rows()` in Python,
@@ -981,8 +981,8 @@ Verified on current `main` (altair 6.3.0, shiny 1.9.0):
   enable the VegaFusion transformer (`alt.data_transformers.enable("vegafusion")`, which additionally requires
   `pyarrow`). Both are upstream Altair settings, not something `render_altair` changes.
 - **`JupyterChart` loads its JavaScript from a CDN at runtime.** For an offline or firewalled deployment, call
-  `alt.JupyterChart.enable_offline()` (requires `vl-convert-python`, included in the `altair` extra) once at
-  import time.
+  `alt.JupyterChart.enable_offline()` (requires `vl-convert-python`, not in the `altair` extra -- install it
+  separately) once at import time.
 - **A module-level docstring renders as page text in Shiny Express**, not just as Python metadata -- this bit
   both gallery apps below during writing. Use a `#`-comment header instead of a triple-quoted string at the top
   of an Express file if you want file-level notes that don't show up in the UI.

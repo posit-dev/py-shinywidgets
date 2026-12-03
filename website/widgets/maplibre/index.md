@@ -553,11 +553,11 @@ The drawn polygon's **fill** renders correctly; its outline doesn't -- see
 ### Rate limiting
 
 Every `render_*` decorator accepts `rate_policy` (`"debounce"` or `"throttle"`) and `rate_delay` (seconds), which
-rate-limit `.read()`/`reactive_read()` on that output's widget. The `view_state()` accessor itself declares no
-default rate policy (the browser reports once per completed gesture, so there's nothing continuous to smooth),
-and a renderer-level `rate_policy` doesn't apply to it -- but it does apply to `.read("view_state")`, which is
-what to reach for when rapid programmatic camera moves (a burst of `flyTo`s) would otherwise invalidate a
-reactive context faster than you need.
+rate-limit `reactive_read()` on that output's widget. They don't apply to the `view_state()` accessor (it declares
+no default rate policy -- the browser reports once per completed gesture, so there's nothing continuous to smooth),
+and `.read("view_state")` resolves to the accessor, so it isn't rate-limited either. To debounce view-state reads,
+call `reactive_read(map.widget, "view_state")` -- that's what to reach for when rapid programmatic camera moves (a
+burst of `flyTo`s) would otherwise invalidate a reactive context faster than you need.
 
 [`examples/11_rate_limiting.py`](examples/11_rate_limiting.py) counts how many times an effect depending on
 `view_state` runs, with and without a 1-second debounce, while the same burst of ten rapid view changes is
@@ -568,7 +568,7 @@ from maplibre import Map, MapOptions
 from maplibre.basemaps import Carto
 from shiny import reactive
 from shiny.express import render, ui
-from shinywidgets import render_maplibre
+from shinywidgets import reactive_read, render_maplibre
 
 ui.page_opts(fillable=True)
 
@@ -602,7 +602,7 @@ n_slow = reactive.value(0)
 
 @reactive.effect
 def _count_fast():
-    fast.read("view_state")
+    reactive_read(fast.widget, "view_state")
     # isolate(): reading n_fast here must not make this effect depend on
     # itself -- that would make .set() below re-trigger it forever
     with reactive.isolate():
@@ -611,7 +611,7 @@ def _count_fast():
 
 @reactive.effect
 def _count_slow():
-    slow.read("view_state")
+    reactive_read(slow.widget, "view_state")
     with reactive.isolate():
         n_slow.set(n_slow.get() + 1)
 ```

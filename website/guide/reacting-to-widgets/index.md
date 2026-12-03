@@ -31,8 +31,9 @@ Every accessor follows the same rules, regardless of which widget or gesture it 
 - it **keeps or re-seeds its value across a re-render**, depending on what it reports (next two sections).
 
 A few accessors are **opt-in**, because their payload can grow without bound or stream continuously --
-plotly's `selected()`/`selecting()`/`hover()`, kepler.gl's `config()`. Declare one with `listen_to`, naming
-the method you'll call: `@render_plotly(listen_to=["selected_rows"])` turns on `plot.selected_rows()`.
+plotly's `selected()`/`selecting()`/`brushing()`/`hover()` (and `selected_rows()`, which reads
+`selected()`), kepler.gl's `config()`, and nglview's `camera_orientation()`. Declare one with `listen_to`,
+naming the method you'll call: `@render_plotly(listen_to=["selected_rows"])` turns on `plot.selected_rows()`.
 Reading an undeclared opt-in accessor raises, pointing at `listen_to`. Each per-widget guide flags which of
 its accessors are opt-in.
 

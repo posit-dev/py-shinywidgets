@@ -67,8 +67,8 @@ the synced `project` trait over the `get_*()` query methods.
   server-side GeoTIFF) are served through a reverse proxy shinywidgets
   mounts, protected by unguessable per-process tokens — basemap tiles and
   remote URLs still need internet access from the browser.
-- geolibre < 3.6.1 named the chrome parameter `layout` (shadowing
-  ipywidgets' own `Layout` trait); 3.6.1+ renamed it `app_layout`.
+- older geolibre named the chrome parameter `layout` (shadowing
+  ipywidgets' own `Layout` trait); current releases call it `app_layout`.
 
 **More:** <https://shinywidgets.org/widgets/geolibre/>
 

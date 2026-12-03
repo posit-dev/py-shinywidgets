@@ -484,7 +484,7 @@ Practical implications:
 
 ## Gotchas and limitations
 
-Verified on current main (drawdata 0.5.2):
+Verified on current main:
 
 - **`ScatterWidget`'s first drawing batch doesn't sync until a second one starts** -- see
   ["The one-batch sync lag"](#the-one-batch-sync-lag) above. This is the thing you will hit first; don't build a

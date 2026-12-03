@@ -41,7 +41,7 @@ pip install 'shinywidgets[perspective]'
 ```
 
 This installs `perspective-python`, which bundles the WebAssembly engine and every chart plugin -- no separate JS
-build step.
+build step. Requires `perspective-python` 5.9.1 or newer (the extra pins it).
 
 ## Quick start
 
@@ -773,8 +773,8 @@ with ui.card(full_screen=True, height="400px"):
   it -- read that first row directly for a grand total, or skip it when you want per-group values only. See
   [`examples/10_linked_filtered_summary.py`](examples/10_linked_filtered_summary.py) for the check
   (`"__ROW_PATH__" in cols`).
-- **`.widget.replace()` doesn't accept a DataFrame (upstream, perspective-python 5.6, reproduced on current
-  main).** `table.replace(df)` raises `ValueError: Unknown input type ...` for pandas, polars, *and* pyarrow;
+- **`.widget.replace()` doesn't accept a DataFrame** (a long-standing upstream limitation).
+  `table.replace(df)` raises `ValueError: Unknown input type ...` for pandas, polars, *and* pyarrow;
   only records, a dict of columns, or Arrow IPC bytes work. Use `.widget.clear()` followed by `.widget.update(df)`
   to swap out all rows instead.
 - **`grid.read("theme")` (or `reactive_read(widget, "theme")`) can read `None` immediately after render

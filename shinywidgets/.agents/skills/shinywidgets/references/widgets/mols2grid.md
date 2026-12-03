@@ -34,8 +34,8 @@ def grid():
 | `.grid` (property) | The underlying `mols2grid.MolGrid` object | — |
 
 `grid.grid.get_selection()` returns the selected rows as a DataFrame.
-`clicked()` is opt-in on `listen_to=["clicked"]` and raises without
-`clicks=True` (or a Python `callback`); its payload can be wide (`img` is
+`clicked()` raises without `clicks=True` (or a Python `callback`); its
+payload can be wide (`img` is
 the full SVG markup) — pick the keys you display rather than stringifying
 the whole dict. Reading the underlying `grid.grid.widget.selection` trait
 directly with `reactive_read()` needs `ast.literal_eval` — it's a repr

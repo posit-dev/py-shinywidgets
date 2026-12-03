@@ -487,10 +487,11 @@ architectural choice jscatter and lonboard make above. Its DuckDB cross-filter s
 ### Does attaching every accessor at render cost anything?
 
 A renderer's accessors attach the moment its output renders, whether or not the app ever reads them (plotly's
-`selected`/`selecting`/`hover` are the exception: they're opt-in via `listen_to=[...]`, because their payloads
-grow with the selection or stream continuously). plotly's output carries ten accessors altogether, each
-registering its own browser-side event bridge, none of which `examples/04_bigdata_plotly.py` above reads or
-declares. Attaching an accessor just registers a message handler; it doesn't move data, so it doesn't show up
+`selected`/`selecting`/`brushing`/`hover` are the exception, along with `selected_rows`, which reads
+`selected`: they're opt-in via `listen_to=[...]`, because their payloads grow with the selection or stream
+continuously). plotly's output carries eleven accessors altogether -- ten browser-side event bridges, plus
+`selected_rows`, which derives from `selected` -- none of which `examples/04_bigdata_plotly.py` above reads
+or declares. Attaching an accessor just registers a message handler; it doesn't move data, so it doesn't show up
 in the 10K/100K/1M timing above and shouldn't scale with point count or accessor count. For plotly's current
 set, eager attachment is not a measurable tax -- worth re-checking only if a future renderer accumulates a much
 larger accessor set.

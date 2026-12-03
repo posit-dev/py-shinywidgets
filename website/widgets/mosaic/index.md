@@ -43,10 +43,8 @@ a single large dataset you just want to look at as points (no crossfilter, just 
 pip install 'shinywidgets[mosaic_widget]'
 ```
 
-This pulls in `mosaic-widget` and `duckdb`. One thing to know up front: mosaic-widget 0.34.0 (the current release)
-declares `narwhals>=2.8`, but it actually needs 2.22 or later (`is_into_lazyframe`, added in 2.22) -- verified by
-installing narwhals 2.21 and reproducing the `ImportError` on current main. If `import mosaic_widget` fails for you,
-`pip install 'narwhals>=2.22'` fixes it. This is an upstream metadata bug, not a shinywidgets issue.
+This pulls in `mosaic-widget` and `duckdb`. Note that mosaic-widget currently under-declares its narwhals
+requirement: if `import mosaic_widget` fails with an `ImportError`, `pip install -U narwhals` fixes it.
 
 ## Quick start
 
@@ -1124,7 +1122,7 @@ clipped) -- give explicit heights room for what the spec actually draws.
 
 ## Gotchas and limitations
 
-Verified on current main (mosaic-widget 0.34.0, duckdb 1.5.6, shiny 1.9.0) unless noted.
+Verified on current main unless noted.
 
 ### Security: the DuckDB connection is locked down by default
 
