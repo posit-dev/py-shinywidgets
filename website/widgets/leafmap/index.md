@@ -55,8 +55,9 @@ one more package each, installed separately because they pull in a fair number o
 - **Local rasters / COGs** (`add_raster`, `add_cog_layer` on local files): `pip install 'leafmap[raster]'`, which
   adds [localtileserver](https://github.com/banesullivan/localtileserver) -- see
   [`../localtileserver/guide.md`](../localtileserver/index.md) for how shinywidgets serves its tiles in a deployed app.
-- **kepler.gl backend**: `pip install keplergl`. The current stable release (0.3.7) additionally needs
-  `pip install "setuptools<81"` (it imports `pkg_resources` without declaring the dependency).
+- **kepler.gl backend**: `pip install keplergl`. Version 0.4+ (an anywidget rewrite) installs cleanly; the
+  older 0.3.7 additionally needs `pip install "setuptools<81"` (it imports `pkg_resources` without declaring
+  the dependency).
 
 ## Quick start
 
@@ -824,8 +825,9 @@ Verified on current main (leafmap 0.64.4, ipyleaflet 0.20.0, maplibre 0.3.6, shi
   fail to construct under plotly&nbsp;&ge;6 (`add_scattermapbox`/`layout.mapbox` having been removed). Fixed on
   leafmap 0.63.1 with plotly 6.9.0 (within the
   `shinywidgets[leafmap]` extra's `plotly>=5.12,<7` pin) -- it constructs and renders normally.
-- **kepler.gl and maplibre can't share one page** (`luma.gl - multiple VERSIONs detected`, from keplergl 0.3.7's
-  older bundled deck.gl/luma.gl vs. maplibre's newer one), leaving the kepler map blank. If you need both widget
+- **kepler.gl and maplibre can't share one page** (`luma.gl - multiple VERSIONs detected`): keplergl bundles
+  its own deck.gl/luma.gl (8.x in 0.3.7, 9.3.x in 0.4) that clashes with maplibre's bundled luma.gl 9.1.x,
+  leaving the kepler map blank. If you need both widget
   families on one page, test this combination before relying on it; the leafmap-specific backends in this guide
   (ipyleaflet, maplibre) don't conflict with each other.
 - **`drawn_features()` needs a `DrawControl`** -- always true for leafmap's default map (it adds one), but not for
