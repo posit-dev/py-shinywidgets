@@ -57,6 +57,20 @@ def test_camera_renders_and_fills_card(webrtc_page: Page, local_app) -> None:
     assert card is not None
     assert 200 < box["height"] < card["height"] - 40
     assert box["width"] > 0
+
+    # An explicit output_widget(height=) fits the video to that height
+    # (letterboxed), not leaves it at its intrinsic 480 clipped by the output
+    fixed = page.locator("#cam_fixed video")
+    page.wait_for_function(
+        """() => {
+            const v = document.querySelector('#cam_fixed video');
+            return v && v.readyState >= 2 && v.videoWidth > 0;
+        }""",
+        timeout=30000,
+    )
+    fixed_box = fixed.bounding_box()
+    assert fixed_box is not None
+    assert 200 < fixed_box["height"] <= 250
     assert_no_unexpected_errors(errors, failed_requests)
 
 

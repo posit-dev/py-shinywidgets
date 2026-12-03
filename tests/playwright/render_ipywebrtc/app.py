@@ -30,6 +30,10 @@ app_ui = ui.page_fillable(
         # test can verify the <video> fits its container
         style="height: 340px;",
     ),
+    ui.card(
+        ui.card_header("Explicit output height (250px)"),
+        output_widget("cam_fixed", height="250px"),
+    ),
     title="ipywebrtc",
 )
 
@@ -52,6 +56,10 @@ def server(input, output, session):
     @render_ipywebrtc
     def vid():
         return video_recorder
+
+    @render_ipywebrtc
+    def cam_fixed():
+        return CameraStream(constraints={"audio": False, "video": True})
 
     # Python-driven snapshot/recording: each trait change in its own effect
     # (i.e., its own reactive flush), the documented start/stop pattern

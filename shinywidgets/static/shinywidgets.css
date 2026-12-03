@@ -335,6 +335,31 @@
 }
 
 /*
+* An explicit output height (e.g., output_widget(height="250px")) makes the
+* output non-fillable, so nothing stretches the widget root to it; the media
+* element would keep its intrinsic height (e.g. 480px) and get clipped. Size
+* the root to the output instead (the media element then letterboxes to fit).
+* The [style*="height:"] selector matches the inline style output_widget
+* emits (keep in sync with _output_widget.py); intrinsic heights (`auto`,
+* `fit-content`, ...; the browser may reserialize the style with a space
+* after the colon) aren't definite, so 100% of them would collapse the media.
+*/
+.shiny-ipywidget-output[style*="height:"]:not(
+    [style*="height:auto"],
+    [style*="height: auto"],
+    [style*="height:fit-content"],
+    [style*="height: fit-content"],
+    [style*="height:min-content"],
+    [style*="height: min-content"],
+    [style*="height:max-content"],
+    [style*="height: max-content"]
+  )
+  > .lm-Widget.shinywidgets-ipywebrtc {
+  height: 100%;
+  min-height: 0;
+}
+
+/*
 * A recorder (its view has a .widget-play buttons row) must keep its controls
 * reachable in a tight fill layout: the generic fill rule lets the root shrink
 * to 0, which would clip the record/download buttons entirely.
