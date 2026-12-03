@@ -82,16 +82,11 @@ nglview = ["nglview"]
 niivue = ["ipyniivue>=2.4.0"]
 obsplot = ["pyobsplot>=0.5.0"]
 panel = ["panel", "jupyter_bokeh>=4.1"]
+# 5.9.1 is the first release whose anywidget bundle is safe to evaluate more
+# than once per page (perspective-dev/perspective#3287).
 # pyarrow is required for pandas DataFrame conversion (perspective-python
 # doesn't depend on it)
-# >=5.7 excluded: the "Better WASM init" change (perspective-dev/perspective#3269)
-# keeps the WASM init registry on globalThis, so when anywidget evaluates the
-# widget's ESM a second time in the same page (a second viewer, or a re-render),
-# the module-scope init() throws "viewer wasm is already initialized" -- seen as
-# flaky console-error failures in tests/playwright/render_perspective. Verified
-# broken on 5.7.0-5.9.0. The fix (perspective-dev/perspective#3287) shipped in
-# 5.9.1, which the !=-exclusions let CI resolve to automatically.
-perspective = ["perspective-python>=3.0,!=5.7.0,!=5.8.0,!=5.9.0", "pyarrow"]
+perspective = ["perspective-python>=5.9.1", "pyarrow"]
 plotly = ["plotly>=5.12.0", "narwhals", "pandas"]
 plotnine = ["plotnine", "ipympl"]
 pygwalker = ["pygwalker>=0.5.0.3"]
@@ -163,7 +158,7 @@ test = [
   "networkx",
   "mosaic-widget; python_version < '3.15'",
   "panel",
-  "perspective-python>=3.0,!=5.7.0,!=5.8.0,!=5.9.0",
+  "perspective-python>=5.9.1",
   "playwright>=1.40.0",
   "pyobsplot>=0.5.0",
   "plotly>=5.12.0",
@@ -236,7 +231,7 @@ dev = [
   "networkx",
   "mosaic-widget; python_version < '3.15'",
   "panel",
-  "perspective-python>=3.0,!=5.7.0,!=5.8.0,!=5.9.0",
+  "perspective-python>=5.9.1",
   "playwright>=1.40.0",
   "pyobsplot>=0.5.0",
   "plotly>=5.12.0",
@@ -315,7 +310,7 @@ test = [
   "networkx",
   "mosaic-widget; python_version < '3.15'",
   "panel",
-  "perspective-python>=3.0,!=5.7.0,!=5.8.0,!=5.9.0",
+  "perspective-python>=5.9.1",
   "playwright>=1.40.0",
   "pyobsplot>=0.5.0",
   "plotly>=5.12.0",

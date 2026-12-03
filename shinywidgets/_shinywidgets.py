@@ -60,7 +60,6 @@ from ._comm import (
 )
 from ._config import cdn_only, extension_warning
 from ._dependencies import (
-    custom_elements_dependency,
     geolibre_app_mount,
     localtileserver_layer_proxy,
     reactable_dependency,
@@ -733,8 +732,6 @@ def widget_open_extras(
     pkgs = {widget_pkg(cls) for cls in type(w).__mro__}
     deps = list(widget_deps)
     open_keys: dict[str, object] = {}
-    if "perspective" in pkgs:
-        deps.append(custom_elements_dependency())
     if getattr(w, "_model_module", None) == "@bokeh/jupyter_bokeh":
         deps.append(_bokeh_dependency())
         ext = bokeh_extension_assets(w, session)
