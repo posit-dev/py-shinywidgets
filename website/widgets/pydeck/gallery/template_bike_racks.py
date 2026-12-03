@@ -43,17 +43,15 @@ with ui.layout_columns(col_widths=[8, 4]):
 
         @render.ui
         def summary():
-            vs = racks.read("view_state")
-            if vs:
-                sw, ne = vs["bounds"]["_sw"], vs["bounds"]["_ne"]
-                mask = (LNG >= sw["lng"]) & (LNG <= ne["lng"]) & (LAT >= sw["lat"]) & (LAT <= ne["lat"])
-                in_view = f"{int(mask.sum())} of {len(RACKS)} racks in view"
-            else:
-                in_view = f"{len(RACKS)} racks (unzoomed)"
+            # Cancels (req(False)) until the map's first view_state report
+            vs = racks.view_state()
+            sw, ne = vs["bounds"]["_sw"], vs["bounds"]["_ne"]
+            mask = (LNG >= sw["lng"]) & (LNG <= ne["lng"]) & (LAT >= sw["lat"]) & (LAT <= ne["lat"])
+            in_view = f"{int(mask.sum())} of {len(RACKS)} racks in view"
 
-            # `clicked` is the map click's lng/lat, not the picked deck.gl
+            # `clicked()` is the map click's lng/lat, not the picked deck.gl
             # object -- find the nearest rack in Python.
-            ll = racks.read("clicked")
+            ll = racks.clicked()
             if not ll:
                 detail = "Click a dot on the map."
             else:

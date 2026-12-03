@@ -41,7 +41,8 @@ pip install 'shinywidgets[perspective]'
 ```
 
 This installs `perspective-python`, which bundles the WebAssembly engine and every chart plugin -- no separate JS
-build step.
+build step. Requires `perspective-python >= 5.9.1` (the extra pins it): earlier releases' widget bundle isn't
+safe to evaluate more than once per page, so an older install breaks on re-render.
 
 ## Quick start
 

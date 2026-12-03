@@ -275,9 +275,9 @@ browser's camera, and back out through `.read()`.
 
 ### Rate limiting
 
-There's no `rate_policy`/`rate_delay` parameter on `render_vizarr` -- those exist on renderers whose accessors
-route through shinywidgets' own rate-limiting layer, and vizarr has no accessors. The ~200ms debounce on
-`view_state` is baked into vizarr's bundled JavaScript and isn't configurable from Python.
+`render_vizarr` accepts the standard `rate_policy`/`rate_delay` parameters, and they apply to
+`viewer.read("view_state")` on the Python side. The ~200ms debounce on `view_state` is baked into vizarr's
+bundled JavaScript, upstream of that, and isn't configurable from Python.
 
 ## Updating the widget from Python
 

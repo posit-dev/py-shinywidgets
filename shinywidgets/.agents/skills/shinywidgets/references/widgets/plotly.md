@@ -31,7 +31,8 @@ Every accessor returns `None` until the interaction happens — check with
 `selected()`, `selecting()`, `brushing()`, and `hover()` are opt-in: pass
 `listen_to=["selected", "hover"]` to the decorator (their payloads grow
 with the selection, or stream continuously); reading an undeclared one
-raises.
+raises. `selected_rows()` reads `selected()`, so it needs the same opt-in
+(`listen_to=["selected_rows"]` also works).
 
 | Accessor | Returns | Before first interaction |
 |---|---|---|
@@ -45,7 +46,7 @@ raises.
 | `double_clicked()` | `True`/`None` pulse on every double-click | `None` |
 | `legend_clicked()` | DataFrame of traces affected by the last legend click | `None` |
 | `visible_traces()` | DataFrame of every trace's current visibility | seeded from the figure |
-| `selected_rows(df)` | Rows of `df` the user selected | empty DataFrame |
+| `selected_rows(df)` | Rows of `df` the user selected (opt-in, via `selected`) | empty DataFrame |
 
 `selected_rows(df, *, key=None)` needs each point to carry its row's
 identity as `customdata`: `px.scatter(df, ..., custom_data=[df.index])`

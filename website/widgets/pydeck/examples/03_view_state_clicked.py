@@ -42,18 +42,16 @@ with ui.layout_columns(col_widths=[8, 4]):
 
         @render.ui
         def summary():
-            vs = bike_racks.read("view_state")
-            if vs:
-                sw, ne = vs["bounds"]["_sw"], vs["bounds"]["_ne"]
-                mask = (LNG >= sw["lng"]) & (LNG <= ne["lng"]) & (LAT >= sw["lat"]) & (LAT <= ne["lat"])
-                in_view = f"{int(mask.sum())} of {len(BIKE_RACKS)} racks in view"
-            else:
-                in_view = f"{len(BIKE_RACKS)} racks (unzoomed)"
+            # Cancels (req(False)) until the map's first view_state report
+            vs = bike_racks.view_state()
+            sw, ne = vs["bounds"]["_sw"], vs["bounds"]["_ne"]
+            mask = (LNG >= sw["lng"]) & (LNG <= ne["lng"]) & (LAT >= sw["lat"]) & (LAT <= ne["lat"])
+            in_view = f"{int(mask.sum())} of {len(BIKE_RACKS)} racks in view"
 
-            # `clicked` is the map click's lng/lat, not the picked deck.gl
+            # `clicked()` is the map click's lng/lat, not the picked deck.gl
             # object -- find the nearest rack in Python, same workaround the
-            # maplibre guide uses for its own `clicked` trait.
-            ll = bike_racks.read("clicked")
+            # maplibre guide uses for its own `clicked()` accessor.
+            ll = bike_racks.clicked()
             if not ll:
                 detail = "Click a dot on the map."
             else:

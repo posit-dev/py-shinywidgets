@@ -242,7 +242,8 @@ def plot():
 
 ## Reacting to user interaction: there isn't any
 
-Every other renderer in this roster ships at least one accessor, or a trait worth `reactive_read()`-ing.
+Every other *3D* renderer in this roster (k3d, ipyvolume, pythreejs) ships at least one accessor, or a trait
+worth `reactive_read()`-ing.
 `render_pyvista` has neither, by design: the exported widget is a static HTML blob with no synced state (verified
 by inspecting the rendered widget -- its only trait is the raw HTML string itself). Camera moves, clicks, and
 hovers happen entirely inside the iframe's own JavaScript and never reach the ipywidgets comm.

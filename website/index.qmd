@@ -63,7 +63,7 @@ include-after-body:
   <div class="steps">
     <a class="step" href="guide/first-app/index.html"><img class="shot" src="assets/landing/img/step-1.webp" alt="A Gapminder bubble chart rendered by @render_plotly" loading="lazy"><div class="num">01</div><h3>Render</h3>
       <p>Return a figure, map, or scene from a decorated function. It fills its card like any Shiny output.</p>
-<pre><span class="dec">@render_plotly</span>
+<pre><span class="dec">@render_plotly(listen_to=["selected_rows"])</span>
 <span class="kw">def</span> plot():
     <span class="kw">return</span> px.scatter(df, ...)</pre></a>
     <a class="step" href="guide/reacting-to-widgets/index.html"><img class="shot" src="assets/landing/img/step-2.webp" alt="Lassoed countries listed in a table next to the chart" loading="lazy"><div class="num">02</div><h3>React</h3>
