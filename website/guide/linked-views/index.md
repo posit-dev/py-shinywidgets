@@ -921,8 +921,10 @@ the spec can't -- arbitrary pandas/DuckDB, a call to a model, a different kind o
 output, or filtering data too large to ship to the browser at all. The two tiers aren't
 exclusive; the clearest apps use both on the same chart.
 
-**When each wins**: in-widget crossfiltering keeps working without Shiny at all, but
-it's confined to that library's grammar and to data already in the browser. Through
+**When each wins**: fully browser-side crossfiltering (Vega-Lite) keeps working without
+Shiny at all, but it's confined to that library's grammar and to data already in the
+browser. Server-backed in-widget filtering (Mosaic) still needs the Shiny connection but
+not the browser memory. Through
 Shiny costs a round trip (plus whatever debounce the accessor declares, typically
 250ms) but can cross into a different widget library, run arbitrary Python, or filter
 data orders of magnitude larger than the browser could hold.
@@ -1434,7 +1436,7 @@ a warm-up drag (script: [`measure/brush_payload.py`](measure/brush_payload.py)):
 18's server-to-browser bytes barely move between 1,000,000 rows and the full dataset --
 the raster is one image-sized frame regardless of row count. 19 costs more at *one
 fifth* the row count than 18 does at any scale, and the full 5,000,000-row `Scattergl`
-breaks the plotly widget's comm channel outright instead of just running slower: a lasso
+broke the plotly widget's comm channel outright when measured, instead of just running slower: a lasso
 over that many points serializes to a single widget-to-server message too large for the
 default websocket frame limit ([#459](https://github.com/posit-dev/py-shinywidgets/issues/459)).
 As of [#481](https://github.com/posit-dev/py-shinywidgets/pull/481), an oversized message

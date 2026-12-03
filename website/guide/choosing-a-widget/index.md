@@ -152,7 +152,7 @@ Three different strategies, not three competing widgets:
   [datashader](../../widgets/datashader/index.md) (via `render_holoviews`) is built for the case where
   individual marks would be meaningless anyway -- the payload stays flat at about 6.9 MB whether
   you're plotting 100k or 10M points, where a plain scatter through the same renderer grows with the
-  data and doesn't finish at all at 10M. The cost: no true per-point picking, since a pixel can
+  data and doesn't finish within 90 seconds at 10M. The cost: no true per-point picking, since a pixel can
   represent many points.
 - **One widget, several linked views, crossfiltered through DuckDB.**
   [embedding-atlas](../../widgets/embedding-atlas/index.md) packages a GPU map, auto-generated charts for

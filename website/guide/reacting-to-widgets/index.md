@@ -216,6 +216,8 @@ A re-render builds a brand new widget. What happens to an accessor's value when 
   it always matches what's on screen.
 
 Either way, a reader only re-runs when the value actually changes -- just like an ordinary Shiny input.
+(Pulse accessors such as plotly's `double_clicked()` are the exception: they re-fire on every event; see
+[Re-firing and clearing](#re-firing-and-clearing).)
 That's what makes "click -> derive something -> draw it on the same plot" safe: a re-render alone doesn't
 re-run a kept accessor's readers, so the derived value can feed the plot's own render function without
 looping.

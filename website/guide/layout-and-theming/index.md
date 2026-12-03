@@ -1,18 +1,19 @@
 ---
 title: Layout & theming
 summary: >
-  Every shinywidgets output fills its container unless you give it a height, and resizes when its card expands
+  By default, a shinywidgets output fills its container unless you give it a height, and resizes when its card expands
   to full screen. This article covers that behavior, plus which widgets follow
   `ui.input_dark_mode()` for light and dark themes.
 widgets: [plotly, bqplot, altair, bokeh, matplotlib, itables, reactable, ipyleaflet, maplibre, lonboard]
 hero: img/dark_mode_dark.webp
-description: "Every shinywidgets output fills its container unless you give it a height, and resizes when its card expands to full screen. This article covers that behavior, plus which widgets follow `ui.input_dark_mode()` for light and dark themes."
+description: "By default, a shinywidgets output fills its container unless you give it a height, and resizes when its card expands to full screen. This article covers that behavior, plus which widgets follow `ui.input_dark_mode()` for light and dark themes."
 shinylive-requirements: [altair, bokeh, bqplot, geopandas, ipyleaflet, itables, lonboard, maplibre, matplotlib, pandas, plotly, reactable, shinywidgets]
 ---
 
 A shinywidgets output fills whatever space you put it in -- a card, a sidebar, a column -- unless you give it
-an explicit height, in which case it renders at that fixed size instead. Every widget in the roster follows
-this same rule, so this page states it once instead of each widget's guide repeating it.
+an explicit height, in which case it renders at that fixed size instead. Most widgets follow this rule, so
+this page states it once; a widget's own guide covers its exceptions (plain ipywidgets controls such as
+sliders keep their natural size, and Panel components need a `sizing_mode` to stretch).
 
 Dark mode and theming are the other half of this page. There's no shinywidgets-wide dark mode feature --
 `ui.input_dark_mode()` is a plain Shiny input, and each widget decides for itself whether it listens to the
