@@ -4,3 +4,4 @@ shinywidgets[embedding_atlas]
 chatlas
 anthropic
 pandas
+python-dotenv

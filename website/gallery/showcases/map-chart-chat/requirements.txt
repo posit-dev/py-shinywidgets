@@ -5,3 +5,4 @@ shinychat
 chatlas
 anthropic
 pandas
+python-dotenv

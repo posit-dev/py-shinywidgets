@@ -5,8 +5,9 @@
 #   region to see Python issues sitting next to an older R twin asking the
 #   same thing, or ask Claude to summarize the selection.
 # Run: shiny run app.py
-#   (the "Summarize selection" button needs ANTHROPIC_API_KEY; everything
-#   else works without it. The map needs a WebGPU-capable browser.)
+#   (the "Summarize selection" button needs an Anthropic key: copy
+#   .env.example to .env and add it there; everything else works without
+#   it. The map needs a WebGPU-capable browser.)
 # Data: GitHub Issues API + all-MiniLM-L6-v2 embeddings (3 MB parquet,
 #   downloaded on first run; rebuild with prep_data.py then embed.py).
 
@@ -17,12 +18,15 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
+from dotenv import load_dotenv
 from embedding_atlas.widget import EmbeddingAtlasWidget
 from shiny import App, reactive, render, ui
 from shinywidgets import output_widget, reactive_read, render_embedding_atlas
 
 from issues import summary_titles
 from summarize import make_chat, summarize
+
+load_dotenv()  # picks up ANTHROPIC_API_KEY from a local .env (see .env.example)
 
 DATA_URL = "https://github.com/cpsievert/py-shinywidgets-data/releases/download/showcase-v1/issues.parquet"
 DATA = Path(__file__).parent / "data" / "issues.parquet"
@@ -162,7 +166,7 @@ def server(input: Any, output: Any, session: Any) -> None:
     @render.ui
     def summarize_button():
         if not os.environ.get("ANTHROPIC_API_KEY"):
-            return ui.p("Set ANTHROPIC_API_KEY to ask Claude what a selection of issues shares.",
+            return ui.p("Chat is disabled -- copy .env.example to .env, add your ANTHROPIC_API_KEY, and run the app locally to ask Claude what a selection of issues shares.",
                         class_="text-secondary small mb-0")  # fmt: skip
         if not has_selection():
             return ui.p("Select a region to ask Claude what those issues share.", class_="text-secondary small mb-0")

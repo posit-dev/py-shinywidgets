@@ -6,3 +6,4 @@ chatlas
 anthropic
 pandas
 pyarrow
+python-dotenv

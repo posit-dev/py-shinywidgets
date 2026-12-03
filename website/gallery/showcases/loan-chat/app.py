@@ -6,7 +6,8 @@
 #   the full-width hero scatter and a registered chatlas tool lets Claude
 #   describe exactly what you selected.
 # Run: shiny run app.py
-#   (needs ANTHROPIC_API_KEY to chat; the dashboard renders either way)
+#   (chat needs an Anthropic key: copy .env.example to .env and add it
+#   there; the dashboard renders either way)
 # Data: OpenIntro loans_full_schema.csv -- 10,000 Lending Club loans issued
 #   Q1 2018 (CC BY-SA). Trimmed to 15 columns (plus a synthetic loan_id) by
 #   prep_data.py into a committed data/loans.parquet.
@@ -18,8 +19,11 @@ import chatlas
 import pandas as pd
 import plots
 import querychat
+from dotenv import load_dotenv
 from shiny import App, Inputs, Outputs, Session, reactive, render, ui
 from shinywidgets import output_widget, render_plotly
+
+load_dotenv()  # picks up ANTHROPIC_API_KEY from a local .env (see .env.example)
 
 HERE = Path(__file__).parent
 loans = pd.read_parquet(HERE / "data" / "loans.parquet")
@@ -53,10 +57,10 @@ sidebar = (
     if qc is not None
     else ui.sidebar(
         ui.markdown(
-            "**Chat needs `ANTHROPIC_API_KEY`.** Set the environment "
-            "variable and restart the app to filter or ask questions about "
-            "this data in plain English — the dashboard below works "
-            "either way."
+            "**Chat is disabled** -- copy `.env.example` to `.env`, add your "
+            "`ANTHROPIC_API_KEY`, and run the app locally to filter or ask "
+            "questions about this data in plain English. The dashboard below "
+            "works either way."
         ),
         width=440,
     )
