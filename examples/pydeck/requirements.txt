@@ -1,5 +1,0 @@
-shiny
-shinywidgets[maplibre]
-pydeck
-numpy
-pandas

@@ -1,4 +1,0 @@
-shiny
-shinywidgets[itables]
-numpy
-pandas
