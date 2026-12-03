@@ -42,8 +42,8 @@ already building on top of those -- they render through Bokeh under the hood but
 pip install 'shinywidgets[bokeh]'
 ```
 
-That installs `bokeh` and `jupyter_bokeh>=4.1`. The version floor matters: `jupyter_bokeh` 4.1 serves its
-JavaScript locally, so apps work offline; earlier versions fall back to a CDN. Nothing else to configure --
+That installs `bokeh` and `jupyter_bokeh` (which serves its JavaScript locally, so apps work offline).
+Nothing else to configure --
 `output_widget()` (for Shiny Core) or a bare `@render_bokeh` function (Shiny Express) is all the UI needs.
 
 ## Quick start

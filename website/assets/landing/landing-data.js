@@ -21,7 +21,7 @@ from shinywidgets import render_plotly
 
 df = px.data.gapminder().query("year == 2007")
 
-@render_plotly
+@render_plotly(listen_to=["selected_rows"])
 def plot():
     fig = px.scatter(df, x="gdpPercap", y="lifeExp",
                      size="pop", color="continent",
@@ -140,7 +140,7 @@ def table():
 
 @render.data_frame
 def selected():
-    return countries.iloc[⟦table.selected_rows()⟧]` },
+    return countries.iloc[⟦table.selected()⟧]` },
   { id: "reactable", label: "reactable", src: "widgets/reactable/examples/15_search_to_chart.py", before: true,
     gesture: "type \"chevrolet\" in the search box", code: `from reactable import Reactable
 from shiny.express import render

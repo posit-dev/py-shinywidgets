@@ -2,7 +2,7 @@ from maplibre import Map, MapOptions
 from maplibre.basemaps import Carto
 from shiny import reactive
 from shiny.express import render, ui
-from shinywidgets import render_maplibre
+from shinywidgets import reactive_read, render_maplibre
 
 ui.page_opts(fillable=True)
 
@@ -36,7 +36,7 @@ n_slow = reactive.value(0)
 
 @reactive.effect
 def _count_fast():
-    fast.read("view_state")
+    reactive_read(fast.widget, "view_state")
     # isolate(): reading n_fast here must not make this effect depend on
     # itself -- that would make .set() below re-trigger it forever
     with reactive.isolate():
@@ -45,6 +45,6 @@ def _count_fast():
 
 @reactive.effect
 def _count_slow():
-    slow.read("view_state")
+    reactive_read(slow.widget, "view_state")
     with reactive.isolate():
         n_slow.set(n_slow.get() + 1)

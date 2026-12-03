@@ -961,7 +961,7 @@ card enter/exit. The flip side is a trap worth knowing about:
 
 ## Gotchas and limitations
 
-Verified on current `main` (lonboard 0.17.0):
+Verified on current `main`:
 
 - **`GlobeView` breaks `view_state()`.** The browser's view-state sync message always includes
   `pitch`/`bearing` (the same payload shape used for the regular Mercator view), but

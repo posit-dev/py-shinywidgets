@@ -50,8 +50,8 @@ def _restyle():
 ```
 
 `.widget.set_deck_layers()` restyles in place (the camera stays where the
-user left it); read state with `reactive_read(deck.widget, "view_state")`
-or `"clicked"`.
+user left it); read state with the `view_state()`/`clicked()` accessors
+(see [maplibre](maplibre.md)).
 
 Other options:
 

@@ -51,7 +51,7 @@ how every screenshot in this guide was produced.
 pip install 'shinywidgets[embedding_atlas]'
 ```
 
-This needs **Python 3.11 or newer** (embedding-atlas's own requirement). The package's full dependency tree is
+The package's full dependency tree is
 heavy -- it pulls in torch, sentence-transformers, litellm, accelerate, and umap-learn for its optional embedding
 and projection helpers -- but `EmbeddingAtlasWidget` itself needs none of that; only
 `embedding_atlas.projection.compute_projection()` (see below) touches umap-learn, and only when you call it.

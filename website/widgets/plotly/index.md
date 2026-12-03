@@ -580,8 +580,8 @@ Click a bubble to highlight its bar, then double-click the background to reset i
 Verified on current main: double-clicking a cartesian plot's background (as above) fires `double_clicked()`,
 as does double-clicking a `scattermap`/mapbox-family or ternary chart -- the subplot types the docstring calls
 out as needing this accessor, since their view reset (map center/zoom, ternary axis extents) doesn't match
-`relayout()`'s `xaxis`/`yaxis` filter. The exception, called out in the docstring, is 3D: on the plotly 6.9.0
-bundled here, double-clicking a `scatter_3d` scene's background does **not** fire `plotly_doubleclick` at all
+`relayout()`'s `xaxis`/`yaxis` filter. The exception, called out in the docstring, is 3D: on current plotly,
+double-clicking a `scatter_3d` scene's background does **not** fire `plotly_doubleclick` at all
 (confirmed with a direct JS listener; the gesture just registers as two tiny camera-orbit `relayout` events),
 so a 3D view reset isn't observable this way.
 
@@ -737,7 +737,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ![selected_rows, polars](img/selected_rows_polars_after.webp)
 
 `plotly.express` works directly against a polars data frame (no `.to_pandas()` needed to build the figure) --
-plotly 6's narwhals dependency handles that; `shinywidgets[plotly]` adds narwhals for plotly 5 users too.
+the `shinywidgets[plotly]` extra's narwhals dependency handles that.
 
 **If you read `customdata` yourself** instead of using `selected_rows()`: px wraps each point's `custom_data` in
 a list (one entry per point, even for a single column), so `pts["customdata"].iloc[0]` is `[value]`, not

@@ -46,12 +46,7 @@ pip install 'shinywidgets[geoviews]'
 ```
 
 The `geoviews` extra pulls in the `holoviews` extra (GeoViews renders through the same renderer) plus `geoviews`
-and a **pinned `cartopy<0.26`**: geoviews 1.15/1.16 raise `KeyError: 'lon_0'`
-from `project_extents` on cartopy 0.26 (fixed upstream in geoviews, not yet released as of this writing). This
-pass was verified with geoviews 1.16.0 and cartopy 0.25.0, where the pin is still necessary. Because
-cartopy 0.25 has no Python 3.14 wheels, the extra installs `geoviews` and `cartopy` only on Python
-3.10-3.13 -- on 3.14+ you get just the HoloViews stack and `import geoviews` fails, so stay on 3.13 or
-earlier until geoviews supports cartopy 0.26. Call
+and `cartopy`. Call
 `hv.extension("bokeh")` (or `gv.extension("bokeh")`) once per app, same as plain HoloViews, if you aren't also
 importing `hvplot.pandas`.
 
@@ -674,8 +669,7 @@ whatever width/height the plot gets -- there's no separate layout slot for them.
 
 ## Gotchas and limitations
 
-Verified on current main (shiny 1.9.0, geoviews 1.16.0, holoviews 1.23.2, hvplot 0.12.2, cartopy 0.25.0,
-panel 1.10.0, bokeh 3.10.1, geopandas 1.2.0, jupyter_bokeh 4.1.0). Everything in the
+Verified on current main. Everything in the
 [HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations) applies here too (the sidebar/second-output
 `link_selections` claims there were retracted after a follow-up investigation; `RangeXY`'s old re-render-loop bug
 is fixed -- see below); this list covers what's additionally true for GeoViews.
@@ -723,9 +717,8 @@ is fixed -- see below); this list covers what's additionally true for GeoViews.
 - **`gv.feature.*` (coastline, borders, ocean, land, lakes) downloads Natural Earth shapefiles on first use**,
   synchronously, inside the render call. Offline servers should pre-warm Cartopy's data cache; the first request
   that needs a feature will otherwise stall.
-- **geoviews 1.15/1.16 require `cartopy<0.26`** (`KeyError: 'lon_0'` from `project_extents` otherwise, reproduced
-  directly with a bare `gv.Points`, no shinywidgets involved). The fix is merged upstream but unreleased as of this
-  writing.
+- **Cartopy-projected maps need a compatible cartopy** (the extra pins one); a mismatched cartopy raises
+  `KeyError: 'lon_0'` from `project_extents`.
 - **An empty element (e.g. a `req()`-guarded selection that filters everything out) collapses the map's extent**
   to a near-zero-degree box, which then floods the tile server with requests at the deepest zoom level. Guard with
   `req(...)` on the input that could produce an empty frame, same as any other shinywidgets output.

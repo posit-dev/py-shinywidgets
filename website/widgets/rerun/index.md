@@ -40,8 +40,7 @@ or [altair](../altair/index.md) are lighter weight.
 pip install 'shinywidgets[rerun]'
 ```
 
-This installs `rerun-sdk[notebook]` (rerun-sdk plus the `rerun-notebook` anywidget). **Requires Python 3.11+**
--- rerun-sdk dropped 3.10.
+This installs `rerun-sdk[notebook]` (rerun-sdk plus the `rerun-notebook` anywidget).
 
 The viewer's JavaScript/Wasm bundle (~55 MB) loads from rerun's CDN by default. Set the `RERUN_NOTEBOOK_ASSET`
 environment variable to `serve-local` (serves it from the Shiny process over a loopback thread server -- local
@@ -637,7 +636,7 @@ own chrome).
 
 ## Gotchas and limitations
 
-Verified on current main (shinywidgets, rerun-sdk 0.41.0):
+Verified on current main:
 
 - **Always construct a per-session `RecordingStream`.** rerun's familiar `rr.init()` + `rr.log()` pattern writes
   to one process-global recording; every `Viewer()` with the default `use_global_recording=True` attaches to it.
