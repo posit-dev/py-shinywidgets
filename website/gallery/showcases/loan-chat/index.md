@@ -7,7 +7,7 @@ summary: querychat (Claude, via chatlas) filters and queries 10,000 Lending Club
 bucket: showcase
 widgets: [plotly]
 hero: img/hero.webp
-run: uv run --with querychat --with chatlas --with anthropic shiny run app.py
+run: uv run --with querychat --with chatlas --with anthropic --with python-dotenv shiny run app.py
 data: OpenIntro loans_full_schema.csv -- 10,000 Lending Club loans issued Q1 2018 (CC
   BY-SA, courtesy OpenIntro)
 description: "querychat (Claude, via chatlas) filters and queries 10,000 Lending Club loans in plain English; a compact stat strip and three plotly cards always track its current result set. Lasso a rate band on the hero scatter and a registered chatlas tool lets Claude describe exactly what you selected."
@@ -33,11 +33,12 @@ applied.
 ```sh
 git clone --depth 1 https://github.com/posit-dev/py-shinywidgets
 cd py-shinywidgets/website/gallery/showcases/loan-chat
-uv run --with querychat --with chatlas --with anthropic shiny run app.py
+uv run --with querychat --with chatlas --with anthropic --with python-dotenv shiny run app.py
 ```
 
-Needs `ANTHROPIC_API_KEY` to chat; without it, the dashboard still renders and the
-sidebar explains what to set. `data/loans.parquet` is committed, trimmed from
+Chat needs an Anthropic API key: copy `.env.example` to `.env` and add your key there
+(the app loads it with `python-dotenv`). Without a key, the dashboard still renders
+and the sidebar explains how to enable chat. `data/loans.parquet` is committed, trimmed from
 OpenIntro's CSV by `prep_data.py` (state, income, grade, purpose, and 12 other columns,
 plus a synthetic `loan_id`).
 

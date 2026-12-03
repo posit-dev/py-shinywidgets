@@ -7,27 +7,22 @@
 # allow-list, that moves the map. Real data: 249 car2go pod locations
 # around Montreal (plotly's carshare dataset).
 #
-# Run: uv run --with chatlas --with anthropic shiny run app.py (needs
-#   ANTHROPIC_API_KEY set; makes real LLM calls)
-#
-# chatlas/anthropic aren't in requirements.txt: they can't install in
-# Shinylive today (anthropic's httpx2 needs idna>=3.18, conflicting with
-# Shinylive's pinned idna), and the chat needs ANTHROPIC_API_KEY anyway.
-# When the chat client can't be built, the chat card shows a note instead
-# and the rest of the app still runs.
-try:
-    import chatlas
-except ImportError:
-    chatlas = None
+# Run: uv run --with chatlas --with anthropic --with python-dotenv shiny run app.py
+#   (chat needs an Anthropic key: copy .env.example to .env and add it there;
+#   makes real LLM calls)
 import os
 
+import chatlas
 import ipyleaflet as L
 import pandas as pd
 import plotly.express as px
+from dotenv import load_dotenv
 from shiny import reactive
 from shiny.express import ui
 from shinychat.express import Chat
 from shinywidgets import render_ipyleaflet, render_plotly
+
+load_dotenv()  # picks up ANTHROPIC_API_KEY from a local .env (see .env.example)
 
 pods = px.data.carshare()
 pods["period"] = pd.cut(
@@ -98,10 +93,9 @@ with ui.layout_columns(col_widths=[7, 5]):
                 map.widget.zoom = zoom
                 return f"Map moved to {place} (zoom {zoom})."
 
-            # ChatAnthropic() needs chatlas + anthropic installed and an
-            # ANTHROPIC_API_KEY; neither is available under Shinylive.
-            chat_client = None
-            if chatlas is not None and os.environ.get("ANTHROPIC_API_KEY"):
+            # A Shinylive session never has ANTHROPIC_API_KEY (browsers have
+            # no env vars), so the chat card degrades to a note there.
+            if os.environ.get("ANTHROPIC_API_KEY"):
                 chat_client = chatlas.ChatAnthropic(
                     model="claude-haiku-5-5",
                     system_prompt="You help explore a map of Montreal car-share pods. "
@@ -111,13 +105,6 @@ with ui.layout_columns(col_widths=[7, 5]):
                 chat_client.register_tool(summarize_view)
                 chat_client.register_tool(fly_to)
 
-            if chat_client is None:
-                ui.markdown(
-                    "Chat isn't available here: it needs `chatlas` + `anthropic` "
-                    "installed and an `ANTHROPIC_API_KEY`. Run the app locally "
-                    "(see above) to use it."
-                )
-            else:
                 chat = Chat(
                     "chat",
                     client=chat_client,
@@ -125,3 +112,8 @@ with ui.layout_columns(col_widths=[7, 5]):
                     "I can also fly to downtown, old port, plateau, or west island.",
                 )
                 chat.ui()
+            else:
+                ui.markdown(
+                    "**Chat is disabled** -- copy `.env.example` to `.env`, add your "
+                    "`ANTHROPIC_API_KEY`, and run the app locally."
+                )

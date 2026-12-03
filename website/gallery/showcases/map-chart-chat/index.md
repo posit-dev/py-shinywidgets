@@ -6,7 +6,7 @@ summary: A map, a bar chart, and an LLM chat all read the SAME ipyleaflet bounds
 bucket: showcase
 widgets: [ipyleaflet, plotly]
 hero: img/hero.webp
-run: uv run --with chatlas --with anthropic shiny run app.py
+run: uv run --with chatlas --with anthropic --with python-dotenv shiny run app.py
 data: plotly.express.data.carshare() -- 249 real car2go pod locations around Montreal
 description: "A map, a bar chart, and an LLM chat all read the SAME ipyleaflet bounds() accessor, so panning, asking, and a chat-driven fly_to tool call always agree with each other."
 image: "img/card.webp"
@@ -27,8 +27,12 @@ the chart can never disagree.
 ```sh
 git clone --depth 1 https://github.com/posit-dev/py-shinywidgets
 cd py-shinywidgets/website/gallery/showcases/map-chart-chat
-uv run --with chatlas --with anthropic shiny run app.py
+uv run --with chatlas --with anthropic --with python-dotenv shiny run app.py
 ```
+
+Chat needs an Anthropic API key: copy `.env.example` to `.env` and add your key there
+(the app loads it with `python-dotenv`). Without a key the chat card explains how to
+enable it and the map and chart still work.
 
 Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
 

@@ -6,7 +6,7 @@ summary: 6,088 GitHub issues from 9 Shiny-ecosystem repos, embedded with sentenc
 bucket: showcase
 widgets: [embedding-atlas]
 hero: img/hero.webp
-run: uv run --with chatlas --with anthropic shiny run app.py
+run: uv run --with chatlas --with anthropic --with python-dotenv shiny run app.py
 data: GitHub Issues API + all-MiniLM-L6-v2 embeddings (3 MB parquet, downloaded on first run)
 description: "6,088 GitHub issues from 9 Shiny-ecosystem repos, embedded and projected with embedding-atlas -- select a region to see a Python issue sitting next to the older R issue that asked the same thing, or ask Claude what a selection shares."
 image: "img/card.webp"
@@ -14,7 +14,8 @@ categories: ["AI", "Data exploration"]
 ---
 
 The map needs a WebGPU-capable browser, and the **Summarize selection** button makes a live
-Claude call (`ANTHROPIC_API_KEY` required; the button explains itself when the key is unset).
+Claude call (needs an Anthropic key -- copy `.env.example` to `.env` and add it there; the
+button explains itself when the key is unset).
 There is no Shinylive link: WebGPU and a live model call don't belong in a browser tab.
 
 6,088 GitHub issues from 9 Shiny-ecosystem repos (R and Python Shiny, bslib, htmltools,
@@ -33,7 +34,7 @@ them.
 ```sh
 git clone --depth 1 https://github.com/posit-dev/py-shinywidgets
 cd py-shinywidgets/website/gallery/showcases/issue-atlas
-uv run --with chatlas --with anthropic shiny run app.py
+uv run --with chatlas --with anthropic --with python-dotenv shiny run app.py
 ```
 
 On first run the app downloads `issues.parquet` (~3 MB) from
