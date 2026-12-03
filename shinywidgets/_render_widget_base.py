@@ -966,6 +966,17 @@ def ipycanvas_layout_defaults(widget: DOMWidget, fill: bool) -> bool:
     return fill
 
 
+def ipywebrtc_layout_defaults(widget: DOMWidget, fill: bool) -> bool:
+    # Streams render a bare <video>/<audio> and recorders a result
+    # <img>/<video>/<audio> below their buttons; the layout trait styles the
+    # view's root element, not the media element, which would otherwise keep
+    # its intrinsic size (e.g. 640x480) in a fill layout. The marker class
+    # lets shinywidgets.css size the media element to the container (aspect
+    # preserved).
+    widget.add_class("shinywidgets-ipywebrtc")
+    return fill
+
+
 def ipyfilechooser_layout_defaults(widget: DOMWidget, fill: bool) -> bool:
     # Mark the chooser so shinywidgets.css can scope its dark-mode label fix
     # to it (the "No selection" label has no class hook of its own). Without
@@ -1165,6 +1176,7 @@ _LAYOUT_DEFAULTS: dict[str, Callable[[DOMWidget, bool], bool]] = {
     "geolibre": geolibre_layout_defaults,
     "ipyvolume": ipyvolume_layout_defaults,
     "ipyaladin": ipyaladin_layout_defaults,
+    "ipywebrtc": ipywebrtc_layout_defaults,
     "ipycanvas": ipycanvas_layout_defaults,
     "ipyfilechooser": ipyfilechooser_layout_defaults,
     "ipysigma": ipysigma_layout_defaults,
