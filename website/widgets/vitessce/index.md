@@ -49,8 +49,8 @@ pip install 'shinywidgets[vitessce]'
 ```
 
 This pulls in `vitessce`, `starlette`, and `uvicorn` (for the embedded local-file server) and `jupyter-server-proxy`
-(for deployed local-file serving). Because vitessce-python requires `zarr>=3`, it can't be installed alongside the
-`vizarr` extra, which pins `zarr<3` -- pick one per project.
+(for deployed local-file serving). Because vitessce-python needs a newer `zarr` than vizarr allows, the two
+can't be installed alongside each other -- pick one per project.
 
 ## Quick start
 

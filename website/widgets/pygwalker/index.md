@@ -497,9 +497,8 @@ to trusted or internal users.
   a trash icon), as a shortcut to add a filter condition or remove the field entirely. It's easy to mistake
   for an active filter; verified by reading the saved spec back (`"filters": []` even while, e.g., a Color
   field shows there too).
-- **A polars DataFrame only works if the installed `pygwalker` supports polars >= 1.0's dtype API**; every
-  release up to and including 0.5.0.3 doesn't, and `render_pygwalker` raises a clear `TypeError` telling you
-  to pass `df.to_pandas()` instead (checked at render time via `polars_supported()`).
+- **A polars DataFrame needs a recent pygwalker**; older releases don't support polars' dtype API, and
+  `render_pygwalker` raises a clear `TypeError` telling you to pass `df.to_pandas()` instead.
 - **Never use the top-level `pygwalker.walk()` (or `import pygwalker as pyg; pyg.walk(df)`)** inside a Shiny
   render function. Outside Jupyter it starts a blocking HTTP server instead of returning a widget; use
   `pygwalker.api.anywidget.walk()` (what this renderer uses internally, and what you should call directly

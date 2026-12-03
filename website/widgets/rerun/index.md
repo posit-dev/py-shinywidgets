@@ -637,7 +637,7 @@ own chrome).
 
 ## Gotchas and limitations
 
-Verified on current main (shinywidgets, rerun-sdk 0.41.0):
+Verified on current main:
 
 - **Always construct a per-session `RecordingStream`.** rerun's familiar `rr.init()` + `rr.log()` pattern writes
   to one process-global recording; every `Viewer()` with the default `use_global_recording=True` attaches to it.

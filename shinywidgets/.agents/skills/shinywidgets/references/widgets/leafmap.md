@@ -11,7 +11,7 @@ mapping engines. Return any widget-backed leafmap backend:
 - `leafmap.maplibregl.Map` (a maplibre `MapWidget`) — vector tiles, globe
   projection, deck.gl layers via `add_deck_layers()`.
 - `leafmap.plotlymap.Map` (a Plotly `FigureWidget`) — requires
-  `plotly>=5.12,<7` (included in the extra).
+  `plotly` (included in the extra).
 - `leafmap.kepler.Map` (a kepler.gl widget) — kepler.gl's layer/filter UI
   and time playback (its `config` trait nests kepler's own config, e.g.
   `config["config"]["mapState"]`).

@@ -55,9 +55,8 @@ one more package each, installed separately because they pull in a fair number o
 - **Local rasters / COGs** (`add_raster`, `add_cog_layer` on local files): `pip install 'leafmap[raster]'`, which
   adds [localtileserver](https://github.com/banesullivan/localtileserver) -- see
   [`../localtileserver/guide.md`](../localtileserver/index.md) for how shinywidgets serves its tiles in a deployed app.
-- **kepler.gl backend**: `pip install keplergl`. Version 0.4+ (an anywidget rewrite) installs cleanly; the
-  older 0.3.7 additionally needs `pip install "setuptools<81"` (it imports `pkg_resources` without declaring
-  the dependency).
+- **kepler.gl backend**: `pip install keplergl`. Use a current keplergl -- older 0.3.x releases need extra
+  manual dependencies to import.
 
 ## Quick start
 
@@ -804,7 +803,7 @@ runs for leafmap's output before the backend's own handler.
 
 ## Gotchas and limitations
 
-Verified on current main (leafmap 0.64.4, ipyleaflet 0.20.0, maplibre 0.3.6, shiny 1.9.0):
+Verified on current main:
 
 - **`add_raster(source)` wants a `str`, not a `pathlib.Path`.** Passing a `Path` raises
   `ValueError: The source must either be a string or TileClient` from inside localtileserver's layer builder.
@@ -821,15 +820,10 @@ Verified on current main (leafmap 0.64.4, ipyleaflet 0.20.0, maplibre 0.3.6, shi
   Shiny/bslib fillable-layout interaction, not specific to leafmap -- give the non-growing element
   (`render.DataGrid(..., height="200px")`, for example) a fixed height so the other one has room to fill. See the
   AOI workbench gallery app for a worked fix.
-- **The plotly backend's old incompatibility with plotly &ge;6 is resolved.** `leafmap.plotlymap.Map()` used to
-  fail to construct under plotly&nbsp;&ge;6 (`add_scattermapbox`/`layout.mapbox` having been removed). Fixed on
-  leafmap 0.63.1 with plotly 6.9.0 (within the
-  `shinywidgets[leafmap]` extra's `plotly>=5.12,<7` pin) -- it constructs and renders normally.
-- **kepler.gl and maplibre can't share one page** (`luma.gl - multiple VERSIONs detected`): keplergl bundles
-  its own deck.gl/luma.gl (8.x in 0.3.7, 9.3.x in 0.4) that clashes with maplibre's bundled luma.gl 9.1.x,
-  leaving the kepler map blank. If you need both widget
-  families on one page, test this combination before relying on it; the leafmap-specific backends in this guide
-  (ipyleaflet, maplibre) don't conflict with each other.
+- **kepler.gl and maplibre can't share one page** (`luma.gl - multiple VERSIONs detected`): keplergl and
+  maplibre each bundle their own luma.gl, and the copies clash, leaving the kepler map blank. If you need both
+  widget families on one page, test the combination before relying on it; the leafmap-specific backends in this
+  guide (ipyleaflet, maplibre) don't conflict with each other.
 - **`drawn_features()` needs a `DrawControl`** -- always true for leafmap's default map (it adds one), but not for
   a plain `ipyleaflet.Map` you've stripped controls from; the accessor raises a clear `TypeError` in that case.
 

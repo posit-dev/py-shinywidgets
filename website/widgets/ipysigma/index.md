@@ -465,7 +465,7 @@ positioned on top), which only matters if you're scripting clicks against it, no
 
 ## Gotchas and limitations
 
-Verified on current main (shinywidgets, ipysigma 0.24.6, networkx 3.7):
+Verified on current main:
 
 - **Keep to about 5 ipysigma graphs on one page.** Each `Sigma` view uses 3 WebGL contexts (confirmed: 2 views
   measured 6 WebGL + 8 2D canvases total), and browsers cap live contexts at roughly 16 per page. Past that,

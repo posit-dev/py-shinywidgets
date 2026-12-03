@@ -982,7 +982,7 @@ no clipped or overflowing content either way.
 
 ## Gotchas and limitations
 
-Verified on current `main` (shinywidgets commit `32ca7035`, k3d 3.2.0, shiny 1.9.0):
+Verified on current `main`:
 
 - **`start_auto_play()` called before the k3d view connects is dropped silently.** A `.send()`-backed call (e.g.
   `scene.start_auto_play()`) made inside the render function is now delivered to the browser instead of being

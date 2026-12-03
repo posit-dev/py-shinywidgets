@@ -942,7 +942,7 @@ container.
 
 ## Gotchas and limitations
 
-Verified on current `main` (altair 6.3.0, shiny 1.9.0):
+Verified on current `main`:
 
 - **A point selection's own highlight can fail to show on an aggregated, binned bar chart.** In
   `06_binned_temporal.py`, clicking a histogram bar correctly updates `selected()`/`selected_rows()` in Python,

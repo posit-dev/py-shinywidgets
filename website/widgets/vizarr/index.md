@@ -39,8 +39,9 @@ raster (see `../lonboard/guide.md`, `../maplibre/guide.md`). For molecule-level 
 pip install 'shinywidgets[vizarr]'
 ```
 
-vizarr pins `zarr<3`, which is why it's a separate extra rather than bundled with the rest of shinywidgets' test
-matrix: if your project also needs `zarr>=3` for something else, it can't share an environment with vizarr. The
+vizarr pins an older `zarr` major version, which is why it's a separate extra rather than bundled with the rest
+of shinywidgets' test matrix: if your project also needs a newer `zarr` for something else, it can't share an
+environment with vizarr. The
 viewer's own JavaScript (vizarr + Viv) loads from a CDN at render time, so the app needs internet access.
 
 ## Quick start
@@ -625,7 +626,6 @@ yourself (`vizarr.Viewer(height="300px")`) opts out of filling, and an explicit 
   serves chunks over the widget comm, base64-encoded (Shiny has no binary message channel). A remote URL is
   fetched by the browser directly and scales far better for large images.
 - **Requires internet access.** The viewer's JavaScript (vizarr + Viv) loads from a CDN at render time.
-- **`zarr<3` pin.** vizarr can't share a virtual environment with anything that needs `zarr>=3`.
 
 ## More examples
 

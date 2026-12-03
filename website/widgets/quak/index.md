@@ -47,8 +47,8 @@ view under the hood.
 pip install 'shinywidgets[quak]'
 ```
 
-This installs `quak` and its dependencies (`duckdb`, `pyarrow`, `anywidget`). quak (via duckdb) has no wheels
-for Python 3.15 yet; stay on 3.10-3.14 until duckdb catches up.
+This installs `quak` and its dependencies (`duckdb`, `pyarrow`, `anywidget`). Requires Python 3.10-3.14
+(duckdb has no 3.15 wheels yet).
 
 ## Quick start
 
@@ -571,7 +571,7 @@ there's no statement timeout.
   upstream quak quirk).
 - **Several column types crash or render oddly, upstream.** A `timedelta`/duration column throws `Unsupported
   type: INTERVAL` and blanks the whole table; an `int64` column with values above 2^53 throws `BigInt exceeds
-  integer number representation` and also blanks the table (both reproduced directly on current quak 0.3.5).
+  integer number representation` and also blanks the table (both reproduced directly on current quak).
   Cast durations to seconds and oversized integers to strings or floats before rendering.
 - **A bare `duckdb.DuckDBPyConnection` queries a table named `df` by default.** Passing a connection whose data
   lives under a different table name renders a blank table with a DuckDB `Catalog Error` on the Python side (no
@@ -584,8 +584,6 @@ there's no statement timeout.
   (it returns the connection, for chaining) -- discard its return value, or Express tries to render the
   connection object as page content and the app fails to start. Not a quak issue, but easy to hit while wiring
   one up (see `examples/02_duckdb_relation.py`).
-- **No Python 3.15 wheels yet.** quak depends on duckdb, which hasn't published `cp315` wheels; stick to Python
-  3.10-3.14.
 
 ## More examples
 

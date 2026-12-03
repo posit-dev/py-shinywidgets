@@ -41,8 +41,8 @@ if you're building a general Panel app rather than plotting.
 pip install 'shinywidgets[holoviews]'
 ```
 
-That installs `holoviews`, `panel`, and `jupyter_bokeh>=4.1` (the version floor matters: earlier `jupyter_bokeh`
-falls back to a CDN for its JS, so offline apps render blank). **hvPlot is not included** -- add
+That installs `holoviews`, `panel`, and `jupyter_bokeh` (which serves its JavaScript locally, so apps work
+offline). **hvPlot is not included** -- add
 `pip install hvplot` yourself; it's such a common pairing that every example below uses it. If you use pure
 HoloViews without `import hvplot.pandas` (which registers the Bokeh extension as a side effect), call
 `hv.extension("bokeh")` once at the top of your app before calling `.opts()` -- otherwise `.opts()` raises
@@ -677,8 +677,7 @@ a `+` of unrelated plots, usually not for a crossfilter).
 
 ## Gotchas and limitations
 
-Verified on current main (shiny 1.9.0, holoviews 1.23.2, hvplot 0.12.2, panel 1.10.0, bokeh 3.10.1, jupyter_bokeh
-4.1.0).
+Verified on current main.
 
 - **A composite `Layout` wrapped in `link_selections` defaults its drag tool to Pan, not Box Select -- at any
   width.** This can look like a narrow-panel problem (a card squeezed below roughly 300px), but panel width
@@ -727,9 +726,8 @@ Verified on current main (shiny 1.9.0, holoviews 1.23.2, hvplot 0.12.2, panel 1.
   every visitor, so one person's selection becomes visible to everyone (this follows directly from normal Shiny
   Core semantics -- any shared mutable object at the top level of a Core app has this problem, not something
   specific to HoloViews). In Express, top-level code already runs per session, so this isn't a trap there.
-- **Offline rendering needs `jupyter_bokeh>=4.1`**, which the `shinywidgets[holoviews]` extra already requires --
-  older `jupyter_bokeh` falls back to a CDN for its widget JS and renders blank with no network. Not an issue if
-  you installed via the extra.
+- **Offline rendering works out of the box** -- the `shinywidgets[holoviews]` extra requires a `jupyter_bokeh`
+  version that serves its widget JS locally rather than from a CDN.
 
 ## More examples
 

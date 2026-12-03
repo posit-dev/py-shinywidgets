@@ -18,7 +18,7 @@ image: "img/restyle_before.webp"
 arcs, heatmaps, 3D columns). For years, `pydeck.Deck` was a Jupyter widget you could render live, and
 shinywidgets shipped `@render_pydeck` to bring that into Shiny.
 
-That stopped working with pydeck 0.9 (2024): pydeck dropped its Jupyter widget entirely.
+That stopped working with pydeck 0.9: pydeck dropped its Jupyter widget entirely.
 `Deck.show()` now returns static HTML instead of a widget, and `Deck.update()` raises. No ipywidgets
 bridge -- shinywidgets included -- can render a live `pydeck.Deck` on pydeck >= 0.9, so
 `render_pydeck` is deprecated and raises an explanatory error instead of a blank map.

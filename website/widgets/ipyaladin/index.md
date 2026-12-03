@@ -490,7 +490,7 @@ still worth reading directly is **`_is_loaded`**, which flips to `True` once the
 in the browser. It isn't something a user does -- nothing "fires" it from the UI -- so it isn't an accessor,
 but every effect in this guide that calls a method ipyaladin doesn't auto-queue (`set_color_map()`,
 `selection()`) gates on it; see [Updating the widget from Python](#updating-the-widget-from-python).  Do not
-gate on the `_ready` trait instead: ipyaladin 0.8.1 never sets it (see
+gate on the `_ready` trait instead: current ipyaladin never sets it (see
 [Gotchas and limitations](#gotchas-and-limitations)).
 
 ### Rate limiting
@@ -770,7 +770,7 @@ Verified on current `main` (shinywidgets, ipyaladin 0.8.1, astropy 8.0.2):
   objects specifically, not plain floats or even `Quantity`s. Use a `"ra dec"` string (`w.target = "83.63
   22.01"`, parsed locally) or a `SkyCoord` instead; every example in this guide that sets `.widget.target`
   in place does exactly that.
-- **`_ready` is never set anywhere in ipyaladin 0.8.1** (not in Python, not in the bundled JS). Gate
+- **`_ready` is never set anywhere in current ipyaladin** (not in Python, not in the bundled JS). Gate
   in-place effects on `reactive_read(w, "_is_loaded")` instead, as this guide does throughout. One
   consequence: resolving an unresolvable object name can raise the misleading `WidgetNotReadyError`
   ("you need to wait for the widget to be fully loaded") even when the widget is fully loaded and the real
@@ -784,7 +784,7 @@ Verified on current `main` (shinywidgets, ipyaladin 0.8.1, astropy 8.0.2):
   round trip is expected.
 - **Constructor `fov` is approximate.** Aladin Lite applies it before the container reaches its final
   pixel size, then snaps to its own internal zoom steps once it does -- a constructor `fov=1` rendered at
-  0.918 deg and a constructor `fov=3` rendered at 2.754 deg in this pass's verification. An in-place
+  0.918 deg and a constructor `fov=3` rendered at 2.754 deg. An in-place
   `w.fov = x` assignment after load is exact. If you need a precise initial framing, set `.widget.fov` in an
   `_is_loaded`-gated effect rather than relying on the constructor argument.
 - **`set_listener()` is not session-safe.** `Aladin.listener_callback` is a class-level dict shared by every
