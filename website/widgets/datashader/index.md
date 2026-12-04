@@ -660,6 +660,12 @@ how much data went in, because it's always one image-sized frame, and re-aggrega
 to feel instant even at tens of millions of points. This is the "summarize on the server" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data).
 
+| Points | Plain scatter payload | `rasterize()` payload |
+|---|---|---|
+| 100,000 | a few MB | a few MB |
+| 1,000,000 | tens of MB | a few MB |
+| 10,000,000 | too large to finish rendering | a few MB |
+
 At real scale, push summaries instead of raw points when linking a brush to another view -- see
 [Linking widgets: brushing large data](../../guide/linked-views/index.md#7-brushing-large-data-push-summaries-not-points),
 which builds this exact raster + linked-histogram shape end to end.
