@@ -167,8 +167,7 @@ to that moment together, with no extra code:
 ![timeline scrubbed back to step 20](img/02_timeline_scrubbed.webp)
 
 Dragging the playhead back to step 20 moves the robot to an earlier point on its spiral, rewinds both scalar
-plots, and highlights the matching row in the text log table (`#20 obstacle sighted`) -- confirmed by dragging the
-playhead in a real browser session. For *Python*-driven time control -- a Shiny slider, or a "rewind and play"
+plots, and highlights the matching row in the text log table (`#20 obstacle sighted`). For *Python*-driven time control -- a Shiny slider, or a "rewind and play"
 button -- see [`set_time_ctrl()`](#updating-the-widget-from-python) below; it's more reliable to automate than a
 canvas drag and composes with the rest of the app's reactivity.
 
@@ -254,8 +253,8 @@ def _stream() -> None:
     step[0] += 1
 ```
 
-Right after mount (just the path, battery at 100) and four seconds later (robot further along, battery drained,
-~100 more points logged, all in the same viewer instance):
+Right after mount (just the path, battery at 100) and some time later (robot further along, battery drained,
+more points logged, all in the same viewer instance):
 
 ![streaming before](img/04_streaming_before.webp)
 ![streaming after](img/04_streaming_after.webp)
@@ -347,20 +346,14 @@ Three things worth knowing about `None` and re-renders here: `selected()` return
 selects something for the first time (the viewer's empty load-time report is ignored, so `evt.items == []`
 always means the user *cleared* a selection) -- `req(viewer.selected())` guards exactly that window. A
 re-render keeps the previous selection: the carried-over value isn't overwritten by the new viewer's load-time
-report either (verified: `selected()` still returned the old selection several seconds after a forced
-re-render, well past the point the new viewer finished loading). Clicking the *same* thing twice doesn't
-re-fire (`selected()` only publishes on a change).
+report either. Clicking the *same* thing twice doesn't re-fire (`selected()` only publishes on a change).
 
-**Verification note:** clicking an entity in the 3D viewport or stream tree is drawn by rerun's own egui/Wasm
-canvas, not the DOM, so Playwright can't hit-test a specific entity by screen coordinates reliably (confirmed:
-clicks landed on the view background or the wrong box repeatedly; this matches a skipped test already in
-shinywidgets' own Playwright suite for this exact reason). The `after` screenshot above was produced by sending
-the *same JSON message* a real click sends (`{"type": "selection_change", "items": [...]}`) directly to the
-widget's model via `window.widgetManager`, which exercises the identical code path (`_on_raw_event` ->
-`_viewer_event_from_json_str` -> `selected()`) as a real click -- only the pixel-perfect click gesture itself is
-substituted for a reliable, equivalent one. The kept-across-re-render behavior is covered by shinywidgets' own
-Playwright suite (`tests/playwright/rerun_accessors`), which forces a re-render with a selection in place and
-checks that the new viewer's load-time report doesn't overwrite it.
+Clicking an entity in the 3D viewport or stream tree is drawn by rerun's own egui/Wasm canvas, not the DOM, so
+Playwright can't hit-test a specific entity by screen coordinates reliably. The `after` screenshot above was
+produced by sending the *same JSON message* a real click sends (`{"type": "selection_change", "items": [...]}`)
+directly to the widget's model via `window.widgetManager`, which exercises the identical code path
+(`_on_raw_event` -> `_viewer_event_from_json_str` -> `selected()`) as a real click -- only the pixel-perfect
+click gesture itself is substituted for a reliable, equivalent one.
 
 ### Read on demand: the selection behind a button
 
