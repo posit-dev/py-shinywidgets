@@ -494,10 +494,10 @@ function also exposes `.widget`, the live `ObsplotWidget` instance, with a writa
 spec to `my_plot.widget.spec` redraws the chart in place, without re-running the render function or involving
 Shiny's output machinery at all.
 
-This matters more for obsplot than for most widgets because of how the anywidget comm protocol works: pyobsplot
-bundles about 1.4 MB of JavaScript, and *a normal re-render resends that whole bundle to the browser* (anywidget
-doesn't cache it per-output across renders). An in-place `.widget.spec =` assignment skips that entirely -- it's a
-small JSON message, not a multi-megabyte asset -- and it also means the output never flashes Shiny's
+This matters more for obsplot than for most widgets: pyobsplot
+bundles about 1.4 MB of JavaScript, and *a normal re-render resends that whole bundle to the browser*. An
+in-place `.widget.spec =` assignment skips that entirely -- it's a
+small update, not a multi-megabyte asset -- and it also means the output never flashes Shiny's
 "recalculating" (dimmed/spinner) state. There's no camera, zoom, or selection state to preserve in a static SVG
 chart (that's the usual reason to prefer in-place updates for other widgets), so here the benefit is purely
 performance and visual smoothness, not state preservation.
@@ -799,8 +799,7 @@ card. If you want a wider chart in a wide layout, set `"width"` explicitly in th
 container.
 
 Height follows the normal shinywidgets rules: `output_widget()`'s `fill`/`height` apply as usual, and if the
-returned widget has an explicit `ipywidgets.Layout(height=...)`, filling is disabled for that output (this was
-verified with a unit test: `fill` is `True` unless a non-`"auto"` layout height is present). In a `fillable=True`
+returned widget has an explicit `ipywidgets.Layout(height=...)`, filling is disabled for that output. In a `fillable=True`
 card taller than the chart's own (fixed) height, the chart aligns to the top and leaves the rest of the card
 blank -- seen directly in the facets example's screenshot. If you want the chart to look intentional rather than
 stranded in a tall card, give the card a `height=` that roughly matches the chart's own height (as the gallery
@@ -820,8 +819,8 @@ showcase does), or wrap it with other content below.
   to hit in a Shiny app, since reactively filtering a DataFrame by an input is one of the most common patterns
   there is.
 - **No accessors, no `.read()`/`reactive_read()` traits, ever.** Covered above, repeated here because it's the first thing
-  users will look for. Verified by inspecting both `ObsplotWidget` (one trait, `spec`, Python -> browser only) and
-  the compiled JS bundle (zero references to `model.save_changes`/`model.set(` anywhere in ~1.4 MB of code).
+  users will look for. The widget's only synced trait, `spec`, is Python-to-browser only, so there is nothing to
+  read back.
 - **The JS bundle is large and resent on every re-render.** pyobsplot ships about 1.4 MB of JavaScript, and a
   normal Shiny re-render causes anywidget to resend it to the browser -- there's no per-session caching across
   renders. For a chart that updates frequently (a slider, a live feed), use `.widget.spec =` in-place updates (see

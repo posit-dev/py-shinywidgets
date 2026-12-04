@@ -215,10 +215,8 @@ with hold_canvas(c):
 
 ![hold_canvas](img/hold_canvas.webp)
 
-All 8 bars still appear correctly -- the only thing lost is a network-level optimization, confirmed by reading
-ipycanvas 0.14.3's own source (`hold_canvas()` toggles `ipycanvas.canvas._CANVAS_MANAGER`, which shinywidgets
-replaces per-canvas before the canvas's state is ever serialized). It's safe to leave `hold_canvas()` in code
-shared with Jupyter; it just won't do anything extra under Shiny.
+All 8 bars still appear correctly -- the only thing lost is a network-level optimization. It's safe to
+leave `hold_canvas()` in code shared with Jupyter; it just won't do anything extra under Shiny.
 
 ## Reacting to user interaction
 

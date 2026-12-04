@@ -21,8 +21,7 @@ whose reactivity, layout, and page chrome stay entirely Shiny's.
 
 The decorated function may return anything `pn.panel()` accepts: a widget, a pane, a layout, a string, a
 DataFrame, a figure, or your own `pn.viewable.Viewer`/`pn.custom.JSComponent` subclass. Panel renders it through
-Bokeh, via `jupyter_bokeh`, the same library Jupyter uses to show Panel objects in a notebook without a Panel
-server -- `shinywidgets` reuses that mechanism so Panel's own Python callbacks (`pn.bind()`, `.param.watch()`,
+Bokeh, with no Panel server to run -- and Panel's own Python callbacks (`pn.bind()`, `.param.watch()`,
 `on_click()`, even periodic callbacks) run for real, synchronously inside the Shiny server, whenever the user
 interacts with the component in the browser.
 
@@ -55,8 +54,7 @@ pip install 'shinywidgets[panel]'
 That installs `panel` and `jupyter_bokeh`. Panel's own JavaScript and CSS (including per-extension bundles like
 Tabulator's and ECharts') are served locally from the installed `panel` package -- no CDN round trip, no extra
 setup, including the lazily-fetched resources some panes request after the initial bundle (e.g. the ECharts-GL
-sub-bundle `pn.indicators.Gauge` needs). shinywidgets mounts the `/static/extensions/panel/...` path those
-requests hit, matching what a real Panel/Bokeh server serves.
+sub-bundle `pn.indicators.Gauge` needs).
 
 ## Quick start
 
@@ -411,7 +409,7 @@ Two arrow-key steps in the browser took the readout from 5 to 7; one click of "+
 anything nested inside it. Wrap a widget in a layout and the picture changes:
 [`examples/08_param_watch_nested.py`](examples/08_param_watch_nested.py) returns a `pn.Row(slider, button)`, so
 `controls.param("value")` raises (`Row has no parameter 'value'` -- `pn.Row` is a layout, not a slider). Watch the
-nested widget directly instead, the same `.param.watch()` call Panel itself uses internally:
+nested widget directly instead, with Panel's own `.param.watch()`:
 
 ```{.python file="examples/08_param_watch_nested.py"}
 import panel as pn
@@ -459,12 +457,10 @@ is still the right tool, specifically because the state you want lives on an obj
 `reactive_read()` is built for ipywidget traits (it calls `.has_trait()` and `.observe()`); a Panel object has
 neither -- `reactive_read(table.value, "selection")` raises `AttributeError: 'Tabulator' object has no attribute
 'has_trait'`. `render_panel` also gets the generic `.read(name)` every
-renderer has, but it isn't useful here: `.read(name)` falls through to `reactive_read()` on `.widget`, the
-internal `jupyter_bokeh.BokehModel`, whose handful of traits don't reflect anything happening in the Panel object
-(see [Gotchas](#gotchas-and-limitations)) -- and it doesn't
-reach `param(name)` either, since a dynamically-named accessor like `param("value")` is stored internally as
-`"param:value"`, not `"value"` (verified: `table.read("value")` raises `AttributeError`, with a "did you mean
-'param:value'?" hint that isn't itself a valid call). Always call `.param(name)` directly.
+renderer has, but it isn't useful here: the underlying widget's traits don't reflect anything happening in the
+Panel object
+(see [Gotchas](#gotchas-and-limitations)), and it doesn't
+reach `param(name)` either. Always call `.param(name)` directly.
 
 ### Rate limiting
 

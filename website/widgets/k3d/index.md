@@ -364,9 +364,9 @@ def time():
 
 ![animation playing](img/07_animation.webp)
 
-The comment above matters in practice: a `scene.start_auto_play()` call made inside the render function (before
-returning) is delivered to the browser, but k3d's JS registers its custom-message handler per view when the view
-connects, so a message that arrives before then is dropped silently and playback never starts. The render function (and a bare
+The comment above matters in practice: k3d only listens for server-initiated calls once its view has
+connected, so a `scene.start_auto_play()` call made inside the render function (before
+returning) arrives too early and is dropped silently -- playback never starts. The render function (and a bare
 startup effect) is always that early. Once the view is up, any call works -- no user gesture needed; an effect
 delayed a few seconds with `reactive.invalidate_later()` starts playback fine. Buttons are simply the most robust
 form of "later". See Gotchas.
@@ -980,13 +980,11 @@ no clipped or overflowing content either way.
 ## Gotchas and limitations
 
 
-- **`start_auto_play()` called before the k3d view connects is dropped silently.** A `.send()`-backed call (e.g.
-  `scene.start_auto_play()`) made inside the render function is now delivered to the browser instead of being
-  dropped by shinywidgets -- confirmed with a websocket capture. But k3d's own JS registers its custom-message
-  handler per view, at view-connect time, so a message that arrives earlier (the render function, or a bare startup
-  effect on a slow page) is lost for good: playback never starts, with no error anywhere. Once the view is
-  connected, server-initiated calls work with no user gesture needed (verified: an effect delayed ~5 s via
-  `reactive.invalidate_later()` starts playback). Even so, wire `start_auto_play()`/`stop_auto_play()` to buttons,
+- **`start_auto_play()` called before the k3d view connects is dropped silently.** k3d only listens for
+  server-initiated calls once its view has connected, so a `scene.start_auto_play()` sent earlier (from the
+  render function, or a bare startup effect on a slow page) is lost for good: playback never starts, with no
+  error anywhere. Once the view is connected, server-initiated calls work with no user gesture needed. Even so,
+  wire `start_auto_play()`/`stop_auto_play()` to buttons,
   as `examples/07_animation.py` does -- a click always lands after the view is up, however slow the page.
 - **There is no `clicked()` accessor, by design.** Picking requires `plot.mode = "callback"`, a visible change to
   the plot's interaction mode, which this design's accessor model won't make silently. See "Beyond the accessors."

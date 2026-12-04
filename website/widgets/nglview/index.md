@@ -671,7 +671,7 @@ with any shinywidgets renderer.
 
 - **The NGL GUI (`view.gui_style = "ngl"`) renders unstyled.** Its theme CSS ships as a separate file
   (`nglview/theme/{light,main}.css`) that a notebook loads implicitly; Shiny never does, so the panel shows as
-  stacked, unstyled HTML (verified with a screenshot). You can inject the CSS yourself with
+  stacked, unstyled HTML. You can inject the CSS yourself with
   `ui.head_content(ui.tags.style(...))`, but `main.css` restyles page-wide elements (links, range inputs), so
   shinywidgets doesn't do this for you automatically. For an in-app GUI, build your own Shiny inputs instead (as
   every example in this guide does).

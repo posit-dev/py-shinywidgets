@@ -24,10 +24,10 @@ means a one-row summary costs the same, whether the underlying frame has 500 row
 "Any size dataset" below).
 
 There are no reactive accessors on `render_pygwalker`: PyGWalker's widget carries no traits that track the
-explorer's live state, so there's nothing for `reactive_read()` to watch either (verified below). What you
-get instead is `widget.on_msg()`, the same mechanism the accessors are built on in other renderers, exposed
-directly: register a handler and PyGWalker tells you when a chart is saved (with its full spec) or exported
-(with the computed DataFrame). This guide shows the verified patterns for using that.
+explorer's live state, so there's nothing for `reactive_read()` to watch either. What you
+get instead is `widget.on_msg()`: register a handler and PyGWalker tells you when a chart is saved (with its
+full spec) or exported
+(with the computed DataFrame). This guide shows the patterns for using that.
 
 ![hero](img/quickstart.webp)
 
@@ -163,28 +163,24 @@ cost **identical** bytes and time for 500, 50,000, and 1,000,000 rows --
 
 | | 500 / 50K / 1M rows (all identical) |
 |---|---|
-| Initial render (ESM bundle + schema) | ~10.16 MB over the websocket, ~3.3 s to an interactive Field List |
+| Initial render (ESM bundle + schema) | ~10.16 MB, ~3.3 s to an interactive Field List |
 | One aggregated chart query (group by + sum) | ~1.2 KB sent, ~2 KB received, ~2.8 s wall time |
 
 **One correction to a common assumption**: PyGWalker's own `walk()` (what `kernel_computation` vs.
 client-side usually refers to) is pinned to `kernel_computation=True` inside
 `pygwalker.api.anywidget.walk()` -- passing `kernel_computation=False` yourself raises
-`TypeError: ... got multiple values for keyword argument 'kernel_computation'` (verified directly against
-`pygwalker.api.anywidget.walk`). There's no client-side mode available through this renderer; "kernel
+`TypeError: ... got multiple values for keyword argument 'kernel_computation'`. There's no client-side mode available through this renderer; "kernel
 computation" here isn't a choice you make, it's simply how the anywidget integration always works, which is
 exactly what makes the scale-invariance above possible. The ~10 MB figure above is PyGWalker's JavaScript
 bundle, sent fresh on every render (re-renders aren't free -- see "Updating from Python" below).
 
 ## Reacting to user interaction
 
-**There are no accessors on `render_pygwalker`** (confirmed: it declares no `_accessor_specs`, unlike
-[quak](../quak/index.md)'s `sql()`/`data()` or [perspective](../perspective/index.md)'s `filter()`/
-`view_config()`). There's also nothing worth reading with `reactive_read()`: the rendered widget's only
-data-carrying trait is `props`, a one-way JSON blob sent once at construction. Confirmed directly
-(`widget.trait_names()` on a freshly built walker lists only ipywidgets boilerplate --
-`layout`, `tooltip`, `comm`, `_view_*`, etc. -- plus `props`; nothing tracks the explorer's live state).
+**There are no accessors on `render_pygwalker`**, and nothing worth reading with `reactive_read()`
+either: the widget's only data-carrying trait is `props`, a one-way JSON blob sent once at construction, so
+nothing tracks the explorer's live state.
 
-What *is* available, and is the mechanism the accessors in other renderers are built on: PyGWalker's widget
+What *is* available: PyGWalker's widget
 accepts a `.on_msg()` handler, and every action the browser takes (building a chart, saving, exporting,
 switching tabs) arrives there as a `pyg_request` message. Two are useful to applications:
 
@@ -490,7 +486,7 @@ to trusted or internal users.
   `render_pygwalker` raises a clear `TypeError` telling you to pass `df.to_pandas()` instead.
 - **Never use the top-level `pygwalker.walk()` (or `import pygwalker as pyg; pyg.walk(df)`)** inside a Shiny
   render function. Outside Jupyter it starts a blocking HTTP server instead of returning a widget; use
-  `pygwalker.api.anywidget.walk()` (what this renderer uses internally, and what you should call directly
+  `pygwalker.api.anywidget.walk()` (which you should call directly
   when you need `spec=`, `theme_key=`, etc.).
 - **Reading `.widget` inside a renderer's own render function returns the *previous* render's widget**, with
   no error (true of every `render_*` output, not specific to PyGWalker). Register `on_msg` handlers in a
