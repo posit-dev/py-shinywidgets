@@ -800,16 +800,6 @@ package.
   regardless. A JS aggregate function (`aggregate=JS("values => values.reduce((a,b)=>a+b,0)/values.length")`)
   sidesteps it entirely, shown in [What you can build](#what-you-can-build) above. Switching to a polars
   DataFrame also fixes it, since polars columns are typed correctly.
-- **A details column needs `html=True` of its own.** `Reactable(df, details=my_fn)` (a bare function) renders
-  the returned markup as escaped literal text, not HTML. Wrap it: `details=Column(details=my_fn, html=True)`.
-- **`default_sorted={"col": "desc"}` ignores the direction**: the dict form of `default_sorted` always sorts
-  ascending. Use `default_sorted=["col"]` together with the table-wide `default_sort_order="desc"` instead.
-- **`reactable.data` `SimpleFrame` objects don't support boolean-mask indexing** (`df[mask, :]` silently returns
-  all rows). Convert to pandas or polars first (`cars_93.to_pandas()`), or use positional indices.
-- **A module-level docstring in a Shiny Express app renders as visible page text** (not reactable-specific --
-  this is general Express behavior, documented here because it's easy to hit while adapting these examples:
-  Express treats every top-level bare expression, including a plain string, as something to display). Use `#`
-  comments for a file's metadata header instead.
 - **Row clicks aren't reported state.** No accessor sees a plain click; use the `on_click=JS(...)` +
   `Shiny.setInputValue()` pattern shown above.
 - **Changing `dataKey` remounts the table.** Useful, not a footgun: it's the clean way to reset
