@@ -465,7 +465,6 @@ positioned on top), which only matters if you're scripting clicks against it, no
 
 ## Gotchas and limitations
 
-Verified on current main:
 
 - **No Python -> browser trait sync.** Setting `graph.widget.selected_node`, `.camera_state`, or any other trait
   from Python updates the ipywidgets model (so `graph.read()` sees the new value) but changes nothing on

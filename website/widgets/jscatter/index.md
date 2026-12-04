@@ -832,7 +832,6 @@ the height at construction if you need a specific, unchanging size.
 
 ## Gotchas and limitations
 
-Verified on current `main`:
 
 - **`height=240` is treated as "unspecified."** It's jupyter-scatter's own default, and shinywidgets can't tell
   it apart from a user not setting a height at all, so a plot built with `height=240` still fills its container.

@@ -553,7 +553,6 @@ for that if you also set a short explicit height.
 
 ## Gotchas and limitations
 
-Verified on current main:
 
 - **`ITable.update(df)` drops options you don't re-pass.** `columnDefs`, `buttons`, and similar are not
   preserved across `.update()` unless included in that call too. Keep them in one dict and reuse it (see

@@ -1122,7 +1122,6 @@ clipped) -- give explicit heights room for what the spec actually draws.
 
 ## Gotchas and limitations
 
-Verified on current main unless noted.
 
 ### Security: the DuckDB connection is locked down by default
 

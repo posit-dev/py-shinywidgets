@@ -642,7 +642,6 @@ crosshair examples above -- send only the changed trait instead of re-exporting 
 
 ## Gotchas and limitations
 
-Verified against current `main`:
 
 - **The crosshair position is not a two-way trait.** `scene.crosshair_pos` syncs Python-to-browser only;
   `reactive_read()` on it never reflects a browser-originated click or drag. Use `location()` (or

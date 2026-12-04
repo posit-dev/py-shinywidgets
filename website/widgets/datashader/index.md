@@ -723,7 +723,6 @@ re-aggregates at the new pixel dimensions) the same way a plain Bokeh plot does.
 
 ## Gotchas and limitations
 
-Verified on current main.
 
 - **Build the plot inside the render function, never at module level.** This is the HoloViews guide's
   cross-session leak finding, and it matters even more here: a module-level `DynamicMap` is shared by every

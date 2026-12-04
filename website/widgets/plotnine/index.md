@@ -826,7 +826,6 @@ than useful).
 
 ## Gotchas and limitations
 
-Verified on current `main`.
 
 - **Zooming in close enough can leave an axis with no tick labels at all.** plotnine computes its axis breaks
   once, when it draws (a `FixedLocator`/`FixedFormatter` pair), so a toolbar zoom into a narrow enough window can

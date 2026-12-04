@@ -483,7 +483,6 @@ Practical implications:
 
 ## Gotchas and limitations
 
-Verified on current main:
 
 - **`BarWidget` ignores every Python-side trait write after its first render**, including the `data` you pass to
   its constructor (which gets silently overwritten with zeros on mount). Treat a rendered `BarWidget` as

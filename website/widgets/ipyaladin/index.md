@@ -762,7 +762,6 @@ layout quirk to call out beyond the general shinywidgets fill behavior.
 
 ## Gotchas and limitations
 
-Verified on current `main` (shinywidgets, ipyaladin 0.8.1, astropy 8.0.2):
 
 - **`target`'s setter rejects a plain float tuple.** The constructor happily takes `Aladin(target=(83.63,
   22.01))`, but the equivalent in-place assignment `w.target = (83.63, 22.01)` raises `AttributeError:

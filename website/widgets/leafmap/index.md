@@ -803,7 +803,6 @@ runs for leafmap's output before the backend's own handler.
 
 ## Gotchas and limitations
 
-Verified on current main:
 
 - **`add_data()`/choropleth classification needs `mapclassify` installed separately** -- it's not pulled in by
   `shinywidgets[leafmap]` or leafmap's base install, and the error if it's missing

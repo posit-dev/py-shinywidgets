@@ -718,7 +718,6 @@ Fill, cards, `full_screen`, hidden tabs, and explicit pixel/vh/% heights are all
 
 ## Gotchas and limitations
 
-Verified on current `main`:
 
 - **No CRS reprojection.** kepler.gl assumes EPSG:4326 (WGS84 lon/lat) and does not reproject; a
   GeoDataFrame in a projected CRS (e.g. EPSG:3857) renders silently in the wrong place. Reproject with

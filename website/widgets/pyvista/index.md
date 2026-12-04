@@ -565,7 +565,6 @@ with ui.layout_columns():
 
 ## Gotchas and limitations
 
-Everything below was verified on current `main`.
 
 - **`pl.show()` returns `None` outside Jupyter -- the #1 copy-paste trap.** Every pyvista tutorial ends with
   `pl.show(jupyter_backend=...)`. Outside Jupyter, `show()` ignores the backend argument entirely and returns

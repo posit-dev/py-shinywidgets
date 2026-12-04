@@ -668,7 +668,7 @@ whatever width/height the plot gets -- there's no separate layout slot for them.
 
 ## Gotchas and limitations
 
-Verified on current main. Everything in the
+Everything in the
 [HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations) applies here too; this list covers
 what's additionally true for GeoViews.
 

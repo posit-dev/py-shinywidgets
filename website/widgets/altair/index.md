@@ -942,7 +942,6 @@ container.
 
 ## Gotchas and limitations
 
-Verified on current `main`:
 
 - **`selected_rows()` needs a real data frame on the chart, and layered/concatenated charts only hoist one under
   a specific condition.** Altair hoists a shared data frame to the top of a layered or concatenated spec only

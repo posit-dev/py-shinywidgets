@@ -352,7 +352,7 @@ def chooser():
     return fc
 ```
 
-What to know about this, all verified against current `main`:
+What to know about this:
 
 * **Fires on confirm, not on every keystroke or navigation.** Browsing the listing or editing the filename field
   doesn't call the callback; only the button click that applies a selection does.
@@ -519,7 +519,6 @@ keeps ipyfilechooser's own 500px width in a 600px-tall card, rather than growing
 
 ## Gotchas and limitations
 
-Verified on current `main`:
 
 * **`selected`/`selected_path`/`selected_filename` are properties, not traits.** This is the single most
   important thing to internalize about this widget -- see "Reacting to user interaction" above. It's an upstream

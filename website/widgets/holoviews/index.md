@@ -677,7 +677,6 @@ a `+` of unrelated plots, usually not for a crossfilter).
 
 ## Gotchas and limitations
 
-Verified on current main.
 
 - **A composite `Layout` wrapped in `link_selections` defaults its drag tool to Pan, not Box Select.** Set
   `.opts(active_tools=["box_select"])` on each element before combining them with `links(...)` (as every

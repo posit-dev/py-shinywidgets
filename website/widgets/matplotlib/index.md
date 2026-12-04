@@ -846,7 +846,6 @@ with ui.layout_columns():
 
 ## Gotchas and limitations
 
-Everything below was verified on current `main`.
 
 - **A zoom or pan tool stays active until you toggle it off.** After dragging a zoom-to-rectangle or pan gesture,
   the toolbar button stays pressed; a plain click on the canvas is still treated as part of that gesture and

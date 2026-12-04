@@ -1206,7 +1206,6 @@ container resizes once `responsive` is set.
 
 ## Gotchas and limitations
 
-Verified on current `main` (plotly 6.9.0, shiny 1.9.0):
 
 - **`selected()`, `selecting()`, and `hover()` are opt-in.** Reading one of them -- or `selected_rows()`,
   which reads `selected()` -- without declaring `listen_to=[...]` on `@render_plotly` raises an error naming
