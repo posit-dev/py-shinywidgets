@@ -9,34 +9,39 @@ tagline: Draw on a live HTML canvas from Python, and read mouse and keyboard eve
 accessors: []
 description: "Draw on a live HTML canvas from Python, and read mouse and keyboard events straight back into Shiny's reactive graph."
 image: "img/hero.webp"
+listing:
+  id: gallery-apps
+  contents: "../../gallery/*/*/index.md"
+  include:
+    widgets: ipycanvas
+  type: grid
+  grid-columns: 3
+  fields: [image, title]
+  sort: false
+  image-height: 160px
 ---
 
-[ipycanvas](https://ipycanvas.readthedocs.io) is a Python binding to the browser's HTML5 Canvas 2D drawing API,
-built by the same Jupyter widgets maintainers behind ipyleaflet and ipywidgets itself. Where most widgets in this
-roster wrap an existing visualization library, ipycanvas *is* the raw surface: rectangles, circles, paths, text,
-gradients, and pixel buffers, drawn with plain method calls on a `Canvas` object. Draw commands are batched over a
-binary comm channel, so even thousands of shapes or a full-resolution image land quickly.
+[ipycanvas](https://ipycanvas.readthedocs.io) is a Python binding to the browser's HTML5 Canvas 2D API, from the
+same maintainers as ipyleaflet and ipywidgets. Where most widgets in this roster wrap an existing visualization
+library, ipycanvas *is* the raw surface: rectangles, circles, paths, text, gradients, and pixel buffers, drawn
+with plain method calls on a `Canvas` object -- a fit for freehand sketch pads, pixel editors, cellular automata,
+and click-to-annotate tools that don't match an existing charting library. Draw commands batch over a binary
+comm channel, so even thousands of shapes or a full-resolution image land quickly.
 
-`@render_ipycanvas` renders a `Canvas`, `MultiCanvas`, `RoughCanvas`, or `MultiRoughCanvas` (requires `pip install
-'shinywidgets[ipycanvas]'`). The canvas's `width`/`height` are drawing-buffer pixels, not layout sizes: shinywidgets
-fills the output's container and centers the canvas within it (shrinking to fit, aspect preserved), never
-stretching the bitmap. The decorated function's `.widget` attribute is a live handle to the rendered canvas --
-draw on it from anywhere (a `reactive.effect`, a button handler, an `asyncio` task) and the browser updates in
-place, without re-rendering.
+`@render_ipycanvas` renders a `Canvas`, `MultiCanvas`, `RoughCanvas`, or `MultiRoughCanvas`. The canvas's
+`width`/`height` are drawing-buffer pixels, not layout sizes: shinywidgets fills the output's container and
+centers the canvas within it, shrinking to fit (aspect preserved) rather than stretching the bitmap. The
+decorated function's `.widget` is a live handle to the rendered canvas -- draw on it from anywhere (a
+`reactive.effect`, a button handler, an `asyncio` task) and the browser updates in place, with no re-render.
 
-Unlike the other widgets in this roster, ipycanvas has no reactive accessors: there's no single "selection" or
-"viewport" concept to expose. Instead, its interaction model is raw browser events -- `on_mouse_down`,
-`on_mouse_move`, `on_key_down`, and friends -- each a plain Python callback. This guide's "Reacting to user
-interaction" section teaches the one recipe that turns those callbacks into Shiny reactive values, which is really
-all you need.
-
-Reach for ipycanvas when you need the canvas itself: freehand sketch pads, pixel editors, cellular automata and
-particle simulations, click-to-annotate tools, or any visualization that doesn't fit an existing charting library.
-For charts, maps, or tables, use a dedicated widget elsewhere in this roster instead; for another browser-drawing
-surface with a different shape (dataframe-producing scatter/line sketches), see
-[drawdata](../drawdata/index.md).
+ipycanvas has no reactive accessors: there's no single selection or viewport to expose. Its interaction model is
+raw browser events instead -- `on_mouse_down`, `on_mouse_move`, `on_key_down`, and the rest -- each a plain
+Python callback. "Reacting to interaction" below teaches the one recipe that turns those callbacks into Shiny
+reactive values.
 
 ![hero](img/hero.webp)
+
+*A tiny scikit-learn model guesses the digit as you draw it. [Try the app](gallery/showcase_digit_sketchpad.py).*
 
 ## Installation
 
@@ -81,37 +86,38 @@ with ui.card(full_screen=True):
 In a filling layout (`ui.card(full_screen=True)`, no explicit `output_widget(height=)`), the canvas keeps its
 400x250 buffer size and centers itself in the available space -- it never stretches to fill.
 
-## What you can build
+## Overview
 
-### A full 2D drawing API, from Python
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
-Every canvas method (`fill_rect`, `stroke_circle`, `stroke_line`, `fill_text`, gradients, `clip`, transforms, ...)
-is a direct call -- there's no scene graph or re-render step. That makes ipycanvas a general-purpose drawing
-surface for things a charting library won't do out of the box, like a hand-rolled bar chart with exact pixel
-control:
+::: {.sw-tour}
+[![](img/gallery_digit_sketchpad_after.webp) Sketch a digit, classify it live](gallery/showcase_digit_sketchpad.py)
+[![](img/gallery_game_of_life_running.webp) Conway's Game of Life, click to seed](gallery/template_game_of_life.py)
+[![](img/mouse_events_after.webp) Freehand sketching from raw mouse events](examples/08_mouse_events_recipe.py)
+[![](img/digit_classifier_one.webp) Classify a hand-drawn digit](examples/14_coordinate_digit_classifier.py)
+[![](img/game_of_life_t1.webp) A Python-driven animation loop](examples/05_game_of_life.py)
+[![](img/multicanvas_after.webp) Layered canvases, cleared independently](examples/03_multicanvas_layers.py)
+[![](img/put_image_data.webp) Push a numpy array straight to pixels](examples/04_put_image_data.py)
+[![](img/rough_canvas.webp) A hand-drawn sketch style, for free](examples/06_rough_canvas.py)
+[![](img/drawing_primitives.webp) A bar chart built from raw drawing calls](examples/02_drawing_primitives.py)
+[![](img/click_to_table_after.webp) Click to drop points into a table](examples/12_coordinate_click_to_table.py)
+[![](img/table_to_canvas_after.webp) Table selection highlights the canvas](examples/13_coordinate_table_to_canvas.py)
+[![](img/keyboard_after.webp) Move a square with arrow keys](examples/09_keyboard_recipe.py)
+:::
 
-```{.python file="examples/02_drawing_primitives.py"}
-        for i, (_, row) in enumerate(top.iterrows()):
-            y = 10 + i * (BAR_H + 10)
-            width = 260 * row["gdpPercap"] / MAX_GDP
-            c.fill_style = "#2c7fb8"
-            c.fill_rect(150, y, width, BAR_H)
-            c.stroke_style = "#1c4f73"
-            c.stroke_rect(150, y, width, BAR_H)
-            c.fill_style = "#222"
-            c.text_align = "right"
-            c.fill_text(row["country"], 140, y + BAR_H / 2 + 5)
-            c.text_align = "left"
-            c.fill_text(f"${row['gdpPercap']:,.0f}", 150 + width + 8, y + BAR_H / 2 + 5)
-```
+Every canvas method -- `fill_rect`, `stroke_circle`, `stroke_line`, `fill_text`, gradients, `clip`, transforms,
+and the rest -- is a direct call with no scene graph or re-render step, so ipycanvas doubles as a general-purpose
+drawing surface for anything a charting library won't do out of the box.
 
-![drawing primitives](img/drawing_primitives.webp)
+## Canvas features
 
-### `MultiCanvas` gives you layers for free
+Two upstream APIs are worth knowing before the interaction patterns below.
+
+### `MultiCanvas` layers
 
 A `MultiCanvas(n, width=, height=)` is `n` independently-addressable canvases (`mc[0]`, `mc[1]`, ...) composited
-into a single element. Put a background that never changes on one layer and foreground ink on another -- clearing
-the ink never touches the background:
+into a single element. Put a background that never changes on one layer and foreground ink on another --
+clearing the ink never touches the background:
 
 ```{.python file="examples/03_multicanvas_layers.py"}
     @render_ipycanvas
@@ -146,10 +152,11 @@ the ink never touches the background:
 |---|---|
 | ![before](img/multicanvas_before.webp) | ![after](img/multicanvas_after.webp) |
 
-### Drawing numpy arrays with `put_image_data`
+### Pushing pixels with `put_image_data`
 
 `put_image_data(array, x, y)` pushes an `(h, w, 4)` uint8 RGBA numpy array straight onto the canvas -- useful for
-anything you'd rather compute as pixels than as a sequence of shape calls (heatmaps, images, simulation frames):
+anything you'd rather compute as pixels than as a sequence of shape calls (heatmaps, images, simulation frames).
+It's the basis for the animation loop and digit classifier below:
 
 ```{.python file="examples/04_put_image_data.py"}
 c.put_image_data(corr_to_rgba(corr, CELL), 0, 0)
@@ -157,54 +164,13 @@ c.put_image_data(corr_to_rgba(corr, CELL), 0, 0)
 
 ![put_image_data](img/put_image_data.webp)
 
-### A Python-driven animation loop: Conway's Game of Life
-
-Because `.widget` stays live after render, a `@reactive.effect` with `reactive.invalidate_later()` can step a
-simulation and redraw every frame, entirely from Python -- no client-side JavaScript loop required:
-
-```{.python file="examples/05_game_of_life.py"}
-    @reactive.effect
-    def _tick():
-        global grid
-        reactive.invalidate_later(0.15)
-        if not running():
-            return
-        grid = step(grid)
-        c = life.widget
-        if c is not None:
-            c.put_image_data(grid_to_rgba(grid), 0, 0)
-```
-
-| Frame 1 | ~1s later |
-|---|---|
-| ![t0](img/game_of_life_t0.webp) | ![t1](img/game_of_life_t1.webp) |
-
-### `RoughCanvas`: a hand-drawn look for free
-
-Swap `Canvas` for `RoughCanvas` and every fill/stroke gets a sketchy, hand-drawn rendering style (`rough_fill_style`:
-hachure, cross-hatch, zigzag, dots, solid, and more) -- no extra drawing code needed. The example wires the
-style choice to an `input_select`, so you can flip it live:
-
-```{.python file="examples/06_rough_canvas.py"}
-        c = RoughCanvas(width=420, height=220)
-        c.rough_fill_style = input.style()
-        c.fill_style = "#2c7fb8"
-        c.fill_rect(20, 20, 160, 120)
-        c.fill_style = "#e67e22"
-        c.fill_circle(320, 80, 60)
-        c.stroke_style = "#333"
-        c.stroke_line(20, 180, 400, 180)
-        return c
-```
-
-![rough canvas](img/rough_canvas.webp)
-
 ### `hold_canvas()` is a no-op here
 
 Upstream, `ipycanvas.hold_canvas()` batches draw commands by toggling a *module-level* manager shared by every
 kernel. shinywidgets gives each rendered canvas its own per-session manager instead (so one session's drawing can
-never leak into another's browser) -- so `hold_canvas()` ends up toggling a manager nobody's canvas is actually
-using. Drawing inside the block still works, command by command, just not batched into one message:
+never leak into another's browser), so `hold_canvas()` ends up toggling a manager nobody's canvas is using.
+Drawing inside the block still works, command by command, just not batched into one message -- safe to leave in
+code shared with Jupyter; it just won't batch under Shiny:
 
 ```{.python file="examples/07_hold_canvas_noop.py"}
 with hold_canvas(c):
@@ -215,21 +181,17 @@ with hold_canvas(c):
 
 ![hold_canvas](img/hold_canvas.webp)
 
-All 8 bars still appear correctly -- the only thing lost is a network-level optimization. It's safe to
-leave `hold_canvas()` in code shared with Jupyter; it just won't do anything extra under Shiny.
+## Reacting to interaction
 
-## Reacting to user interaction
+ipycanvas declares no accessors: its events are lower-level than "a selection changed" -- raw browser events
+(`on_mouse_down`, `on_mouse_move`, `on_mouse_up`, `on_mouse_out`, `on_mouse_wheel`, `on_key_down`, touch
+start/end/move/cancel) that call a plain Python function with the event's data. The recipe below is the one
+thing to learn; every accessor elsewhere in this roster is this pattern pre-built for you.
 
-ipycanvas declares no accessors. Its events are lower-level than "a selection changed" -- they're raw browser
-events (`on_mouse_down`, `on_mouse_move`, `on_mouse_up`, `on_mouse_out`, `on_mouse_wheel`, `on_key_down`, touch
-start/end/move/cancel) that call a plain Python function with the event's data. The recipe below is the one thing
-to learn; everything else in this roster's "accessors" is this pattern pre-built for you.
+### Mouse events to reactive values
 
-### The recipe: browser events to reactive values
-
-Register a callback inside the render function. Inside it, read `input.*()` directly (no reactive context is
-needed there) and call `.set()` on a `reactive.value` to publish what happened
-([`examples/08_mouse_events_recipe.py`](examples/08_mouse_events_recipe.py)):
+Register a callback inside the render function. Inside it, read `input.*()` directly (no reactive context
+needed there) and call `.set()` on a `reactive.value` to publish what happened:
 
 ```{.python file="examples/08_mouse_events_recipe.py"}
 last_point = reactive.value(None)
@@ -279,7 +241,7 @@ with ui.layout_columns(col_widths=(8, 4)):
 
 `(x, y)` arrive in **drawing-buffer pixels**, already correctly scaled even when the canvas is CSS-shrunk by a
 filling layout. Other outputs read `stroke_count()`/`last_point()` like any other reactive value (the `info()`
-output in the example).
+output above).
 
 | Before | After a drag |
 |---|---|
@@ -305,15 +267,16 @@ c.on_key_down(on_key)
 |---|---|
 | ![before](img/keyboard_before.webp) | ![after](img/keyboard_after.webp) |
 
-### Beyond callbacks: reading pixels back with `.read()`
+### Reading pixels with `.read()`
 
 For one specific trait, reading it reactively works too: set `sync_image_data=True` on the constructor, and the
-browser pushes the composited bitmap back to Python as PNG bytes on the `image_data` trait. `canvas.read("image_data")`
-is the shortcut for this (the same thing as `reactive_read(canvas.widget, "image_data")`, since `render_ipycanvas`
-has no accessor for it -- see the [Reacting to widgets](../../guide/reacting-to-widgets/index.md#beyond-the-accessors-read-and-reactive_read)
-article for when each form applies). Drawing a stroke changes the synced `image_data` bytes, and
-`canvas.read("image_data")` picks up the change. This is the bridge for anything that needs
-to *see* what was drawn, not just *where* -- classifying a sketch, cropping a signature, saving a snapshot:
+browser pushes the composited bitmap back to Python as PNG bytes on the `image_data` trait.
+`canvas.read("image_data")` is the shortcut for this (the same as `reactive_read(canvas.widget, "image_data")`,
+since `render_ipycanvas` has no accessor for it -- see [Reacting to
+widgets](../../guide/reacting-to-widgets/index.md#beyond-the-accessors-read-and-reactive_read) for when each form
+applies). Drawing a stroke changes the synced `image_data` bytes, and `canvas.read("image_data")` picks up the
+change -- the bridge for anything that needs to *see* what was drawn, not just *where*: classifying a sketch,
+cropping a signature, saving a snapshot.
 
 <!-- snippet: skip -->
 ```python
@@ -330,9 +293,9 @@ everything else is write-only draw state.
 ### Rate limiting
 
 There's no built-in rate policy for raw callbacks (that's an accessor-only feature). `on_mouse_move` fires on
-every browser mousemove, with no batching or throttling of its own. Throttle yourself with
-a timestamp gate, keeping a cheap counter ungated if you want every event to register and a throttled one to drive
-expensive downstream work:
+every browser mousemove, with no batching or throttling of its own. Throttle yourself with a timestamp gate,
+keeping a cheap counter ungated if you want every event to register and a throttled one to drive expensive
+downstream work:
 
 ```{.python file="examples/10_rate_limiting.py"}
 def on_move(x, y):
@@ -349,7 +312,7 @@ def on_move(x, y):
 
 ![rate limiting](img/rate_limiting.webp)
 
-## Updating the widget from Python
+## Updating in place
 
 Draw on `.widget` from a `@reactive.effect` to update the canvas in place, without re-rendering the function that
 created it. This matters because re-rendering tears down and rebuilds the widget from scratch -- anything drawn
@@ -375,23 +338,45 @@ def _force_rerender():
 |---|---|
 | ![color change](img/inplace_after_color.webp) | ![re-render](img/inplace_after_rerender.webp) |
 
-The hand-drawn stroke survives the color change (an in-place update) but disappears after the forced re-render,
-while the square's color is correctly reapplied -- reading `.widget` inside an effect subscribes that effect to
-re-renders too, so in-place-update effects automatically re-run against a freshly rendered widget. `reactive.isolate()`
-isn't needed in either effect above since neither reads a value it also writes; reach for it if you ever
-`.read()`/`reactive_read()` a trait inside the same effect that sets it, to avoid a feedback loop.
+The hand-drawn stroke survives the in-place color change but disappears after the forced re-render, while the
+square's color is still correctly reapplied. Reading `.widget` inside an effect subscribes that effect to
+re-renders too, so in-place-update effects automatically re-run against a freshly rendered widget;
+`reactive.isolate()` isn't needed in either effect above since neither reads a value it also writes -- reach for
+it if you ever `.read()`/`reactive_read()` a trait inside the same effect that sets it, to avoid a feedback loop.
 
-**A pattern to copy for animation loops:** keep frequently-redrawn state (a grid, a particle list) as a plain
-mutable Python object rather than a `reactive.value`, and have every writer (a click handler, a button effect, the
-`invalidate_later` tick) redraw the widget directly afterwards. `examples/05_game_of_life.py` and the Game of Life
-gallery template both use this shape. It sidesteps a sharp edge covered in Gotchas below.
+### Animation loops: Conway's Game of Life
 
-## Coordinating multiple views
+Keep frequently-redrawn state (a grid, a particle list) as a plain mutable Python object rather than a
+`reactive.value`, and have every writer -- a click handler, a button effect, an `invalidate_later()` tick --
+redraw the widget directly afterwards. Because `.widget` stays live after render, the tick effect below can step
+a simulation and redraw every frame, entirely from Python, with no client-side loop:
 
-### Click to place points, in a table
+```{.python file="examples/05_game_of_life.py"}
+    @reactive.effect
+    def _tick():
+        global grid
+        reactive.invalidate_later(0.15)
+        if not running():
+            return
+        grid = step(grid)
+        c = life.widget
+        if c is not None:
+            c.put_image_data(grid_to_rgba(grid), 0, 0)
+```
 
-A mouse callback that appends to a reactive list, paired with an effect that redraws everything from that list, is
-the general pattern for any "accumulate points" interaction:
+| Frame 1 | ~1s later |
+|---|---|
+| ![t0](img/game_of_life_t0.webp) | ![t1](img/game_of_life_t1.webp) |
+
+`examples/05_game_of_life.py` and the Game of Life gallery template both use this shape -- see Gotchas below for
+why a `reactive.value` read and written inside the same loop causes trouble instead.
+
+## Linking widgets
+
+### Click to place points
+
+A mouse callback that appends to a reactive list, paired with an effect that redraws everything from that list,
+is the general pattern for any "accumulate points" interaction:
 
 ```{.python file="examples/12_coordinate_click_to_table.py"}
 with ui.layout_columns(col_widths=(7, 5)):
@@ -438,7 +423,7 @@ def _draw_points():
 |---|---|
 | ![before](img/click_to_table_before.webp) | ![after](img/click_to_table_after.webp) |
 
-### Table row selection highlights the canvas
+### Table selection highlights the canvas
 
 The reverse direction: a `render.DataGrid(selection_mode="row")` drives which point gets a highlight ring on the
 canvas, redrawn in an effect that reads `table.cell_selection()["rows"]`:
@@ -456,8 +441,8 @@ def _highlight_selected():
 
 ### Draw a digit, classify it with a model
 
-The flagship pattern: `sync_image_data` + `.read()` turns ink into pixels Python can hand to any model.
-Here, a tiny scikit-learn SVM trained on `sklearn.datasets.load_digits()` (1797 handwritten 0-9's, 8x8 grayscale)
+The flagship pattern: `sync_image_data` + `.read()` turns ink into pixels Python can hand to any model. Here, a
+tiny scikit-learn SVM trained on `sklearn.datasets.load_digits()` (1797 handwritten 0-9's, 8x8 grayscale)
 classifies whatever you draw:
 
 ```{.python file="examples/14_coordinate_digit_classifier.py"}
@@ -476,23 +461,22 @@ classifies whatever you draw:
 |---|---|---|
 | ![before](img/digit_classifier_before.webp) | ![one](img/digit_classifier_one.webp) | ![zero](img/digit_classifier_zero.webp) |
 
-See the full version, with confidence bars and a running tally, in [More examples](#more-examples) below.
+The full version, with confidence bars and a running tally, is the digit sketchpad showcase in the gallery below.
 
 ## Large data
 
 ipycanvas has no large-data mode of its own -- it's a drawing surface, not a data renderer, so there's no point
 count or row count to scale against; draw commands just land quickly because they're batched over a binary comm
-channel (see the intro above), not because of any GPU-accelerated data pipeline. If you need to interactively
-explore millions of actual data points rather than draw shapes, reach for [k3d](../k3d/index.md#large-data)
-instead.
+channel, not because of any GPU-accelerated data pipeline. If you need to interactively explore millions of
+actual data points rather than draw shapes, reach for [k3d](../k3d/index.md#large-data) instead.
 
 ## Layout and sizing
 
-In a filling layout (the default), the canvas keeps its constructor `width`/`height` as the drawing-buffer size and
-centers itself, shrinking (aspect preserved) if the container is smaller. An explicit `@render_ipycanvas(height=
-"150px")` opts out of fill but still shrinks-and-centers. Setting `widget.layout.height` directly also opts out of
-fill -- prefer the constructor or the output's `height=` instead, since the buffer size itself is what you're
-actually sizing:
+In a filling layout (the default), the canvas keeps its constructor `width`/`height` as the drawing-buffer size
+and centers itself, shrinking (aspect preserved) if the container is smaller. An explicit
+`@render_ipycanvas(height="150px")` opts out of fill but still shrinks-and-centers. Setting `widget.layout.height`
+directly also opts out of fill -- prefer the constructor or the output's `height=` instead, since the buffer
+size itself is what you're actually sizing:
 
 ```{.python file="examples/15_layout_sizing.py"}
 @render_ipycanvas(height="150px")
@@ -500,14 +484,13 @@ def fixed_height():
     return draw(Canvas(width=300, height=200))
 ```
 
-[`examples/15_layout_sizing.py`](examples/15_layout_sizing.py) -- all three paths shrink-and-center as expected:
-the default fills and centers at 300x200; `height="150px"` shrinks to 225x150 (aspect preserved) and centers; and
-even `widget.layout.height = "120px"` (discouraged) shrinks to 180x120 and centers correctly rather than
-stretching.
+All three paths shrink-and-center as expected: the default fills and centers at 300x200; `height="150px"`
+shrinks to 225x150 (aspect preserved) and centers; and even `widget.layout.height = "120px"` (discouraged)
+shrinks to 180x120 and centers correctly rather than stretching.
 
 ![layout and sizing](img/layout_sizing.webp)
 
-## Gotchas and limitations
+## Gotchas
 
 - **No accessors.** Use the `canvas.read("image_data")` recipe above for anything that needs to see pixels;
   everything else goes through plain mouse/keyboard callbacks.
@@ -517,42 +500,18 @@ stretching.
   classic animation-loop line `generation.set(generation() + 1)` makes the tick effect depend on the very value
   it writes, so it re-invalidates itself continuously and button clicks stop registering. This is a plain core
   Shiny effect-dependency issue, not specific to shinywidgets or ipycanvas. Two fixes: keep animation-loop state
-  in a plain mutable Python object and have each writer redraw the widget directly (the
-  `examples/05_game_of_life.py` pattern), or keep the `reactive.value` but read it inside
-  `with reactive.isolate():` so the tick effect doesn't take a dependency on it.
+  in a plain mutable Python object and have each writer redraw the widget directly (see Updating in place
+  above), or keep the `reactive.value` but read it inside `with reactive.isolate():` so the tick effect doesn't
+  take a dependency on it.
 - **Size with the constructor, not `layout.height`.** See Layout and sizing above -- both now behave the same
   (shrink, center, preserve aspect), but the constructor is the one place that also controls pixel resolution.
 
-## More examples
+## In the gallery
 
-### `template_game_of_life.py` -- template
+Complete apps in the [gallery](../../gallery/index.qmd) that use ipycanvas:
 
-Click cells to seed a pattern while paused, then press Play to watch a `reactive.invalidate_later()` loop step
-Conway's Game of Life. A clean, ~100-line starting point for anything that mixes click-to-edit state with a
-Python-driven animation loop.
-
-Run: `uv run shiny run template_game_of_life.py`
-
-| Seeded (paused) | Running |
-|---|---|
-| ![seeded](img/gallery_game_of_life_seeded.webp) | ![running](img/gallery_game_of_life_running.webp) |
-
-A polished version of this app is also in the gallery: [Conway's Game of Life](../../gallery/templates/ipycanvas-game-of-life/index.md).
-
-### `showcase_digit_sketchpad.py` -- showcase
-
-The full digit classifier from "Coordinating multiple views," with confidence bars for the model's top 3 guesses
-and a running count of digits drawn this session. Trains a `CalibratedClassifierCV(SVC())` on
-`sklearn.datasets.load_digits()` at startup (a few hundred milliseconds), then classifies every stroke live via
-`sync_image_data` + `.read()`.
-
-Run: `uv run --with scikit-learn shiny run showcase_digit_sketchpad.py`
-
-Data: `sklearn.datasets.load_digits()` (bundled with scikit-learn)
-
-| Before | Drew a "7" |
-|---|---|
-| ![before](img/gallery_digit_sketchpad_before.webp) | ![after](img/gallery_digit_sketchpad_after.webp) |
+::: {#gallery-apps}
+:::
 
 ## Learn more
 
