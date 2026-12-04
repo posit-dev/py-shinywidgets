@@ -11,30 +11,17 @@ description: "Turn a local GeoTIFF or COG into pan/zoom-able slippy-map tiles, s
 image: "img/01_quickstart.webp"
 ---
 
-[localtileserver](https://localtileserver.banesullivan.com) is a small Python package (maintained by Bane
-Sullivan) that turns a local raster -- a GeoTIFF, a Cloud-Optimized GeoTIFF (COG), or a remote one reachable by
-URL -- into an XYZ tile server running in your own process. Give it a file, get back a `TileClient` that can hand
-any Leaflet-style map a `{z}/{x}/{y}` tile URL, with band selection, colormaps, value rescaling, and band math
-all expressed as query parameters. There is no dedicated `@render_localtileserver`: the client builds an ordinary
-`ipyleaflet.TileLayer` (via `get_leaflet_tile_layer()`), so it rides on [`@render_ipyleaflet`](../ipyleaflet/index.md)
-or [`@render_leafmap`](../leafmap/index.md) like any other layer.
-
-What shinywidgets adds is the part that doesn't show up in the demo: localtileserver's tile server binds to
-`127.0.0.1` in your Python process, so by default only a browser on the same machine can reach it -- fine in
-Jupyter, broken the moment the app is deployed. The tile server's API also takes an unauthenticated `filename`
-(or `url`, for remote rasters) query parameter, which is a problem the instant anything makes that port
-reachable. shinywidgets handles both problems for you: render a localtileserver layer and its tiles work in a
-deployed app, with the tile server guarded so it only ever serves rasters your app actually uses. None of this
-is API you call: it happens the moment you render a localtileserver layer.
-
-Reach for localtileserver when you have raster data -- elevation, imagery, a scientific grid -- sitting in a file
-or at a URL, and you want it on a map without running a separate tile service or converting it to vector tiles.
-For vector data (points, lines, polygons), plain [ipyleaflet](../ipyleaflet/index.md) or
-[lonboard](../lonboard/index.md) are a better fit. [leafmap](../leafmap/index.md)'s `add_raster()` is
-localtileserver under the hood with a friendlier one-line API; this guide covers the lower-level `TileClient`
-calls that both it and the raw ipyleaflet path share.
+[localtileserver](https://localtileserver.banesullivan.com) turns a local raster -- a GeoTIFF, a
+Cloud-Optimized GeoTIFF (COG), or a remote one reachable by URL -- into an XYZ tile server running in your own
+process. Give it a file, get back a `TileClient` that hands any Leaflet-style map a `{z}/{x}/{y}` tile URL,
+with band selection, colormaps, value rescaling, and band math expressed as query parameters. There's no
+dedicated `@render_localtileserver`: the client builds an ordinary `ipyleaflet.TileLayer`, so it rides on
+[`@render_ipyleaflet`](../ipyleaflet/index.md) or [`@render_leafmap`](../leafmap/index.md) like any other layer.
 
 ![hero](img/01_quickstart.webp)
+
+*A 1999 aerial survey of Exuma, Bahamas, rendered from a sample raster bundled with the package.
+[Try the app](examples/01_quickstart.py).*
 
 ## Installation
 
@@ -78,37 +65,112 @@ with ui.card():
 
 ![quickstart](img/01_quickstart.webp)
 
-For your own data: `TileClient("path/to/raster.tif")` or `TileClient("https://.../raster.tif")` (the latter reads
-over `/vsicurl/`, so only the tiles you actually view are fetched -- see "Using real data" below). Create the
-client once at module scope; constructing it inside a render function re-opens the file on every re-render.
+For your own data, `TileClient("path/to/raster.tif")` and `TileClient("https://.../raster.tif")` work the same
+way -- the latter streams over GDAL's `/vsicurl/`, so only the tiles your users actually view are fetched.
+Create the client once at module scope: constructing it inside a render function re-opens the file on every
+re-render, and the first open of any raster takes a few seconds (longer for a remote source, while GDAL reads
+its overviews). `localtileserver.examples` ships several more sample rasters (`get_san_francisco()`,
+`get_co_elevation()`, `get_elevation()`, `get_landsat()`, `get_oam2()`, among others) if you want to try the
+examples below with real data before pointing at your own.
 
-## What you can build
+## Overview
 
-### Band selection, colormaps, and band math
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
-`get_tile_url()` (and `get_leaflet_tile_layer()`, which calls it once up front) take `indexes` (1-based band
-numbers), `colormap` (a lowercase [rio-tiler colormap](https://cogeotiff.github.io/rio-tiler/colormap/) name,
-applied to a single band), `vmin`/`vmax` (value rescaling), and `expression` (band math, e.g.
-`"(b2-b1)/(b2+b1)"` for an NDVI-style index). All of it is just URL query parameters -- the server renders the
-PNG per tile on request. See "Restyling in place" below for wiring these to Shiny inputs.
+::: {.sw-tour}
+[![](img/gallery_showcase_raster_explorer.webp) Click, draw, and restyle one raster](gallery/showcase_raster_explorer.py)
+[![](img/gallery_template_raster_viewer.webp) A starting template for your own raster](gallery/template_raster_viewer.py)
+[![](img/04_draw_after.webp) Draw a region for a live histogram](examples/04_draw_zonal_stats.py)
+[![](img/03_click_after.webp) Click to sample elevation at a point](examples/03_click_sample.py)
+[![](img/02_restyle_after.webp) Restyle band, colormap, and range in place](examples/02_restyle.py)
+:::
 
-### Reading the raster, not just displaying it
+## Deployment and security
 
-Beyond tiles, a `TileClient` can answer direct questions about the data: `client.statistics()` returns
-min/max/mean/percentiles/histogram per band (handy for building slider ranges), `client.point(lon, lat)` samples
-the exact pixel value at a coordinate, and `client.feature(geojson, ...)` crops and reads a GeoJSON region as an
-array. The "Reacting to user interaction" section below builds both a click-to-sample and a draw-to-summarize
-view on top of these.
+In Jupyter, or running `shiny run` on your laptop, a localtileserver layer's tile URL defaults to
+`http://127.0.0.1:{port}/...`, and it works because the browser and the tile server share a host. Deploy that
+same app to Posit Connect, shinyapps.io, or any other server, and the *browser's* loopback is not the
+*server's* loopback -- the overlay silently vanishes with no error anywhere obvious. Separately, the tile API
+reads its raster source from a plain `filename` (or `url`, for remote sources) query parameter with no
+authentication, so the moment anything makes that port reachable, it's also readable by anyone who can reach
+the app.
 
-## Reacting to user interaction
+shinywidgets handles both problems automatically, with no API to call. The moment a layer built from a
+`TileClient` renders, its tiles are served through the Shiny app itself -- same-origin, so they work wherever
+the app is served, including under a sub-path of the public URL the way Posit Connect and shinyapps.io serve
+apps. URLs your own restyling code produces with `client.get_tile_url()` get the same treatment.
 
-localtileserver itself has no accessors or reactive API -- a `TileClient` is a plain Python object, and the map
-it feeds is an ordinary `ipyleaflet.Map`. All reactivity comes from
+The tile server is guarded deny-by-default: it serves only the rasters your app actually rendered, and only
+the tile route the feature uses -- a request for an unregistered file, an arbitrary path like `/etc/passwd`,
+or a remote `url=` is refused outright. `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` is the only knob, for the rare
+case you want to opt out entirely.
+
+## Reacting to interaction
+
+localtileserver itself has no accessors or reactive API -- a `TileClient` is a plain Python object, and the
+map it feeds is an ordinary `ipyleaflet.Map`. All reactivity comes from
 [ipyleaflet's five accessors](../ipyleaflet/index.md#accessor-reference) (`bounds()`, `zoom()`, `center()`,
-`clicked()`, `drawn_features()`) on the renderer, combined with plain `TileClient` method calls to turn a
+`clicked()`, `drawn_features()`) on the renderer, combined with plain `TileClient` method calls that turn a
 click or a drawn shape into a question about the raster.
 
-### Restyling in place: band, colormap, value range
+### Click to sample a point
+
+`clicked()` gives you a coordinate; `client.point(lon, lat)` samples the raster there directly, server-side --
+not the (possibly colormapped and rescaled) pixel the browser happens to be showing. This example samples a
+USGS 1m elevation DEM over a slice of the Colorado Rockies:
+
+```{.python file="examples/03_click_sample.py"}
+# Public COG over the network: a USGS 1m DEM of a slice of the Colorado
+# Rockies, served from a public bucket via /vsicurl/.
+import ipyleaflet as L
+from localtileserver import TileClient, examples, get_leaflet_tile_layer
+from shiny.express import render, ui
+from shinywidgets import render_ipyleaflet
+
+ui.page_opts(title="Click to sample the raster", fillable=True)
+
+client: TileClient = examples.get_co_elevation()
+STATS = client.statistics()["b1"]
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card():
+
+        @render_ipyleaflet
+        def map():
+            m = L.Map(center=client.center(), zoom=14)
+            m.add(get_leaflet_tile_layer(client, colormap="terrain", vmin=STATS["min"], vmax=STATS["max"]))
+            return m
+
+    with ui.card():
+        ui.card_header("Elevation at your last click")
+
+        @render.ui
+        def elevation():
+            c = map.clicked()
+            if c is None:
+                return "Click the map to sample the DEM there."
+            lat, lng = c["coordinates"]
+            # Sampled server-side, straight from the source raster -- not from
+            # the (possibly rescaled/colormapped) tile the browser is showing
+            value = client.point(lng, lat).array[0]
+            return ui.div(
+                ui.h5(f"{value:.0f} m"),
+                f"at {lat:.4f}, {lng:.4f}",
+            )
+```
+
+![Before clicking](img/03_click_before.webp)
+![Elevation at the clicked point](img/03_click_after.webp)
+
+`client.point()` returns a `PointData`; `.array` is the per-band value at that coordinate -- index `[0]` for a
+single-band DEM, or keep the whole array for an RGB raster.
+
+The other three ipyleaflet accessors -- `bounds()`, `zoom()`, `center()` -- work exactly as documented in the
+[ipyleaflet guide](../ipyleaflet/index.md#camera-state-bounds-zoom-center). `bounds()` is the one most useful
+here, for recomputing `client.statistics()` or a summary chart over only the visible extent rather than the
+whole raster.
+
+## Updating in place
 
 Style lives entirely in the tile URL, so a Shiny input just needs to reassign `layer.url` -- there is no
 dedicated accessor for this, it's the same in-place-update pattern as any other ipyleaflet layer trait. This
@@ -166,8 +228,8 @@ def _restyle():
     map.widget.layers[1].url = url
 ```
 
-![restyle before](img/02_restyle_before.webp)
-![restyle after](img/02_restyle_after.webp)
+![True color, full range](img/02_restyle_before.webp)
+![Single band, magma colormap, narrowed range](img/02_restyle_after.webp)
 
 **Restyling never re-renders.** The sidebar counts calls to `map()`; switching band, colormap, or dragging
 either range handle leaves that count at 1. Only the layer's `url` trait changes, so the browser swaps the
@@ -175,64 +237,20 @@ visible tiles for the new style without the server rebuilding the map, re-sendin
 losing pan/zoom. `client=True` is required on `get_tile_url()` here --
 `client=False` (the default) returns a server-side URL, meaningless for a browser-rendered layer.
 
-### Click to sample a point
+Colormap names are a [rio-tiler colormap](https://cogeotiff.github.io/rio-tiler/colormap/), lowercase
+(`"terrain"`, `"magma"`) and applied to a single band only; see Gotchas for what happens with an invalid name.
 
-`clicked()` gives you a coordinate; `client.point(lon, lat)` samples the raster there directly, server-side --
-not the (possibly colormapped and rescaled) pixel the browser happens to be showing. This example samples a
-USGS 1m elevation DEM over a slice of the Colorado Rockies:
+Every example in this guide already follows the general
+[ipyleaflet in-place update story](../ipyleaflet/index.md#updating-the-widget-from-python): mutate `map.widget`
+from a `@reactive.effect` rather than re-reading an input in the render function. Reach for a full re-render
+instead when the number or structure of layers actually changes.
 
-```{.python file="examples/03_click_sample.py"}
-# Public COG over the network: a USGS 1m DEM of a slice of the Colorado
-# Rockies, served from a public bucket via /vsicurl/.
-import ipyleaflet as L
-from localtileserver import TileClient, examples, get_leaflet_tile_layer
-from shiny.express import render, ui
-from shinywidgets import render_ipyleaflet
-
-ui.page_opts(title="Click to sample the raster", fillable=True)
-
-client: TileClient = examples.get_co_elevation()
-STATS = client.statistics()["b1"]
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card():
-
-        @render_ipyleaflet
-        def map():
-            m = L.Map(center=client.center(), zoom=14)
-            m.add(get_leaflet_tile_layer(client, colormap="terrain", vmin=STATS["min"], vmax=STATS["max"]))
-            return m
-
-    with ui.card():
-        ui.card_header("Elevation at your last click")
-
-        @render.ui
-        def elevation():
-            c = map.clicked()
-            if c is None:
-                return "Click the map to sample the DEM there."
-            lat, lng = c["coordinates"]
-            # Sampled server-side, straight from the source raster -- not from
-            # the (possibly rescaled/colormapped) tile the browser is showing
-            value = client.point(lng, lat).array[0]
-            return ui.div(
-                ui.h5(f"{value:.0f} m"),
-                f"at {lat:.4f}, {lng:.4f}",
-            )
-```
-
-![click before](img/03_click_before.webp)
-![click after](img/03_click_after.webp)
-
-`client.point()` returns a `PointData` object;
-`.array` is the per-band value at that coordinate (one entry per band -- index `[0]` for a single-band DEM, or
-keep the whole array for an RGB raster).
-
-### Draw a region, compute zonal stats
+## Linking widgets
 
 `drawn_features()` returns GeoJSON; `client.feature(geometry, indexes=..., encoding="npy")` crops the raster to
 that geometry and returns a raw NumPy array -- the last band is always a 0/255 validity mask marking which
-pixels actually fall inside the (possibly non-rectangular) shape, so mask it out before computing statistics:
+pixels actually fall inside the (possibly non-rectangular) shape, so mask it out before computing statistics.
+Here, drawing a shape on the map recomputes a histogram in a second, separate widget:
 
 ```{.python file="examples/04_draw_zonal_stats.py"}
 # Bundled real RGB imagery (no network needed): a 1999 aerial survey of
@@ -276,113 +294,46 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.histogram(values, nbins=40, labels={"value": "pixel value (band 1)"})
 ```
 
-![draw before](img/04_draw_before.webp)
-![draw after](img/04_draw_after.webp)
+![Before drawing](img/04_draw_before.webp)
+![Histogram after drawing a box over the reef](img/04_draw_after.webp)
 
-Drawing a rectangle over a coastal transition produces the expected bimodal histogram (dark water near 0,
-bright sand and cloud near 255). The same pattern works for any `drawn_features()` shape (polygon, circle),
-not just rectangles -- `client.feature()` handles the geometry, not just its bounding box.
-
-### Beyond clicks and drawing: `bounds()`, `zoom()`, `center()`
-
-The remaining three ipyleaflet accessors work exactly as documented in the [ipyleaflet
-guide](../ipyleaflet/index.md#camera-state-bounds-zoom-center): `bounds()` makes "what's currently in the
-viewport" a reactive value, useful for recomputing `client.statistics()` or a summary chart over only the
-visible extent rather than the whole raster.
-
-## Updating the widget from Python
-
-Every example above already uses the right pattern: style changes go through a `@reactive.effect` that mutates
-`map.widget.layers[...].url` (or `.opacity`), never a re-render. This is the normal
-[ipyleaflet in-place update story](../ipyleaflet/index.md#updating-the-widget-from-python) applied to a
-localtileserver layer specifically -- see that guide for when a full re-render is the better choice instead
-(changing the number or structure of layers).
-
-## Deployment and security, handled for you
-
-In Jupyter, or running `shiny run` on your laptop, a localtileserver layer's tile URL defaults to
-`http://127.0.0.1:{port}/...` and everything just works because the browser and the tile server share a host.
-Deploy that same app to Posit Connect, shinyapps.io, or any other server, and the *browser's* loopback is not the
-*server's* loopback -- the overlay silently vanishes with no error anywhere obvious. Separately, the tile API
-reads its raster source from a plain `filename` (or `url`, for STAC/remote sources) query parameter with no
-authentication, so the moment anything makes that port reachable, it's also readable by anyone who can reach the
-app.
-
-shinywidgets handles both problems automatically, with no API to call. The moment a layer built from a
-`TileClient` renders, its tiles are served through the Shiny app itself -- same-origin, so they work wherever
-the app is served, including under a sub-path of the public URL the way Posit Connect and shinyapps.io serve
-apps. URLs your own restyling code produces with `client.get_tile_url()` get the same treatment.
-
-The tile server is guarded deny-by-default: it serves only the rasters your app actually rendered, and only the
-tile route the feature uses -- a request for an unregistered file, an arbitrary path like `/etc/passwd`, or a
-remote `url=` is refused outright. `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` is the only knob, for the rare case
-you want to opt out entirely.
-
-## Using real data
-
-The examples above intentionally mix two data sources so you can see both ends honestly:
-
-- **`localtileserver.examples.get_bahamas()`** is bundled inside the package itself -- a real 1999 aerial RGB
-  survey of Exuma, no network required, used for the quickstart and the draw/zonal-stats example.
-- **`localtileserver.examples.get_san_francisco()`** and **`get_co_elevation()`** stream real public
-  Cloud-Optimized GeoTIFFs (NAIP aerial imagery; a USGS 1m DEM) from a public bucket over `/vsicurl/`. These need
-  network access; the first tile request against a fresh client takes a few seconds while GDAL opens the remote
-  file and reads its overviews. For your own data, `TileClient("https://.../your.tif")` works the same way --
-  only the tiles actually viewed are fetched, not the whole file.
-
-`localtileserver.examples` has several more (`get_elevation()`, `get_landsat()`, `get_oam2()`, among others) if
-you want other sample rasters to try locally.
+`hist` re-renders on purpose: each new shape can hold a different number of pixels, so there's no fixed trace
+to restyle in place, the way the quick start's `map` layer is restyled above. The same pattern works for any
+`drawn_features()` shape (polygon, circle), not just rectangles -- `client.feature()` handles the geometry, not
+just its bounding box.
 
 ## Large data
 
 localtileserver's large-data mode is the only one it has: raster data never leaves the server. `TileClient`
 serves `{z}/{x}/{y}` tiles on demand, so only the tiles the current viewport actually requests are read and
-sent, however large the source GeoTIFF/COG is -- "only send what's visible." This mirrors the pattern above:
-`get_san_francisco()`'s COG streams over `/vsicurl/`, and only the viewed region's overviews are
-fetched, not the whole file. There's no practical pixel-count ceiling the way there is for point data; the
-limit is tile-generation latency per request (GDAL decode plus resample), and COG overviews keep that bounded
-even at country-scale rasters. See the
+sent, however large the source GeoTIFF/COG is -- the same `/vsicurl/` streaming from Quick start applies here
+too, so a remote COG never has to be downloaded in full. There's no practical pixel-count ceiling the way
+there is for point data; the limit is tile-generation latency per request (GDAL decode plus resample), and COG
+overviews keep that bounded even at country-scale rasters. See the
 [Large data & performance article](../../guide/performance/index.md#three-approaches-to-large-data) for the
 other two approaches, used by widgets that render discrete points or polygons rather than a continuous raster.
 
-## Gotchas and limitations
+## Gotchas
 
 - **`client.part(bbox)`'s `bounds_crs` defaults to the dataset's native CRS, not WGS84 -- and failing silently
   is worse than it sounds.** `client.bounds()`/`center()` return WGS84 lon/lat by default, so it's natural to
   assume a bbox built from them (or from a drawn rectangle's corners) can go straight into `part()`. It can't:
   without `bounds_crs="EPSG:4326"`, `part()` interprets those numbers in the raster's own CRS (UTM, for the
   Bahamas sample) and returns a degenerate ~1x1-pixel crop instead of raising an error. `client.feature()` does
-  not have this problem -- it takes GeoJSON, which is always WGS84 by spec, and reprojects internally -- which is
-  why the draw/zonal-stats example above uses `feature()` rather than `part()` with `drawn_features()`'s
-  geometry. This is still the behavior as of localtileserver 1.0.0; the docstring is technically accurate about
-  the default, it's just an easy trap when the two methods' coordinate conventions differ by default.
-- **Colormap names are rio-tiler's, lowercase** (`"terrain"`, `"magma"`, `"rdylbu"` -- not matplotlib's
-  `"RdYlBu"`). An invalid name raises inside the restyling effect, which Shiny reports as an unhandled error and
-  tears down the session. Validate any user-facing colormap choices against `rio_tiler.colormap.cmap.list()`.
-- **The first `TileClient` open on a given raster takes a few seconds** (longer for a remote `/vsicurl/` source,
-  while GDAL reads overviews over the network). Always construct clients at module scope, never inside a render
-  function -- otherwise every re-render re-opens the file.
+  not have this problem -- it takes GeoJSON, which is always WGS84 by spec, and reprojects internally -- which
+  is why the draw/zonal-stats example above uses `feature()` rather than `part()` with `drawn_features()`'s
+  geometry.
+- **An invalid colormap name raises inside the restyling effect**, which Shiny reports as an unhandled error
+  and tears down the session. Validate any user-facing colormap choices against
+  `rio_tiler.colormap.cmap.list()`.
 - **No accessors of its own.** All reactivity comes from the host renderer (ipyleaflet's `clicked()`,
   `drawn_features()`, `bounds()`, `zoom()`, `center()`); localtileserver doesn't add any new reactive surface on
   top.
-
-## More examples
-
-**[`gallery/template_raster_viewer.py`](gallery/template_raster_viewer.py)** (template, ~65 lines) -- a clean
-starting point for any local raster: band/colormap/value-range controls that restyle in place, plus
-click-to-sample via `clicked()` in the sidebar.
-
-![template](img/gallery_template_raster_viewer.webp)
-
-**[`gallery/showcase_raster_explorer.py`](gallery/showcase_raster_explorer.py)** (showcase, ~100 lines) -- one
-raster, three ways to read it at once: restyle band/colormap/range in place, click a point for its exact pixel
-value, and draw a rectangle for a live histogram of everything inside it.
-
-![showcase](img/gallery_showcase_raster_explorer.webp)
 
 ## Learn more
 
 - [localtileserver documentation](https://localtileserver.banesullivan.com)
 - [rio-tiler colormap reference](https://cogeotiff.github.io/rio-tiler/colormap/) (names, all lowercase)
-- Related guides: [ipyleaflet](../ipyleaflet/index.md) (the accessors this guide builds on),
-  [leafmap](../leafmap/index.md) (`add_raster()` -- the same machinery behind a higher-level API)
+- Related guides: [ipyleaflet](../ipyleaflet/index.md) (the accessors this guide builds on) or
+  [lonboard](../lonboard/index.md) for vector data (points, lines, polygons);
+  [leafmap](../leafmap/index.md)'s `add_raster()` is the same machinery behind a friendlier one-line API.
