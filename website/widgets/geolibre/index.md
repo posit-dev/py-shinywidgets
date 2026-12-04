@@ -468,11 +468,6 @@ Measured: the default map filled a ~508px card, `height="300px"` held exactly to
 - **`fly_to()`/`fly_to_async()` acknowledge at animation *start*, not animation end.** A `get_center()` issued
   immediately after the ack can report a mid-flight position. Pass an explicit `duration` and wait roughly that
   long (or a bit more) before querying the camera, as `09_fly_to_async.py` does.
-- **GeoLibre's `layout` trait shadows ipywidgets' `Layout`.** `Map.layout` is GeoLibre's own string
-  (`"embed"`/`"full"`/`"maponly"`, the app's chrome), not an `ipywidgets.Layout`, so `ipywidgets.Layout` styling
-  isn't available on this widget, and the browser logs one harmless "Cannot read properties of undefined
-  (reading 'then')" console error per render. Rendering and interaction are unaffected; this is an upstream
-  naming collision shinywidgets can't fix from its side.
 - **`map.read("project")` is chatty.** It invalidates on every pan and zoom and carries the
   whole project, including inlined layer data. Prefer the event callbacks (`on_click()`, `on_selection_change()`,
   `on_layer_change()`) for anything that fires often.
@@ -480,8 +475,6 @@ Measured: the default map filled a ~508px card, `height="300px"` held exactly to
   of a file on the server's disk used to be local-host-only; shinywidgets now proxies GeoLibre's loopback server
   at `/proxy/{port}/`, so these layers load the same way locally and on shinyapps.io/Posit Connect. Basemap tiles
   and remote data URLs still need internet access from the *browser*, not the server.
-- **GeoLibre is young and moves fast** (multiple releases in recent weeks at the time of writing). Pin or test
-  against upgrades if your app depends on specific command-method behavior.
 
 ## More examples
 
