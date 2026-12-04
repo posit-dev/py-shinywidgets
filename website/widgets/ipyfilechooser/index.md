@@ -118,10 +118,10 @@ filesystem under `sandbox_path` and never offer an entry outside it, and navigat
 leave the sandbox because it's real subdirectories, all below `sandbox_path`.
 
 The one place a user could *try* to escape is the filename text field, by typing something like `../secret.txt`.
-We checked this directly: ipyfilechooser validates the filename on every keystroke
+ipyfilechooser validates the filename on every keystroke
 (`is_valid_filename()` rejects any `..` or path separator), and disables the Select/Change button while the field
 is invalid -- in a real browser, a disabled button simply doesn't dispatch the click, so the attempt never reaches
-Python. Verified with Playwright against a `sandbox_path` that has a real file one level up:
+Python:
 
 ![sandbox escape blocked](img/sandbox_escape_blocked.webp)
 
@@ -228,7 +228,7 @@ with ui.layout_columns(col_widths=(6, 6)):
             return px.histogram(data, x="total_bill", color="sex")
 ```
 
-`filter_pattern=["*.csv"]` keeps `README.txt` out of the listing entirely -- verified: opening the dialog shows
+`filter_pattern=["*.csv"]` keeps `README.txt` out of the listing entirely -- opening the dialog shows
 only `gapminder_2007.csv` and `tips.csv`. Before any pick, both panels are empty (an `req()`-gated calc with no
 value yet is a normal state, not an error):
 
@@ -329,7 +329,7 @@ fields -- not widget traits. That means three things don't work here, on purpose
 * `reactive_read(chooser.widget, "selected")` -- there's no `selected` *trait* to read; this will never fire.
 * `chooser.read("selected")` -- `.read()` (see the [Reacting to widgets](../../guide/reacting-to-widgets/index.md)
   article) falls through to the same bare-trait check as `reactive_read()` when there's no accessor by that name,
-  so it fails the same way: verified directly, it raises `AttributeError: render_ipyfilechooser has no accessor
+  so it fails the same way, raising `AttributeError: render_ipyfilechooser has no accessor
   or synced trait named 'selected'` both before and after a real pick, never a stale or `None` value.
 * An accessor method like `chooser.selected()` -- there isn't one, and there can't be a reactively-correct one,
   since nothing invalidates when the property's backing fields change.
@@ -474,8 +474,8 @@ listing is now `data/`'s contents, still filtered to `*.csv`:
 chooser (and any other in-flight dialog state) every time a sidebar input changes. Driving `.widget`'s own
 setters from a `@reactive.effect` is the "move the existing control" equivalent of what `reactive.isolate()` +
 `.widget` does for plot-like widgets -- except here there's no camera/zoom state to preserve, just the user's
-current place in the directory tree, which setting `show_hidden`/`filter_pattern` leaves untouched (confirmed:
-navigating into a subfolder, then toggling a filter, keeps you in that subfolder).
+current place in the directory tree, which setting `show_hidden`/`filter_pattern` leaves untouched (navigating
+into a subfolder, then toggling a filter, keeps you in that subfolder).
 
 **A startup-ordering trap, if you combine `select_default=True` with a Python-driven `reset()`:** a
 `@reactive.effect` that calls `.reset(path=...)` in response to an input runs once at startup too (Shiny effects
@@ -506,9 +506,8 @@ For a combination of all three -- bookmarks, filters, hidden-files, and a previe
 
 `FileChooser` is composed entirely of `@jupyter-widgets/controls` widgets (a `VBox` of a `Dropdown`, a `Select`,
 a `Text`, and `Button`s), so shinywidgets' general "input-like widget" rule applies: the output renders at its
-**natural size** and does not stretch to fill a fillable container, the same as a slider or checkbox would. This
-was confirmed both by reading `set_layout_defaults()` and by measuring the rendered element: a default chooser
-keeps ipyfilechooser's own 500px width in a 600px-tall card, rather than growing to fill it.
+**natural size** and does not stretch to fill a fillable container, the same as a slider or checkbox would: a
+default chooser keeps ipyfilechooser's own 500px width in a 600px-tall card, rather than growing to fill it.
 
 * To change the width, set it on the chooser itself: `FileChooser(layout=Layout(width="700px"))`. A user-supplied
   `layout` always wins over the default.
