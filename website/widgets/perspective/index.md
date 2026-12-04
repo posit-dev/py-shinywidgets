@@ -552,7 +552,7 @@ the saved pivot:
 
 ## Accessor reference
 
-| accessor | returns | before any interaction | across re-render | default rate policy |
+| Accessor | Returns | Before any interaction | Across re-render | Default rate policy |
 |---|---|---|---|---|
 | `filter()` | `List[list]`, e.g. `[["continent", "==", "Africa"]]` | seeded `[]` (never `None`) | re-seeded from the new viewer (starts `[]` unless the new widget is constructed with a filter) | none |
 | `view_config()` | `Dict[str, Any]` with keys `plugin`, `columns`, `group_by`, `split_by`, `aggregates`, `sort`, `filter`, `expressions` | seeded at render (always a dict) | re-seeded from the new viewer's config | none |
