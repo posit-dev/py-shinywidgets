@@ -277,8 +277,9 @@ other two approaches, used by widgets that render discrete points or polygons ra
 
 An app that shows localtileserver layers works when deployed, to Posit Connect, shinyapps.io, or any other
 server, including under a sub-path, with no extra setup. That includes URLs your own code builds with
-`client.get_tile_url()`. The tile server only serves the rasters your app has rendered; requests for any other
-file or URL are refused. Set `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` to opt out.
+`client.get_tile_url()`. Requests through the app reach only the rasters your app has rendered; requests for any
+other file or URL are refused. The tile server's own port has no such guard, so keep it private (it listens
+only on `127.0.0.1` by default). Set `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` to opt out.
 
 ## Gotchas
 

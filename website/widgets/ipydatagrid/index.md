@@ -565,9 +565,9 @@ def raw_count():
 
 ![rate limiting](img/08_rate_limiting.webp)
 
-A drag publishes `.selected()` just twice -- the initial seed plus one debounced value once the drag settles --
-while the equivalent `reactive_read()` fires once per pointer move along the way. Because a companion view
-driven by `.selected()` no longer redraws *during* the drag by default, a heavy per-change rebuild (a fresh
+During a drag, `.selected()` publishes only when the pointer pauses for 250 ms, while the equivalent
+`reactive_read()` fires once per pointer move. Because a companion view driven by `.selected()` rarely redraws
+*during* the drag by default, a heavy per-change rebuild (a fresh
 `plotly` figure, say) is far less likely to stall the browser's own mouse tracking mid-gesture than it would be
 reading an un-rate-limited trait.
 

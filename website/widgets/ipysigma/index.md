@@ -346,9 +346,10 @@ with ui.layout_columns(col_widths=[6, 6]):
             return Sigma(G, sync_key="cam")
 ```
 
-A quick drag produces many rapid, distinct `camera_state` changes mirrored to both widgets (`sync_key` keeps
-their cameras identical): the unthrottled counter keeps pace; the throttled one, capped to one read per 2
-seconds, falls behind during the burst and catches up once it settles:
+A normal drag rarely changes the camera fast enough to show the difference, so these screenshots drive a rapid
+burst of `camera_state` changes directly on the model, mirrored to both widgets by `sync_key`. The unthrottled
+counter keeps pace; the throttled one, capped to one read per 2 seconds, falls behind during the burst and
+catches up once it settles:
 
 ![Throttled counter behind](img/10_rate_limiting_during.webp)
 ![Throttled counter caught up](img/10_rate_limiting_after.webp)

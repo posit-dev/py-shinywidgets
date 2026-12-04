@@ -403,9 +403,9 @@ embedding-atlas's GPU map plus its auto-generated table:
 ### The real story isn't "JSON vs. binary" -- it's bundle size and client-side cost
 
 It's tempting to assume plotly sends inefficient JSON text while jscatter and lonboard send efficient binary
-buffers, and that's why plotly is bigger. It isn't: **plotly's `Scattergl` trace data travels as packed
-binary just like jscatter's and lonboard's**. The marginal cost per point is essentially the
-same rate, about 20-21 bytes/point on the wire (two float64 coordinates), for all three libraries.
+buffers, and that's why plotly is bigger. It isn't: **plotly's `Scattergl` trace data travels as binary
+arrays just like jscatter's and lonboard's**. The marginal cost per point is essentially the
+same rate, about 20-21 bytes/point on the wire (two float64 coordinates, base64-encoded), for all three libraries.
 The story is a **fixed one-time bundle cost, not a per-point transport difference**:
 
 | Renderer | Extrapolated bundle (N->0) | Marginal cost/point |
@@ -610,8 +610,8 @@ same heavy, read-mostly dataset, `shared_lifetime()` turns an O(N) memory cost i
 (`render_plotly`'s `selecting()`, which declares a default debounce, fires far less often than the same drag
 with `rate_delay=0`). ipydatagrid's `selected()` and lonboard's `view_state()` both declare a default
 debounce too (0.25s; #400). The [ipydatagrid guide](../../widgets/ipydatagrid/index.md#rate-limiting) has the clean
-before/after: a drag publishes `.selected()` only once or twice (the initial seed plus one settled value) against
-many more for an un-rate-limited `reactive_read()` on the same trait -- ipydatagrid's raw trait really does stream
+before/after: a drag publishes `.selected()` only when the pointer pauses, against one update per pointer move
+for an un-rate-limited `reactive_read()` on the same trait -- ipydatagrid's raw trait really does stream
 on every pointer move, so the default debounce visibly collapses it.
 
 lonboard's `view_state()` is a more interesting case: the declared default debounce is real, but it's very hard

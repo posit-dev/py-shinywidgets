@@ -771,7 +771,7 @@ with ui.layout_columns():
 
 ![rate limiting](img/rate_limiting.webp)
 
-Driving the same drag gesture at both panels: the debounced panel updates once the gesture settles, while the
+Driving the same drag gesture at both panels: the debounced panel updates only when the gesture pauses, while the
 throttled panel fires repeatedly throughout the drag.
 
 ### `.read()` and `reactive_read()`

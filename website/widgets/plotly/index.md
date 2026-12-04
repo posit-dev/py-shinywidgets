@@ -893,7 +893,7 @@ def big_scatter():
 
 ![large data, no modebar](img/large_data.webp)
 
-Numeric arrays travel to the browser as packed binary, so a `float32` array (`x.astype("float32")`) roughly
+Numeric arrays travel to the browser as binary arrays, so a `float32` array (`x.astype("float32")`) roughly
 halves the payload for very large traces.
 
 At millions of rows, lassoing raw points stops scaling: the payload and server-side work grow with the
