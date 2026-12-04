@@ -5,7 +5,7 @@ from typing import Any, Callable, Dict, List, Tuple, cast
 
 import networkx as nx
 import shinywidgets._cytoscape as sc
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_ipycytoscape as rw
 from ipycytoscape import CytoscapeWidget, Node
 from shiny import Session
 from shiny.session import session_context

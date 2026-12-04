@@ -1,7 +1,7 @@
 import asyncio
 
 import pytest
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_bqplot as rw
 import shinywidgets._render_widget_base as rwb
 from shiny.session import session_context
 from shinywidgets import as_widget

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, cast
 import matplotlib.pyplot as plt
 import pandas as pd
 import pytest
-import shinywidgets._render_widget as rw
+import shinywidgets
 from matplotlib.figure import Figure
 from plotnine import aes, geom_point, ggplot, guide_legend, theme
 from shiny import Session
@@ -161,7 +161,12 @@ def test_missing_ipympl_error_mentions_plotnine(
 
 
 @pytest.mark.parametrize(
-    "renderer", [rw.render_plotnine, rw.render_matplotlib, rw.render_widget]
+    "renderer",
+    [
+        shinywidgets.render_plotnine,
+        shinywidgets.render_matplotlib,
+        shinywidgets.render_widget,
+    ],
 )
 def test_renderers_accept_ggplot(renderer: type, widget_session: Session) -> None:
     r = renderer()
@@ -184,7 +189,7 @@ def test_limits_seeds_from_the_drawn_figure(widget_session: Session) -> None:
     with session_context(widget_session):
         canvas = cast("Canvas", as_widget(scatter()))
 
-    r = rw.render_plotnine()
+    r = shinywidgets.render_plotnine()
     r._widget = canvas  # stands in for _render()
     r._accessors.on_render(canvas)
 
@@ -200,7 +205,7 @@ def test_limits_follows_zooms(widget_session: Session) -> None:
 
     # rate_delay=0: publish synchronously (the default debounce needs a
     # running event loop, which a sync test doesn't have)
-    r = rw.render_plotnine(rate_delay=0)
+    r = shinywidgets.render_plotnine(rate_delay=0)
     r._widget = canvas
     r._accessors.on_render(canvas)
     r.limits()  # attach

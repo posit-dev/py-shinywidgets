@@ -129,12 +129,26 @@ When adding a `@render_*` decorator for a third-party widget package, add a matc
 
 - `shinywidgets/_shinywidgets.py` - Widget initialization, session management, `reactive_read()`
 - `shinywidgets/_render_widget_base.py` - `@render_widget` base class
-- `shinywidgets/_render_widget.py` - Thin renderer subclasses (`render_plotly`, `render_altair`, etc.)
+- `shinywidgets/_render_widget.py` - The generic `@render_widget`
+- `shinywidgets/_render/render_<pkg>.py` - One package-specific renderer each (`render_plotly`, `render_altair`, etc.), with its renderer-only helpers. Each module is named after its decorator, not the package: a module named `plotly.py` would shadow the real `plotly` for pyright whenever the package isn't installed. `_render/__init__.py` deliberately re-exports nothing, since a re-exported `render_x` class would shadow its `render_x` submodule (`import shinywidgets._render.render_x as m` would bind the class). `shinywidgets/__init__.py` imports each decorator from its module.
 - `shinywidgets/_comm.py` - Shiny-based comm implementation
 - `shinywidgets/_as_widget.py` - Widget coercion functions
 - `shinywidgets/_dependencies.py` - JS dependency management
 - `js/src/output.ts` - Browser-side output binding and message handlers
 - `js/src/comm.ts` - Browser-side comm protocol over Shiny message handlers
+
+## Reading history across the renderer split
+
+The `render_*` classes used to live together in `shinywidgets/_render_widget.py`. They were split into `shinywidgets/_render/` in a single commit, so tools that follow one file name stop at that commit. Look up the split commit with:
+
+```bash
+SPLIT=$(git log --format=%H -1 -S'class render_plotly(' -- shinywidgets/_render_widget.py)
+```
+
+- **Line blame:** use `git blame -C --diff-algorithm=histogram <file>`. `-C` follows lines moved out of `_render_widget.py`. The histogram algorithm is also required: with Git's default algorithm, roughly half of a moved class gets credited to the split commit.
+- **A class's history:** `git log -L :render_plotly:<new file>` stops at the split. For anything older, query the old path: `git log -L :render_plotly:shinywidgets/_render_widget.py $SPLIT^`.
+- **Searching for when code changed:** `git log -S'<snippet>' -- shinywidgets/` spans both paths.
+- `git log --follow <new file>` does not cross the split, and GitHub's blame view does not detect moved lines.
 
 ## Testing
 

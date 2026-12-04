@@ -956,3 +956,12 @@ def parse_version_safely(v: str) -> str:
         return parse_version(v)
     except Exception:
         return "0.0"
+
+
+def is_pandas_dataframe(value: object) -> bool:
+    # Checked by name (pandas is optional) and through the MRO, so subclasses such
+    # as geopandas.GeoDataFrame count
+    return any(
+        widget_pkg(cls) == "pandas" and cls.__name__ == "DataFrame"
+        for cls in type(value).__mro__
+    )

@@ -69,7 +69,7 @@ def test_read_falls_through_to_trait(widget_session: object) -> None:
 def test_read_unknown_name_reports_accessors() -> None:
     # Runtime smoke: read() on a real renderer dispatches correctly.
     pytest.importorskip("plotly")
-    from shinywidgets._render_widget import render_plotly
+    from shinywidgets._render.render_plotly import render_plotly
 
     r = render_plotly()
     with pytest.raises(AttributeError, match="no accessor named 'nope'"):

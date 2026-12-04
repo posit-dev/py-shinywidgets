@@ -6,7 +6,7 @@ from typing import Any
 
 import pytest
 import shinywidgets
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_pygwalker as rw
 import shinywidgets._render_widget_base as rwb
 from shiny.session import session_context
 
@@ -47,7 +47,6 @@ def render(value: object, widget_session) -> rw.render_pygwalker:
 def test_render_pygwalker_is_exported() -> None:
     assert shinywidgets.render_pygwalker is rw.render_pygwalker
     assert "render_pygwalker" in shinywidgets.__all__
-    assert "render_pygwalker" in rw.__all__
 
 
 def test_dataframe_is_coerced_to_walker_widget(widget_session) -> None:
@@ -56,7 +55,7 @@ def test_dataframe_is_coerced_to_walker_widget(widget_session) -> None:
     assert isinstance(r.widget, _WalkerWidget)
     assert r.value is df
     # getattr: r.widget is typed by pygwalker's public base (see WalkerWidget in
-    # _render_widget.py), which doesn't declare the pygwalker-specific props trait
+    # _render/render_pygwalker.py), which doesn't declare the pygwalker-specific props trait
     props: Any = getattr(r.widget, "props")
     assert '"a"' in props
 

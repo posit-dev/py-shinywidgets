@@ -2,7 +2,7 @@ import asyncio
 import sys
 
 import pytest
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_perspective as rw
 from shiny.session import session_context
 from shinywidgets._as_widget import as_widget
 

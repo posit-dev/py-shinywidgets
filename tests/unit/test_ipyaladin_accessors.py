@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import shinywidgets._ipyaladin as sa
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_ipyaladin as rw
 from shiny import Session
 from shiny.session import session_context
 

@@ -4,7 +4,7 @@ import asyncio
 
 import pytest
 import shinywidgets
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_niivue as rw
 import shinywidgets._render_widget_base as rwb
 from shiny.session import session_context
 
@@ -27,7 +27,6 @@ def test_render_niivue_is_render_widget_base() -> None:
 
 
 def test_render_niivue_is_exported() -> None:
-    assert "render_niivue" in rw.__all__
     assert "render_niivue" in shinywidgets.__all__
 
 

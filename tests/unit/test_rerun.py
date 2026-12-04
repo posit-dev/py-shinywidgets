@@ -4,7 +4,7 @@ import asyncio
 import sys
 
 import pytest
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_rerun as rw
 from ipywidgets.widgets.widget import Widget
 from shiny import Session
 from shiny.session import session_context

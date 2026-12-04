@@ -5,7 +5,7 @@ import subprocess
 import sys
 
 import pytest
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_ipycanvas as rw
 import shinywidgets._render_widget_base as rwb
 from shiny.session import session_context
 
