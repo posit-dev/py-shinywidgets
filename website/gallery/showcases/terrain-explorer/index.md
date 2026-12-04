@@ -20,7 +20,8 @@ points and drop a marker there; a checkbox toggles wireframe. Every one of these
 existing k3d objects in place (`terrain.widget.camera = ...`, `layer.wireframe = ...`) --
 the 139k-vertex surface is never resent.
 
-![Terrain explorer](img/hero.webp)
+![Before clicking](img/hero.webp)
+![After clicking the terrain](img/after_click.webp)
 
 ## Run it
 

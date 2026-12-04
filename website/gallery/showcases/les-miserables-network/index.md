@@ -21,7 +21,8 @@ for its scene count; or pick two characters for the shortest path between them (
 these restyles the graph by toggling CSS classes on existing elements -- the force-directed
 layout never reruns, so your pan/zoom position is never lost.
 
-![Les Misérables network](img/hero.webp)
+![Before selecting](img/hero.webp)
+![After box-selecting characters](img/after_box_select.webp)
 
 ## Run it
 

@@ -22,7 +22,8 @@ over the sky -- small, faint, and everywhere. Preset buttons run the linking in 
 direction: Python computes the selection (white dwarfs by HR position, the Hyades by
 proper motion, halo stars by tangential speed) and pushes it to all three widgets at once.
 
-![Every star within 330 light-years](img/hero.webp)
+![All stars](img/before.webp)
+![Hyades preset](img/hero.webp)
 
 ## Run it
 

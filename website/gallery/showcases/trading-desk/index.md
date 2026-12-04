@@ -20,7 +20,8 @@ viewers recompute, server-side, from exactly the blotter's *current* filter -- s
 grouping, or typing a filter into the grid's own settings panel immediately changes what the
 value boxes count, with no extra code to keep them in sync.
 
-![Live trading desk](img/hero.webp)
+![Blotter view](img/hero.webp)
+![Pivot view](img/after_pivot.webp)
 
 ## Run it
 

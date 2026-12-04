@@ -19,7 +19,8 @@ the other one's selection too -- true two-way linked brushing, kept in sync by m
 both plots in place (the 300k points cross the wire exactly once, at first render); two
 preset buttons drive the selection and camera from Python.
 
-![300,000 cells -- lasso to explore](img/hero.webp)
+![All cells](img/hero.webp)
+![Top 1% of CD3E cells](img/after_top.webp)
 
 ## Run it
 

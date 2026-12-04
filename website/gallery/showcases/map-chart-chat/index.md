@@ -20,7 +20,8 @@ chart uses) and `fly_to` (moves the map to one of five named places, validated a
 fixed allow-list). Because the tool and the chart share one accessor, the chat's answer and
 the chart can never disagree.
 
-![Map + chart + chat](img/hero.webp)
+![Before asking](img/hero.webp)
+![After “fly to the west island”](img/after_fly_to.webp)
 
 ## Run it
 

@@ -26,7 +26,8 @@ the Santa Barbara Channel's whale-protection zone. Brush the Gulf of Mexico inst
 spike is gone; the mode sits at about 12 knots, and the "Didn't slow down" table names the
 vessels that kept up speed.
 
-![Ships slow down for whales](img/hero.webp)
+![Before brushing](img/hero.webp)
+![After brushing a region](img/after_brush.webp)
 
 ## Run it
 

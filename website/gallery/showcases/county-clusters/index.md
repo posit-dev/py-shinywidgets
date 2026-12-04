@@ -28,7 +28,8 @@ rings and lines on a dimmed map and list in the sidebar, each labeled with the s
 plain-language segment name ("Rural · older", "Affluent · low obesity") that the profile
 heatmap explains.
 
-![Which US counties are alike?](img/hero.webp)
+![Before clicking](img/before.webp)
+![After clicking a county](img/hero.webp)
 
 ## Run it
 

@@ -20,7 +20,8 @@ the graph: red/halo for the focused module, orange for what it imports, blue for
 imports it. Node size is in-degree (how many other modules depend on it). The camera is
 carried across every re-render, so clicking around doesn't reset your pan/zoom.
 
-![Python stdlib import graph](img/hero.webp)
+![Before clicking](img/hero.webp)
+![After clicking os](img/after_select.webp)
 
 ## Run it
 

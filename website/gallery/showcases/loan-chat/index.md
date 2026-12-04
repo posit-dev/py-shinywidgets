@@ -26,7 +26,8 @@ the scatter's *live* selection -- the same accessor the dashboard itself would r
 the answer always matches what's actually lassoed, under whatever filter is currently
 applied.
 
-![Lending Club loans, in plain English](img/hero.webp)
+![Before asking](img/before.webp)
+![After lassoing a band of loans](img/hero.webp)
 
 ## Run it
 

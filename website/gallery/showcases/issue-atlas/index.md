@@ -27,7 +27,8 @@ those pairs for whatever region you select, and a **Summarize selection** button
 live, what the selected issues have in common and what single change would resolve most of
 them.
 
-![The Shiny issue atlas](img/hero.webp)
+![Before selecting](img/hero.webp)
+![After selecting a cluster](img/after_summary.webp)
 
 ## Run it
 

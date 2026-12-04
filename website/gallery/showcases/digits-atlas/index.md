@@ -20,7 +20,8 @@ selected digits, live, from the raw 8x8 pixel arrays. It's a concrete payoff for
 computes on what the user circled": select mostly-3s, and the average image clearly looks
 like a blurry 3.
 
-![Handwritten digits, with the average of your selection](img/hero.webp)
+![All digits](img/hero.webp)
+![Only the 3s selected](img/after_lasso.webp)
 
 ## Run it
 

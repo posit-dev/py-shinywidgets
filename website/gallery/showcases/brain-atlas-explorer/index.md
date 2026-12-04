@@ -20,7 +20,8 @@ affine; clicking anywhere in the viewer looks up the AAL region and exact MNI co
 under the crosshair. The colormap/opacity controls restyle the existing overlay in place --
 no re-render, no re-sending the volumes.
 
-![Brain atlas explorer](img/hero.webp)
+![Before clicking](img/hero.webp)
+![After clicking the brain](img/after_click.webp)
 
 ## Run it
 

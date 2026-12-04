@@ -19,7 +19,8 @@ chart, and playback (`animate=True`) all write to it, and three separate effects
 move the 3D viewer, the chart's reference line, and nothing else -- every update is in place,
 so the camera and the chart's zoom are untouched.
 
-![Rhodopsin in motion](img/hero.webp)
+![Before clicking](img/hero.webp)
+![After clicking the RMSD chart](img/after_click.webp)
 
 ## Run it
 

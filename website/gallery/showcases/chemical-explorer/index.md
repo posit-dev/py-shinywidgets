@@ -18,7 +18,8 @@ both narrow the *same* mols2grid grid -- combined with AND -- entirely through
 `grid.grid.filter()`, so the grid is never rebuilt and the checkbox selection and scroll
 position survive every adjustment.
 
-![Chemical explorer](img/hero.webp)
+![Before clicking](img/hero.webp)
+![After clicking a molecule](img/after_click.webp)
 
 ## Run it
 
