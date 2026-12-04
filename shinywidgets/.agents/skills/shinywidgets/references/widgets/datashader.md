@@ -73,9 +73,8 @@ view region.
   differently-named parameter raises inside HoloViews' own asyncio task,
   swallowed as "Task exception was never retrieved" in the **server log**
   only — no browser-visible error, so a box-select can silently do nothing.
-- Aggregation runs on the server's event loop; a very large aggregation
-  briefly delays every other session that process serves (in practice,
-  Numba-compiled aggregation stays well under 100ms even at 10M points).
+- Aggregation runs on the server's event loop; a large aggregation delays
+  every other session that process serves until it finishes.
 
 **More:** <https://shinywidgets.org/widgets/datashader/>
 

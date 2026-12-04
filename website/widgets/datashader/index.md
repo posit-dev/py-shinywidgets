@@ -400,7 +400,7 @@ existing Bokeh model's image glyph directly, through HoloViews' own plotting pip
 `reactive.Value` write at all, so it isn't exposed to that loop.
 [`examples/06_zoom_stats.py`](examples/06_zoom_stats.py) reads the in-view point count as you zoom, dropping
 from the full count to just what's visible. See [Payload and latency at scale](#payload-and-latency-at-scale)
-below for how re-aggregation latency scales.
+below for how the payload scales.
 
 ![before zoom](img/06_zoom_before.webp)
 ![after zoom: re-aggregated, narrower extent](img/06_zoom_after.webp)

@@ -320,8 +320,7 @@ def _toggle_visible():
 
 This table doesn't report wall-clock time: on localhost, network transfer is never the bottleneck, so a timer
 here mostly measures server-side serialization and can make the bigger payload look faster by accident.
-Section 2 below has a wall-clock comparison that's actually trustworthy, at a scale where client-side render
-time matters.
+Section 2 below compares payloads at a scale where they matter.
 
 pyvista's in-place re-render dropped from a roughly 1 MB floor to a few KB for an unchanged mesh once its
 vtk.js runtime became a per-session singleton instead of a per-render resend -- see the
@@ -331,7 +330,7 @@ config syncs per second unthrottled vs. about 2/second throttled -- see the
 
 ## 2. Big data: choosing the right widget
 
-At 10,000 / 100,000 / 1,000,000 synthetic points, six renderers' **initial** payload and time-to-render:
+At 10,000 / 100,000 / 1,000,000 synthetic points, six renderers' **initial** payload:
 
 | Renderer | Transport | 10K bytes | 100K bytes | 1M bytes |
 |---|---|---:|---:|---:|
