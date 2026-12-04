@@ -135,7 +135,7 @@ instead of a dedicated table widget -- see the
 The selection doesn't have to come from a drag at all: plotly's `visible_traces()`
 reports which traces a legend click left visible, so you can filter a table or chart by
 which categories are currently shown instead of which points are lassoed. See the
-[plotly guide](../../widgets/plotly/index.md#legend_clicked-and-visible_traces) for the
+[plotly guide](../../widgets/plotly/index.md#legend-toggles-legend_clicked-and-visible_traces) for the
 full example.
 
 ## 2. Click &rarr; detail card

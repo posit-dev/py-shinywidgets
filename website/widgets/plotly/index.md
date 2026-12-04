@@ -11,40 +11,19 @@ description: "Turn any plotly figure into a two-way input -- clicks, hovers, las
 image: "img/hero.webp"
 ---
 
-[Plotly](https://plotly.com/python/) is an open-source charting library (Plotly Technologies Inc.) built on
-plotly.js, with first-class support for scatter, line, bar, 3D, maps, and statistical charts through its
-high-level `plotly.express` API, plus a lower-level `graph_objects` API for full control. It's the chart
-library most Shiny for Python users reach for first: it fills a layout well, exports cleanly, and ships a
-widget form (`FigureWidget`) that round-trips user interaction back to Python.
-
-`@render_plotly` accepts a `plotly.graph_objects.Figure` (coerced to a `FigureWidget`), a `FigureWidget` you
-built yourself, or a Dash-style `(figure, config)` tuple. It applies layout defaults so the figure fills its
-card without plotly's default 80px margins, and it installs a small event bridge (see "Reacting to user
-interaction" below) so clicks, hovers, selections, zooms, and legend toggles are available as accessors --
-ordinary methods you call from any reactive context, the same way you'd call `input.my_slider()`. Every
-accessor attaches the moment the figure renders and remembers the last thing the user did, so it's safe to
-read from anywhere -- a button handler, a download handler, a chat callback -- even if nothing read it
-before.
-
-Choose plotly when you want rich interactivity (click-to-detail, lasso-to-filter, zoom-to-explore) and don't
-need a declarative grammar-of-graphics selection model (that's [altair](../altair/index.md)), a bigger-than-browser
-point budget (that's [jscatter](../jscatter/index.md) or [embedding-atlas](../embedding-atlas/index.md)), or
-geographic projections (see the maps roster, e.g. [lonboard](../lonboard/index.md)). For static charts with
-no interactivity, [plotnine](../plotnine/index.md) or [matplotlib](../matplotlib/index.md) are lighter-weight.
+[Plotly](https://plotly.com/python/) is the chart library most Shiny for Python users reach for first: polished,
+interactive charts from one line of `plotly.express`. With `@render_plotly`, those charts also talk back to
+your app.
 
 ![hero](img/hero.webp)
 
-*A lasso selection on the left highlights 26 countries' full history on the right -- the bubbles moved there by
-`batch_animate()`, not a re-render. From `gallery/showcase_gapminder_explorer.py`.*
+*Lasso countries on the left to trace their full history on the right.*
 
 ## Installation
 
 ```
 pip install 'shinywidgets[plotly]'
 ```
-
-This installs `plotly` and `pandas` (the accessors' points frames are pandas) along with `narwhals`, which
-`selected_rows()` uses to support polars data frames too.
 
 ## Quick start
 
@@ -67,20 +46,265 @@ def plot():
 
 ![quickstart](img/quickstart.webp)
 
-Returning a `plotly.express` figure (a `go.Figure`) is enough -- `@render_plotly` coerces it to a `FigureWidget`
-for you. The figure fills its output; no `layout.height` or `output_widget(height=...)` needed.
+Return any plotly figure -- from `plotly.express` or `graph_objects` -- and it fills its output. No height
+settings needed.
+
+## Reacting to user interaction
+
+Every `@render_plotly` output has methods, called *accessors*, that report what the user did: `plot.clicked()`,
+`plot.selected_rows(df)`, and [more](#every-accessor). Call one from any reactive context, the same way you'd
+call `input.my_slider()`, and that context re-runs whenever the user does it again.
+
+### Click a point, show a detail card
+
+```{.python file="examples/17_click_detail_card.py"}
+import plotly.express as px
+from shiny.express import render, ui
+from shinywidgets import render_plotly
+
+df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
+
+ui.page_opts(title="Click for details", fillable=True)
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+
+        @render_plotly
+        def plot():
+            return px.scatter(
+                df,
+                x="gdpPercap",
+                y="lifeExp",
+                color="continent",
+                log_x=True,
+                size="pop",
+                size_max=40,
+                custom_data=[df.index],
+            )
+
+    with ui.card():
+
+        @render.ui
+        def detail():
+            pts = plot.clicked()
+            if pts is None:
+                return ui.p("Click a bubble for details.", class_="text-muted")
+            # px wraps each point's custom_data in a list; [0] is the row index.
+            row = df.loc[pts["customdata"].iloc[0][0]]
+            return ui.TagList(
+                ui.h4(row["country"]),
+                ui.p(f"Continent: {row['continent']}"),
+                ui.p(f"Life expectancy: {row['lifeExp']:.1f} years"),
+                ui.p(f"GDP per capita: ${row['gdpPercap']:,.0f}"),
+                ui.p(f"Population: {row['pop']:,}"),
+            )
+```
+
+![click detail card](img/click_detail_card_after.webp)
+
+`clicked()` is `None` until the first click, then a data frame describing the clicked point. To get from a
+point back to a row of your data, give the figure `custom_data=[df.index]`: plotly hands each point's custom
+data back, wrapped in a list (one entry per column), so `pts["customdata"].iloc[0][0]` is the row's index
+label.
+
+### Lasso points, get your rows back
+
+```{.python file="examples/10_selected_rows_pandas.py"}
+import plotly.express as px
+from shiny.express import render, ui
+from shinywidgets import render_plotly
+
+df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
+
+ui.page_opts(title="Lasso-select countries", fillable=True)
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+
+        @render_plotly(listen_to=["selected_rows"])
+        def plot():
+            fig = px.scatter(
+                df,
+                x="gdpPercap",
+                y="lifeExp",
+                color="continent",
+                log_x=True,
+                custom_data=[df.index],
+            )
+            fig.update_layout(dragmode="lasso")
+            return fig
+
+    with ui.card(full_screen=True):
+        ui.card_header("plot.selected_rows(df)")
+
+        @render.data_frame
+        def rows():
+            cols = ["country", "lifeExp", "gdpPercap"]
+            return render.DataGrid(plot.selected_rows(df)[cols].round(1))
+```
+
+![selected_rows, pandas](img/selected_rows_pandas_after.webp)
+
+`selected_rows(df)` does the `customdata` matching for you and returns the selected rows of `df` -- an empty
+frame while nothing is selected, so it can go straight into a table.
+
+Selection accessors are **opt-in**: a lasso over many points produces a large payload, so shinywidgets only
+sends selections to Python when the renderer asks for them with `listen_to=["selected_rows"]`. Forgetting it
+raises an error that names what to add. The same goes for `selected()`, `selecting()`, `brushing()`, and
+`hover()`; everything else works with no setup.
+
+## Updating the widget from Python
+
+When an input changes, the simplest thing is to let the render function re-run. That rebuilds the figure from
+scratch: the plot goes blank for a moment while it redraws, and the user's zoom and selection are lost. That's
+the right trade when the shape of the figure genuinely changes (new traces, a different chart type).
+
+For everything else -- recoloring, resizing markers, moving points -- don't read the input in the render
+function. Instead, change the figure in place through `plot.widget` from a `@reactive.effect`. Updates are
+instant, and zoom and selection survive:
+
+```{.python file="examples/13_update_in_place.py"}
+import plotly.express as px
+from shiny import reactive
+from shiny.express import input, ui
+from shinywidgets import render_plotly
+
+df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
+
+ui.page_opts(title="Resize markers without rebuilding the plot", fillable=True)
+
+ui.input_slider("marker_size", "Marker size", min=4, max=24, value=8)
+
+
+@render_plotly
+def plot():
+    # The render function never reads marker_size, so this never re-runs:
+    # zoom and selection survive every slider move.
+    return px.scatter(df, x="gdpPercap", y="lifeExp", color="continent", log_x=True)
+
+
+@reactive.effect
+def _resize():
+    with plot.widget.batch_update():
+        for trace in plot.widget.data:
+            trace.marker.size = input.marker_size()
+```
+
+Zoomed in, then the marker-size slider moved to 20 -- the zoom range is untouched:
+
+![before resizing](img/update_in_place_before.webp)
+![after resizing, still zoomed](img/update_in_place_after.webp)
+
+`with plot.widget.batch_update():` sends many property changes as one update. Its sibling,
+`plot.widget.batch_animate(duration=..., easing=...)`, tweens the changes smoothly -- the
+[gapminder showcase](#more-examples) animates a bubble chart this way, with no plotly frames.
+
+## Coordinating multiple views
+
+Put the two ideas together and one plot can drive another.
+
+### Selection in one plot highlights another, in place
+
+Lasso countries in the scatter plot, and their bars light up in a second figure. The bar chart is restyled in
+place, so its own state survives every selection.
+
+```{.python file="examples/15_linked_highlight.py"}
+import plotly.express as px
+import plotly.graph_objects as go
+from shiny import reactive
+from shiny.express import ui
+from shinywidgets import render_plotly
+
+df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
+top30 = df.nlargest(30, "pop").sort_values("pop")
+
+ui.page_opts(title="Selection highlights a second plot", fillable=True)
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+
+        @render_plotly(listen_to=["selected_rows"])
+        def scatter():
+            fig = px.scatter(
+                df,
+                x="gdpPercap",
+                y="lifeExp",
+                color="continent",
+                log_x=True,
+                custom_data=[df.index],
+            )
+            fig.update_layout(dragmode="lasso")
+            return fig
+
+    with ui.card(full_screen=True):
+
+        @render_plotly
+        def bars():
+            fig = go.Figure(go.Bar(x=top30["pop"], y=top30["country"], orientation="h"))
+            fig.update_traces(marker_color="lightgray")
+            return fig
+
+
+@reactive.effect
+def _highlight():
+    selected = set(scatter.selected_rows(df)["country"])
+    colors = ["#1f77b4" if c in selected else "lightgray" for c in top30["country"]]
+    bars.widget.data[0].marker.color = colors
+```
+
+![linked highlight](img/linked_highlight_after.webp)
+
+### Zoom one plot to filter a second view
+
+`relayout()` reports the axis ranges after a zoom or pan -- here, the bar chart recomputes its averages for just
+the countries in view. This one re-renders on purpose: the aggregate decides which bars exist, so there's no
+fixed set of traces to restyle.
+
+```{.python file="examples/16_relayout_filter.py"}
+import plotly.express as px
+from shiny.express import ui
+from shinywidgets import render_plotly
+
+df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
+
+ui.page_opts(title="Zoom to filter a second view", fillable=True)
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+
+        @render_plotly
+        def scatter():
+            return px.scatter(df, x="lifeExp", y="gdpPercap", color="continent")
+
+    with ui.card(full_screen=True):
+        ui.card_header("Mean GDP/capita in the visible life-expectancy range")
+
+        @render_plotly
+        def summary_bar():
+            axes = scatter.relayout() or {}
+            if "xaxis.range[0]" in axes:
+                lo, hi = axes["xaxis.range[0]"], axes["xaxis.range[1]"]
+                visible = df[df["lifeExp"].between(lo, hi)]
+            else:
+                visible = df
+            means = visible.groupby("continent", as_index=False)["gdpPercap"].mean()
+            return px.bar(means, x="continent", y="gdpPercap")
+```
+
+Full range, then zoomed to a high-life-expectancy band:
+
+![relayout filter before](img/relayout_filter_before.webp)
+![relayout filter after](img/relayout_filter_after.webp)
 
 ## What you can build
 
-Plotly's high-level `plotly.express` (`px`) builds whole figures -- including subplots, facets, trendlines, and
-3D -- in one call from a tidy data frame; `graph_objects` (`go`) builds or edits a figure trace by trace. Both
-produce the same `Figure`/`FigureWidget` objects, so you can mix them (e.g., `px.scatter(...)` then
-`fig.add_scatter(...)`).
+Everything plotly builds works here -- facets, 3D, subplots, maps, and the rest of
+[plotly.express](https://plotly.com/python-api-reference/plotly.express.html) -- and every accessor works on all
+of it. A few examples (expand for the code):
 
-**Small multiples from one line.** `facet_col`/`facet_row` split a figure by a column, each panel still a
-first-class plot (here with a per-panel OLS trendline):
+**Small multiples from one line**, each panel with its own trendline:
 
-```{.python file="examples/02_facets.py"}
+```{.python file="examples/02_facets.py" collapse="true"}
 import plotly.express as px
 from shiny.express import ui
 from shinywidgets import render_plotly
@@ -106,9 +330,9 @@ def facets():
 
 ![facets](img/facets.webp)
 
-**3D scatter, for free.** `px.scatter_3d` gets you an orbitable 3D view with the same API as 2D:
+**3D scatter** with the same API as 2D:
 
-```{.python file="examples/03_scatter3d.py"}
+```{.python file="examples/03_scatter3d.py" collapse="true"}
 import plotly.express as px
 from shiny.express import ui
 from shinywidgets import render_plotly
@@ -133,10 +357,9 @@ def plot3d():
 
 ![3D scatter](img/scatter3d.webp)
 
-**Mixed chart types and dual axes.** `graph_objects.make_subplots` builds layouts px can't -- here a line and a
-bar sharing an x-axis with independent y-axes:
+**Mixed chart types and dual axes** with `make_subplots`:
 
-```{.python file="examples/04_subplots.py"}
+```{.python file="examples/04_subplots.py" collapse="true"}
 import plotly.express as px
 from plotly.subplots import make_subplots
 from shiny.express import ui
@@ -165,37 +388,7 @@ def combo():
 
 ![subplots](img/subplots.webp)
 
-For the rest of plotly.express's chart types (choropleths, Sankey, violin, treemap, and more), see the
-[plotly.express API reference](https://plotly.com/python-api-reference/plotly.express.html).
-
-## Reacting to user interaction
-
-Return a figure and shinywidgets' event bridge listens to plotly.js directly (plotly.py's own widget drops
-some events and strips `customdata`), so every accessor below works on a plain `px`/`go` figure -- no callback
-registration needed. Call an accessor from any reactive context (a `@render.*` function, `@reactive.calc`, or
-`@reactive.effect`); it invalidates that context whenever the interaction changes, the same way `input.x()`
-does.
-
-Four accessors are **opt-in**: `selected()`, `selecting()`, `brushing()`, and `hover()` -- plus
-`selected_rows()`, which reads `selected()` under the hood. A selection payload grows with the number of
-points caught, and `selecting()`/`brushing()`/`hover()` can stream continuously (a lasso drag reports on
-every mouse move), so shinywidgets doesn't send them to Python unless the renderer declares them: pass
-`listen_to=["selected"]` (and/or `"selecting"`, `"brushing"`, `"hover"`) to `@render_plotly`. Reading one
-without declaring it raises an error pointing at `listen_to`. Once declared, the accessor behaves like any
-other -- the declaration is per renderer, not per read.
-
-Accessors are inputs that remember. Each one attaches the moment the figure renders and records what the user
-does whether or not anything has read it yet -- there's no "warm-up" read needed to arm it. A re-render gives
-the user a new figure, but the last interaction isn't thrown away: `clicked()`, `hover()`, `selecting()`,
-`brushing()`, `relayout()`, `double_clicked()`, and `legend_clicked()` keep their value until the user
-interacts with the *new* figure, so a payload can briefly describe the previous render's plot (positional
-`point_index`/`trace_index` can point at a different point after a re-render with new data -- key lookups off
-`customdata` instead, as `selected_rows()` does). `selected()`, `brushed()`, and `visible_traces()` instead
-re-seed from the new figure at every render, since plotly.js tracks selection and trace visibility as state on
-the graph div, not just as events -- they report what the new figure actually shows (initially nothing
-selected, so they go back to `None`/empty once it reports).
-
-### Accessor reference
+## Every accessor
 
 | Accessor | Returns | Before any interaction | Across a re-render | Default rate policy |
 |---|---|---|---|---|
@@ -211,253 +404,18 @@ selected, so they go back to `None`/empty once it reports).
 | `visible_traces()` | traces `DataFrame` | seeded from the figure | re-seeded | none |
 | `selected_rows(df, key=None)` | rows of `df` | empty frame | re-seeded (follows `selected()`) | follows `selected()` |
 
-Opt-in rows need the matching `listen_to=[...]` on `@render_plotly` (see above); `selected_rows()` reads
-`selected()` under the hood, so either name opts it in -- see `selected_rows()` below.
+Opt-in accessors need the matching `listen_to=[...]` on `@render_plotly`. For `selected_rows()`, pass the name
+of the method you call: `listen_to=["selected_rows"]`, or `["selected"]` if you also call `selected()` directly.
 
 `clicked()` and `hover()` frames have columns `trace_index`, `point_index`, `x`, `y`, and `z`/`customdata`
-when the figure has them. `selected()`/`selecting()` frames are slimmer -- `trace_index`, `point_index`, and
-`customdata` when the figure has it, with no `x`/`y`: the selected points came out of your own data, so
-recover coordinates from it (via `customdata`, as `selected_rows()` does) instead of streaming them back.
-`point_index` is a point's position within its trace, not a row of your data -- for px figures with
-`color=`, each color group is its own trace, so match rows via `customdata` (see `selected_rows()` below), not
-`point_index`.
+when the figure has them. `selected()`/`selecting()` frames have only `trace_index`, `point_index`, and
+`customdata` -- recover coordinates from your own data. `point_index` is a position within a trace, not a row
+of your data: with `color=`, each color group is its own trace, so match rows through `customdata`.
 
-**Clearing semantics**: a double-click clears `clicked()`, but only when the second
-click of the double-click lands on empty plot background. If it lands on a marker, that click's own
-`plotly_click` event fires *after* the clear and repopulates `clicked()` with that point -- so double-clicking a
-point leaves `clicked()` unchanged, not `None`. A **deselect** (double-click after a box/lasso selection) does
-reliably clear `selected()`/`selecting()`/`brushed()`/`brushing()` to `None`. Separately: a plain **click**, when
-`dragmode` is `"select"` or `"lasso"`, is itself a (zero-area) selection gesture, so it also resets
-`selected()`/`brushed()` to `None` -- clicking and lassoing on the same figure will interact (see the gallery
-template below, which calls this out in its UI).
+### Hover: `hover()`
 
-Since a double-click on the background both clears `clicked()` *and* pulses `double_clicked()`, reading
-`clicked()` alone can't tell a double-click-reset apart from a deselect -- read `double_clicked()` when you
-need to know specifically that the user double-clicked. One exception: with
-`dragmode="select"`/`"lasso"`, a background double-click deselects *without* pulsing `double_clicked()` --
-plotly.js only emits the reset event where it means resetting the view (see `double_clicked()` below for which
-subplot types that covers).
-
-### `clicked()`
-
-```{.python file="examples/06_clicked.py"}
-import plotly.express as px
-from shiny.express import render, ui
-from shinywidgets import render_plotly
-
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-ui.page_opts(title="Click a bubble", fillable=True)
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-
-        @render_plotly
-        def plot():
-            fig = px.scatter(
-                df,
-                x="gdpPercap",
-                y="lifeExp",
-                color="continent",
-                log_x=True,
-                custom_data=[df.index],
-            )
-            return fig
-
-    with ui.card():
-        ui.card_header("plot.clicked()")
-
-        @render.code
-        def clicked_out():
-            pts = plot.clicked()
-            if pts is None:
-                return "None (click a bubble)"
-            return pts.round(1).to_string(index=False)
-```
-
-Before (no click yet) and after clicking a bubble:
-
-![clicked before](img/clicked_before.webp)
-![clicked after](img/clicked_after.webp)
-
-`clicked()` is kept across a re-render -- the click still happened -- so a reader can describe the *previous*
-render's figure until the user clicks the new one. That's safe here because `selected_rows()`/`customdata`
-keys off a stable row identity rather than `point_index`, but a raw `point_index` would be worth re-checking
-after a re-render that reshuffles the data.
-
-### `selected()` and `selecting()`
-
-`selecting()` streams the selection while the user drags; `selected()` reports once at the end of the
-gesture. Both are opt-in -- declare `listen_to=["selected", "selecting"]` for the pair, as below -- and both
-reset on a deselect. Unlike `clicked()`, `selected()` is re-seeded at every render: plotly.js
-tracks the current selection as state on the figure itself, so a freshly rendered figure's "current selection"
-is genuinely nothing, and `selected()` (and `selected_rows()`) reports that -- it doesn't carry over the
-previous figure's selection the way `clicked()` carries over the previous click. `selecting()`, the drag
-stream, behaves like `clicked()` here and keeps its last value.
-
-```{.python file="examples/07_selected.py"}
-import plotly.express as px
-from shiny.express import render, ui
-from shinywidgets import render_plotly
-
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-ui.page_opts(title="Box-select some bubbles", fillable=True)
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-
-        @render_plotly(listen_to=["selected", "selecting"])
-        def plot():
-            fig = px.scatter(
-                df,
-                x="gdpPercap",
-                y="lifeExp",
-                color="continent",
-                log_x=True,
-                custom_data=[df.index],
-            )
-            fig.update_layout(dragmode="select")
-            return fig
-
-    with ui.card():
-        "plot.selecting() -- while dragging"
-
-        @render.code
-        def selecting_out():
-            pts = plot.selecting()
-            return "None" if pts is None else f"{len(pts)} points"
-
-        "plot.selected() -- once the drag ends"
-
-        @render.code
-        def selected_out():
-            pts = plot.selected()
-            if pts is None or pts.empty:
-                return "None (drag a box)"
-            # Selection frames are slim (no x/y): the coordinates live in
-            # your own data -- here customdata carries the df.index labels.
-            rows = df.loc[[cd[0] for cd in pts["customdata"]]]
-            return rows[["country", "lifeExp", "gdpPercap"]].round(1).to_string(index=False)
-```
-
-Mid-drag (`selecting()` already has 31 points; `selected()` hasn't fired yet), and after release:
-
-![selecting mid-drag](img/selecting_mid.webp)
-![selected after release](img/selected_after.webp)
-
-### `brushed()` and `brushing()`
-
-Where `selected()`/`selecting()` report *points*, `brushed()`/`brushing()` report the selection *region itself*
--- a box as `{"range": {"x": [...], "y": [...]}}`, a lasso as `{"lassoPoints": {"x": [...], "y": [...]}}` -- in
-plotly.js's native, **data-space** coordinates (verified: on a log-x axis, `lassoPoints["x"]` are the raw
-`gdpPercap` values, not their log10). Reach for this when you need the shape (e.g., to draw it on another plot
-or test arbitrary points against it) rather than the points plotly happened to catch.
-
-```{.python file="examples/08_brushed.py"}
-import plotly.express as px
-from shiny.express import render, ui
-from shinywidgets import render_plotly
-
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-ui.page_opts(title="Lasso some bubbles", fillable=True)
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-
-        @render_plotly(listen_to=["brushing"])
-        def plot():
-            fig = px.scatter(df, x="gdpPercap", y="lifeExp", color="continent", log_x=True)
-            fig.update_layout(dragmode="lasso")
-            return fig
-
-    with ui.card():
-        "plot.brushing() -- while dragging"
-
-        @render.code
-        def brushing_out():
-            region = plot.brushing()
-            return "None" if region is None else list(region.keys())[0]
-
-        "plot.brushed() -- once the drag ends"
-
-        @render.code
-        def brushed_out():
-            region = plot.brushed()
-            if region is None:
-                return "None (drag a lasso)"
-            shape, coords = next(iter(region.items()))
-            rounded = {axis: [round(v, 1) for v in vs] for axis, vs in coords.items()}
-            return f"{shape}: {rounded}"
-```
-
-![brushed after a lasso](img/brushed_after.webp)
-
-Like `selected()`, `brushed()` is re-seeded at every render (plotly.js's selection state, not an event
-history), while `brushing()`'s drag stream is kept.
-
-### `relayout()`
-
-Reports the axis ranges after a zoom, pan, or autoscale (e.g. double-click-to-reset), filtered to just the
-range/autorange keys -- the raw plotly.js `relayout` event also fires on every render (`autosize`) and every
-modebar click (`dragmode`), which `relayout()` deliberately ignores.
-
-```{.python file="examples/09_relayout.py"}
-import plotly.express as px
-from shiny.express import render, ui
-from shinywidgets import render_plotly
-
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-
-def fmt(v: object) -> str:
-    return f"{v:.1f}" if isinstance(v, float) else str(v)
-
-
-ui.page_opts(title="Zoom in", fillable=True)
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-
-        @render_plotly
-        def plot():
-            return px.scatter(df, x="lifeExp", y="gdpPercap", color="continent")
-
-    with ui.card():
-        ui.card_header("plot.relayout()")
-
-        @render.code
-        def relayout_out():
-            axes = plot.relayout()
-            if axes is None:
-                return "None (zoom or pan)"
-            return "\n".join(f"{k}: {fmt(v)}" for k, v in axes.items())
-```
-
-After a zoom-drag, and after double-clicking to reset (autorange):
-
-![relayout after zoom](img/relayout_after.webp)
-
-A double-click reset reports `{"xaxis.autorange": True, "yaxis.autorange": True}`, not the new numeric range --
-treat `autorange: True` as "back to full extent" rather than reading stale `range` values.
-
-**On a log axis**, `relayout()`'s range values are log10 of the data (e.g. `2.8` for `gdpPercap≈630`), because
-that's what plotly.js reports natively -- unlike `brushed()`'s region, which is always in data units. If you
-filter data with a `relayout()` range from a log axis, apply `10 ** value` first.
-
-`relayout()` is kept across a re-render, not re-seeded -- R plotly's `event_data("plotly_relayout")` behaves
-the same way. Its payload is a delta (only the keys the gesture changed), so after a re-render it may describe
-axis ranges on a figure that no longer exists; read `plot.widget.layout` for the displayed figure's current
-ranges (`relayout()` is a good trigger for that read, since plotly.py keeps `.widget.layout` synced to every
-zoom and pan).
-
-### `hover()`
-
-Same columns as `clicked()`, but fires continuously as the mouse moves over points and clears to `None` when
-it leaves them -- debounced 250 ms by default, so a reader updates once the mouse settles rather than on every
-pixel of movement. Hover streams while the mouse moves, so it's opt-in: `listen_to=["hover"]`. A natural fit
-for a detail card that previews a point without requiring a click:
+Same columns as `clicked()`, reported as the mouse moves over points and cleared to `None` when it leaves them.
+It updates once the mouse settles, not on every pixel. A detail card that previews a point without a click:
 
 ```{.python file="examples/19_hover_detail.py"}
 import plotly.express as px
@@ -505,12 +463,210 @@ Before hovering, and hovering Afghanistan:
 ![hover before](img/hover_before.webp)
 ![hover after](img/hover_after.webp)
 
-### `double_clicked()`
+### Zoom and pan: `relayout()`
 
-A pulse, not a state: `None` until the first double-click, then `True`, re-firing readers on every later
-double-click even though the value itself stays `True`. It's the general "the user reset the view" signal --
-useful because `clicked()` clearing to `None` on the same gesture only tells *that* accessor's own readers,
-not a different widget that also needs to react.
+Reports the axis ranges after a zoom, pan, or autoscale, and nothing else -- it stays quiet through renders,
+modebar clicks, and selections.
+
+```{.python file="examples/09_relayout.py"}
+import plotly.express as px
+from shiny.express import render, ui
+from shinywidgets import render_plotly
+
+df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
+
+
+def fmt(v: object) -> str:
+    return f"{v:.1f}" if isinstance(v, float) else str(v)
+
+
+ui.page_opts(title="Zoom in", fillable=True)
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+
+        @render_plotly
+        def plot():
+            return px.scatter(df, x="lifeExp", y="gdpPercap", color="continent")
+
+    with ui.card():
+        ui.card_header("plot.relayout()")
+
+        @render.code
+        def relayout_out():
+            axes = plot.relayout()
+            if axes is None:
+                return "None (zoom or pan)"
+            return "\n".join(f"{k}: {fmt(v)}" for k, v in axes.items())
+```
+
+![relayout after zoom](img/relayout_after.webp)
+
+A double-click reset reports `{"xaxis.autorange": True, "yaxis.autorange": True}` rather than numbers: treat it
+as "back to the full extent". **On a log axis, ranges are log10 of the data** (`2.8` for a `gdpPercap` of about
+630), so apply `10 ** value` before filtering data with them. Each report holds only the keys the gesture
+changed; for the figure's complete current ranges, read `plot.widget.layout`.
+
+### Legend toggles: `legend_clicked()` and `visible_traces()`
+
+`legend_clicked()` reports the trace(s) the last legend click affected: the clicked trace first, then its
+`legendgroup` mates if the whole group toggled. `visible_traces()` reports what's on screen right now -- every
+trace and whether it's visible, kept current through legend clicks, double-click-to-isolate, and your own
+`.widget` changes. Reach for `visible_traces()` rather than replaying legend clicks yourself:
+
+```{.python file="examples/21_legend_visible_traces.py"}
+import plotly.express as px
+from shiny import req
+from shiny.express import render, ui
+from shinywidgets import render_plotly
+
+df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
+
+ui.page_opts(title="Toggle legend items to filter the summary", fillable=True)
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+
+        @render_plotly
+        def plot():
+            return px.scatter(df, x="gdpPercap", y="lifeExp", color="continent", log_x=True)
+
+    with ui.card():
+        ui.card_header("Mean life expectancy, visible continents only")
+
+        @render.data_frame
+        def summary():
+            vis = plot.visible_traces()
+            # None until the browser reports the seed just after first draw
+            req(vis is not None)
+            shown = set(vis.loc[vis["visible"], "name"])
+            subset = df[df["continent"].isin(shown)]
+            agg = subset.groupby("continent", as_index=False)["lifeExp"].mean().round(1)
+            return render.DataGrid(agg)
+
+        "plot.legend_clicked() -- the trace(s) the last click affected"
+
+        @render.code
+        def last_click():
+            traces = plot.legend_clicked()
+            if traces is None:
+                return "None (click a legend item)"
+            return ";".join(f"{r.trace_index},{r.name}" for r in traces.itertuples())
+```
+
+Click "Africa" in the legend to hide it: `legend_clicked()` reports `2,Africa` (its trace index and name) and
+the summary table drops that row:
+
+![visible traces before](img/visible_traces_before.webp)
+![visible traces after](img/visible_traces_after.webp)
+
+### Selections as they happen: `selected()` and `selecting()`
+
+`selected()` reports the selected points once, when the drag ends; `selecting()` streams them while the user is
+still dragging. Both are opt-in:
+
+```{.python file="examples/07_selected.py"}
+import plotly.express as px
+from shiny.express import render, ui
+from shinywidgets import render_plotly
+
+df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
+
+ui.page_opts(title="Box-select some bubbles", fillable=True)
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+
+        @render_plotly(listen_to=["selected", "selecting"])
+        def plot():
+            fig = px.scatter(
+                df,
+                x="gdpPercap",
+                y="lifeExp",
+                color="continent",
+                log_x=True,
+                custom_data=[df.index],
+            )
+            fig.update_layout(dragmode="select")
+            return fig
+
+    with ui.card():
+        "plot.selecting() -- while dragging"
+
+        @render.code
+        def selecting_out():
+            pts = plot.selecting()
+            return "None" if pts is None else f"{len(pts)} points"
+
+        "plot.selected() -- once the drag ends"
+
+        @render.code
+        def selected_out():
+            pts = plot.selected()
+            if pts is None or pts.empty:
+                return "None (drag a box)"
+            # Selection frames are slim (no x/y): the coordinates live in
+            # your own data -- here customdata carries the df.index labels.
+            rows = df.loc[[cd[0] for cd in pts["customdata"]]]
+            return rows[["country", "lifeExp", "gdpPercap"]].round(1).to_string(index=False)
+```
+
+Mid-drag (`selecting()` already has points; `selected()` hasn't fired yet), and after release:
+
+![selecting mid-drag](img/selecting_mid.webp)
+![selected after release](img/selected_after.webp)
+
+### The selection's shape: `brushed()` and `brushing()`
+
+Where `selected()` reports *points*, `brushed()` reports the *region* the user drew -- a box as
+`{"range": {"x": [...], "y": [...]}}`, a lasso as `{"lassoPoints": {"x": [...], "y": [...]}}` -- in data units,
+even on a log axis. Use it when you need the shape itself, e.g. to draw it on another plot or test your own
+points against it. `brushing()` streams the region mid-drag.
+
+```{.python file="examples/08_brushed.py"}
+import plotly.express as px
+from shiny.express import render, ui
+from shinywidgets import render_plotly
+
+df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
+
+ui.page_opts(title="Lasso some bubbles", fillable=True)
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+
+        @render_plotly(listen_to=["brushing"])
+        def plot():
+            fig = px.scatter(df, x="gdpPercap", y="lifeExp", color="continent", log_x=True)
+            fig.update_layout(dragmode="lasso")
+            return fig
+
+    with ui.card():
+        "plot.brushing() -- while dragging"
+
+        @render.code
+        def brushing_out():
+            region = plot.brushing()
+            return "None" if region is None else list(region.keys())[0]
+
+        "plot.brushed() -- once the drag ends"
+
+        @render.code
+        def brushed_out():
+            region = plot.brushed()
+            if region is None:
+                return "None (drag a lasso)"
+            shape, coords = next(iter(region.items()))
+            rounded = {axis: [round(v, 1) for v in vs] for axis, vs in coords.items()}
+            return f"{shape}: {rounded}"
+```
+
+![brushed after a lasso](img/brushed_after.webp)
+
+### Resetting: `double_clicked()`
+
+A pulse rather than a value: `None` until the first double-click, then `True`, re-firing its readers on every
+later double-click. Use it when a *different* widget needs to react to "the user reset the view":
 
 ```{.python file="examples/20_double_clicked_reset.py"}
 import plotly.express as px
@@ -577,125 +733,22 @@ Click a bubble to highlight its bar, then double-click the background to reset i
 ![double-click before](img/double_clicked_before.webp)
 ![double-click after](img/double_clicked_after.webp)
 
-Double-clicking a cartesian plot's background (as above) fires `double_clicked()`,
-as does double-clicking a `scattermap`/mapbox-family or ternary chart -- the subplot types the docstring calls
-out as needing this accessor, since their view reset (map center/zoom, ternary axis extents) doesn't match
-`relayout()`'s `xaxis`/`yaxis` filter. The exception, called out in the docstring, is 3D: on current plotly,
-double-clicking a `scatter_3d` scene's background does **not** fire `plotly_doubleclick` at all
-(confirmed with a direct JS listener; the gesture just registers as two tiny camera-orbit `relayout` events),
-so a 3D view reset isn't observable this way.
+It fires on cartesian, map (`scattermap`/mapbox), and ternary charts, but not on 3D scenes, where plotly
+doesn't report a double-click at all.
 
-### `legend_clicked()` and `visible_traces()`
+How double-clicks and clicks interact with the other accessors:
 
-`legend_clicked()` reports the trace(s) affected by the most recent legend click: the clicked trace first, then
-its `legendgroup` mates if the click toggled the whole group. `visible_traces()` reports the *current*
-visibility of every trace -- seeded from the figure as drawn, then updated after every legend click,
-double-click-to-isolate, or `.widget` visibility change (`update_traces(visible=...)`, `add_trace`,
-`delete_traces`). Reach for `visible_traces()` to answer "what's on screen right now," rather than trying to
-derive it by replaying every `legend_clicked()` event yourself:
+- A double-click on empty background clears `clicked()`. Double-clicking a point leaves it showing that point.
+- A double-click after a box or lasso selection clears `selected()`, `selecting()`, `brushed()`, and
+  `brushing()`. In select or lasso drag mode, that deselect doesn't pulse `double_clicked()`.
+- In select or lasso drag mode, a plain click also counts as an (empty) selection, so it clears `selected()`
+  and `brushed()`. Clicking and lassoing on the same figure interact.
 
-```{.python file="examples/21_legend_visible_traces.py"}
-import plotly.express as px
-from shiny import req
-from shiny.express import render, ui
-from shinywidgets import render_plotly
+### Polars, and matching on a key column: `selected_rows(df, key=...)`
 
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-ui.page_opts(title="Toggle legend items to filter the summary", fillable=True)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_plotly
-        def plot():
-            return px.scatter(df, x="gdpPercap", y="lifeExp", color="continent", log_x=True)
-
-    with ui.card():
-        ui.card_header("Mean life expectancy, visible continents only")
-
-        @render.data_frame
-        def summary():
-            vis = plot.visible_traces()
-            # None until the browser reports the seed just after first draw
-            req(vis is not None)
-            shown = set(vis.loc[vis["visible"], "name"])
-            subset = df[df["continent"].isin(shown)]
-            agg = subset.groupby("continent", as_index=False)["lifeExp"].mean().round(1)
-            return render.DataGrid(agg)
-
-        "plot.legend_clicked() -- the trace(s) the last click affected"
-
-        @render.code
-        def last_click():
-            traces = plot.legend_clicked()
-            if traces is None:
-                return "None (click a legend item)"
-            return ";".join(f"{r.trace_index},{r.name}" for r in traces.itertuples())
-```
-
-Click "Africa" in the legend to hide it: `legend_clicked()` reports `2,Africa` (its trace index and name) and
-the summary table drops that row:
-
-![visible traces before](img/visible_traces_before.webp)
-![visible traces after](img/visible_traces_after.webp)
-
-### `selected_rows(df, key=None)`
-
-Plotly reports points of the *plot* (trace index + position within the trace); `selected_rows()` turns that into
-rows of *your* data frame by matching each point's `customdata` -- so the figure must carry one:
-
-- **pandas, no `key`**: `custom_data=[df.index]` carries each row's index label. Matches are done against
-  `df.index`, so this is safe even if `df` is filtered or sorted relative to the frame the figure was built
-  from.
-- **Any frame (including polars), with `key`**: `custom_data=["some_column"]` plus `key="some_column"` matches
-  that column's values. Pick an id column, or add one with `df.with_row_index("id")`.
-
-Calling it without `customdata` on the figure raises a clear `ValueError` pointing at `custom_data=`. It returns
-an empty frame (not `None`) while nothing is selected, so you can pass it straight to `@render.data_frame`.
-It's opt-in, like `selected()` (which it reads under the hood) -- the rule is to pass the name of the method
-you call: `listen_to=["selected_rows"]` if that's all you ever call, or `["selected"]` if you also call
-`selected()` directly. Both names turn on the same accessor, so passing both is fine too.
-
-Pandas, matched by index:
-
-```{.python file="examples/10_selected_rows_pandas.py"}
-import plotly.express as px
-from shiny.express import render, ui
-from shinywidgets import render_plotly
-
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-ui.page_opts(title="Lasso-select countries", fillable=True)
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-
-        @render_plotly(listen_to=["selected_rows"])
-        def plot():
-            fig = px.scatter(
-                df,
-                x="gdpPercap",
-                y="lifeExp",
-                color="continent",
-                log_x=True,
-                custom_data=[df.index],
-            )
-            fig.update_layout(dragmode="lasso")
-            return fig
-
-    with ui.card(full_screen=True):
-        ui.card_header("plot.selected_rows(df)")
-
-        @render.data_frame
-        def rows():
-            cols = ["country", "lifeExp", "gdpPercap"]
-            return render.DataGrid(plot.selected_rows(df)[cols].round(1))
-```
-
-![selected_rows, pandas](img/selected_rows_pandas_after.webp)
-
-Polars, matched by a key column (here, `country` itself -- any column with unique, stable values works):
+Without `key`, `selected_rows()` matches `custom_data=[df.index]` against `df.index`, so it's safe even if `df`
+was filtered or sorted after the figure was built. With any data frame -- including polars, which has no index
+-- put an id column in `custom_data` and name it as the `key`:
 
 ```{.python file="examples/11_selected_rows_polars.py"}
 import plotly.express as px
@@ -736,19 +789,23 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 ![selected_rows, polars](img/selected_rows_polars_after.webp)
 
-`plotly.express` works directly against a polars data frame (no `.to_pandas()` needed to build the figure) --
-the `shinywidgets[plotly]` extra's narwhals dependency handles that.
+Without `custom_data` on the figure, `selected_rows()` raises an error that says what to add.
 
-**If you read `customdata` yourself** instead of using `selected_rows()`: px wraps each point's `custom_data` in
-a list (one entry per point, even for a single column), so `pts["customdata"].iloc[0]` is `[value]`, not
-`value` -- unwrap with `[0]` (see the detail-card pattern below). `selected_rows()` already does this for you.
+### Across re-renders
+
+A re-render gives the user a new figure. Most accessors keep their last value until the user interacts with
+the new one, so a reader may briefly see a click from the previous figure. If the data changed, a kept
+`point_index` can point at a different point; match on `customdata` instead, as `selected_rows()` does.
+`selected()`, `brushed()`, and `visible_traces()` are the exception: they describe the figure's current state,
+so they reset to what the new figure shows (nothing selected).
+
+## Fine-tuning accessors
 
 ### Reading on demand
 
-An enabled accessor records from the moment the figure renders, regardless of whether anything has read it
-yet, so it's safe to leave an accessor completely unread until some later event -- a button click, a download
-handler, an LLM tool call -- asks for it. For the opt-in `selected_rows()`, the `listen_to=["selected_rows"]`
-on the decorator is the entire up-front cost; the lasso made before that first read still isn't lost:
+An accessor records from the moment the figure renders, whether or not anything has read it yet. So you can
+leave one unread until a button click, a download handler, or an LLM tool call needs it -- the lasso the user
+made earlier isn't lost:
 
 ```{.python file="examples/22_read_on_demand.py"}
 import plotly.express as px
@@ -792,33 +849,17 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-Lassoed, before the button is ever clicked (nothing has read `selected_rows()` yet), and after clicking
-Export -- the earlier lasso is still there:
+Lassoed before the button is ever clicked, and after clicking Export:
 
 ![read on demand, lassoed](img/read_on_demand_lassoed.webp)
 ![read on demand, exported](img/read_on_demand_exported.webp)
 
-### Beyond the accessors: `.read()`
-
-Every output also has `plot.read(name)`, which reads an accessor by name (`plot.read("selected")` is the same
-value as `plot.selected()`) and falls through to `reactive_read()` on the widget for any name that isn't an
-accessor. For plotly there isn't a non-accessor trait worth falling through to:
-`reactive_read(fig.widget, "layout.xaxis.range")` raises `ValueError` ("not a widget trait") -- `layout` isn't
-a synced trait, it's a plotly.py wrapper object. `_widget_data`/`_widget_layout` are synced traits, but they
-don't change after the initial render, so reading them reactively never fires again. The private
-`_js2py_relayout`/`_js2py_pointsCallback` traits do fire on interaction, but they're undocumented, fire twice
-per event, and are exactly what the accessors above already decode for you. In short: for plotly, the named
-accessor methods are the whole interaction surface -- prefer them over `.read()`, which exists mainly as a
-generic primitive for code that reads outputs by name rather than by type (e.g. a table of every accessor on
-every output in an app).
-
 ### Rate limiting
 
-`hover()`, `selecting()`, and `brushing()` default to a 250ms debounce (they can fire dozens of times a second
-while the mouse moves or drags); the rest are event-driven and already fire at most once per gesture, so they
-aren't rate-limited by default. Pass `rate_delay=0` to `@render_plotly` to see every event as it happens --
-useful for debugging, or for a very cheap per-event computation where the debounce's lag is more noticeable
-than its benefit (`selecting()` is opt-in, so it comes along via `listen_to` here):
+`hover()`, `selecting()`, and `brushing()` are debounced by 250 ms by default, since they can fire many times a
+second. The other accessors fire at most once per gesture. Pass `rate_delay=0` to `@render_plotly` to see
+every event -- for debugging, or for a cheap computation where the debounce's lag is more noticeable than its
+benefit:
 
 ```{.python file="examples/12_rate_limiting.py"}
 import plotly.express as px
@@ -873,254 +914,15 @@ with ui.layout_columns():
             return f"selecting() fired {count_live()} times"
 ```
 
-The same slow drag fires `selecting()` 2 times debounced vs. 12 times with `rate_delay=0`:
+The same slow drag, debounced vs. with `rate_delay=0`:
 
 ![rate limiting comparison](img/rate_limiting.webp)
 
-## Updating the widget from Python
+### Beyond the accessors: `.read()`
 
-Re-rendering (the render function reading a changed input) rebuilds the figure from scratch: zoom resets, and
-`selected()`/`brushed()`/`visible_traces()` re-seed to the new, unselected figure (see "Reacting to user
-interaction" above for which accessors keep their value instead). The plot also
-goes visibly blank for roughly a second while plotly.js reloads before the new figure paints (worse under
-load). Prefer re-rendering when the shape of the data genuinely changes (new/removed traces, a
-different chart type).
-
-For everything else -- restyling existing traces, moving points, changing colors -- read inputs under
-`reactive.isolate()` in the render function (so the render function itself never re-runs on that input) and
-mutate `.widget` from a `@reactive.effect`. This is instant, preserves zoom/selection, and never re-sends
-plotly's JS bundle:
-
-```{.python file="examples/13_update_in_place.py"}
-import plotly.express as px
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_plotly
-
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-ui.page_opts(title="Resize markers without rebuilding the plot", fillable=True)
-
-ui.input_slider("marker_size", "Marker size", min=4, max=24, value=8)
-
-
-@render_plotly
-def plot():
-    # The render function never reads marker_size, so this never re-runs:
-    # zoom and selection survive every slider move.
-    return px.scatter(df, x="gdpPercap", y="lifeExp", color="continent", log_x=True)
-
-
-@reactive.effect
-def _resize():
-    with plot.widget.batch_update():
-        for trace in plot.widget.data:
-            trace.marker.size = input.marker_size()
-```
-
-Zoomed in, then the marker-size slider moved to 20 -- the zoom range is untouched:
-
-![before resizing](img/update_in_place_before.webp)
-![after resizing, still zoomed](img/update_in_place_after.webp)
-
-Use `with widget.batch_update():` to batch many property changes into one message (as above), or
-`widget.batch_animate(duration=..., easing=...)` to tween `x`/`y`/`marker.size`/etc. changes smoothly -- see the
-gallery showcase below for a slider-driven animation built entirely from `batch_animate`, with no plotly
-"frames" involved.
-
-## Coordinating multiple views
-
-### Lasso a scatter plot, filter a table and a summary
-
-Pairs with: itables. `selected_rows()` feeds a `render_itables` table and a one-line summary directly; no
-manual row-matching needed beyond what `selected_rows()` already does.
-
-```{.python file="examples/14_lasso_to_table.py"}
-import plotly.express as px
-from shiny.express import render, ui
-from shinywidgets import render_itables, render_plotly
-
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-ui.page_opts(title="Lasso to table", fillable=True)
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-
-        @render_plotly(listen_to=["selected_rows"])
-        def plot():
-            fig = px.scatter(
-                df,
-                x="gdpPercap",
-                y="lifeExp",
-                color="continent",
-                log_x=True,
-                custom_data=[df.index],
-            )
-            fig.update_layout(dragmode="lasso")
-            return fig
-
-    with ui.card(full_screen=True):
-        ui.card_header("Selected countries")
-
-        @render_itables
-        def table():
-            cols = ["country", "continent", "lifeExp", "gdpPercap"]
-            return plot.selected_rows(df)[cols]
-
-        @render.text
-        def summary():
-            rows = plot.selected_rows(df)
-            if rows.empty:
-                return "Lasso some bubbles to see summary stats."
-            return (
-                f"{len(rows)} countries, mean life expectancy "
-                f"{rows['lifeExp'].mean():.1f} years"
-            )
-```
-
-![lasso to table](img/lasso_to_table_after.webp)
-
-### Selection in one plot highlights another, in place
-
-Lasso points in a scatter plot, and the matching bars in a second, unrelated figure light up -- restyled with
-`batch_update()`, not rebuilt, so the bar chart's own state (and the scatter's selection) survives.
-
-```{.python file="examples/15_linked_highlight.py"}
-import plotly.express as px
-import plotly.graph_objects as go
-from shiny import reactive
-from shiny.express import ui
-from shinywidgets import render_plotly
-
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-top30 = df.nlargest(30, "pop").sort_values("pop")
-
-ui.page_opts(title="Selection highlights a second plot", fillable=True)
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-
-        @render_plotly(listen_to=["selected_rows"])
-        def scatter():
-            fig = px.scatter(
-                df,
-                x="gdpPercap",
-                y="lifeExp",
-                color="continent",
-                log_x=True,
-                custom_data=[df.index],
-            )
-            fig.update_layout(dragmode="lasso")
-            return fig
-
-    with ui.card(full_screen=True):
-
-        @render_plotly
-        def bars():
-            fig = go.Figure(go.Bar(x=top30["pop"], y=top30["country"], orientation="h"))
-            fig.update_traces(marker_color="lightgray")
-            return fig
-
-
-@reactive.effect
-def _highlight():
-    selected = set(scatter.selected_rows(df)["country"])
-    colors = ["#1f77b4" if c in selected else "lightgray" for c in top30["country"]]
-    bars.widget.data[0].marker.color = colors
-```
-
-![linked highlight](img/linked_highlight_after.webp)
-
-### Zoom one plot to filter a second view
-
-`relayout()`'s filtered axis-range keys are exactly the signal to drive a second, derived view -- it stays
-`None` through renders, modebar clicks, and selections, firing only on real zoom/pan/autoscale.
-
-```{.python file="examples/16_relayout_filter.py"}
-import plotly.express as px
-from shiny.express import ui
-from shinywidgets import render_plotly
-
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-ui.page_opts(title="Zoom to filter a second view", fillable=True)
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-
-        @render_plotly
-        def scatter():
-            return px.scatter(df, x="lifeExp", y="gdpPercap", color="continent")
-
-    with ui.card(full_screen=True):
-        ui.card_header("Mean GDP/capita in the visible life-expectancy range")
-
-        @render_plotly
-        def summary_bar():
-            axes = scatter.relayout() or {}
-            if "xaxis.range[0]" in axes:
-                lo, hi = axes["xaxis.range[0]"], axes["xaxis.range[1]"]
-                visible = df[df["lifeExp"].between(lo, hi)]
-            else:
-                visible = df
-            means = visible.groupby("continent", as_index=False)["gdpPercap"].mean()
-            return px.bar(means, x="continent", y="gdpPercap")
-```
-
-Full range, then zoomed to a high-life-expectancy band -- the bar chart recomputes its aggregate for just the
-visible countries (this view is re-rendered on purpose: the aggregation changes which bars exist, so there's no
-fixed set of traces to restyle in place):
-
-![relayout filter before](img/relayout_filter_before.webp)
-![relayout filter after](img/relayout_filter_after.webp)
-
-### Click a point, show a detail card
-
-```{.python file="examples/17_click_detail_card.py"}
-import plotly.express as px
-from shiny.express import render, ui
-from shinywidgets import render_plotly
-
-df = px.data.gapminder().query("year == 2007").reset_index(drop=True)
-
-ui.page_opts(title="Click for details", fillable=True)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_plotly
-        def plot():
-            return px.scatter(
-                df,
-                x="gdpPercap",
-                y="lifeExp",
-                color="continent",
-                log_x=True,
-                size="pop",
-                size_max=40,
-                custom_data=[df.index],
-            )
-
-    with ui.card():
-
-        @render.ui
-        def detail():
-            pts = plot.clicked()
-            if pts is None:
-                return ui.p("Click a bubble for details.", class_="text-muted")
-            # px wraps each point's custom_data in a list; [0] is the row index.
-            row = df.loc[pts["customdata"].iloc[0][0]]
-            return ui.TagList(
-                ui.h4(row["country"]),
-                ui.p(f"Continent: {row['continent']}"),
-                ui.p(f"Life expectancy: {row['lifeExp']:.1f} years"),
-                ui.p(f"GDP per capita: ${row['gdpPercap']:,.0f}"),
-                ui.p(f"Population: {row['pop']:,}"),
-            )
-```
-
-![click detail card](img/click_detail_card_after.webp)
+`plot.read("selected")` reads an accessor by name, the same value as `plot.selected()`; it's meant for code
+that handles outputs generically. For plotly, the accessors are the whole interaction surface -- there are no
+other widget traits worth reading reactively.
 
 ## Large data
 
@@ -1154,25 +956,18 @@ def big_scatter():
 
 ![large data, no modebar](img/large_data.webp)
 
-200k points render in well under a second. Numeric arrays travel to the browser as packed binary, so a
-`float32` array (`x.astype("float32")`) roughly halves that payload for very large traces.
+Numeric arrays travel to the browser as packed binary, so a `float32` array (`x.astype("float32")`) roughly
+halves the payload for very large traces.
 
-At real scale (millions of rows), a raw-point lasso selection is an anti-pattern -- its
-payload and server-side work grow with the SELECTION, not a fixed output size. See
-[Linking widgets, pattern 7: brushing large data](../../guide/linked-views/index.md#7-brushing-large-data-push-summaries-not-points)
-for a measured comparison against pushing summaries (datashader raster, Mosaic
-crossfilter) instead.
+At millions of rows, lassoing raw points stops scaling: the payload and server-side work grow with the
+selection. [Linking widgets: brushing large data](../../guide/linked-views/index.md#7-brushing-large-data-push-summaries-not-points)
+shows how to push summaries instead (a datashader raster, a Mosaic crossfilter).
 
 ## Layout and sizing
 
-A figure fills its output by default; shinywidgets also trims plotly's 80px default margins down to
-`l=16, r=16, t=32, b=16` and sets `responsive: True` so the fill actually tracks the container (plotly 6
-otherwise needs that config flag to resize on its own).
-
-Giving the figure its own `layout.height` opts it out of filling -- it renders at that fixed height instead.
-`@render_plotly(height="300px")` (or `output_widget(id, height="300px")`) also sizes the plot to that height
-directly, whether or not `fillable` is set (`fillable` defaults to `False` once
-`height` is given, and either way the plot settles at exactly 300px, not plotly's own 360px fallback).
+A figure fills its output by default, with plotly's wide default margins trimmed, and resizes with its
+container (full-screen cards, sidebar collapse). Giving the figure its own `layout.height`, or passing
+`@render_plotly(height="300px")`, renders it at that fixed height instead:
 
 ```{.python file="examples/18_layout_sizing.py"}
 import plotly.express as px
@@ -1201,37 +996,17 @@ with ui.card():
 
 ![layout and sizing](img/layout_sizing.webp)
 
-`ui.card(full_screen=True)` and sidebar collapse/expand all resize the figure correctly -- plotly listens for
-container resizes once `responsive` is set.
-
 ## Gotchas and limitations
 
-
-- **`selected()`, `selecting()`, and `hover()` are opt-in.** Reading one of them -- or `selected_rows()`,
-  which reads `selected()` -- without declaring `listen_to=[...]` on `@render_plotly` raises an error naming
-  the accessor to declare; see "Reacting to user interaction" above.
-- **A double-click only clears `clicked()` if it lands on empty background.** Double-clicking a point leaves
-  `clicked()` showing that point (the second click re-fires after the internal clear). This isn't mentioned in
-  the docstring; see "Clearing semantics" above.
-- **`relayout()` ranges are log10 on a log axis**, but `brushed()`/`selected()` coordinates are always in data
-  units, even on the same log axis. Mixing the two without converting will silently misfilter.
-- **A re-render blanks the plot for roughly a second** (plotly.js reloading its ~5MB code bundle) before the
-  rebuilt figure appears; worse on a loaded machine. In-place updates (`.widget` + `batch_update`/
-  `batch_animate`) have no such gap -- see "Updating the widget from Python".
-- **`double_clicked()` doesn't fire on a 3D scene.** Double-clicking a `scatter_3d`
-  plot's background never dispatches `plotly_doubleclick` (confirmed with a direct JS listener; the gesture
-  just registers as two tiny camera-orbit `relayout` events), so a 3D view reset isn't observable this way.
-  It does fire as documented on cartesian, `scattermap`/mapbox, and ternary charts.
 - **`.value` is not the live figure.** When the render function returns a `go.Figure`, `.value` is exactly that
   object; `@render_plotly` coerces a *copy* into `.widget`. Mutating `.value` after returning it does nothing
   visible -- always mutate `.widget`.
-- **Plotly.py's own trace callbacks only fire if registered inside the render function.** plotly.py reports
-  every click, hover, and selection to Python, per point, so `@render_plotly` mutes those reports unless the
-  figure it renders already has an `on_click()`, `on_hover()`, `on_unhover()`, `on_selection()`, or
-  `on_deselect()` callback. A callback registered later (e.g. on `.widget` from a `reactive.effect`) silently
-  never fires, and `.widget.data[i].selectedpoints` never updates. Prefer the accessors above; otherwise
-  register callbacks before returning the figure, or turn native events on app-wide with
-  `shinywidgets.config(native_events=True)`.
+- **Plotly.py's own trace callbacks only fire if registered inside the render function.** `@render_plotly`
+  mutes plotly.py's per-point event reports unless the figure it renders already has an `on_click()`,
+  `on_hover()`, `on_unhover()`, `on_selection()`, or `on_deselect()` callback. A callback registered later
+  (e.g. on `.widget` from a `reactive.effect`) silently never fires, and `.widget.data[i].selectedpoints` never
+  updates. Prefer the accessors above; otherwise register callbacks before returning the figure, or turn native
+  events on app-wide with `shinywidgets.config(native_events=True)`.
 
 ## More examples
 
@@ -1261,6 +1036,7 @@ templates on both figures while preserving the compact margins.
 - [plotly graph_objects reference](https://plotly.com/python/graph-objects/)
 - [Plotly.js configuration options](https://plotly.com/javascript/configuration-options/) (for the
   `(figure, config)` return form)
-- Related guides in this roster: [altair](../altair/index.md) (declarative selections), [bokeh](../bokeh/index.md),
-  [itables](../itables/index.md) (used above for a linked table), [matplotlib](../matplotlib/index.md) for static
-  charts.
+- Related guides: [altair](../altair/index.md) for declarative, grammar-of-graphics selections;
+  [jscatter](../jscatter/index.md) or [embedding-atlas](../embedding-atlas/index.md) for millions of points;
+  [lonboard](../lonboard/index.md) for geographic data; [plotnine](../plotnine/index.md) or
+  [matplotlib](../matplotlib/index.md) for static charts.

@@ -465,7 +465,7 @@ A **pulse** accessor like `double_clicked()` declares `priority="event"`: it re-
 unchanged value on purpose, because the gesture itself -- not the value -- is what matters. If your effect
 does something visible on every fire (a highlight flash, a log line), a marker double-click will visibly
 fire `clicked()`'s readers twice even though its value ends up unchanged. See the
-[plotly guide](../../widgets/plotly/index.md#reacting-to-user-interaction) for its other accessors' clearing
+[plotly guide](../../widgets/plotly/index.md#resetting-double_clicked) for its other accessors' clearing
 behavior, and the [ipyleaflet guide](../../widgets/ipyleaflet/index.md) for its own click/double-click story.
 
 ## Rate limiting
@@ -677,7 +677,7 @@ those rows, ready for a table or a downstream calculation:
 ![rows of your data](img/05_rows_of_data_after.webp)
 
 For a frame without row labels (polars, or any `key=`-based match), pass `key="id"` with
-`custom_data=["id"]` instead -- see the [plotly guide](../../widgets/plotly/index.md#reacting-to-user-interaction)
+`custom_data=["id"]` instead -- see the [plotly guide](../../widgets/plotly/index.md#polars-and-matching-on-a-key-column-selected_rowsdf-key)
 for both forms. The same idea, different mechanics per library:
 
 - **altair**: `selected_rows(name, df=...)` replays Vega-Lite's own selection test against `df`, including
