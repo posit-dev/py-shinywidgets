@@ -89,8 +89,8 @@ def map():
 `gv.tile_sources.OSM * points` is the whole recipe: a tile layer overlaid (`*`) with a projected element. GeoViews
 ships 30+ built-in tile sources under `gv.tile_sources` -- OSM, several Esri basemaps
 (`EsriImagery`, `EsriWorldDarkGrayBase`, `EsriWorldShadedRelief`, ...), CartoDB, and more. **Avoid `CartoLight` and
-`CartoDark`**: they now return an "API key required" watermark tile with no key configured (verified today);
-Esri and OSM work without one. `kdims` are the point's coordinate columns (lon, lat by default -- GeoViews assumes
+`CartoDark`**: they now return an "API key required" watermark tile with no key configured; Esri and OSM work
+without one. `kdims` are the point's coordinate columns (lon, lat by default -- GeoViews assumes
 `PlateCarree`, i.e. plain lon/lat, unless you pass `crs=`), and `vdims` are extra columns available to `color=`,
 `size=`, and hover tooltips.
 
@@ -297,7 +297,7 @@ HoloViews -- see the [HoloViews guide](../holoviews/index.md#datashader-and-geov
 categorical aggregation, etc.).
 
 **When to hand off:** a few thousand points render fine as plain `gv.Points` (the earthquake examples later in
-this guide use ~6,000 with no issue). Tens of thousands to millions of points is GeoViews' and Datashader's
+this guide use ~6,000). Tens of thousands to millions of points is GeoViews' and Datashader's
 sweet spot *if* you want server-side aggregation (heatmap-style density, no picking of individual points). If you
 need every point to stay pickable/selectable at that scale with GPU-smooth pan and zoom, prefer
 [lonboard](../lonboard/index.md) (deck.gl/WebGL) instead -- its accessors (`selected()`, `clicked()`) also
@@ -316,10 +316,10 @@ section only covers what's different about coordinates on a projected map.
 values **in that element's own coordinates** -- lon/lat by default -- regardless of what CRS the plot actually
 draws in underneath a tile basemap (Web Mercator). This is true for `Tap`, `BoundsXY`, *and* `RangeXY`: GeoViews
 reprojects the browser's reported pixel range back to the source element's `crs` before your subscriber ever sees
-it. Verified directly: a `RangeXY` reading the *rendered Bokeh model's* raw `x_range`/`y_range` is in Web Mercator
-meters (e.g. `-8211102.97`), but the exact same pan/zoom reported through `hv.streams.RangeXY(source=points)`
-arrives in plain lon/lat (e.g. `-73.74`). You never need `holoviews.util.transform.easting_northing_to_lon_lat`
-for reading stream values back -- only if you set a static `xlim=`/`ylim=` option on a tiled plot (see Gotchas).
+it -- the *rendered Bokeh model's* raw `x_range`/`y_range` is in Web Mercator meters, but the same pan/zoom
+reported through `hv.streams.RangeXY(source=points)` arrives in plain lon/lat. You never need
+`holoviews.util.transform.easting_northing_to_lon_lat` for reading stream values back -- only if you set a static
+`xlim=`/`ylim=` option on a tiled plot (see Gotchas).
 
 ### Pattern: click a feature for details
 
@@ -630,7 +630,7 @@ showcase gallery app during development; see Gotchas.
 
 ## Coordinating multiple views
 
-Three complete, gesture-verified patterns -- building on the streams above:
+Three complete patterns -- building on the streams above:
 
 1. **Click → nearest feature → detail card** -- [`examples/04_tap_detail.py`](examples/04_tap_detail.py),
    shown above under Reacting to user interaction.
@@ -649,7 +649,7 @@ click → detail card) in one dashboard.
 
 GeoViews' large-data mode is `rasterize=True` (via hvPlot or HoloViews' `rasterize()`), which runs
 [Datashader](../datashader/index.md) on the server and sends one fixed-size image instead of every point --
-summarize on the server. [Scaling up: rasterizing points](#scaling-up-rasterizing-points) above measures this
+summarize on the server. [Scaling up: rasterizing points](#scaling-up-rasterizing-points) above shows this
 directly: 200,000 raw `gv.Points` ship every coordinate and overplot into a solid blob, while the rasterized
 version sends a single image whose payload doesn't grow with point count. Plain (non-rasterized)
 `gv.Points`/`gv.Polygons` render fine into the low thousands (this guide's earthquake examples use ~6,000);
@@ -675,7 +675,7 @@ what's additionally true for GeoViews.
 - **Attach streams to the `DynamicMap`, not to the element its callback returns.** `hv.streams.Tap(source=pts)`
   created *inside* a `DynamicMap` callback function creates a fresh, disconnected stream object on every call;
   only a stream attached to the `DynamicMap` itself (`hv.streams.Tap(source=dmap)`, built once per render) stays
-  wired to the live plot. Verified: the broken form renders fine and shows no error, but the subscriber is simply
+  wired to the live plot. The broken form renders fine and shows no error, but the subscriber is simply
   never invoked.
 - **Store a `RangeXY` subscriber's value as the stream's own range tuple, not a counter** (as this guide's
   viewport example does): the tuple is idempotent once the user stops interacting, so `reactive.Value.set()`
