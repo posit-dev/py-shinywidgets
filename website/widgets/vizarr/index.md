@@ -176,7 +176,7 @@ with ui.card(full_screen=True):
 
 `add_image()` also accepts low-level per-call overrides (`channel_axis`, `colors`, `contrast_limits`,
 `visibilities`, `opacity`) for arrays that don't carry their own OME metadata, but the exact keys and shapes it
-expects are inconsistent and undocumented upstream -- see "Gotchas and limitations" before reaching for them.
+expects are inconsistent and undocumented upstream, so prefer the store's own `omero` metadata, as above.
 
 ### Z-stacks and resolution pyramids, for free
 
