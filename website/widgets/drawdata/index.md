@@ -22,13 +22,9 @@ listing:
 ---
 
 [drawdata](https://koaning.github.io/drawdata/) lets you draw a dataset by hand instead of loading one.
-`ScatterWidget` is a canvas for dragging up to four classes of labeled points; `BarWidget` is a histogram you
-sculpt by dragging its bars. Both were built for teaching -- showing what a decision boundary, a regression
-line, or a k-means fit actually looks like by letting the data itself be the thing you control.
-
-`@render_drawdata` renders either widget as-is: no coercion, no named accessors. Every example below reads
-interaction through `canvas.read("<trait>")`, the generic pattern documented in the
-[render-widget guide](../../guide/any-widget/index.md).
+`ScatterWidget` draws up to four classes of labeled points; `BarWidget` sculpts a histogram by dragging its
+bars -- both built for showing what a decision boundary, a regression line, or a k-means fit actually looks
+like as you draw it.
 
 ![hero](img/gallery_template_classifier_playground_after.webp)
 
@@ -92,8 +88,7 @@ A look at what you can build. Click any of them to open the app, with its code, 
 
 `BarWidget` is the other half of the library: drag bars up and down to build a histogram shape instead of
 placing points. Pass a single-element `collection_names` for one plain distribution; the default, two names,
-gives you a button to switch between two distributions -- useful for
-[comparing two sculpted distributions](#comparing-two-sculpted-distributions-altair) side by side.
+adds a button to switch between two distributions.
 
 ```{.python file="examples/03_bar_sculpting.py"}
         @render_drawdata
@@ -107,10 +102,9 @@ gives you a button to switch between two distributions -- useful for
 
 ## Reacting to interaction
 
-`render_drawdata` declares no accessor methods. Every interaction instead goes through
-`canvas.read("<trait>")` -- see [Accessor reference](#accessor-reference) for what each widget exposes.
+`render_drawdata` declares no accessor methods: every interaction goes through `canvas.read("<trait>")`.
 
-### A live dataframe of every stroke
+### A live dataframe
 
 Every stroke becomes rows in a plain Python list of dicts -- `{x, y, color, label, batch}` -- so a table of the
 drawing is one `.read()` away.
@@ -129,13 +123,10 @@ drawing is one `.read()` away.
 
 ## Updating in place
 
-- **`ScatterWidget` accepts live Python-side writes.** Its frontend listens for `change:data`,
-  `change:brushsize`, `change:width`, and `change:height`, so `canvas.widget.data = []` both updates the trait
-  and clears the browser canvas immediately -- an in-place update, no re-render.
-- **`BarWidget` does not.** Its frontend registers no `change:` handlers, and its first render unconditionally
-  overwrites whatever `data` you passed to the constructor with zeros. The only way to change anything about an
-  existing `BarWidget` -- including resetting it -- is to re-render: return a new `BarWidget()` from the render
-  function.
+- `ScatterWidget` accepts live writes: `canvas.widget.data = []` clears the browser canvas immediately, with
+  no re-render needed.
+- `BarWidget` ignores writes after its first render, so resetting one means re-rendering it -- return a new
+  `BarWidget()` from the render function.
 
 ```{.python file="examples/06_clear_and_reset.py"}
 from __future__ import annotations
@@ -195,18 +186,16 @@ def _reset_hist():
     bar_generation.set(bar_generation() + 1)
 ```
 
-Both drawings cleared with one click each -- the scatter in place, the bar by re-render:
-
-![before clear and reset](img/06_clear_and_reset_before.webp)
-![after clear and reset](img/06_clear_and_reset_after.webp)
+![Drawn, before Clear/Reset](img/06_clear_and_reset_before.webp)
+![After Clear/Reset](img/06_clear_and_reset_after.webp)
 
 ## Linking widgets
 
-Each pattern below draws into a `ScatterWidget` or `BarWidget` and feeds a second, independent output that
+Each pattern here draws into a `ScatterWidget` or `BarWidget` and feeds a second, independent output that
 updates on every synced batch. These examples also fit a model with scikit-learn -- `pip install
 scikit-learn` if you don't already have it, alongside plotly, matplotlib, or altair for the view itself.
 
-### A live classifier decision boundary (plotly)
+### Decision boundary (plotly)
 
 Draw two classes; a k-NN classifier refits on every stroke and plotly draws its decision regions underneath the
 points. `scaleanchor="x"` on the y-axis keeps the plot's aspect ratio matched to the canvas, so the boundary
@@ -258,10 +247,10 @@ lines up visually with where you drew.
 ![classifier before](img/07_classifier_boundary_before.webp)
 ![classifier after](img/07_classifier_boundary_after.webp)
 
-The [gallery template](gallery/template_classifier_playground.py) wraps this pattern with a neighbor-count
-slider and a clear button -- start there for a polished version to adapt.
+The [gallery template](gallery/template_classifier_playground.py) adds a neighbor-count slider and a clear
+button to this pattern.
 
-### Fit on demand, not on every stroke
+### Fit on demand
 
 The classifier above refits on *every* synced batch -- fine for k-NN, but a heavier model (a grid search, a
 GPU model, a slow custom fit) would make every stroke pause the UI. Gate the read behind a button instead with
@@ -282,13 +271,10 @@ the output's first read -- every point drawn before that click is still there wh
             df = pd.DataFrame(canvas.read("data"))
 ```
 
-Draw both classes first -- the right panel stays completely empty, because nothing has read the data yet.
-Click "Fit model" and the whole drawing, both classes, shows up at once:
+![Nothing read yet](img/11_fit_on_demand_before.webp)
+![Fit model clicked](img/11_fit_on_demand_after.webp)
 
-![fit on demand, before clicking](img/11_fit_on_demand_before.webp)
-![fit on demand, after clicking](img/11_fit_on_demand_after.webp)
-
-### A live regression fit (matplotlib)
+### Regression fit (matplotlib)
 
 With `n_classes=1`, every point is the same color; drawdata's own `data_as_X_y` property then reinterprets the
 drawing as regression data (`X` = the x-coordinates, `y` = the y-coordinates) instead of classification data.
@@ -321,7 +307,7 @@ Draw a trend left to right and a quadratic curve refits underneath it.
 
 ![regression fit](img/08_regression_fit_after.webp)
 
-### Comparing two sculpted distributions (altair)
+### Sculpted distributions (altair)
 
 `BarWidget`'s default `collection_names` (`["collection1", "collection2"]`) gives you a button to switch which
 distribution you're currently sculpting -- useful for drawing two distributions to compare side by side. Altair
@@ -387,7 +373,7 @@ from a slider) assigns and colors clusters live.
 Both widgets also expose non-reactive convenience properties -- `.data_as_pandas`, `.data_as_polars`, and
 (scatter only) `.data_as_X_y` -- that compute once from the trait's current value; call one after you've
 already taken a dependency with `.read("data")` elsewhere in the function (as in
-[the regression example](#a-live-regression-fit-matplotlib)), not on its own.
+[the regression example](#regression-fit-matplotlib)), not on its own.
 
 | Trait | Returns | Fires when | Default rate policy |
 |---|---|---|---|
@@ -399,12 +385,7 @@ already taken a dependency with `.read("data")` elsewhere in the function (as in
 
 `ScatterWidget` loses track of your *first* drawing batch. Draw one stroke and `canvas.read("data")` still
 reports the old (possibly empty) value; draw a second stroke and Python receives *all* points from both. Undo
-and reset sync immediately, so they're not affected.
-
-drawdata's frontend reuses the same array of points across strokes without reporting the first batch as a
-change, so it never syncs; the next stroke's array differs by more than just the new points, so the whole
-thing finally goes through. There's no Python-side workaround -- the browser genuinely hasn't told Python
-about the first batch yet.
+and reset sync immediately, so they're not affected. There's no way to force an earlier sync from Python.
 
 ```{.python file="examples/04_reading_drawn_data.py"}
 @render.code
@@ -417,10 +398,8 @@ def state():
     return f"{len(data)} points synced to Python, across batches {batches}"
 ```
 
-10 points drawn, 0 synced; a second stroke (10 more points) flushes both batches at once:
-
-![before second stroke](img/04_reading_drawn_data_after_stroke1.webp)
-![after second stroke](img/04_reading_drawn_data_after.webp)
+![First stroke not yet synced](img/04_reading_drawn_data_after_stroke1.webp)
+![Second stroke flushes both](img/04_reading_drawn_data_after.webp)
 
 ### `data` (`BarWidget`)
 
@@ -433,8 +412,8 @@ a trait write.
 ### Reading on demand
 
 A synced trait holds whatever the browser last reported the moment the widget renders, whether or not
-anything has read it yet -- see [Fit on demand](#fit-on-demand-not-on-every-stroke) above, which gates a model
-fit behind a button without losing any drawing made before the click.
+anything has read it yet -- see [Fit on demand](#fit-on-demand) above, which gates a model fit behind a
+button without losing any drawing made before the click.
 
 ### Rate limiting
 
@@ -471,21 +450,14 @@ with ui.layout_columns():
             return f".read() ran {counts['throttled']} times"
 ```
 
-One continuous drag: the unthrottled reader counts every intermediate value; the throttled one catches up only
-after the drag pauses:
-
-![during the drag](img/05_rate_limiting_during.webp)
-![after settling](img/05_rate_limiting_after.webp)
+![During the drag](img/05_rate_limiting_during.webp)
+![Drag settles](img/05_rate_limiting_after.webp)
 
 ## Layout and sizing
 
-Both widgets have an intrinsic pixel size from their constructor's `width`/`height` traits (`ScatterWidget`
-defaults to 800x400, `BarWidget` to 800x550) -- but that size is really the *data coordinate space* the drawing
-is stored in, not a fixed display size. Upstream, both widgets cap their on-screen display at that same pixel
-size; `render_drawdata` lifts the cap (otherwise `BarWidget`'s 550px-tall chart would get clipped at the
-generic 400px flex basis most other outputs use) so the widget instead fills the output's width, scaling its
-display while preserving the trait-defined aspect ratio. In an output with an explicit height
-(`output_widget(height=...)`, or any fill layout), the chart is also constrained to fit that height.
+The constructor's `width`/`height` set the *data coordinate space* you draw in, not a fixed display size:
+`render_drawdata` scales the widget to fill the output's width, keeping that aspect ratio, and to fit the
+output's height too in a fill layout or when you pass an explicit `height`.
 
 - Pick the constructor's `width`/`height` for the coordinate range and aspect ratio you want to draw in, not
   for a target pixel size -- `ScatterWidget(width=1000, height=500)` draws in a 2:1 box no matter how large or
