@@ -659,7 +659,7 @@ A viewer fills its card or output unless the `Aladin` has an explicit `height` (
 is given one (`output_widget("sky", height="400px")`). `full_screen=True` cards, sidebars, and
 `layout_columns()` all just work, including `full_screen`'s expand/collapse.
 
-## Gotchas and limitations
+## Gotchas
 
 - The constructor accepts `Aladin(target=(83.63, 22.01))`, but the equivalent in-place assignment
   `w.target = (83.63, 22.01)` raises `AttributeError: 'float' object has no attribute 'deg'`. Use a

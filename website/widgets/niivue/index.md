@@ -23,9 +23,8 @@ listing:
 
 [NiiVue](https://niivue.com) is a WebGL2 viewer for neuroimaging data -- NIfTI and DICOM volumes, statistical
 overlays, and cortical surface meshes -- shown as 2D slices, a multiplanar grid, or a full 3D render, all in the
-browser. Its `location()` accessor reports the crosshair's position -- voxel indices, millimeter coordinates, and
-the intensity under the cursor -- every time the user clicks or drags, so you can drive a readout, a linked plot,
-or a table from wherever someone is looking in the scan.
+browser. With `@render_niivue`, the crosshair's position and the intensity under it reach your app through
+`location()`, so a readout, plot, or table can follow wherever the user looks in the scan.
 
 ![hero](img/02_slice_types_render.webp)
 

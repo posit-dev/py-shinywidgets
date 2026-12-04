@@ -496,18 +496,12 @@ output's height, independent of the viewer's own `height=` trait.
 `full_screen=True` on the containing card works as expected -- the viewer re-measures and refills on resize or
 maximize, independent of the viewer's own maximize button.
 
-## Gotchas and limitations
+## Gotchas
 
-- rerun's `rr.init()` + `rr.log()` pattern writes to one process-global recording, and every `Viewer()` with the
-  default `use_global_recording=True` attaches to it -- in Shiny, every session would then see every other
-  session's data. Construct a per-session `rec = rr.RecordingStream(application_id=...)` and pass it as
-  `Viewer(recording=rec)` instead.
-- `rr.notebook_show()` does nothing in Shiny -- it renders through Jupyter's display machinery and drains the
-  recording, so the data is gone too. Construct and return a `rerun.notebook.Viewer` instead.
-- An effect that reads and writes the same `reactive.Value` (`n.set(n.get() + 1)`, no `reactive.isolate()`)
-  re-invalidates itself on every flush, which can stall the session badly enough that no output renders, with
-  no error shown. Use a plain Python counter (a closure variable or module-level list) when the effect's state
-  doesn't need to be reactive to anything but a timer.
+- With rerun's usual `rr.init()` + `rr.log()`, every session sees every other session's data. Create a
+  `rr.RecordingStream(application_id=...)` per session and pass it as `Viewer(recording=rec)`.
+- `rr.notebook_show()` shows nothing in Shiny and discards the logged data. Return a `rerun.notebook.Viewer`
+  instead.
 - Sizing traits accept only `"auto"` or an integer pixel count; any other string (`"100%"`, `"50vh"`) silently
   falls back to the 640x480 default. Use `"auto"` for filling, an integer for a fixed size.
 
@@ -515,5 +509,5 @@ maximize, independent of the viewer's own maximize button.
 
 - [rerun.io/docs](https://rerun.io/docs)
 - [rerun-notebook on PyPI](https://pypi.org/project/rerun-notebook/)
-- Related guides in this roster: [pyvista](../pyvista/index.md) and [k3d](../k3d/index.md) for static 3D
+- Related guides: [pyvista](../pyvista/index.md) and [k3d](../k3d/index.md) for static 3D
   without a time axis; [plotly](../plotly/index.md) or [altair](../altair/index.md) for 2D charts alone.
