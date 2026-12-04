@@ -723,8 +723,8 @@ with ui.layout_columns():
 
 ![rate limiting](img/rate_limiting.webp)
 
-Driving the same drag gesture at both panels: the debounced panel settled after 4 updates, the 50 ms throttle
-fired 14 times during the same drag.
+Driving the same drag gesture at both panels: the debounced panel updates once after the gesture settles, while
+the throttled panel fires repeatedly throughout the drag.
 
 ### Reading an accessor on demand
 
@@ -1050,7 +1050,7 @@ def _highlight_right():
 
 bqplot has no large-data mode: marks are individual SVG/Canvas elements with no WebGL backend and no
 server-side rasterization, so every mark the browser draws (and every selector hit-tests) is drawn directly.
-Upstream bqplot documents no specific row/mark ceiling, and we didn't measure one this pass. For data that needs
+Upstream bqplot documents no specific row/mark ceiling. For data that needs
 to scale into the millions, pair bqplot's brush/selector interactions with a widget built for scale and drive it
 from the Python round-trip pattern in [Coordinating multiple views](#coordinating-multiple-views) above instead
 of plotting the raw data in bqplot itself -- see [holoviews+datashader](../holoviews/index.md#large-data) for a
