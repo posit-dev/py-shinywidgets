@@ -11,23 +11,12 @@ description: "Turn a pyvista Plotter into an interactive, client-side 3D view --
 image: "img/scalar_coloring.webp"
 ---
 
-[PyVista](https://pyvista.org) is a Pythonic front end for VTK, the toolkit behind most of scientific and medical
-3D visualization: meshes, volumes, and point clouds that would take pages of raw VTK code become a few lines of
-`pv.Plotter()` calls.
-
-`@render_pyvista` takes the `pyvista.Plotter` your function builds and exports it through PyVista's
-`jupyter_backend="html"` path into a self-contained [vtk.js](https://kitware.github.io/vtk-js/) scene, embedded
-as an iframe. shinywidgets fits that iframe to its container the same way it does for every other widget, and
-raises clear errors for the two mistakes everyone makes first (calling `.show()`, reusing a closed `Plotter`).
-
-The defining trade-off, and the reason this guide reads differently from its siblings: **the exported scene is a
-snapshot.** Camera interaction -- drag to rotate, scroll to zoom -- happens entirely in the browser's WebGL
-context, so it's free and fluid, but nothing about it is ever reported back to Python. There is no accessor here,
-and no `reactive_read()` target either: the widget that lands in the browser has no synced state for Python to
-read. Every other 3D renderer in this roster (`k3d`, `ipyvolume`, `pythreejs`) keeps a live ipywidgets connection
-and can read the camera back; pyvista's html backend is the one that can't. What you *can* do -- and what this
-guide spends most of its time on -- is drive the Plotter from ordinary Shiny inputs (a threshold, a clip plane, a
-colormap) and pair the re-rendered view with statistics computed from the same mesh in Python.
+[PyVista](https://pyvista.org) is a Pythonic front end for VTK: meshes, volumes, and point clouds that would
+take pages of raw VTK code become a few lines of `pv.Plotter()` calls. `@render_pyvista` renders the `Plotter`
+your function builds as an interactive 3D view -- drag to rotate, scroll to zoom -- but none of that
+interaction reaches Python: there's no accessor, and nothing to `reactive_read()`. Instead, drive the Plotter
+itself from ordinary Shiny inputs (a threshold, a clip plane, a colormap), and pair the re-rendered view with
+statistics computed from the same mesh in Python.
 
 ![hero](img/scalar_coloring.webp)
 
@@ -39,8 +28,7 @@ colormap) and pair the re-rendered view with statistics computed from the same m
 pip install 'shinywidgets[pyvista]'
 ```
 
-This installs PyVista with its `jupyter` extra (`trame`, `trame-vtk`, `trame-pyvista`, `anywidget`), which is what
-`@render_pyvista` exports through.
+This installs PyVista's `jupyter` extra, which `@render_pyvista` needs.
 
 ## Quick start
 
@@ -64,8 +52,8 @@ def plot():
 
 ![quickstart](img/quickstart.webp)
 
-Drag inside the view to rotate it, scroll to zoom. That's genuine WebGL interaction with zero server traffic --
-you could spin this sphere for an hour without a single message reaching Python.
+Drag inside the view to rotate it, scroll to zoom -- all of it happens in the browser, with nothing sent to
+Python.
 
 ## Overview
 
@@ -88,15 +76,14 @@ A look at what you can build. Click any of them to open the app, with its code, 
 Every pyvista `Plotter` works the same way: build it with `add_mesh()`/`add_volume()` calls like any pyvista
 script, then return it instead of calling `.show()`.
 
-## Driving the view from Shiny inputs
+## Driving the view
 
-With no channel back to Python, "reacting to interaction" here means something different than it does for the
-other renderers: a Shiny input drives both the 3D view and a second, Python-computed output, reading the same
-mesh object the render function used. Cache any expensive load or download in a `@reactive.calc` so it runs
-once, not on every input change -- both examples below separate "build the base mesh" (cached) from "apply this
-render's filter" (cheap, re-run per input).
+A Shiny input drives both the 3D view and a second, Python-computed output, reading the same mesh object the
+render function used. Cache any expensive load or download in a `@reactive.calc` so it runs once, not on every
+input change -- both examples below separate "build the base mesh" (cached) from "apply this render's filter"
+(cheap, re-run per input).
 
-### A threshold slider re-renders an isosurface and its stats
+### Threshold slider
 
 ```{.python file="examples/07_coordinate_threshold_stats.py"}
 import pyvista as pv
@@ -140,14 +127,13 @@ with ui.layout_columns(col_widths=(8, 4)):
             return f"{mesh.n_points:,} points\n{mesh.n_cells:,} triangles\n{mesh.area:,.0f} units^2 surface area"
 ```
 
-Dragging the threshold from 80 to 150 shrinks the extracted surface from 38,748 to 5,340 triangles -- the stats
-panel reads it straight off the mesh the plot just built:
+Dragging the threshold reshapes the extracted surface -- the stats panel reads it straight off the mesh the
+plot just built:
 
-| Before (threshold 80) | After (threshold 150) |
-|---|---|
-| ![threshold before](img/coordinate_threshold_before.webp) | ![threshold after](img/coordinate_threshold_after.webp) |
+![Lower threshold](img/coordinate_threshold_before.webp)
+![Higher threshold](img/coordinate_threshold_after.webp)
 
-### A clip plane exposes a cross-section, paired with a stats readout
+### Clip plane
 
 ```{.python file="examples/08_coordinate_clip_stats.py"}
 import pyvista as pv
@@ -202,25 +188,20 @@ with ui.layout_columns(col_widths=(8, 4)):
             )
 ```
 
-| Full mountain (cut = 0.5) | Clipped to the near slope (cut = 0.2) |
-|---|---|
-| ![clip before](img/coordinate_clip_before.webp) | ![clip after](img/coordinate_clip_after.webp) |
+![Full mountain](img/coordinate_clip_before.webp)
+![Clipped to the near slope](img/coordinate_clip_after.webp)
 
 The same pattern reads any Shiny input: the "Switch the colored field" app in the Overview above recolors the
 mesh and updates a summary from a plain `ui.input_select()`, by switching which array `add_mesh(scalars=...)`
 points at.
 
-## Re-rendering is the only update
+## Updating
 
-Every other `render_*` with no accessors (and most with) exposes a `.widget` you can mutate in place via an
-effect, trading a cheaper update for losing the fresh-render guarantee. pyvista's exported widget has nothing to
-mutate -- `.widget` exists (read-only, like every renderer) but it's a dead HTML snapshot with no live
-connection, so the only way to change what's on screen is to have the render function build a new `Plotter` and
-return it.
+pyvista has nothing to mutate in place: the only way to change what's on screen is to have the render function
+build a new `Plotter` and return it.
 
-One consequence worth designing around: **the camera resets on every re-render**, to whatever `view_isometric()`
-/ `camera_position` the render function sets (or pyvista's default framing if it sets none) -- never to wherever
-the user last dragged it:
+**The camera resets on every re-render**, to whatever `view_isometric()`/`camera_position` the render function
+sets -- never to wherever the user last dragged it:
 
 ```{.python file="examples/10_camera_presets.py"}
 import pyvista as pv
@@ -268,30 +249,23 @@ def plot():
 
 Dragging to rotate, then clicking a different preset button, jumps straight to that preset -- the drag is gone:
 
-| Dragged to an arbitrary angle | After clicking "Top" |
-|---|---|
-| ![camera rotated](img/camera_rotated.webp) | ![camera top](img/camera_top.webp) |
+![Dragged to an arbitrary angle](img/camera_rotated.webp)
+![After clicking Top](img/camera_top.webp)
 
-This is also why clicking the *same* preset button twice does nothing visible: `reactive.value.set()` is a no-op
-when the new value equals the old one, so nothing re-renders and the dragged view stays exactly as it was --
-ordinary Shiny semantics, but easy to misread as "the reset button is broken" while testing your own app.
+Clicking the *same* preset button twice does nothing new, since nothing changed -- easy to misread as a broken
+button while testing your own app.
 
 ## Large data
 
-There's no GPU-in-the-browser option here -- see "Re-rendering is the only update" above for why -- so
-pyvista's large-data story is "summarize on the server," the same bucket as datashader and VegaFusion in
+pyvista's large-data story is summarizing on the server, the same bucket as datashader and VegaFusion in
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data):
-decimate or downsample the mesh in Python *before* it's exported (the CT scan in the Overview's isosurface
-example is downsampled 3x per axis with `extract_subset()` before `contour()`; the full-resolution volume
-produces an isosurface with roughly 20x more triangles for a visually similar result).
+decimate or downsample the mesh in Python before it's exported, since every re-render re-sends the whole scene
+and cost scales with mesh size.
 
-Every re-render re-exports the whole scene: a trivial unchanged mesh costs on the order of 10 KB to re-send,
-while a mesh with tens of thousands of triangles can cost closer to a megabyte per change -- cost scales
-roughly with mesh size. There's no rate limiting of its own (unlike the accessors on other renderers), so a
-free-running slider ships one export per tick; gate heavy meshes behind `ui.input_action_button("update", ...)`
-instead of a continuous slider. If you need picking or genuinely streamed updates at scale, that's pyvista's
-`jupyter_backend="trame"` with its own websocket server embedded via `ui.tags.iframe` -- outside what this
-renderer does.
+There's no rate limiting of its own, so a free-running slider ships one export per tick -- gate heavy meshes
+behind `ui.input_action_button("update", ...)` instead of a continuous slider. For picking or genuinely
+streamed updates at scale, reach for pyvista's `jupyter_backend="trame"` path instead; this renderer doesn't
+cover it.
 
 ## Layout and sizing
 
@@ -333,8 +307,7 @@ with ui.layout_columns():
 
 - With no `height` (the default), the view fills its container -- card, sidebar, `full_screen`, fillable page --
   and tracks resizes. This is what the quick start and every example above relies on.
-- `render_pyvista(height="250px")` is respected exactly -- both the output container and the inner
-  iframe measure 250px tall -- independent of the surrounding card's own height.
+- `render_pyvista(height="250px")` is respected exactly, independent of the surrounding card's own height.
 - If you pre-build the widget yourself (`trame_pyvista.jupyter.show_trame(pl, mode="html")`) instead of returning
   the `Plotter`, pass `width="100%", height="100%"` explicitly -- without them it keeps the plotter's pixel
   `window_size` and sits small in the corner of a filling container instead of stretching to fit.
@@ -343,23 +316,16 @@ with ui.layout_columns():
 
 ## Gotchas
 
-- **`pl.show()` returns `None` outside Jupyter -- the #1 copy-paste trap.** Every pyvista tutorial ends with
-  `pl.show(jupyter_backend=...)`. Outside Jupyter, `show()` ignores the backend argument entirely and returns
-  `None` (only a `UserWarning` on the server console hints why), and shinywidgets treats a `None` return as
-  "render nothing" -- a silent blank output. Return the `Plotter` itself instead.
-- **A `Plotter` is single-use.** Coercion exports the scene and closes the plotter (mirroring `Plotter.show()`'s
-  `auto_close`), so caching and reusing one across renders fails with a `ValueError` naming the problem
-  explicitly (shinywidgets pre-checks `plotter._closed` and points at constructing a fresh `Plotter` per render,
-  rather than surfacing trame-pyvista's more cryptic underlying error).
+- Calling `pl.show()` instead of returning the `Plotter` renders a blank output, with only a `UserWarning` on
+  the server console to explain why. Return the `Plotter` itself.
+- A `Plotter` closes once it's rendered, so caching and reusing one across renders raises a `ValueError`.
+  Construct a fresh `Plotter` in each render call.
 
 ## Learn more
 
-- [PyVista documentation](https://docs.pyvista.org) and its [example gallery](https://docs.pyvista.org/examples/)
-  -- the long tail of filters, meshes, and datasets this guide only samples
+- [PyVista documentation](https://docs.pyvista.org) -- the full filter and mesh API.
+- [PyVista example gallery](https://docs.pyvista.org/examples/) -- more datasets and filters to try.
 - [trame-pyvista](https://github.com/Kitware-Resources/trame-pyvista) -- the html-export backend this renderer
-  uses, and the `trame`/`jupyter_backend="trame"` path for server-side rendering this renderer deliberately
-  doesn't cover
-- [k3d guide](../k3d/index.md), [ipyvolume guide](../ipyvolume/index.md),
-  [pythreejs guide](../pythreejs/index.md) -- the siblings with a live browser-to-Python connection (a `camera()`
-  accessor, in two cases); reach for one of those instead when you need the camera, picks, or any other
-  interaction state back in Python
+  uses.
+- [k3d](../k3d/index.md), [ipyvolume](../ipyvolume/index.md), [pythreejs](../pythreejs/index.md) -- 3D
+  renderers with a live camera connection back to Python.
