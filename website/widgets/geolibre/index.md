@@ -302,8 +302,7 @@ construction, so GeoLibre raises instead of hanging. Every one of these methods 
 counterpart (`fly_to_async()`, `get_center_async()`, ...) that `await`s the reply instead of blocking a thread
 for it, which runs directly on Shiny's event loop -- but **only from inside a `reactive.extended_task`**:
 awaiting it from a plain `reactive.effect` hits the same deadlock, because the reply can't be delivered until
-that effect finishes running. (Verified directly: awaiting `fly_to_async()` from a bare async
-`@reactive.effect` hangs indefinitely; the same call from an `extended_task` returns normally.)
+that effect finishes running.
 
 An `extended_task` also can't read reactive sources itself (`input.x()` inside its body raises) -- read what you
 need before calling `.invoke()`, and pass it as an argument.
@@ -445,8 +444,8 @@ with ui.layout_columns(col_widths=[4, 4, 4]):
 
 ![layout and sizing](img/12_layout_sizing.webp)
 
-Measured: the default map filled a ~508px card, `height="300px"` held exactly to 300px, and the
-`render_geolibre(height="250px")` output measured ~250px -- all three behave as documented.
+All three behave as documented: the default map fills the card, `height="300px"` holds to that fixed
+size, and `render_geolibre(height="250px")` sizes the output to that height with a still-default-height map.
 
 ## Gotchas and limitations
 
