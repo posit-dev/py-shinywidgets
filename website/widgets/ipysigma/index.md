@@ -467,27 +467,10 @@ positioned on top), which only matters if you're scripting clicks against it, no
 
 Verified on current main:
 
-- **Keep to about 5 ipysigma graphs on one page.** Each `Sigma` view uses 3 WebGL contexts (confirmed: 2 views
-  measured 6 WebGL + 8 2D canvases total), and browsers cap live contexts at roughly 16 per page. Past that,
-  the browser evicts the *oldest* contexts, blanking whichever graphs were already on the page -- a sigma.js/
-  browser limit, not specific to Shiny's re-rendering. Re-rendering one graph no longer leaks its old context
-  (confirmed: the full `render_ipysigma` Playwright suite, including the dedicated re-render/context-release
-  tests, passes on current main), so the remaining constraint is the simultaneous-graphs-per-page ceiling itself.
 - **No Python -> browser trait sync.** Setting `graph.widget.selected_node`, `.camera_state`, or any other trait
   from Python updates the ipywidgets model (so `graph.read()` sees the new value) but changes nothing on
   screen -- ipysigma reads its options once, at first draw. Re-render instead (see
   [Updating the widget from Python](#updating-the-widget-from-python)).
-- **igraph works, undocumented.** `networkx_to_sigma()` (the coercion behind returning a bare graph) just calls
-  `Sigma(x)`, which accepts an `igraph.Graph` directly (`ig.Graph.Famous("Zachary")` renders fine) even though
-  neither ipysigma's nor shinywidgets' docs mention it for this path.
-- **`node_metrics` only supports `"louvain"`.** It's not a general metrics engine -- PageRank, betweenness, and
-  everything else still need computing in Python and attaching as a node attribute first (`03_computed_metrics.py`
-  does both side by side).
-- **A numeric mapping for `node_color` is categorical unless you add a gradient or scale.** `node_color=degree_dict`
-  alone buckets values into (at most 10, by default) discrete colors; pass `node_color_gradient=(...)` for a
-  continuous scale (used in `11_carry_state_rerender.py` and `14_linked_views_sync_key.py`). Literal CSS colors
-  (e.g., a precomputed `{node: "#e41a1c"}` map) belong in `raw_node_color`, not `node_color`, which otherwise
-  treats them as category labels needing a palette (used in `gallery/showcase_stdlib_imports.py`).
 - **Node keys must be `int`, `str`, or `float`, and not mixed.** `selected_node` always comes back as a `str`
   regardless of the original key type; convert with `int(...)` or `graph.widget.get_selected_node()` (call the
   latter only after a `.read()` on the same widget has already established the reactive dependency, since
