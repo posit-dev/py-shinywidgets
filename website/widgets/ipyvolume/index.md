@@ -807,10 +807,6 @@ back on exit).
 
 ## Gotchas and limitations
 
-Verified against shinywidgets `main` @ `00f90249` (ipyvolume 0.6.3); all of the following are upstream ipyvolume
-bugs untouched by anything in the `00f90249..32ca7035` range (the accessor redesign, the comm-queue fix, and the
-pythreejs model-leak fix don't reach this code), so they still apply on current `main`:
-
 - **A per-point array of color *strings* hangs the entire server process -- not just that output.**
   `ipv.scatter(..., color=["tomato", "seagreen", ...])` (or any per-point array/list of multi-character
   strings) triggers an infinite loop in ipyvolume's own `color_to_binary_or_json()` serializer the moment
