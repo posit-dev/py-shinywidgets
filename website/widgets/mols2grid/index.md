@@ -240,8 +240,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             )
 ```
 
-![click detail before](img/click_detail_before.webp)
-![click detail after](img/click_detail_after.webp)
+![No molecule clicked](img/click_detail_before.webp)
+![Detail card for a clicked molecule](img/click_detail_after.webp)
 
 The detail card recomputes its descriptors with RDKit on the server, from the row's `SMILES` -- `clicked()`
 gives you the data to look a molecule up, not a pre-computed descriptor set.
@@ -326,8 +326,8 @@ def selected_rows() -> pd.DataFrame:
     return MOLS.loc[idx]
 ```
 
-![selection views before](img/selection_views_before.webp)
-![selection views after](img/selection_views_after.webp)
+![Nothing selected](img/selection_views_before.webp)
+![Four molecules selected](img/selection_views_after.webp)
 
 Checking cells populates the table and the histogram together; clicking "Download selection as SDF" produces a
 matching SD file.
@@ -400,8 +400,8 @@ def _filter():
 
 No `reactive.isolate()` is needed here, since nothing this effect reads is also something it writes.
 
-![filter before](img/filter_before.webp)
-![filter after](img/filter_after.webp)
+![Full weight and LogP range](img/filter_before.webp)
+![Narrowed by the sliders](img/filter_after.webp)
 
 Dragging the molecular weight slider's upper handle down narrows the grid instantly, with pagination, sort
 order, and any existing selection untouched.
@@ -468,8 +468,8 @@ def _link():
     grid.grid.filter(mask.tolist())
 ```
 
-![scatter link before](img/scatter_link_before.webp)
-![scatter link after](img/scatter_link_after.webp)
+![All molecules shown](img/scatter_link_before.webp)
+![Grid filtered to the lassoed cluster](img/scatter_link_after.webp)
 
 Lassoing a cluster narrows the grid to just those molecules. The `scatter.selected() is None` check matters:
 `selected_rows()` alone returns an *empty* frame both before any lasso and after one that catches nothing, so
@@ -581,8 +581,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 checkbox. Clicking it publishes the row's full data: every displayed column plus `mols2grid-id`, `SMILES`, and
 the raw `img` SVG, regardless of what you passed to `subset` or `tooltip`.
 
-![Before clicking](img/clicked_before.webp)
-![After clicking a structure](img/clicked_after.webp)
+![No click yet](img/clicked_before.webp)
+![Row data for the clicked structure](img/clicked_after.webp)
 
 ## Tuning accessors
 
