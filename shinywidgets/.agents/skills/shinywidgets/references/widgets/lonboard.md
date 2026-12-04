@@ -74,7 +74,6 @@ def _recolor():
 - **Rendering a lonboard map alongside a maplibre map on the same page
   crashes lonboard's view** (`deck.gl - multiple versions detected`) — keep
   them on separate pages.
-- `lonboard.viz()` draws no basemap at all unless passed one explicitly.
 
 **More:** <https://shinywidgets.org/widgets/lonboard/>
 
