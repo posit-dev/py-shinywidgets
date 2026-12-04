@@ -11,27 +11,15 @@ description: "Pan and zoom gigapixel, multichannel bioimages (OME-Zarr/OME-NGFF)
 image: "img/hero.webp"
 ---
 
-[vizarr](https://github.com/hms-dbmi/vizarr) is a minimal, purely client-side viewer for multiscale
-[Zarr](https://zarr.dev)-based bioimages, built by HMS DBMI. It renders with
-[Viv](https://github.com/hms-dbmi/viv) (GPU-accelerated, deck.gl-based) and reads Zarr stores directly in the
-browser with [zarrita.js](https://github.com/manzt/zarrita.js) -- no tile server, no image pyramid pre-baked
-into PNGs, just the raw chunked array. It understands the [OME-NGFF](https://ngff.openmicroscopy.org/) convention:
-point it at a store with `multiscales` and `omero` metadata and it reconstructs the resolution pyramid, channel
-names, colors, contrast limits, and Z-stacks automatically.
-
-`@render_vizarr` wraps a `vizarr.Viewer` the way the other renderers in this roster wrap their widgets: it applies
-filling-layout defaults, and gives the decorated function `.widget` (the live `Viewer`, for programmatic updates)
-and `.value` (your return value). vizarr has no reactive accessors -- the browser's layer controls (channel
-colors, contrast, visibility) are local UI state that never syncs back to Python -- but the camera (`view_state`)
-does sync, debounced to the browser's frame rate, so `viewer.read("view_state")` is enough to drive a second
-view off panning and zooming.
-
-Choose vizarr when your data is a 2D/3D/4D pixel array -- fluorescence microscopy, histology, EM, anything
-OME-Zarr -- rather than a 3D mesh or point cloud (see `../pyvista/guide.md`, `../k3d/guide.md`) or a geospatial
-raster (see `../lonboard/guide.md`, `../maplibre/guide.md`). For molecule-level structural biology, see
-`../ipyaladin/guide.md` (sky surveys) or `../nglview/guide.md` (molecular structures).
+[vizarr](https://github.com/hms-dbmi/vizarr) pans and zooms gigapixel, multichannel bioimages
+(OME-Zarr/OME-NGFF) entirely in the browser, with no tile server and no image pyramid pre-baked into PNGs. Point
+it at a Zarr store or a plain numpy array, and it reconstructs the resolution pyramid, channel names, colors,
+and Z-stacks from the store's own metadata automatically.
 
 ![hero](img/hero.webp)
+
+*The quick start output -- a confocal z-stack of cell nuclei, viewed directly from its public URL.
+[Try the app](examples/01_quickstart.py).*
 
 ## Installation
 
@@ -39,10 +27,9 @@ raster (see `../lonboard/guide.md`, `../maplibre/guide.md`). For molecule-level 
 pip install 'shinywidgets[vizarr]'
 ```
 
-vizarr pins an older `zarr` major version, which is why it's a separate extra rather than bundled with the rest
-of shinywidgets' test matrix: if your project also needs a newer `zarr` for something else, it can't share an
-environment with vizarr. The
-viewer's own JavaScript (vizarr + Viv) loads from a CDN at render time, so the app needs internet access.
+This installs vizarr and a `zarr` version it's compatible with, kept as a separate extra so it doesn't conflict
+with a newer `zarr` your project might also need. The viewer's JavaScript loads from a CDN at render time, so
+the app needs internet access.
 
 ## Quick start
 
@@ -78,12 +65,28 @@ with ui.card(full_screen=True):
 vizarr built its own layer-control panel (channel toggles, a Z slider for the stack, an opacity slider) and read
 the channel names and colors straight from the store's `omero` metadata -- none of that came from Python.
 
-## What you can build
+## Overview
 
-### A plain numpy array, zero setup
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
-No zarr store, no file: `add_image()` accepts a numpy array
-directly, wrapping it in a single-chunk in-memory zarr store for you.
+::: {.sw-tour}
+[![](img/gallery_showcase_after.webp) A full tissue image explorer](gallery/showcase_tissue_explorer.py)
+[![](img/minimap_after.webp) A minimap tracks the viewport](examples/07_linked_minimap.py)
+[![](img/histogram_after.webp) A live histogram of the viewport](examples/08_linked_histogram.py)
+[![](img/camera_after_fly.webp) Read the camera, fly to a point](examples/04_camera_view_state.py)
+[![](img/multichannel_contrast.webp) Multichannel color and contrast from metadata](examples/03_multichannel_contrast.py)
+[![](img/contrast_after.webp) A contrast slider that rebuilds the viewer](examples/06_channel_toggle_rerender.py)
+[![](img/addlayer_after.webp) Add a layer without losing the camera](examples/05_add_layer_in_place.py)
+[![](img/numpy_array.webp) View a plain numpy array](examples/02_numpy_array.py)
+[![](img/gallery_template.webp) A minimal starting template](gallery/template_ome_zarr_viewer.py)
+:::
+
+## Viewer features
+
+### A plain numpy array
+
+No zarr store, no file: `add_image()` accepts a numpy array directly, wrapping it in a single-chunk in-memory
+zarr store for you.
 
 ```{.python file="examples/02_numpy_array.py"}
 # Any in-memory numpy array can be viewed directly -- no zarr store, no file,
@@ -113,15 +116,15 @@ with ui.card(full_screen=True):
 ![a plain numpy array](img/numpy_array.webp)
 
 This is the fastest way to eyeball an array mid-analysis -- a segmentation mask, a denoised frame, anything your
-pipeline already has in memory. For anything bigger than a quick look, write proper OME-Zarr (next section) so
-you get a resolution pyramid instead of one full-resolution chunk.
+pipeline already has in memory. For anything bigger than a quick look, write proper OME-Zarr so you get a
+resolution pyramid instead of one full-resolution chunk.
 
-### Multichannel composites, with contrast and color from the store itself
+### Multichannel composites
 
 The recommended way to control per-channel color and contrast is the OME-NGFF `omero` metadata convention --
 write it once into the store's attributes, and both vizarr's standalone viewer and this Shiny integration read
-it identically. Here's a synthetic 3-channel tissue image (nuclei, cytoplasm, vessels) written as a local OME-Zarr
-store; shinywidgets streams its chunks to the browser as you pan and zoom.
+it identically. Here's a synthetic 3-channel tissue image (nuclei, cytoplasm, vessels) written as a local
+OME-Zarr store; shinywidgets streams its chunks to the browser as you pan and zoom.
 
 ```{.python file="examples/03_multichannel_contrast.py"}
 # A local, synthetic 3-channel OME-Zarr store. The colors and contrast limits
@@ -175,35 +178,33 @@ with ui.card(full_screen=True):
 ![multichannel contrast and colors](img/multichannel_contrast.webp)
 
 `add_image()` also accepts low-level per-call overrides (`channel_axis`, `colors`, `contrast_limits`,
-`visibilities`, `opacity`) for arrays that don't carry their own OME metadata, but the exact keys and shapes it
-expects are inconsistent and undocumented upstream -- see "Gotchas and limitations" before reaching for them.
+`visibilities`, `opacity`) for arrays without their own OME metadata; prefer the `omero` convention above when
+you can.
 
-### Z-stacks and resolution pyramids, for free
+### Z-stacks and resolution pyramids
 
 Any OME-NGFF store with a `z` axis or multiple `multiscales` levels gets a Z slider and pyramid-aware tiling
 automatically -- that's where the quick start's `Z: 118/235` slider came from. There's nothing Shiny- or
 Python-side to configure; it's a property of the store's metadata, read once at mount.
 
-## Reacting to user interaction
+## Reading widget state
 
-vizarr defines no reactive accessors: there's no selection, click, or brush concept, and the browser's own layer
-controls (channel color, contrast, visibility, opacity) are local UI state that's never sent back to Python --
-only the camera is. That makes the `.read()` fallback tier the whole story here.
-
-### Beyond accessors: `.read()`
+vizarr has no reactive accessors: channel color, contrast, and visibility set through its side panel are local
+browser state that never reaches Python. Only the camera syncs back.
 
 | Trait | Returns | Fires when | Default rate policy |
 |---|---|---|---|
-| `view_state` | `{"target": [x, y], "zoom": z}` (image-pixel coordinates; `zoom` follows deck.gl's convention, screen pixels per image pixel = `2 ** zoom`) | The user pans or zooms the viewer | Debounced ~200ms, hardcoded in vizarr's own JavaScript (`just-debounce-it`) |
+| `view_state` | `{"target": [x, y], "zoom": z}` (image-pixel coordinates; `zoom` follows deck.gl's convention, screen pixels per image pixel = `2 ** zoom`) | the user pans or zooms the viewer | debounced ~200 ms, not configurable from Python |
+
+### `view_state`
 
 `view_state` starts at `{}` before the viewer's first paint, then settles to vizarr's own "fit the whole image"
-default a moment after mount (not something Python chooses). Setting `.widget.view_state = {...}` moves the
-camera in place; `viewer.read("view_state")` is the only way to know what the user is looking at. Prefer it over
-`reactive_read(viewer.widget, "view_state")` -- same underlying read, but it also cancels on its own before the
-viewer has rendered at all, so there's no separate `viewer.widget is None` check to write.
+default a moment after mount. Setting `.widget.view_state = {...}` moves the camera in place;
+`viewer.read("view_state")` is the only way to know what the user is looking at, and it already handles the
+case before the viewer has rendered.
 
 ```{.python file="examples/04_camera_view_state.py"}
-# vizarr has no accessors (see "Reacting to user interaction" below), but its
+# vizarr has no accessors, but its
 # `view_state` trait -- the pan/zoom camera, as {"target": [x, y], "zoom": z}
 # -- syncs from the browser whenever you pan or zoom, debounced ~200ms.
 # `viewer.read("view_state")` turns that into a reactive input (it falls
@@ -263,174 +264,15 @@ with ui.layout_sidebar():
             viewer.widget.view_state = {"target": [256, 256], "zoom": 2.0}
 ```
 
-Before interacting, then after a scroll-zoom + drag pan, then after clicking "Fly to center" (which sets the
-camera from Python, in place):
+![Default fit view](img/camera_before.webp)
+![Panned and zoomed](img/camera_after_panzoom.webp)
+![Flown to target (256, 256)](img/camera_after_fly.webp)
 
-![camera before interaction](img/camera_before.webp)
-![camera after pan and zoom](img/camera_after_panzoom.webp)
-![camera after flying to center](img/camera_after_fly.webp)
+### Minimap of the viewport
 
-The readout tracks every gesture: `zoom: 2.17, target: (280, 268)` after the drag, then snapping to exactly
-`zoom: 2.00, target: (256, 256)` after the button click -- a real round trip from a Python-set trait, to the
-browser's camera, and back out through `.read()`.
-
-### Rate limiting
-
-`render_vizarr` accepts the standard `rate_policy`/`rate_delay` parameters, and they apply to
-`viewer.read("view_state")` on the Python side. The ~200ms debounce on `view_state` is baked into vizarr's
-bundled JavaScript, upstream of that, and isn't configurable from Python.
-
-## Updating the widget from Python
-
-### In place: adding a layer
-
-`.widget.add_image()` appends a new layer to the running viewer. vizarr's browser code only ever *adds* layers --
-there's no "remove" or "replace" -- so this never rebuilds the viewer or re-sends its JS bundle, and the camera
-you already set stays exactly where it was.
-
-```{.python file="examples/05_add_layer_in_place.py"}
-# `.widget.add_image()` appends a new layer to the running viewer: vizarr's
-# browser code only ever *adds* layers (there's no "remove" or "replace"), so
-# this never rebuilds the viewer or re-sends its JS bundle -- the camera you
-# already set stays put. Compare this to a full re-render (next example),
-# which always resets the camera unless you restore it yourself.
-import tempfile
-
-import numpy as np
-import vizarr
-import zarr
-from shiny import reactive
-from shiny.express import input, ui
-
-from shinywidgets import render_vizarr
-
-
-def single_channel_zarr(data, color):
-    grp = zarr.open_group(f"{tempfile.mkdtemp()}/img.zarr", mode="w")
-    _ = grp.create_dataset("0", data=data[None, None, None, :, :], chunks=(1, 1, 1, 256, 256))
-    grp.attrs["multiscales"] = [{"version": "0.1", "datasets": [{"path": "0"}]}]
-    grp.attrs["omero"] = {
-        "channels": [{"color": color, "window": {"start": 0, "end": 255}, "active": True}]
-    }
-    return grp
-
-
-rng = np.random.default_rng(0)
-base = (rng.random((512, 512)) * 180 + 40).astype(np.uint8)
-wedge = (np.triu(np.ones((512, 512))) * 220).astype(np.uint8)  # bright triangle
-
-base_store = single_channel_zarr(base, "FFFFFF")
-overlay_store = single_channel_zarr(wedge, "FF2222")
-
-ui.page_opts(title="vizarr: add a layer in place", fillable=True)
-
-ui.input_action_button("add", "Add overlay layer (in place)")
-
-with ui.card(full_screen=True):
-
-    @render_vizarr
-    def viewer():
-        v = vizarr.Viewer()
-        v.add_image(source=base_store, name="base")
-        return v
-
-
-@reactive.effect
-@reactive.event(input.add)
-def _():
-    if viewer.widget is not None:
-        viewer.widget.add_image(source=overlay_store, name="overlay", opacity=0.5)
-```
-
-Before and after clicking the button -- same zoomed-in crop in both, new layer appears in the side panel:
-
-![before adding a layer](img/addlayer_before.webp)
-![after adding a layer, camera unchanged](img/addlayer_after.webp)
-
-### Re-rendering: changing an existing layer
-
-A channel's contrast, color, and visibility are fixed when its layer is added -- there's no Python-side call that
-updates one already on screen. So a Shiny input that controls an *existing* channel (a contrast slider, say) has
-to rebuild the viewer: the render function reruns and returns a brand new `vizarr.Viewer()`, with the channel's
-`window` taken from the current input value.
-
-```{.python file="examples/06_channel_toggle_rerender.py"}
-# A channel's contrast/color/visibility is fixed when its layer is added --
-# vizarr's browser code never updates an already-added layer, only appends new
-# ones (see the previous example). So a Shiny input that controls an
-# *existing* channel (here, a contrast slider) has to rebuild the viewer: the
-# render function reruns and returns a fresh `vizarr.Viewer()`, with the
-# channel's `window` taken from the current slider value.
-#
-# Unlike the add-a-layer case, the camera can't be reliably carried across
-# this kind of re-render: vizarr's deck.gl view always re-fits itself to the
-# whole image on mount and reports that back to Python a moment later,
-# racing (and often beating) any `view_state` you restore. See "Gotchas and
-# limitations" for details -- a contrast/channel control like this one is
-# simplest to accept as a full reset of the camera.
-import tempfile
-
-import numpy as np
-import vizarr
-import zarr
-from shiny.express import input, ui
-
-from shinywidgets import render_vizarr
-
-rng = np.random.default_rng(1)
-n = 512
-yy, xx = np.mgrid[0:n, 0:n]
-nuclei = np.zeros((n, n), np.float32)
-for _ in range(250):
-    cy, cx, r = rng.integers(15, n - 15, 3)
-    nuclei += rng.uniform(140, 240) * np.exp(-((yy - cy) ** 2 + (xx - cx) ** 2) / (2 * max(3, r % 8) ** 2))
-image = nuclei.clip(0, 255).astype(np.uint8)
-
-grp = zarr.open_group(f"{tempfile.mkdtemp()}/nuclei.zarr", mode="w")
-_ = grp.create_dataset("0", data=image[None, None, None, :, :], chunks=(1, 1, 1, 256, 256))
-grp.attrs["multiscales"] = [{"version": "0.1", "datasets": [{"path": "0"}]}]
-
-ui.page_opts(title="vizarr: contrast slider (re-render)", fillable=True)
-
-ui.input_slider("max_contrast", "Contrast ceiling", min=40, max=255, value=255, step=5)
-
-with ui.card(full_screen=True):
-
-    @render_vizarr
-    def viewer():
-        grp.attrs["omero"] = {
-            "channels": [
-                {
-                    "color": "44FF88",
-                    "label": "nuclei",
-                    "active": True,
-                    "window": {"start": 0, "end": input.max_contrast()},
-                }
-            ]
-        }
-        v = vizarr.Viewer()
-        v.add_image(source=grp, name="nuclei")
-        return v
-```
-
-Before (zoomed in, ceiling 255) and after dragging the slider down to 150 -- the contrast changes, but so does
-the camera, back to vizarr's default fit view:
-
-![before changing contrast](img/contrast_before.webp)
-![after changing contrast, camera reset](img/contrast_after.webp)
-
-That camera reset is not a bug to work around: see "Gotchas and limitations" for why a naive restore doesn't
-hold up, and accept the reset for controls that must change an existing layer.
-
-## Coordinating multiple views
-
-vizarr exposes exactly one piece of interaction state -- the camera -- but that's enough to drive real
-Python-side analysis, since Python already holds whatever array built the store. Both patterns below read
-`viewer.read("view_state")` and convert `zoom`/`target` into an image-space crop using deck.gl's zoom convention
-(screen pixels per image pixel is `2 ** zoom`); treat the conversion as approximate, since it depends on the
-viewer's on-screen pixel size, which Python doesn't know exactly.
-
-### Viewport on a minimap
+Converting `zoom`/`target` into an image-space crop uses deck.gl's zoom convention (screen pixels per image
+pixel is `2 ** zoom`); the result is approximate, since Python doesn't know the viewer's exact on-screen pixel
+size.
 
 ```{.python file="examples/07_linked_minimap.py"}
 # The viewport you're looking at, drawn on a minimap of the whole image.
@@ -505,13 +347,13 @@ with ui.layout_columns(col_widths=(8, 4)):
             return fig
 ```
 
-![minimap before interaction](img/minimap_before.webp)
-![minimap after pan and zoom, viewport rectangle tracks it](img/minimap_after.webp)
+![Default view](img/minimap_before.webp)
+![Viewport rectangle tracks the pan and zoom](img/minimap_after.webp)
 
-### Viewport to a live histogram
+### Live histogram of the viewport
 
-The same crop, summarized with `numpy` and `matplotlib` instead of drawn as a rectangle -- a real "Shiny-side
-analysis" pairing: the pixels under the camera, recomputed every time it settles.
+The same crop, summarized with `numpy` and `matplotlib` instead of drawn as a rectangle: the pixels under the
+camera, recomputed every time it settles.
 
 ```{.python file="examples/08_linked_histogram.py"}
 # A live histogram of the pixels currently in view. vizarr only ever shows
@@ -579,63 +421,168 @@ with ui.layout_columns(col_widths=(8, 4)):
             return fig
 ```
 
-![histogram of pixels currently in view](img/histogram_after.webp)
+![Histogram of the pixels currently in view](img/histogram_after.webp)
 
-Pairs well with `../plotly/guide.md` or `../matplotlib/guide.md` for a dashboard-style layout; see the showcase
-gallery app for both patterns side by side with a channel selector.
+## Updating in place
+
+### Adding a layer
+
+`.widget.add_image()` appends a new layer to the running viewer. vizarr's browser code only ever *adds* layers
+-- there's no "remove" or "replace" -- so this never rebuilds the viewer, and the camera you already set stays
+exactly where it was.
+
+```{.python file="examples/05_add_layer_in_place.py"}
+# `.widget.add_image()` appends a new layer to the running viewer: vizarr's
+# browser code only ever *adds* layers (there's no "remove" or "replace"), so
+# this never rebuilds the viewer or re-sends its JS bundle -- the camera you
+# already set stays put. Compare this to a full re-render (next example),
+# which always resets the camera unless you restore it yourself.
+import tempfile
+
+import numpy as np
+import vizarr
+import zarr
+from shiny import reactive
+from shiny.express import input, ui
+
+from shinywidgets import render_vizarr
+
+
+def single_channel_zarr(data, color):
+    grp = zarr.open_group(f"{tempfile.mkdtemp()}/img.zarr", mode="w")
+    _ = grp.create_dataset("0", data=data[None, None, None, :, :], chunks=(1, 1, 1, 256, 256))
+    grp.attrs["multiscales"] = [{"version": "0.1", "datasets": [{"path": "0"}]}]
+    grp.attrs["omero"] = {
+        "channels": [{"color": color, "window": {"start": 0, "end": 255}, "active": True}]
+    }
+    return grp
+
+
+rng = np.random.default_rng(0)
+base = (rng.random((512, 512)) * 180 + 40).astype(np.uint8)
+wedge = (np.triu(np.ones((512, 512))) * 220).astype(np.uint8)  # bright triangle
+
+base_store = single_channel_zarr(base, "FFFFFF")
+overlay_store = single_channel_zarr(wedge, "FF2222")
+
+ui.page_opts(title="vizarr: add a layer in place", fillable=True)
+
+ui.input_action_button("add", "Add overlay layer (in place)")
+
+with ui.card(full_screen=True):
+
+    @render_vizarr
+    def viewer():
+        v = vizarr.Viewer()
+        v.add_image(source=base_store, name="base")
+        return v
+
+
+@reactive.effect
+@reactive.event(input.add)
+def _():
+    if viewer.widget is not None:
+        viewer.widget.add_image(source=overlay_store, name="overlay", opacity=0.5)
+```
+
+![One layer](img/addlayer_before.webp)
+![Two layers, camera unchanged](img/addlayer_after.webp)
+
+### Changing an existing layer
+
+A channel's contrast, color, and visibility are fixed when its layer is added -- there's no Python-side call
+that updates one already on screen. So a Shiny input that controls an *existing* channel (a contrast slider,
+say) has to rebuild the viewer: the render function reruns and returns a brand new `vizarr.Viewer()`, with the
+channel's `window` taken from the current input value.
+
+```{.python file="examples/06_channel_toggle_rerender.py"}
+# A channel's contrast/color/visibility is fixed when its layer is added --
+# vizarr's browser code never updates an already-added layer, only appends new
+# ones (see the previous example). So a Shiny input that controls an
+# *existing* channel (here, a contrast slider) has to rebuild the viewer: the
+# render function reruns and returns a fresh `vizarr.Viewer()`, with the
+# channel's `window` taken from the current slider value.
+#
+# Unlike the add-a-layer case, the camera can't be reliably carried across
+# this kind of re-render: vizarr's deck.gl view always re-fits itself to the
+# whole image on mount and reports that back to Python a moment later,
+# racing (and often beating) any `view_state` you restore -- so a
+# contrast/channel control like this one is simplest to accept as a full
+# reset of the camera.
+import tempfile
+
+import numpy as np
+import vizarr
+import zarr
+from shiny.express import input, ui
+
+from shinywidgets import render_vizarr
+
+rng = np.random.default_rng(1)
+n = 512
+yy, xx = np.mgrid[0:n, 0:n]
+nuclei = np.zeros((n, n), np.float32)
+for _ in range(250):
+    cy, cx, r = rng.integers(15, n - 15, 3)
+    nuclei += rng.uniform(140, 240) * np.exp(-((yy - cy) ** 2 + (xx - cx) ** 2) / (2 * max(3, r % 8) ** 2))
+image = nuclei.clip(0, 255).astype(np.uint8)
+
+grp = zarr.open_group(f"{tempfile.mkdtemp()}/nuclei.zarr", mode="w")
+_ = grp.create_dataset("0", data=image[None, None, None, :, :], chunks=(1, 1, 1, 256, 256))
+grp.attrs["multiscales"] = [{"version": "0.1", "datasets": [{"path": "0"}]}]
+
+ui.page_opts(title="vizarr: contrast slider (re-render)", fillable=True)
+
+ui.input_slider("max_contrast", "Contrast ceiling", min=40, max=255, value=255, step=5)
+
+with ui.card(full_screen=True):
+
+    @render_vizarr
+    def viewer():
+        grp.attrs["omero"] = {
+            "channels": [
+                {
+                    "color": "44FF88",
+                    "label": "nuclei",
+                    "active": True,
+                    "window": {"start": 0, "end": input.max_contrast()},
+                }
+            ]
+        }
+        v = vizarr.Viewer()
+        v.add_image(source=grp, name="nuclei")
+        return v
+```
+
+![Zoomed in, ceiling 255](img/contrast_before.webp)
+![Ceiling lowered to 150, camera reset](img/contrast_after.webp)
+
+A contrast slider like this one has to rebuild the viewer, so the camera resets to the default fit view on
+every change. Accept that reset for controls that must change an existing layer, rather than trying to restore
+the camera yourself -- a reliable restore needs more timing-dependent machinery than it's worth.
 
 ## Large data
 
-vizarr is the clearest "only send what's visible" example in this roster -- see
-[Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data):
-it reads a multiscale OME-Zarr pyramid and fetches only the chunks the current pan/zoom level needs, GPU-composited
-by Viv. The practical limit is how those chunks reach the browser, not image size itself: a remote URL is fetched
-by the browser directly and scales to gigapixel stores; a local array is served through the Shiny session at
-about 33% more transit bytes, so it's the slower path for anything large -- see
-["Gotchas and limitations"](#gotchas-and-limitations) for details. Prefer a remote Zarr store over
-`add_image()` on a big local array when the image is large.
+vizarr reads a multiscale OME-Zarr pyramid and fetches only the chunks the current pan/zoom level needs. The
+practical limit is how those chunks reach the browser, not image size itself: a remote URL is fetched by the
+browser directly and scales to gigapixel stores, while a local array is served through the Shiny session, which
+is slower for anything large. Prefer a remote Zarr store over `add_image()` on a big local array when the image
+is large.
 
 ## Layout and sizing
 
 In a filling layout, the viewer grows or shrinks to fit its container; an explicit `output_widget(height=...)`
-sizes it to that height instead. Otherwise vizarr's own `height` trait applies (default `"500px"`) -- setting it
-yourself (`vizarr.Viewer(height="300px")`) opts out of filling, and an explicit output height still wins over it.
-## Gotchas and limitations
-
-- **No accessors, and the layer panel doesn't sync back.** Channel color, contrast, visibility, and opacity set
-  through vizarr's own side panel are local browser state; nothing reads them back into Python. Only `view_state`
-  (the camera) is synced.
-- **Layers are append-only.** `add_image()` always adds a new layer; there's no Python-side call to remove or
-  update one already shown. Changing an existing channel's look requires rebuilding the `Viewer` (a re-render).
-- **A re-render resets the camera, and a naive restore is racy.** vizarr's deck.gl
-  view always re-fits itself to the whole image on mount and reports that *default* camera back to Python a
-  moment later -- racing (and often beating) a `view_state` you set either before or immediately after
-  construction. A correct fix requires waiting for that one-time default report per widget and then overriding it
-  exactly once, which is enough undocumented, order-dependent machinery that we recommend accepting the reset for
-  controls that must change an existing layer, rather than shipping a timing-dependent workaround.
-- **Local arrays cost ~33% more in transit and load more slowly than a remote URL.** `add_image()` on a
-  non-URL source serves chunks through the Shiny session; a remote URL is fetched by the browser directly and
-  scales far better for large images.
-- **Requires internet access.** The viewer's JavaScript (vizarr + Viv) loads from a CDN at render time.
-
-## More examples
-
-**`template_ome_zarr_viewer.py`** -- a clean starting point: full-screen viewer on a public IDR sample, a "reset
-view" button, and a live camera readout. Swap the URL for your own store.
-
-![gallery template](img/gallery_template.webp)
-
-**`showcase_tissue_explorer.py`** -- the two linked-view patterns above (minimap + histogram) combined with a
-channel selector, against a synthetic 3-channel tissue image.
-
-![gallery showcase before](img/gallery_showcase_before.webp)
-![gallery showcase after pan and zoom](img/gallery_showcase_after.webp)
+sizes it to that height instead. Otherwise vizarr's own `height` trait applies (default `"500px"`) -- setting
+it yourself (`vizarr.Viewer(height="300px")`) opts out of filling, and an explicit output height still wins
+over it.
 
 ## Learn more
 
 - [vizarr on GitHub](https://github.com/hms-dbmi/vizarr)
-- [Viv](https://github.com/hms-dbmi/viv) (the GPU rendering layer vizarr builds on)
-- [OME-NGFF specification](https://ngff.openmicroscopy.org/) (the `multiscales`/`omero` metadata convention)
-- [Image Data Resource](https://idr.openmicroscopy.org/) (public OME-Zarr datasets for testing)
-- Related guides in this roster: `../pyvista/guide.md`, `../k3d/guide.md` (3D meshes/volumes),
-  `../lonboard/guide.md`, `../maplibre/guide.md` (geospatial raster/vector)
+- [Viv](https://github.com/hms-dbmi/viv) -- the GPU rendering layer vizarr builds on
+- [OME-NGFF specification](https://ngff.openmicroscopy.org/) -- the `multiscales`/`omero` metadata convention
+- [Image Data Resource](https://idr.openmicroscopy.org/) -- public OME-Zarr datasets for testing
+- [pyvista](../pyvista/index.md), [k3d](../k3d/index.md) -- 3D meshes and volumes
+- [lonboard](../lonboard/index.md), [maplibre](../maplibre/index.md) -- geospatial raster and vector data
+- [ipyaladin](../ipyaladin/index.md) -- sky surveys
+- [nglview](../nglview/index.md) -- molecular structures
