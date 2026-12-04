@@ -11,18 +11,10 @@ description: "Orbit real 3D point clouds, volumes, and surfaces in a Shiny app, 
 image: "img/gallery_showcase_initial.webp"
 ---
 
-[ipyvolume](https://ipyvolume.readthedocs.io) is a WebGL-based 3D plotting library for Jupyter, written by
-Maarten Breddels. It does four things that most Python 3D options don't: real-time **volume rendering** of
-3D arrays (ray-marched in the browser), GPU-instanced scatter/quiver plots of tens of thousands of points,
-surface and mesh plotting, and built-in frame-by-frame **animation** with a client-side Play control. All of
-it runs on three.js underneath (it shares a camera type with `pythreejs`).
-
-`@render_ipyvolume` accepts anything that produces an `ipyvolume.Figure`: the classic pylab API
-(`ipv.figure()` / `ipv.scatter()` / `ipv.quickscatter()`, returning `ipv.gcf()`), or direct construction
-(`ipyvolume.Figure()` with `ipyvolume.widgets.Scatter` and friends assigned to `fig.scatters`). The renderer
-resizes the figure's WebGL canvas to fill its container (tracking resizes) unless you give it an explicit
-size, and it exposes one reactive accessor, `camera()`, which turns every mouse-drag orbit into a value any
-other output can read -- the camera becomes a first-class reactive input, the same way `input.my_slider()` is.
+[ipyvolume](https://ipyvolume.readthedocs.io) is a WebGL-based 3D plotting library for Jupyter: real-time
+volume rendering of 3D arrays, GPU-instanced scatter/quiver plots, surface and mesh plotting, and frame-by-frame
+animation with a client-side Play control. With `@render_ipyvolume`, orbiting the figure updates `camera()`, a
+reactive accessor that reports the new position back to Python the same way `input.my_slider()` does.
 
 ![hero](img/gallery_showcase_initial.webp)
 
@@ -35,8 +27,7 @@ app](gallery/showcase_lorenz_explorer.py).*
 pip install 'shinywidgets[ipyvolume]'
 ```
 
-ipyvolume 0.6.3 imports `ipython_genutils` but doesn't declare it as a dependency; the `ipyvolume` extra
-installs it for you. Requires ipywidgets 8.1+.
+The `ipyvolume` extra installs everything the renderer needs.
 
 ## Quick start
 
@@ -98,14 +89,12 @@ A look at what you can build. Click any of them to open the app, with its code, 
 `ipv.volshow()`/`ipv.quickvolshow()`, `ipv.quiver()`, and `ipv.plot_surface()`/`ipv.plot_wireframe()` work the
 same way as the quick start -- call the pylab function, then return `ipv.gcf()`.
 
-## Animating with a Play control
+## Animation controls
 
 `ipv.animation_control()` turns a `Scatter` whose arrays have an extra leading "frame" axis into an animated
-comet, with a client-side Play/stop/loop control -- no Python callback runs per frame. The control is a
-*separate* widget: with `add=False` it returns the Play/slider `HBox` for you to render as a second output
-(the default `add=True` instead drops it into the pylab container, which isn't visible if your render
-function returns the bare `Figure`). Later sections drive and read this control, so it's worth seeing how it's
-wired up:
+comet, with a client-side Play/stop/loop control. The control is a separate widget: `add=False` returns the
+Play/slider `HBox` for you to render as a second output, instead of the default `add=True`, which drops it into
+the pylab container -- invisible if your render function returns the bare `Figure`.
 
 ```{.python file="examples/05_animation.py"}
 import ipyvolume as ipv
@@ -149,8 +138,7 @@ def controls():
 ## Reacting to interaction
 
 `camera()` is the one accessor every `@render_ipyvolume` output has: orbit the figure and read the live
-position back in Python, the same way you'd call `input.my_slider()`. A couple of other synced traits are
-worth reading directly too -- more on those in [Tuning accessors](#tuning-accessors) below.
+position back in Python, the same way you'd call `input.my_slider()`.
 
 ```{.python file="examples/06_camera_accessor.py"}
 import ipyvolume as ipv
@@ -181,16 +169,8 @@ def camera_position():
     return f"position = ({cam.position[0]:.2f}, {cam.position[1]:.2f}, {cam.position[2]:.2f})"
 ```
 
-Before the orbit, the camera is still at its construction-time default:
-
-![camera before](img/06_camera_before.webp)
-
-After a single drag, `camera()` has fired once with the new position:
-
-![camera after](img/06_camera_after.webp)
-
-More on exactly when `camera()` fires, what it reports before any interaction, and how it behaves across a
-re-render is in [Accessor reference](#accessor-reference) below.
+![Camera at its construction-time default](img/06_camera_before.webp)
+![After one drag: the new position](img/06_camera_after.webp)
 
 ## Updating in place
 
@@ -245,14 +225,8 @@ def camera_unchanged():
     return f"camera position = ({cam.position[0]:.2f}, {cam.position[1]:.2f}, {cam.position[2]:.2f})"
 ```
 
-Before: default size and color, camera orbited to a custom position.
-
-![in-place before](img/09_inplace_before.webp)
-
-After moving the size slider and switching the color: bigger, blue points, same camera position --
-the readout at the bottom still matches the value from before.
-
-![in-place after](img/09_inplace_after.webp)
+![Default size and color, camera orbited to a custom position](img/09_inplace_before.webp)
+![Bigger, blue points, same camera position](img/09_inplace_after.webp)
 
 In-place updates beat re-rendering whenever the *shape* of the data doesn't change: the browser already
 has the point cloud, so there's no reason to re-send it or reset the view. Re-render instead when the
@@ -313,18 +287,15 @@ def _sync_chase_camera():
 
 Orbiting the left figure moves the right one to match, in the same reactive cycle:
 
-![linked cameras before](img/10_linked_before.webp)
-![linked cameras after](img/10_linked_after.webp)
+![Before orbiting](img/10_linked_before.webp)
+![After orbiting: the chase view matches](img/10_linked_after.webp)
 
-*Pairs with: `pythreejs` (shares the same `camera()` accessor and `Camera` type).*
+### Table-linked highlight
 
-### Table row selection -> 3D highlight
-
-ipyvolume has no accessor for picking points in 3D -- selections would arrive as raw pixel-region messages,
-not row indices (more in [Accessor reference](#accessor-reference) below) -- but nothing stops driving a
-highlight the *other* way: select a row in an ordinary data table and highlight the matching point in 3D.
-This recomputes plain `color`/`size` arrays (baking the highlight into them) rather than using ipyvolume's
-dedicated `selected`/`size_selected` mechanism, which has its own bugs (see Gotchas).
+ipyvolume can't tell you which points a lasso covers, but nothing stops driving a highlight the other way:
+select a row in an ordinary data table and highlight the matching point in 3D. The example recomputes plain
+`color`/`size` arrays rather than using ipyvolume's native `selected` mechanism, which has known bugs (see
+Gotchas).
 
 ```{.python file="examples/11_table_selection_highlight.py"}
 import ipyvolume as ipv
@@ -387,8 +358,8 @@ with ui.layout_columns():
             return fig
 ```
 
-![table before](img/11_table_before.webp)
-![table after](img/11_table_after.webp)
+![No row selected](img/11_table_before.webp)
+![Row selected: point highlighted](img/11_table_after.webp)
 
 Clicking a second, different row relocates the highlight correctly -- unlike ipyvolume's native `selected`
 mechanism, which gets stuck on the first point it ever highlights:
@@ -396,15 +367,12 @@ mechanism, which gets stuck on the first point it ever highlights:
 ![table moved](img/11_table_moved.webp)
 
 Because this recomputes the color/size arrays on every selection, the whole figure re-renders (the camera
-resets) -- a reasonable trade for a table-driven highlight. *Pairs with: itables, reactable, ipydatagrid
-(any table with row selection).*
+resets) -- a reasonable trade for a table-driven highlight.
 
-### Animated sequence -> companion chart
+### Sequence-linked chart
 
-`reactive_read(scatter, "sequence_index")` isn't an accessor -- it's an ordinary synced trait that the Play
-control from [Animating with a Play control](#animating-with-a-play-control) advances as it plays. Reading it
-turns the control's current frame into a value any other output can use -- here, a vertical marker on a 2D
-speed chart that tracks a comet animating along a Lorenz attractor:
+The Play control's current frame drives a vertical marker on a 2D speed chart that tracks the comet as it
+animates along a Lorenz attractor:
 
 ```{.python file="examples/12_sequence_linked_chart.py"}
 import ipyvolume as ipv
@@ -471,13 +439,8 @@ with ui.layout_columns():
             return fig
 ```
 
-Before pressing Play, the marker sits at step 0:
-
-![sequence before](img/12_sequence_before.webp)
-
-A few seconds after pressing Play, the comet has moved and the marker has tracked it to the matching step:
-
-![sequence after](img/12_sequence_after.webp)
+![Marker before pressing Play](img/12_sequence_before.webp)
+![Marker tracking the comet during playback](img/12_sequence_after.webp)
 
 ## Accessor reference
 
@@ -494,25 +457,23 @@ raw pixel-region custom messages, not indices, so there's nothing index-shaped t
 ### `camera()`
 
 `camera()` doesn't wait for an orbit to return something -- read it with no prior interaction and it reports
-the figure's camera as constructed (`position = (0.00, 0.00, 2.00)` for the pylab default above), the same way
-pythreejs's `camera()` does. It only cancels (like `req(False)`) in the narrow case where `fig.camera` is
-explicitly set to `None`, which the pylab API never does on its own. Across a re-render it re-seeds to the
-*new* figure's camera rather than keeping the old orbit -- it's inherent widget state, describing the camera
-that exists right now, not a one-off interaction to carry over to a figure that no longer exists.
+the figure's camera as constructed. It only cancels (like `req(False)`) in the narrow case where `fig.camera`
+is explicitly set to `None`, which the pylab API never does on its own. Across a re-render it re-seeds to the
+*new* figure's camera rather than keeping the old orbit, since it describes the camera that exists right now.
 (`plot.read("camera")` is not a substitute for `plot.camera()`: it returns the raw synced snapshot, not the
 live `Camera` object -- use the named method.)
 
 ## Tuning accessors
 
-### Beyond the accessor: `reactive_read`
+### Beyond the accessor
 
 A couple of other synced traits are worth reading directly, since they're not accessors:
 
 - `reactive_read(plot.widget, "width")` / `"height"` -- the figure's canvas size in pixels. In a filling
   layout, the browser measures and resizes the canvas, then syncs the measured size back to these traits;
   reading them tells you the actual rendered size.
-- `reactive_read(scatter, "sequence_index")` -- the current animation frame, as used in
-  [Animated sequence -> companion chart](#animated-sequence---companion-chart) above.
+- `reactive_read(scatter, "sequence_index")` -- the current animation frame, which the Play control advances;
+  used to drive the companion chart in [Sequence-linked chart](#sequence-linked-chart) above.
 
 ```{.python file="examples/07_reactive_read_beyond.py"}
 import ipyvolume as ipv
@@ -565,16 +526,13 @@ Python, never what the user lassoed.
 
 ### Rate limiting
 
-`camera()` has no default rate policy because the pythreejs controls already collapse an entire orbit
-drag into a single trait update -- there's nothing bursty to coalesce. `rate_policy`/`rate_delay` still
-work on `render_ipyvolume` like any renderer, but for this widget they only affect plain `reactive_read()`
-calls on the widget, not `camera()` itself (an accessor only gets a limiter if its spec declares a
-default, and `camera`'s doesn't).
+`camera()` has no default rate policy -- an orbit already produces one update per gesture, so there's nothing
+to coalesce. `rate_policy`/`rate_delay` still work on `render_ipyvolume`, but for this widget they only affect
+plain `reactive_read()` calls on the widget, not `camera()` itself.
 
-Where that matters in practice: a trait that *can* update repeatedly, like the canvas size during a
-container resize. The example below renders two identical figures side by side and counts how often a
-`reactive_read()`-driven text output recomputes during a burst of resizes -- one unthrottled, one
-debounced:
+This matters for a trait that *can* update repeatedly, like the canvas size during a container resize. The
+example below renders two identical figures side by side and counts how often a `reactive_read()`-driven text
+output recomputes during a burst of resizes -- one unthrottled, one debounced:
 
 ```{.python file="examples/08_rate_limiting.py"}
 import ipyvolume as ipv
@@ -639,8 +597,7 @@ def debounced_recomputes():
     return f"debounced recomputes: {n}"
 ```
 
-Mid-burst (7 viewport resizes in quick succession), the unthrottled counter has already advanced with
-every resize; the debounced one hasn't moved yet:
+Mid-burst, the unthrottled counter has already advanced with every resize; the debounced one hasn't moved yet:
 
 ![rate limiting mid-burst](img/08_rate_limiting_during.webp)
 
@@ -702,36 +659,23 @@ back on exit).
 
 ## Gotchas
 
-- **A per-point array of color *strings* hangs the entire server process -- not just that output.**
-  `ipv.scatter(..., color=["tomato", "seagreen", ...])` (or any per-point array/list of multi-character
-  strings) triggers an infinite loop in ipyvolume's own `color_to_binary_or_json()` serializer the moment
-  anything (a real Jupyter kernel too, not just shinywidgets) requests that scatter's state. The whole
-  server becomes unresponsive -- a second, unrelated request to the same app also hangs. A **solid** color
-  string (`color="tomato"`) and a **numeric** `(N, 3)`/`(N, 4)` RGB(A) float array both work fine; only a
-  per-point array of strings is broken. Always use a numeric RGB array for per-point coloring (every
-  example above that colors by category does this).
-- **Direct construction doesn't auto-fit axes.** `ipv.Figure()` defaults to a `[0, 1]^3` box with nothing
-  clipped or reframed; pylab drawing functions (`ipv.scatter()`, `ipv.quiver()`, `ipv.plot_surface()`, ...)
-  call `_grow_limits()` for you, but if you build `Scatter`/`Mesh` objects directly and assign them to
-  `fig.scatters`, set `fig.xlim`/`ylim`/`zlim` explicitly (see the gallery showcase).
-- **Direct `Scatter` construction needs `size_selected`/`color_selected` set explicitly.** Their trait
-  defaults are 0-d numpy arrays, which don't JSON-serialize; the pylab functions set sensible defaults for
-  you, but a bare `ipyvolume.widgets.Scatter(...)` does not.
-- **The native `selected` trait has two upstream bugs.** Setting it to an empty list (`selected=[]`) crashes
-  the view, and even with a non-empty sentinel standing in for "nothing selected," the highlight only ever
-  reflects the *first* value `selected` is set to after a figure renders -- a later value changes the trait
-  (visible via `reactive_read`) but never moves the highlighted point, with no console error. Recomputing a
-  plain `color`/`size` array instead, as in [Table row selection -> 3D
-  highlight](#table-row-selection---3d-highlight) above, sidesteps both.
+- A per-point array of color strings (`color=["tomato", "seagreen", ...]`) hangs the whole server process, not
+  just that output -- even an unrelated request to a different session stops responding. Use a solid color
+  string, or a numeric `(N, 3)`/`(N, 4)` RGB(A) float array, for per-point coloring instead.
+- Direct construction (`ipyvolume.Figure()` with `Scatter`/`Mesh` objects assigned to `fig.scatters`) doesn't
+  auto-fit axes, defaulting to a `[0, 1]^3` box. Set `fig.xlim`/`ylim`/`zlim` yourself, or use the pylab
+  drawing functions (`ipv.scatter()`, `ipv.quiver()`, `ipv.plot_surface()`, ...), which fit them for you.
+- A bare `ipyvolume.widgets.Scatter(...)` needs `size_selected`/`color_selected` set explicitly, since their
+  defaults don't JSON-serialize. The pylab functions set sensible defaults for you.
+- The native `selected` trait has two upstream bugs: setting it to an empty list crashes the view, and it only
+  ever reflects the first value set after a render, never a later one. Recompute plain `color`/`size` arrays
+  instead, as in [Table-linked highlight](#table-linked-highlight) above.
 
 ## Learn more
 
 - [ipyvolume documentation](https://ipyvolume.readthedocs.io)
 - [ipyvolume GitHub](https://github.com/maartenbreddels/ipyvolume)
-- [pythreejs](../pythreejs/index.md): shares the `camera()` accessor and `Camera` type, with richer
-  scene-graph control, object picking, and per-vertex selection.
-- [k3d](../k3d/index.md): an alternative 3D point cloud/mesh/volume renderer built for very large point
-  clouds (100k+).
-- [pyvista](../pyvista/index.md): VTK-backed meshes and volumes, with no live camera connection.
-- [render-widget](../../guide/any-widget/index.md): the generic `@render_widget`/`reactive_read()` patterns
-  this guide builds on.
+- [pythreejs](../pythreejs/index.md): richer scene-graph control and object picking.
+- [k3d](../k3d/index.md): built for very large point clouds.
+- [pyvista](../pyvista/index.md): VTK-backed meshes and volumes.
+- [render-widget](../../guide/any-widget/index.md): the generic `@render_widget`/`reactive_read()` patterns.
