@@ -248,10 +248,8 @@ with ui.layout_columns():
             return plot.selected_rows()
 ```
 
-Before any selection, and after lassoing roughly half the plot:
-
-![before selecting](img/selection_before.webp)
-![after selecting](img/selection_after.webp)
+![Nothing selected yet](img/selection_before.webp)
+![Most of the plot lassoed](img/selection_after.webp)
 
 `selected()` holds **row positions** into whatever data frame built the plot, not index labels -- the right
 shape for programmatic selection and filtering (see [Updating in place](#updating-in-place)), where the setters
@@ -313,8 +311,8 @@ with ui.card(full_screen=True):
                 plot.value.color(by="origin")
 ```
 
-![before recoloring](img/update_in_place_before.webp)
-![after recoloring in place](img/update_in_place_after.webp)
+![Colored by origin](img/update_in_place_before.webp)
+![Colored by weight (viridis)](img/update_in_place_after.webp)
 
 ### Animated transitions between embeddings
 
@@ -365,11 +363,11 @@ with ui.card(full_screen=True):
             plot.value.xy(x=x, y=y, animate=True)
 ```
 
-Before (a grid layout) and after clicking "Switch embedding" (the same points, re-laid-out on a circle, points
-colored the same throughout):
+Clicking "Switch embedding" re-lays the same points out on a circle, animated, with each point keeping its
+color:
 
-![before switching embeddings](img/animated_xy_before.webp)
-![after switching embeddings](img/animated_xy_after.webp)
+![Grid layout](img/animated_xy_before.webp)
+![Circle layout](img/animated_xy_after.webp)
 
 ### Selecting and filtering from Python
 
@@ -430,11 +428,11 @@ with ui.card(full_screen=True):
         return f"{len(plot.selected()):,} selected"
 ```
 
-After "Select heaviest 10%" (selection rings the selected points; the rest of the data stays visible), and after
-"Filter to USA only" (filtering actually hides the other points, rather than just marking them):
+Clicking "Select heaviest 10%" rings the selected points without hiding the rest; "Filter to USA only" hides the
+other points entirely instead of just marking them:
 
-![after selecting from Python](img/python_select.webp)
-![after filtering from Python](img/python_filter.webp)
+![Heaviest 10% selected](img/python_select.webp)
+![Filtered to USA only](img/python_filter.webp)
 
 `selection` highlights points without hiding anything else; `filter` hides everything *not* in the given set of
 positions. Both take `uint32` arrays of row positions (or index labels if the `Scatter` was built with
@@ -500,11 +498,11 @@ link(weight_mpg, hp_mpg)
 link(hp_mpg, weight_mpg)
 ```
 
-Before, and after lassoing the lighter half of the weight/MPG plot (the same cars light up in the horsepower
-plot, which has its own, uncorrelated noise):
+Lassoing the lighter half of the weight/MPG plot lights up the same cars in the horsepower plot, which has its
+own, uncorrelated noise:
 
-![before linked brushing](img/linked_brushing_before.webp)
-![after linked brushing](img/linked_brushing_after.webp)
+![No selection in either plot](img/linked_brushing_before.webp)
+![Same cars highlighted in both plots](img/linked_brushing_after.webp)
 
 The `np.array_equal` guard is load-bearing: without it, each plot setting the other's `selection` would trigger
 the other effect right back, which (even though it converges) does unnecessary work on every gesture.
@@ -547,8 +545,8 @@ with ui.layout_columns():
             return plot.selected_rows()
 ```
 
-![before lassoing](img/lasso_to_itables_before.webp)
-![after lassoing](img/lasso_to_itables_after.webp)
+![No rows in the table yet](img/lasso_to_itables_before.webp)
+![Table filtered to the lasso](img/lasso_to_itables_after.webp)
 
 This re-renders the table on every selection change rather than updating it in place -- simple, and cheap enough
 for tables up to a few tens of thousands of rows. For a table that's expensive to rebuild, read
@@ -602,8 +600,8 @@ with ui.layout_columns():
                 w.selection = ids
 ```
 
-![before selecting a table row](img/table_to_plot_before.webp)
-![after selecting a table row](img/table_to_plot_after.webp)
+![No table row selected](img/table_to_plot_before.webp)
+![Matching point highlighted](img/table_to_plot_after.webp)
 
 `table.cell_selection()["rows"]` gives row positions in the table's own display order; since this example builds
 both the table and the plot from the identical, unsorted `cars` frame, those positions line up directly with
@@ -669,8 +667,8 @@ with ui.layout_columns():
             yield plot.selected_rows().to_csv(index=False)
 ```
 
-![download selection before](img/14_download_selection_before.webp)
-![download selection after](img/14_download_selection_after.webp)
+![No points selected](img/14_download_selection_before.webp)
+![A region lassoed](img/14_download_selection_after.webp)
 
 ### Rate limiting
 
@@ -726,10 +724,10 @@ with ui.layout_columns():
             return f"lasso_selection_polygon: {'none' if poly is None else f'{len(poly)} vertices'}"
 ```
 
-Before interacting, and after hovering a point, scroll-zooming, and lassoing (all three traits update):
+Hovering a point, scroll-zooming, and lassoing updates all three traits:
 
-![before interaction](img/07_read_traits_before.webp)
-![after hovering, zooming, and lassoing](img/07_read_traits_after.webp)
+![Traits at their initial values](img/07_read_traits_before.webp)
+![All three traits populated](img/07_read_traits_after.webp)
 
 Three widget traits are worth reading this way beyond the `selected()` accessor:
 
@@ -785,8 +783,8 @@ with ui.card(full_screen=True):
 This renders and stays responsive to pan, zoom, and lasso with 2 million points. Zoomed out, dense clusters
 blend into soft density blobs; scroll in and you see the individual points:
 
-![2,000,000 points, overview](img/scale_overview.webp)
-![2,000,000 points, zoomed into individual points](img/scale.webp)
+![Eight clusters as density blobs](img/scale_overview.webp)
+![Zoomed in: individual points](img/scale.webp)
 
 The practical ceiling isn't rendering, it's getting a *selection* back to Python: a lasso over roughly 3 million
 points can exceed Shiny's default 16 MiB websocket message limit. Since

@@ -461,8 +461,8 @@ def n_in_view():
     return f"{len(sel):,} in view"
 ```
 
-![before zoom](img/06_zoom_before.webp)
-![after zoom: re-aggregated, narrower extent](img/06_zoom_after.webp)
+![Full extent](img/06_zoom_before.webp)
+![Zoomed into one cluster](img/06_zoom_after.webp)
 
 Grab the stream `rasterize()`/`datashade()` already created (`next(s for s in img.streams if isinstance(s,
 RangeXY))`) and add a second subscriber to it, rather than constructing a redundant
@@ -547,8 +547,8 @@ with ui.layout_columns():
             )
 ```
 
-![before box-select](img/07_boxselect_before.webp)
-![after: stats on the full 500,000-row data](img/07_boxselect_after.webp)
+![No region selected](img/07_boxselect_before.webp)
+![Selected region's stats](img/07_boxselect_after.webp)
 
 The subscriber's parameter must be named `bounds` -- a differently-named parameter fails silently, so check the
 server log, not the browser, if a box-select subscriber seems to do nothing. Once wired up, `bounds` unpacks to
