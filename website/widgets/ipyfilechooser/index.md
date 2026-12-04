@@ -80,8 +80,8 @@ with ui.card():
         return f"Selected: {selected_path()}"
 ```
 
-![Collapsed, before any interaction](img/quickstart_before.webp)
-![`report.csv` picked and confirmed](img/quickstart_after.webp)
+![No file selected](img/quickstart_before.webp)
+![`report.csv` selected](img/quickstart_after.webp)
 
 The chooser renders at its natural width and doesn't stretch to fill the card.
 
@@ -152,83 +152,77 @@ accessor method all depend on a trait to invalidate from, so none of them work h
 ### `register_callback()`
 
 `FileChooser.register_callback(fn)` calls `fn` with the chooser whenever the user confirms a selection. The
-idiomatic bridge to Shiny has that callback set a `reactive.value`, as in Quick start above. Sandboxed to a data
-directory and filtered to `*.csv`, the same pattern feeds an [itables](../itables/index.md) table and a
-[plotly](../plotly/index.md) figure from the same file:
+idiomatic bridge to Shiny has that callback set a `reactive.value`, as in Quick start above.
 
-```{.python file="examples/02_data_preview.py"}
+Set `show_only_dirs=True` and the listing shows only subdirectories; a single click on a row navigates into it,
+and confirming with Select/Change applies the *current* directory as `selected_path`. Feed that into a plain
+data frame built from `os.scandir()`:
+
+```{.python file="examples/03_directory_listing.py"}
 import os
 import tempfile
 
 import pandas as pd
-import plotly.express as px
 from ipyfilechooser import FileChooser
 from shiny import reactive, render, req
 from shiny.express import ui
-from shinywidgets import render_ipyfilechooser, render_itables, render_plotly
+from shinywidgets import render_ipyfilechooser
 
 
-def make_data_dir() -> str:
-    """A small sandboxed data directory: two CSVs plus a decoy text file."""
-    data_dir = tempfile.mkdtemp(prefix="shinywidgets-preview-")
-    gapminder = px.data.gapminder()
-    gapminder[gapminder["year"] == 2007].to_csv(
-        os.path.join(data_dir, "gapminder_2007.csv"), index=False
-    )
-    px.data.tips().to_csv(os.path.join(data_dir, "tips.csv"), index=False)
-    with open(os.path.join(data_dir, "README.txt"), "w") as f:
-        f.write("Only *.csv files are selectable here (see filter_pattern).\n")
-    return data_dir
+def make_project_dir() -> str:
+    """A small project tree: a few subdirectories, each with a few files."""
+    root = tempfile.mkdtemp(prefix="shinywidgets-project-")
+    for sub, files in {
+        "data": ["gapminder.csv", "tips.csv"],
+        "notebooks": ["exploration.ipynb"],
+        "src": ["app.py", "utils.py", "__init__.py"],
+    }.items():
+        os.makedirs(os.path.join(root, sub))
+        for name in files:
+            with open(os.path.join(root, sub, name), "w") as f:
+                f.write(name * 20)  # a little bulk so sizes aren't all 0
+    return root
 
 
-DATA_DIR = make_data_dir()
+PROJECT_DIR = make_project_dir()
 
-ui.page_opts(title="Pick a CSV, preview it", fillable=True)
+ui.page_opts(title="Pick a directory, list its contents")
 
-picked_path = reactive.value(None)
+picked_dir = reactive.value(PROJECT_DIR)
 
-with ui.sidebar(width=320):
+with ui.card():
 
     @render_ipyfilechooser
-    def picker():
-        fc = FileChooser(path=DATA_DIR, sandbox_path=DATA_DIR, filter_pattern=["*.csv"])
-        fc.register_callback(lambda fc: picked_path.set(fc.selected))
+    def dirpicker():
+        fc = FileChooser(
+            path=PROJECT_DIR,
+            sandbox_path=PROJECT_DIR,
+            show_only_dirs=True,
+            title="Pick a subdirectory",
+        )
+        fc.register_callback(lambda fc: picked_dir.set(fc.selected_path))
         return fc
 
-
-@reactive.calc
-def df():
-    req(picked_path())
-    return pd.read_csv(picked_path())
-
-
-with ui.layout_columns(col_widths=(6, 6)):
-    with ui.card(full_screen=True):
-        ui.card_header("Table")
-
-        @render_itables
-        def table():
-            return df()
-
-    with ui.card(full_screen=True):
-        ui.card_header("Plot")
-
-        @render_plotly
-        def plot():
-            data = df()
-            if "lifeExp" in data.columns:
-                return px.scatter(
-                    data, x="gdpPercap", y="lifeExp", size="pop", color="continent",
-                    log_x=True, hover_name="country",
+    @render.data_frame
+    def contents():
+        req(picked_dir())
+        entries = []
+        with os.scandir(picked_dir()) as it:
+            for entry in it:
+                entries.append(
+                    {
+                        "name": entry.name,
+                        "kind": "dir" if entry.is_dir() else "file",
+                        "size": entry.stat().st_size,
+                    }
                 )
-            return px.histogram(data, x="total_bill", color="sex")
+        return pd.DataFrame(entries).sort_values(["kind", "name"])
 ```
 
-`filter_pattern=["*.csv"]` keeps `README.txt` out of the listing entirely -- opening the dialog shows only
-`gapminder_2007.csv` and `tips.csv`. A `req()`-gated calc with no value yet is a normal state, not an error.
+The reactive value is seeded with the project root, so the listing shows immediately:
 
-![Nothing picked yet](img/data_preview_before.webp)
-![`gapminder_2007.csv` picked](img/data_preview_after.webp)
+![Project root listed](img/dir_listing_before.webp)
+![`data/` selected](img/dir_listing_after.webp)
 
 What to know about the callback itself:
 
@@ -343,77 +337,84 @@ on an actual change.
 
 ## Linking widgets
 
-### Drive a directory listing
+### Preview a picked CSV
 
-Set `show_only_dirs=True` and the listing shows only subdirectories; a single click on a row navigates into it
--- there's no separate "open" gesture -- and confirming with Select/Change applies the *current* directory as
-`selected_path`. Once mirrored into a `reactive.value` by `register_callback()`, that path is an ordinary Python
-value, here feeding a plain data frame built from `os.scandir()`. The reactive value starts seeded with the
-project root, so the listing shows immediately:
+Sandboxed to a data directory and filtered to `*.csv`, a confirmed pick feeds an [itables](../itables/index.md)
+table and a [plotly](../plotly/index.md) figure from the same file:
 
-```{.python file="examples/03_directory_listing.py"}
+```{.python file="examples/02_data_preview.py"}
 import os
 import tempfile
 
 import pandas as pd
+import plotly.express as px
 from ipyfilechooser import FileChooser
 from shiny import reactive, render, req
 from shiny.express import ui
-from shinywidgets import render_ipyfilechooser
+from shinywidgets import render_ipyfilechooser, render_itables, render_plotly
 
 
-def make_project_dir() -> str:
-    """A small project tree: a few subdirectories, each with a few files."""
-    root = tempfile.mkdtemp(prefix="shinywidgets-project-")
-    for sub, files in {
-        "data": ["gapminder.csv", "tips.csv"],
-        "notebooks": ["exploration.ipynb"],
-        "src": ["app.py", "utils.py", "__init__.py"],
-    }.items():
-        os.makedirs(os.path.join(root, sub))
-        for name in files:
-            with open(os.path.join(root, sub, name), "w") as f:
-                f.write(name * 20)  # a little bulk so sizes aren't all 0
-    return root
+def make_data_dir() -> str:
+    """A small sandboxed data directory: two CSVs plus a decoy text file."""
+    data_dir = tempfile.mkdtemp(prefix="shinywidgets-preview-")
+    gapminder = px.data.gapminder()
+    gapminder[gapminder["year"] == 2007].to_csv(
+        os.path.join(data_dir, "gapminder_2007.csv"), index=False
+    )
+    px.data.tips().to_csv(os.path.join(data_dir, "tips.csv"), index=False)
+    with open(os.path.join(data_dir, "README.txt"), "w") as f:
+        f.write("Only *.csv files are selectable here (see filter_pattern).\n")
+    return data_dir
 
 
-PROJECT_DIR = make_project_dir()
+DATA_DIR = make_data_dir()
 
-ui.page_opts(title="Pick a directory, list its contents")
+ui.page_opts(title="Pick a CSV, preview it", fillable=True)
 
-picked_dir = reactive.value(PROJECT_DIR)
+picked_path = reactive.value(None)
 
-with ui.card():
+with ui.sidebar(width=320):
 
     @render_ipyfilechooser
-    def dirpicker():
-        fc = FileChooser(
-            path=PROJECT_DIR,
-            sandbox_path=PROJECT_DIR,
-            show_only_dirs=True,
-            title="Pick a subdirectory",
-        )
-        fc.register_callback(lambda fc: picked_dir.set(fc.selected_path))
+    def picker():
+        fc = FileChooser(path=DATA_DIR, sandbox_path=DATA_DIR, filter_pattern=["*.csv"])
+        fc.register_callback(lambda fc: picked_path.set(fc.selected))
         return fc
 
-    @render.data_frame
-    def contents():
-        req(picked_dir())
-        entries = []
-        with os.scandir(picked_dir()) as it:
-            for entry in it:
-                entries.append(
-                    {
-                        "name": entry.name,
-                        "kind": "dir" if entry.is_dir() else "file",
-                        "size": entry.stat().st_size,
-                    }
+
+@reactive.calc
+def df():
+    req(picked_path())
+    return pd.read_csv(picked_path())
+
+
+with ui.layout_columns(col_widths=(6, 6)):
+    with ui.card(full_screen=True):
+        ui.card_header("Table")
+
+        @render_itables
+        def table():
+            return df()
+
+    with ui.card(full_screen=True):
+        ui.card_header("Plot")
+
+        @render_plotly
+        def plot():
+            data = df()
+            if "lifeExp" in data.columns:
+                return px.scatter(
+                    data, x="gdpPercap", y="lifeExp", size="pop", color="continent",
+                    log_x=True, hover_name="country",
                 )
-        return pd.DataFrame(entries).sort_values(["kind", "name"])
+            return px.histogram(data, x="total_bill", color="sex")
 ```
 
-![Initial listing, at the project root](img/dir_listing_before.webp)
-![Navigated into `data/`, confirmed](img/dir_listing_after.webp)
+`filter_pattern=["*.csv"]` keeps `README.txt` out of the listing entirely -- opening the dialog shows only
+`gapminder_2007.csv` and `tips.csv`. A `req()`-gated calc with no value yet is a normal state, not an error.
+
+![Nothing picked, panels empty](img/data_preview_before.webp)
+![`gapminder_2007.csv` picked](img/data_preview_after.webp)
 
 The same shape works for a file count, a total size, a thumbnail grid, or a second chooser scoped to the one
 just picked. Combine it with bookmarks and filters steering one chooser and a preview that adapts to the pick,
