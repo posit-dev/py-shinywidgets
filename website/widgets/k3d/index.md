@@ -992,29 +992,8 @@ Verified on current `main`:
   connected, server-initiated calls work with no user gesture needed (verified: an effect delayed ~5 s via
   `reactive.invalidate_later()` starts playback). Even so, wire `start_auto_play()`/`stop_auto_play()` to buttons,
   as `examples/07_animation.py` does -- a click always lands after the view is up, however slow the page.
-- **`k3d.text`'s default LaTeX rendering drops spaces.** `k3d.text("Highest point (1068 m)")` renders as
-  "Highestpoint(1068m)" -- text is KaTeX by default, which strips plain spaces. Pass `is_html=True` (as the terrain
-  example does) or escape spaces as `\ `.
 - **There is no `clicked()` accessor, by design.** Picking requires `plot.mode = "callback"`, a visible change to
   the plot's interaction mode, which this design's accessor model won't make silently. See "Beyond the accessors."
-- **`marching_cubes` ignores your field's coordinate range.** The isosurface always comes out in a unit cube
-  centered on the origin, regardless of the `linspace` range used to build the field -- rescale with
-  `spacings_x`/`_y`/`_z` or a `model_matrix` if you need it in your own coordinate system.
-- **`fetch_screenshot()` 404s on KaTeX font files.** The screenshot path re-requests relative
-  `fonts/KaTeX_*.woff`/`.ttf` URLs that resolve against the Shiny app's origin instead of k3d's bundled fonts. Live
-  rendering is unaffected (the fonts are already loaded as inline data URLs); this only shows up as harmless 404s
-  in the browser console during a screenshot capture. Upstream k3d behavior, not a shinywidgets bug.
-- **`camera_auto_fit`'s margin is generous.** The default camera frames data with real whitespace around it
-  (`camera_reset()`'s default `factor=1.5`); for a tighter, more deliberate composition (e.g. a hero screenshot or
-  gallery app), set `camera_auto_fit=False` and an explicit `plot.camera` instead of relying on auto-fit.
-- **Camera moves set this way are instant cuts, not smooth flights.** `plot.widget.camera = [...]` jumps directly
-  to the new view. K3D has no built-in camera tween; if you want eased motion, interpolate the 9 numbers yourself
-  across a few `reactive.invalidate_later()` ticks, or accept the cut (it still reads clearly as "flying to X" in
-  context, per the fly-to example above).
-
-Two historical k3d bugs are fixed on current main: a re-render comm/model leak from `Plot.close()` not calling
-`super().close()` (now patched with a shim), and a `Layout(height=)` clipping issue (see Layout and sizing
-above, `examples/16_layout_sizing.py`).
 
 ## More examples
 
