@@ -254,7 +254,7 @@ A point selection has three distinct flavors, depending on how you construct it:
   field happens to be mapped there.
 - `alt.selection_point(name=..., fields=["Origin"])`: the same idea, but naming the data column directly instead
   of a channel -- useful when you want the test tied to a field regardless of which channel (if any) encodes it.
-  Verified interchangeable with `encodings=["color"]` above when `color` *is* bound to `Origin`: both report
+  Interchangeable with `encodings=["color"]` above when `color` *is* bound to `Origin`: both report
   `[{'Origin': 'Europe'}]` from the same legend click.
 - `alt.selection_point(name=...)` with neither `encodings=` nor `fields=`: clicking (or shift-clicking, for
   multiple) individual **marks**. This is an `IndexSelection` -- `.value` is a list of 0-based row positions in
@@ -863,9 +863,9 @@ More than 5,000 rows raises `MaxRowsError` on a bare DataFrame (see [Gotchas](#g
 you opt into a transformer that stops inlining raw rows into the spec. **VegaFusion**
 (`alt.data_transformers.enable("vegafusion")`) runs bin/aggregate transforms in Python via DataFusion instead of
 the browser, and `selected()`/`selected_rows()` keep working through it -- but it only pays off when the chart
-*aggregates*. Measured directly: a binned histogram's spec stays flat (about 3.7-5.5 KB) from 5,000 to
-2,000,000 rows, while a raw per-row `mark_circle` scatter's spec still grows linearly (344 KB at 5,000 rows to
-134 MB at 2,000,000) -- VegaFusion moves *where* the transform runs, it doesn't shrink a raw-point payload.
+*aggregates*. A binned histogram's spec stays flat at a few KB no matter how many rows feed it, while a raw
+per-row `mark_circle` scatter's spec still grows linearly with row count, from kilobytes into the hundreds of
+megabytes -- VegaFusion moves *where* the transform runs, it doesn't shrink a raw-point payload.
 
 ```{.python file="examples/15_vegafusion_scale.py"}
 import altair as alt
@@ -958,7 +958,7 @@ container.
 - **Reassigning `chart.widget.chart` (or `.spec`) wholesale resends the chart's entire data payload and replaces
   `chart.widget.selections`/`.params`.** This also means Altair's own documented idiom for reacting to selections,
   `jchart.selections.observe(callback, ["name"])`, stops firing after such a reassignment, because it's watching
-  the nested `.selections` object that gets replaced. We verified that `selected()`/`selected_rows()` do **not**
+  the nested `.selections` object that gets replaced. `selected()`/`selected_rows()` do **not**
   have this problem -- they watch a lower-level trait on the widget that survives a `.chart` reassignment, so the
   accessors keep working (reset to empty, then pick up the next gesture normally) even if your own code replaces
   `.chart`. Prefer a param update or a full re-render over reassigning `.chart`/`.spec` yourself regardless, since
