@@ -803,7 +803,7 @@ with ui.card(full_screen=True):
 Verified directly: comparing every node's `renderedPosition()` before and after moving the slider shows zero
 pixels of movement across all 77 nodes (17 of them stay visible at the `>= 11` threshold shown above). Removing
 nodes instead (`remove_node_by_id()`) is a
-structural edit covered in "Gotchas and limitations" -- it doesn't preserve positions and has its own bug; prefer
+structural edit that doesn't preserve positions; prefer
 hiding for anything you expect the user to toggle back and forth.
 
 ## Large data
@@ -836,12 +836,6 @@ sidebar collapses, full-screen toggles, and window resizes. A few things specifi
 
 All verified on ipycytoscape 1.3.3 against shinywidgets `main`:
 
-- **Removing a node from Python corrupts the rest of the graph.** `graph.remove_node_by_id(...)` can take a
-  35-node graph down to 16 nodes in the browser, with console errors about duplicate/missing elements. This is an
-  upstream bug in how `ViewList` diffs removals; adding nodes is fine. Prefer re-rendering (or hiding, as in the
-  filter pattern above) over removing nodes at runtime.
-- **Don't set `node.selected` from Python.** It maps to the element's *selectability* in the frontend, not its
-  selection state -- the opposite of what the name suggests. Use classes to drive highlighting from Python instead.
 - **Positions, zoom, and pan don't sync from the browser to Python.** `node.position` stays empty after a layout
   runs or after the user drags a node (though setting it *from* Python does move the node); the top-level `zoom`
   trait has no browser-side listener at all. You can't persist a user's manual arrangement or read the current

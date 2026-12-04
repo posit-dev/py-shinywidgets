@@ -56,8 +56,6 @@ def _restyle():
 
 ## Gotchas
 
-- **Removing a node from Python can corrupt the rest of the graph**
-  (upstream bug) — prefer re-rendering a graph if nodes need to be removed.
 - **Position/zoom/pan never sync browser to Python.**
 - Doesn't re-run its own graph layout on a card resize, so a large
   resize can leave part of the graph outside the visible area.
