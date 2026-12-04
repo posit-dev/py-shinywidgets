@@ -563,11 +563,6 @@ there's no statement timeout.
 - **`sql` is read-only and briefly empty at startup.** Setting `table.widget.sql = ...` from Python has no
   effect; use the accessor to read, and change what's displayed by re-rendering. The accessor cancels (no
   `req()` needed) during the brief window before the browser's first report.
-- **quak's own status-bar row count can disagree with the exact count of its published query.** Brushing a
-  numeric histogram in this guide's examples consistently produced a status bar reading "688 of 1,704 rows" while
-  the exact `count(*)` of the same published `sql()` was 667 -- reproduced every time, independent of
-  shinywidgets. Trust `table.data()`, not the status-bar text, for anything that needs to be exactly right (an
-  upstream quak quirk).
 - **Several column types crash or render oddly, upstream.** A `timedelta`/duration column throws `Unsupported
   type: INTERVAL` and blanks the whole table; an `int64` column with values above 2^53 throws `BigInt exceeds
   integer number representation` and also blanks the table (both reproduced directly on current quak).
@@ -579,10 +574,6 @@ there's no statement timeout.
 - **A manually-set `layout.height` is overridden while the output is filling its container.** See "Updating the
   widget from Python" above -- give the output a fixed `height=` if you want to resize the widget itself from
   Python.
-- **Shiny Express auto-displays non-`None` top-level expressions**, which bites `DuckDBPyConnection.register()`
-  (it returns the connection, for chaining) -- discard its return value, or Express tries to render the
-  connection object as page content and the app fails to start. Not a quak issue, but easy to hit while wiring
-  one up (see `examples/02_duckdb_relation.py`).
 
 ## More examples
 
