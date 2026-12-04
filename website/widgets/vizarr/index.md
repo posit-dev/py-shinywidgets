@@ -616,12 +616,6 @@ yourself (`vizarr.Viewer(height="300px")`) opts out of filling, and an explicit 
   construction. A correct fix requires waiting for that one-time default report per widget and then overriding it
   exactly once, which is enough undocumented, order-dependent machinery that we recommend accepting the reset for
   controls that must change an existing layer, rather than shipping a timing-dependent workaround.
-- **`add_image()`'s per-call config kwargs are inconsistent for raw arrays.** For a true OME-NGFF store (channel
-  axis + `omero` metadata), colors/contrast/visibility are plural lists (`colors`, `contrast_limits`,
-  `visibilities`) keyed by channel. For a plain array with no channel axis, the same concepts are *singular*
-  keys (`color`, `contrast_limits` as a flat `[min, max]`, `visibility`, `opacity`) -- passing the plural forms to
-  a plain array is silently ignored, not an error. We verified this by inspecting vizarr's minified JS; it isn't
-  documented upstream. Prefer writing real `omero` metadata on the store over guessing at these kwargs.
 - **Local arrays cost ~33% in transit size and ride the Shiny websocket.** `add_image()` on a non-URL source
   serves chunks over the widget comm, base64-encoded (Shiny has no binary message channel). A remote URL is
   fetched by the browser directly and scales far better for large images.
