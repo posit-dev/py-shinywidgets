@@ -151,8 +151,8 @@ c.put_image_data(corr_to_rgba(corr, CELL), 0, 0)
 
 ### `hold_canvas()` is a no-op here
 
-`ipycanvas.hold_canvas()` has no effect under shinywidgets: the block still draws, one command at a time instead
-of batched into a single message. It's safe to leave in code shared with Jupyter -- it just won't batch here:
+`ipycanvas.hold_canvas()` has no effect under shinywidgets -- the drawing looks the same either way. It's safe
+to leave in code shared with Jupyter; it just doesn't do anything extra here:
 
 ```{.python file="examples/07_hold_canvas_noop.py"}
 with hold_canvas(c):
