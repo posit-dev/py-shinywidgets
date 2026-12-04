@@ -7,7 +7,7 @@ ui.page_opts(fillable=True)
 mesh = p3.Mesh(p3.TorusKnotGeometry(0.6, 0.2, 128, 16), p3.MeshStandardMaterial(color="#2ca02c"))
 # `Picker.object` resolves to the live Mesh widget it hit, since the mesh was
 # built in Python (unlike a light's auto-created target/shadow, which only
-# exist in the browser -- see Gotchas and limitations)
+# exist in the browser -- see Gotchas)
 picker = p3.Picker(controlling=mesh, event="click")
 
 with ui.layout_columns(col_widths=[8, 4]):

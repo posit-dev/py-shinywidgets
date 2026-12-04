@@ -59,7 +59,7 @@ with ui.card(full_screen=True):
         # Give the light an explicit target (added to the scene) and shadow
         # (with a camera): pythreejs creates both in the browser otherwise,
         # which logs a harmless console error on every re-render (see
-        # Gotchas and limitations)
+        # Gotchas)
         light = p3.DirectionalLight(position=[3, 5, 2])
         light.target = p3.Object3D()
         light.shadow = p3.DirectionalLightShadow(camera=p3.OrthographicCamera())
@@ -240,7 +240,7 @@ ui.page_opts(fillable=True)
 mesh = p3.Mesh(p3.TorusKnotGeometry(0.6, 0.2, 128, 16), p3.MeshStandardMaterial(color="#2ca02c"))
 # `Picker.object` resolves to the live Mesh widget it hit, since the mesh was
 # built in Python (unlike a light's auto-created target/shadow, which only
-# exist in the browser -- see Gotchas and limitations)
+# exist in the browser -- see Gotchas)
 picker = p3.Picker(controlling=mesh, event="click")
 
 with ui.layout_columns(col_widths=[8, 4]):
@@ -486,7 +486,7 @@ with ui.card(full_screen=True):
         return p3.Renderer(scene=sc, camera=camera, controls=[controls])
 
     # pythreejs's `rotation` (Euler) trait doesn't render (an upstream bug --
-    # see Gotchas and limitations); animate the `quaternion` instead.
+    # see Gotchas); animate the `quaternion` instead.
     # OrbitControls(autoRotate=True) is also inert upstream, so a Python timer
     # is the only way to get a continuous spin.
     @reactive.effect

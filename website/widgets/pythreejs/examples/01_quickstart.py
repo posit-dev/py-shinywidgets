@@ -13,7 +13,7 @@ with ui.card(full_screen=True):
         # Give the light an explicit target (added to the scene) and shadow
         # (with a camera): pythreejs creates both in the browser otherwise,
         # which logs a harmless console error on every re-render (see
-        # Gotchas and limitations)
+        # Gotchas)
         light = p3.DirectionalLight(position=[3, 5, 2])
         light.target = p3.Object3D()
         light.shadow = p3.DirectionalLightShadow(camera=p3.OrthographicCamera())
