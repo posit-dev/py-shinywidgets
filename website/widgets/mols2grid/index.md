@@ -474,7 +474,7 @@ def selected_rows() -> pd.DataFrame:
 ![selection views after](img/selection_views_after.webp)
 
 Checking 4 cells populates the table and the histogram together; clicking "Download selection as SDF" produces a
-4-molecule SD file -- verified by counting `$$$$` record separators in the downloaded content.
+matching 4-molecule SD file.
 
 ### Click -> detail card with a larger depiction and computed descriptors
 
@@ -681,8 +681,8 @@ with ui.card():
 
 The middle card is a good demonstration of a real sizing gotcha: `render_mols2grid` defaults `fill=True`, so even
 once `iframe_height` bounds the *iframe* to 150px, the surrounding output `<div>` is still a filling flex item and
-stretches to match its card -- measured at 259px tall against a 150px iframe. Adding `fill=False` (third card)
-makes the output div hug its content too (measured at 163px) -- pair the two whenever you want a genuinely compact
+stretches to match its card, leaving dead space below the grid. Adding `fill=False` (third card)
+makes the output div hug its content too -- pair the two whenever you want a genuinely compact
 card rather than one with dead space below the grid.
 
 ## Gotchas and limitations
