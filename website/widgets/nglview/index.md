@@ -23,9 +23,8 @@ listing:
 
 [NGLView](https://nglviewer.org/nglview/latest/) is a Python wrapper around [NGL](https://nglviewer.org/ngl/), a
 WebGL viewer for macromolecular structures -- cartoons, surfaces, ball-and-stick, and full playback of
-molecular-dynamics trajectories frame by frame. `@render_nglview` accepts an `nglview.NGLWidget` (built with
-`show_file()`, `show_text()`, `show_url()`, or a trajectory loader like `show_mdtraj()`) and adds one curated
-accessor, `camera_orientation()`, plus a synced `picked` trait that reports a full atom record on every click.
+molecular-dynamics trajectories frame by frame. With `@render_nglview`, a click on an atom reaches your app as a full atom record, and the
+camera's orientation through `camera_orientation()`.
 
 ![hero](img/hero.webp)
 
