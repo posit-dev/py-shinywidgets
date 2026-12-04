@@ -562,9 +562,6 @@ Verified on PR #374 (commit `99c41ca7`), current as of this guide.
 - **A default-colored view needs an `OBS_SETS` view in the layout.** `obsColorEncoding` defaults to
   `"cellSetSelection"`; without an `OBS_SETS` view present, `obsSetSelection` stays `None` and there's nothing to
   color the spatial/embedding views by -- again, no error.
-- **The PR's own `render_vitessce` docstring example has both of the above gaps**: it calls `add_view("spatial",
-  dataset=dataset)` with no `.layout()` and no `options=`, so as written it renders a near-invisible, uncolored
-  sliver. Worth fixing in the docstring (or linking to this guide's quick start) before release.
 - **`_config` writes need a `uid` bump to take effect** (see "Updating the widget from Python"). This is upstream
   behavior, not a shinywidgets limitation, but it's easy to miss once and get a silent no-op.
 - **Hard CDN dependency.** The viewer's JavaScript (~12 MB) loads from unpkg/esm.sh at render time; pass
@@ -574,9 +571,6 @@ Verified on PR #374 (commit `99c41ca7`), current as of this guide.
   `port=` in a multi-session app; the default auto-allocates from 8000 up per widget, and an explicit shared port
   across sessions can conflict. `*_store=` (in-memory zarr) needs no server at all; chunks travel over the widget
   comm.
-- **403/404 noise on zarr metadata is expected**, not a bug: `.zattrs`/`.zarray`/`.zgroup` probing across the v2/v3
-  zarr spec produces harmless errors in the browser console and network panel; vitessce's own JS logs this as
-  informational.
 
 ## More examples
 
