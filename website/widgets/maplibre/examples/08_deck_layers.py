@@ -27,8 +27,8 @@ with ui.card(full_screen=True):
 
 @reactive.effect
 def _restyle():
-    # set_deck_layers() restyles in place: the camera position is kept, and the
-    # 6,100 points aren't re-sent (only the layer's style properties are).
+    # set_deck_layers() restyles in place, keeping the camera where it is; each
+    # call sends the layer's data again.
     deck.widget.set_deck_layers([hexagon_layer()])
 
 

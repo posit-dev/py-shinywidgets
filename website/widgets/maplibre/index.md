@@ -389,7 +389,7 @@ with ui.card(full_screen=True):
 
 `pydeck.Layer` objects pass straight to `add_deck_layers()` / `set_deck_layers()`. This is the supported
 replacement for `@render_pydeck`, which pydeck 0.9 broke by removing pydeck's own Jupyter widget. Updating the
-layer list restyles in place -- the point data isn't re-sent, only the layer's style properties are.
+layer list restyles in place and keeps the camera where it is, but each update sends the layer's data again.
 
 ```{.python file="examples/08_deck_layers.py"}
 import pydeck as pdk
@@ -421,8 +421,8 @@ with ui.card(full_screen=True):
 
 @reactive.effect
 def _restyle():
-    # set_deck_layers() restyles in place: the camera position is kept, and the
-    # 6,100 points aren't re-sent (only the layer's style properties are).
+    # set_deck_layers() restyles in place, keeping the camera where it is; each
+    # call sends the layer's data again.
     deck.widget.set_deck_layers([hexagon_layer()])
 
 

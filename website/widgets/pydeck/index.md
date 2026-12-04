@@ -113,10 +113,9 @@ tutorial dataset (2,520 bike racks, radius sized by `SPACES`), moved from a clas
 maplibre `Map` (the [mapping table](#mapping-table-pydeck---maplibre--lonboard) has the
 concept-by-concept equivalents).
 
-The example renders the overlay empty, then fills and restyles it from an effect so the slider's radius
-change restyles in place -- only the layer's style properties cross the wire on a drag, and the camera
-never moves on its own
-([`examples/02_migrate_restyle.py`](examples/02_migrate_restyle.py)):
+The example renders the overlay empty, then fills and restyles it from an effect
+([`examples/02_migrate_restyle.py`](examples/02_migrate_restyle.py)). Moving the slider restyles in place
+without moving the camera, though each restyle sends the layer's data again:
 
 ```{.python file="examples/02_migrate_restyle.py"}
 import pydeck as pdk

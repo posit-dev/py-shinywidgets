@@ -501,10 +501,10 @@ Scrolling to load more rows works at any height, however tall the filling contai
 
 ### Security
 
-quak runs SQL that the visitor's browser sends, in your Python process. `render_quak` restricts that SQL to the
-data you gave the table, so a query that tries to read server files is refused, and the examples in this
-guide are safe to deploy as they are. For a local, single-user app, pass `allow_unrestricted_connection=True`
-to lift the restriction:
+quak runs SQL that the visitor's browser sends, in your Python process. `render_quak` turns off the DuckDB
+connection's access to server files, so a query like `select * from read_csv('/etc/hosts')` is refused, and
+the examples in this guide are safe to deploy as they are. For a local, single-user app, pass
+`allow_unrestricted_connection=True` to leave the connection as it is:
 
 ```{.python file="examples/10_security_lockdown.py"}
 from __future__ import annotations
@@ -530,7 +530,11 @@ with ui.card(full_screen=True):
 ```
 
 The restriction is permanent for that DuckDB connection. If you pass `quak.Widget(con)` with a connection
-your own code also uses, do its file reads (`read_parquet()`, etc.) before the first render.
+your own code also uses, do its file reads (`read_parquet()`, etc.) before the first render. Every table on
+that connection stays queryable from the browser, so don't pass one that holds data visitors shouldn't see.
+
+A connection you've already locked yourself (`SET lock_configuration = true`) is left as it is, with a warning
+if it can still read files.
 
 Nothing limits how expensive a query is, and a slow one blocks the Python process while it runs.
 
