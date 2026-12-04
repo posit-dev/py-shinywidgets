@@ -985,9 +985,8 @@ no clipped or overflowing content either way.
 
 ## Gotchas
 
-- In a linked-cameras setup, the very first camera copy from one plot to another can be silently dropped, since
-  `camera()` seeds its value before the browser connection is ready. Give every linked plot the same starting
-  `camera` explicitly, as `examples/13_sync_cameras.py` does, so the dropped first copy is never visible.
+- When one plot's camera drives another's, the first copy can be dropped. Give every linked plot the same
+  starting `camera`, as the [synced cameras example](examples/13_sync_cameras.py) does, so it doesn't show.
 
 ## In the gallery
 
