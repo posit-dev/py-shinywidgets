@@ -21,16 +21,13 @@ listing:
   image-height: 160px
 ---
 
-[ipydatagrid](https://github.com/bloomberg/ipydatagrid) is Bloomberg's canvas-rendered data grid for Jupyter.
-Unlike an HTML table, every cell is painted on a `<canvas>` by a [Lumino](https://github.com/jupyterlab/lumino)
-`DataGrid`, which is what lets it show spreadsheet-style rectangular selections, per-cell renderers (bars,
-heatmaps, conditional colors), and millions of rows without the DOM node count that an HTML table would need.
-
+[ipydatagrid](https://github.com/bloomberg/ipydatagrid) is Bloomberg's canvas-rendered data grid for Jupyter:
+painting every cell on a canvas is what lets it show spreadsheet-style rectangular selections, per-cell
+renderers (bars, heatmaps, conditional colors), and large grids an HTML table would struggle with.
 `render_ipydatagrid` takes a `pandas.DataFrame` for zero-config display, or an `ipydatagrid.DataGrid` (or
 `StreamingDataGrid`) when you want to configure selection mode, editing, cell renderers, or column widths. Four
 reactive accessors -- `.selected()`, `.clicked_cell()`, `.edited_cell()`, and `.visible_data()` -- read back what
-the user selected, clicked, edited, or is currently looking at (after their own sort/filter), without touching
-ipywidgets traits directly.
+the user selected, clicked, edited, or is currently looking at.
 
 ![hero](img/01_quickstart_after.webp)
 
@@ -44,7 +41,7 @@ pip install 'shinywidgets[ipydatagrid]'
 ```
 
 This pulls in `ipydatagrid`, `bqscales` (for `LinearScale`/`ColorScale`), and `py2vega` (for `VegaExpr`), all pure
-Python. Requires `ipydatagrid` 1.2 or newer (the extra pins it).
+Python.
 
 ## Quick start
 
@@ -100,9 +97,9 @@ A look at what you can build. Click any of them to open the app, with its code, 
 [![](img/02_renderers.webp) Heatmap, bars, and conditional color](examples/02_renderers.py)
 [![](img/04_selection_modes_cell.webp) Drag to select a block of cells](examples/04_selection_modes.py)
 [![](img/05_cell_clicked_after.webp) Click a cell for its detail](examples/05_clicked_cell.py)
-[![](img/06_editable_after.webp) Edit a cell, chart updates in place](examples/06_edited_cell.py)
-[![](img/07_visible_data_after.webp) Sort or filter, chart only what's visible](examples/07_visible_data.py)
-[![](img/03_streaming_large_grid.webp) 200,000 rows, only the visible window sent](examples/03_streaming_large_grid.py)
+[![](img/06_editable_after.webp) Edit a cell, recompute a total](examples/06_edited_cell.py)
+[![](img/07_visible_data_after.webp) Chart only what's visible](examples/07_visible_data.py)
+[![](img/03_streaming_large_grid.webp) Only the visible rows cross the wire](examples/03_streaming_large_grid.py)
 [![](img/09_update_in_place_after.webp) Highlight, sort, and replace data in place](examples/09_update_in_place.py)
 [![](img/11_read_on_demand_download.webp) Download exactly the selected rows](examples/11_read_on_demand.py)
 [![](img/gallery_template_spreadsheet.webp) A spreadsheet starting template](gallery/template_spreadsheet.py)
@@ -169,8 +166,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![selection modes, cell](img/04_selection_modes_cell.webp)
-![selection modes, row](img/04_selection_modes_row.webp)
+![a block of cells selected](img/04_selection_modes_cell.webp)
+![whole rows selected](img/04_selection_modes_row.webp)
 
 Changing `selection_mode` reactively rebuilds the grid (it's a constructor-time concept, not something you
 reassign on `.widget` later), which is why the example re-renders on `input.mode()` rather than mutating the
@@ -228,8 +225,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![cell clicked, before](img/05_cell_clicked_before.webp)
-![cell clicked, after](img/05_cell_clicked_after.webp)
+![nothing clicked yet](img/05_cell_clicked_before.webp)
+![a cell clicked, detail card filled in](img/05_cell_clicked_after.webp)
 
 Watch for double-counting: `clicked_cell()` also fires for column-header clicks (`region="column-header"`), and
 twice for a double-click (once per click). Check `region` if you only want body clicks.
@@ -238,7 +235,7 @@ twice for a double-click (once per click). Check `region` if you only want body 
 
 Put the two ideas together and a grid can drive another widget.
 
-### Edit a cell, update a chart in place
+### Edit a cell, recompute
 
 The grid's own data is already updated by the time `edited_cell()` fires, so a handler typically recomputes a
 *different* cell (a total, a derived column) and writes it back -- and can push the new value into a completely
@@ -298,15 +295,14 @@ def _recompute_total():
         chart.widget.data[0].y = grid.widget.data["total"].tolist()
 ```
 
-![editable before](img/06_editable_before.webp)
-![editable after](img/06_editable_after.webp)
+![unedited data](img/06_editable_before.webp)
+![Jan edited, Total and chart both update](img/06_editable_after.webp)
 
-A Python-side `set_cell_value_by_index()` call also fires `edited_cell()` (ipydatagrid echoes the write back
-through the same event path as a user edit), which is why the handler above checks `edit["column"]` and returns
-early for its own write to `total` -- without that guard you'd recompute forever as each write re-triggers
-itself.
+A Python-side `set_cell_value_by_index()` call also fires `edited_cell()`, which is why the handler above
+checks `edit["column"]` and returns early for its own write to `total` -- without that guard you'd recompute
+forever as each write re-triggers itself.
 
-### Sort or filter, chart only what's visible
+### Chart what's visible
 
 Every column header has a small menu icon (▾) with Sort and Filter -- a plain click on the label itself selects
 the row/column instead. `visible_data()` tracks whatever the grid is currently displaying after any of that, so
@@ -348,8 +344,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return go.Figure(go.Bar(x=vis["store"], y=vis["revenue"]))
 ```
 
-![visible data, before](img/07_visible_data_before.webp)
-![visible data, after](img/07_visible_data_after.webp)
+![unfiltered](img/07_visible_data_before.webp)
+![filtered to region = North, chart matches](img/07_visible_data_after.webp)
 
 This one re-renders the chart on purpose: `visible_data()` starts as the whole frame, and returns an empty (but
 correctly shaped) frame when a filter matches nothing -- a case the widget's own `get_visible_data()` gets
@@ -419,14 +415,12 @@ def selected():
     return str(grid.selected())
 ```
 
-![update in place, before](img/09_update_in_place_before.webp)
-![update in place, after](img/09_update_in_place_after.webp)
+![initial data](img/09_update_in_place_before.webp)
+![data replaced, then sorted by score](img/09_update_in_place_after.webp)
 
-The one sharp edge here is `select()`/`clear_selection()`: both mutate ipydatagrid's internal `selections` list
-in place and then push the new state to the browser directly, bypassing traitlets' change notification. The
-browser highlight updates, but `.selected()` (and `reactive_read(grid.widget, "selections")`) never fires.
-Assign a fresh list to `.selections` instead, as above, whenever you need Python-driven selection to be visible
-to a reactive reader.
+The one sharp edge here is `select()`/`clear_selection()`: the browser highlight updates, but `.selected()`
+(and `reactive_read(grid.widget, "selections")`) never fires. Assign a fresh list to `.selections` instead, as
+above, whenever you need Python-driven selection to be visible to a reactive reader.
 
 ## Accessor reference
 
@@ -501,9 +495,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield out.to_csv(index=False).encode()
 ```
 
-| Before download | Downloaded file |
-|---|---|
-| ![read on demand before](img/11_read_on_demand_before.webp) | ![read on demand download](img/11_read_on_demand_download.webp) |
+![rows selected, nothing downloaded yet](img/11_read_on_demand_before.webp)
+![the downloaded CSV, matching the selection](img/11_read_on_demand_download.webp)
 
 ### Rate limiting
 
@@ -585,17 +578,16 @@ Everything ipydatagrid exposes through traits that are worth reading reactively 
 sort/filter state, and the visible row map -- is already covered by the four accessors above. There's no
 additional trait worth reaching for with `reactive_read()` here; `grid.widget.get_visible_data()` and
 `grid.widget.data` are fine to read in `reactive.isolate()` (e.g. inside an effect triggered by another
-accessor), but reading them directly with `reactive_read()` either won't fire (writes to `data` don't notify;
-see Gotchas) or duplicates what `visible_data()` already tracks.
+accessor), but reading them directly with `reactive_read()` either won't fire or duplicates what
+`visible_data()` already tracks.
 
 ## Large data
 
 Because ipydatagrid paints cells on a canvas rather than creating one DOM node per cell, a plain `DataGrid`
 scales far better than an HTML table -- but it still serializes and ships every cell's data to the browser up
 front. `StreamingDataGrid` instead keeps the data server-side and answers only for the rows the client has
-scrolled into view, plus server-side sort and filter. The practical effect: a `DataGrid` of a few hundred
-thousand rows sends a multi-megabyte message and takes seconds to paint; the same data in a
-`StreamingDataGrid` sends only the visible window and paints almost immediately, with no JS heap blowup.
+scrolled into view, plus server-side sort and filter, so a large grid paints almost immediately instead of
+sending everything up front.
 
 ```{.python file="examples/03_streaming_large_grid.py"}
 import numpy as np
@@ -632,9 +624,9 @@ with ui.card(full_screen=True):
 ![streaming](img/03_streaming_large_grid.webp)
 
 `StreamingDataGrid` mutates the frame you pass it (it adds a row-id column and stringifies column names), so
-pass a `.copy()`. Cell-click and the `selected()`/`clicked_cell()` accessors are not reliable on
-`StreamingDataGrid` in every ipydatagrid version (see Gotchas); treat it as a viewer/sort/filter tool for very
-large data first, and a fully interactive grid second. This is the "only send what's visible" approach from
+pass a `.copy()`. Cell-click and the `selected()`/`clicked_cell()` accessors aren't reliable on
+`StreamingDataGrid`; treat it as a viewer/sort/filter tool for very large data first, and a fully interactive
+grid second. This is the "only send what's visible" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data); see also
 [perspective](../perspective/index.md#large-data) for an aggregation-first alternative at the same scale.
 
@@ -689,15 +681,14 @@ mounts. Fine-grained styling (header colors, stripes) is available through `grid
 
 ## Gotchas
 
-- **Renderers and scales are widgets.** `TextRenderer`, `BarRenderer`, `VegaExpr`, and the `bqscales` scales
-  must be constructed inside the render function, not at import time -- building them at module scope (the
-  idiomatic notebook style) fails with shinywidgets' "requires an active Shiny session" error.
-- **`BarRenderer`'s `bar_value` defaults to a scale with `max=0.0`, not an auto-scaling `None`.** An un-scaled
+- `TextRenderer`, `BarRenderer`, `VegaExpr`, and the `bqscales` scales must be constructed inside the render
+  function, not at import time -- building them at module scope fails with shinywidgets' "requires an active
+  Shiny session" error.
+- `BarRenderer`'s `bar_value` defaults to a scale with `max=0.0`, not auto-scaling. An un-scaled
   `BarRenderer()` silently draws no bars at all; always pass `bar_value=LinearScale(min=..., max=...)`.
-- **Only pandas is accepted.** Polars, PyArrow, and plain `Series`/`dict` inputs aren't coerced; convert with
-  `.to_pandas()` first. `GeoDataFrame` and other pandas subclasses work (coerced via MRO, same as the lonboard
-  and matplotlib renderers).
-- **No width auto-fill, no auto-height, no dark mode** -- see [Layout and sizing](#layout-and-sizing).
+- Polars, PyArrow, and plain `Series`/`dict` inputs aren't coerced to pandas; convert with `.to_pandas()`
+  first. `GeoDataFrame` and other pandas subclasses work.
+- No width auto-fill, no auto-height, no dark mode -- see [Layout and sizing](#layout-and-sizing).
 
 ## In the gallery
 
@@ -708,14 +699,8 @@ Complete apps in the [gallery](../../gallery/index.qmd) that use ipydatagrid:
 
 ## Learn more
 
-- [ipydatagrid documentation and examples](https://github.com/bloomberg/ipydatagrid) (the project's README links
-  to its example notebooks; there's no separate hosted docs site)
-- [Lumino](https://github.com/jupyterlab/lumino), the canvas-widget toolkit ipydatagrid's grid is built on
-- Reach for ipydatagrid when you want spreadsheet-like interaction: dragging out a rectangular block of cells
-  (not just rows), in-cell bars or heatmaps with no CSS, or editable cells with a Python callback. For tables in
-  the hundreds of thousands to millions of rows where you don't need per-cell renderers, `StreamingDataGrid`
-  (above) is also a strong fit.
-- Related guides in this roster: [itables](../itables/index.md) and [reactable](../reactable/index.md) for
-  simpler, HTML-based tables with no cell-block selection or in-cell renderers; [perspective](../perspective/index.md)
-  for aggregation-first exploration of large tables; [plotly](../plotly/index.md), used throughout this guide's
-  linked-view patterns.
+- [ipydatagrid documentation and examples](https://github.com/bloomberg/ipydatagrid)
+- [Lumino](https://github.com/jupyterlab/lumino), the canvas-widget toolkit ipydatagrid is built on
+- [itables](../itables/index.md) and [reactable](../reactable/index.md) -- simpler, HTML-based tables
+- [perspective](../perspective/index.md) -- aggregation-first exploration of large tables
+- [plotly](../plotly/index.md), used throughout this guide's linked-view examples

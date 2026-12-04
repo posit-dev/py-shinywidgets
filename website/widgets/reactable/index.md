@@ -15,13 +15,8 @@ image: "img/05_custom_cells.webp"
 [reactable](https://glin.github.io/reactable/) package: a polished React table with sorting, per-column and
 global filtering, searching, pagination, row selection, grouping with aggregation, expandable detail rows,
 column groups, footers, and themes -- all client-side, so interacting with the table never round-trips to the
-server.
-
-`render_reactable` accepts a `reactable.Reactable` (a props dataclass; the usual choice) or the
-`reactable.widgets.ReactableWidget` it builds, ships the reactable stylesheet automatically, and sanitizes
-NaN/inf values in your data to nulls (reactable-py otherwise hits a hard serialization error). Five accessors --
-`.selected()`, `.page()`, `.sorted()`, `.filtered()`, and `.search()` -- read the table's live state back into
-Python, with nothing sent to the server until you call one.
+server. Five accessors -- `.selected()`, `.page()`, `.sorted()`, `.filtered()`, and `.search()` -- read the
+table's live state back into Python.
 
 ![hero](img/05_custom_cells.webp)
 
@@ -131,7 +126,7 @@ with ui.card(full_screen=True):
 ### Grouping and aggregation
 
 Set `group_by` on the table and `aggregate=` on each column you want summarized; groups collapse to one row
-with an expander. This is R reactable's hallmark feature.
+with an expander.
 
 ```{.python file="examples/03_grouping.py"}
 from reactable import JS, ColFormat, Column, Reactable
@@ -170,9 +165,6 @@ with ui.card(full_screen=True):
 ```
 
 ![grouping and aggregation, expanded](img/03_grouping.webp)
-
-See [Gotchas](#gotchas) for why `mean`/`sum`/`median` need the `JS()` form with pandas data, and when the plain
-string works.
 
 ### Expandable row details
 
@@ -403,7 +395,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![selection to detail: clicking a row](img/14_selection_to_detail_after.webp)
+![a row clicked, detail card shown](img/14_selection_to_detail_after.webp)
 
 ### Search drives a chart
 
@@ -453,10 +445,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return fig
 ```
 
-Before searching, and after searching "chevrolet":
-
-![search to chart before](img/15_search_to_chart_before.webp)
-![search to chart after](img/15_search_to_chart_after.webp)
+![unfiltered](img/15_search_to_chart_before.webp)
+![searched "chevrolet"](img/15_search_to_chart_after.webp)
 
 ## Updating in place
 
@@ -478,15 +468,13 @@ def _():
         w.props = {**w.props, "defaultPageSize": input.page_size()}
 ```
 
-Before and after dragging the slider to 15:
-
-![in-place props before](img/12_inplace_props_before.webp)
-![in-place props after](img/12_inplace_props_after.webp)
+![page size at its default](img/12_inplace_props_before.webp)
+![page size dragged to 15](img/12_inplace_props_after.webp)
 
 The same pattern updates the table's **data**, not just its non-data props. Reassign `.widget.props` with a new
-`"data"` entry (mutating `.widget.props["data"]` in place without reassigning the dict never syncs, since
-`props` is a traitlets trait) and the table refreshes while the user's current sort, filter, page, and
-selection stay put, because it's still the same widget instance:
+`"data"` entry -- mutating `.widget.props["data"]` in place without reassigning the dict never syncs -- and the
+table refreshes while the user's current sort, filter, page, and selection stay put, because it's still the
+same widget instance:
 
 ```{.python file="examples/13_update_data.py"}
 @reactive.effect
@@ -502,13 +490,10 @@ def _():
     w.props = {**w.props, "data": {**w.props["data"], "price": prices}}
 ```
 
-Sorted by price ascending, then updated in place (values change, order is preserved) vs. re-rendered (order
-resets):
+![sorted by price ascending](img/13_update_data_before.webp)
+![updated in place, sort preserved](img/13_update_data_after.webp)
 
-![updating data: sorted before update](img/13_update_data_before.webp)
-![updating data: in-place update preserves the sort](img/13_update_data_after.webp)
-
-Use re-render when the data genuinely changes shape (different columns, a totally different query) or when you
+Use re-render when the data actually changes shape (different columns, a totally different query) or when you
 want the clean-slate reset. Use the in-place form when you're refreshing values the user is already looking at
 and want to preserve their sort/filter/page/selection -- a live-updating price column, for example.
 
@@ -564,10 +549,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return str(tbl.selected())
 ```
 
-Before selecting any rows, after checking the 1st and 3rd:
-
-![selected before](img/08_selected_rows_before.webp)
-![selected after](img/08_selected_rows_after.webp)
+![nothing selected](img/08_selected_rows_before.webp)
+![1st and 3rd rows checked](img/08_selected_rows_after.webp)
 
 ### `page()` and `sorted()`
 
@@ -633,7 +616,7 @@ Filtering the `manufacturer` column to "acur" and searching "midsize":
 
 ![filtered and search](img/10_filter_search.webp)
 
-### Row clicks: the `on_click` escape hatch
+### Row clicks
 
 Clicks aren't part of reactable's reported state, so no accessor sees them. reactable's own `on_click=JS(...)`
 prop can forward a click as an ordinary Shiny input instead.
@@ -723,11 +706,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield buf.getvalue()
 ```
 
-Checking two rows, then downloading -- the exported CSV contains exactly those two rows, read cold at click
-time:
-
-![read on demand before](img/17_export_selected_before.webp)
-![read on demand after](img/17_export_selected_after.webp)
+![nothing checked yet](img/17_export_selected_before.webp)
+![two rows checked, ready to download](img/17_export_selected_after.webp)
 
 ### Rate limiting
 
@@ -796,20 +776,14 @@ every other renderer in the package.
 
 ## Gotchas
 
-- **`aggregate="mean"`/`"sum"`/`"median"` silently produce blank cells with a pandas DataFrame** (reactable
-  0.1.6). reactable-py's pandas column-type detection always returns `"UNKNOWN"` instead of inspecting the
-  dtype (its polars detection is correct). The three gated aggregators (`mean`, `sum`, `median`) only run when a
-  column's type is `"numeric"`; the type-agnostic ones (`count`, `max`, `min`, `unique`, `frequency`) work
-  regardless. A JS aggregate function (`aggregate=JS("values => values.reduce((a,b)=>a+b,0)/values.length")`)
-  sidesteps it entirely, shown in [Table features](#table-features) above. Switching to a polars DataFrame also
-  fixes it, since polars columns are typed correctly.
+- `aggregate="mean"`/`"sum"`/`"median"` silently produce blank cells with a pandas DataFrame, because
+  reactable-py misclassifies every pandas column as non-numeric. Use a `JS()` aggregate function instead (shown
+  in [Table features](#table-features)), or switch to a polars DataFrame, which isn't affected.
 
 ## Learn more
 
 - [reactable-py documentation](https://machow.github.io/reactable-py/)
-- [R reactable documentation](https://glin.github.io/reactable/) (the state API shinywidgets bridges from; most
-  R reactable recipes for formatting, themes, and custom renderers translate directly)
-- Related guides in this roster: [itables](../itables/index.md) for a zero-config, DataTables.net-based table;
-  [ipydatagrid](../ipydatagrid/index.md) for spreadsheet-style cell-block selection, in-cell bars/heatmaps with
-  no custom JS, or editable cells; [perspective](../perspective/index.md) for aggregation-first exploration of
-  large (hundreds of thousands of rows) datasets.
+- [R reactable documentation](https://glin.github.io/reactable/) -- most R recipes translate directly
+- [itables](../itables/index.md) -- a zero-config, DataTables.net-based table
+- [ipydatagrid](../ipydatagrid/index.md) -- spreadsheet-style cell-block selection and in-cell renderers
+- [perspective](../perspective/index.md) -- aggregation-first exploration of large datasets
