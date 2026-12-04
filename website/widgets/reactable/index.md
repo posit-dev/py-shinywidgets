@@ -770,8 +770,8 @@ Before searching, and after searching "chevrolet":
 
 reactable is client-side, like itables: the whole data frame is serialized to the browser up front, and
 pagination only limits what's rendered in the DOM at once, not what's sent over the wire. Unlike
-[itables](../itables/index.md#large-data), reactable has no built-in downsampling (no `maxBytes` equivalent). No
-practical row limit was measured this pass. For tables beyond the low hundreds of thousands of rows, prefer
+[itables](../itables/index.md#large-data), reactable has no built-in downsampling (no `maxBytes` equivalent).
+For tables beyond the low hundreds of thousands of rows, prefer
 [ipydatagrid](../ipydatagrid/index.md#large-data)'s `StreamingDataGrid` (sends only the visible window) or a
 DuckDB-backed view ([quak](../quak/index.md#large-data), [mosaic](../mosaic/index.md#large-data)) where only
 aggregates and the visible rows cross the wire. See
