@@ -23,10 +23,9 @@ What shinywidgets adds is the part that doesn't show up in the demo: localtilese
 `127.0.0.1` in your Python process, so by default only a browser on the same machine can reach it -- fine in
 Jupyter, broken the moment the app is deployed. The tile server's API also takes an unauthenticated `filename`
 (or `url`, for remote rasters) query parameter, which is a problem the instant anything makes that port
-reachable. shinywidgets auto-detects any ipyleaflet layer built from a `TileClient`, mounts a reverse proxy for
-it under `/proxy/{port}/`, rewrites the layer's tile URLs onto that proxy, and guards the proxy so it only ever
-serves rasters your app actually registered. None of this is API you call: it happens the moment you render a
-localtileserver layer.
+reachable. shinywidgets handles both problems for you: render a localtileserver layer and its tiles work in a
+deployed app, with the tile server guarded so it only ever serves rasters your app actually uses. None of this
+is API you call: it happens the moment you render a localtileserver layer.
 
 Reach for localtileserver when you have raster data -- elevation, imagery, a scientific grid -- sitting in a file
 or at a URL, and you want it on a map without running a separate tile service or converting it to vector tiles.
@@ -301,7 +300,7 @@ Every example above already uses the right pattern: style changes go through a `
 localtileserver layer specifically -- see that guide for when a full re-render is the better choice instead
 (changing the number or structure of layers).
 
-## Behind the scenes: the deployment story
+## Deployment and security, handled for you
 
 In Jupyter, or running `shiny run` on your laptop, a localtileserver layer's tile URL defaults to
 `http://127.0.0.1:{port}/...` and everything just works because the browser and the tile server share a host.
@@ -312,49 +311,14 @@ authentication, so the moment anything makes that port reachable, it's also read
 app.
 
 shinywidgets handles both problems automatically, with no API to call. The moment a layer built from a
-`TileClient` renders (duck-typed on the `tile_server` attribute `get_leaflet_tile_layer()` attaches; never
-imports localtileserver), shinywidgets:
+`TileClient` renders, its tiles are served through the Shiny app itself -- same-origin, so they work wherever
+the app is served, including under a sub-path of the public URL the way Posit Connect and shinyapps.io serve
+apps. URLs your own restyling code produces with `client.get_tile_url()` get the same treatment.
 
-- mounts a guarded reverse proxy at `/proxy/{port}/` on the Shiny app;
-- registers that client's raster filename(s) behind an unguessable per-client capability token;
-- rewrites the layer's tile URL to a **relative** `proxy/{port}/...` path carrying that token, and wraps
-  `client.get_tile_url()` so every URL your own restyling code produces comes out the same way;
-- keeps a backstop observer on the layer's `url` trait in case something reassigns it directly.
-
-**Verified: the security guard actually blocks unauthorized reads.** Against a running app's mounted proxy
-(same host and port the browser itself uses):
-
-```
-$ curl --get "http://127.0.0.1:9944/proxy/64772/api/tiles/11/581/879.webp" \
-       --data-urlencode "filename=$REGISTERED_FILE" --data-urlencode "sw_token=$TOKEN"
-200                                                              # legitimate request: works
-
-$ curl --get "http://127.0.0.1:9944/proxy/64772/api/tiles/11/581/879.webp" \
-       --data-urlencode "filename=$REGISTERED_FILE"
-Forbidden: unregistered raster source                           # same file, no token: refused
-
-$ curl --get "http://127.0.0.1:9944/proxy/64772/api/metadata" --data-urlencode "filename=/etc/passwd"
-Forbidden: route not allowed on guarded proxies                 # arbitrary path, wrong route: refused
-
-$ curl --get "http://127.0.0.1:9944/proxy/64772/api/stac/tiles/0/0/0.webp" \
-       --data-urlencode "url=https://169.254.169.254/latest/meta-data/"
-Forbidden: route not allowed on guarded proxies                 # SSRF attempt via url=: refused
-```
-
-Knowing the registered filename is not enough without the token. The guard is deny-by-default: it forwards only
-the one route the shipped feature uses (`/api/tiles/{z}/{x}/{y}.{format}`, with its handful of styling parameters), so every other
-route -- including the ones above, and any route or parameter localtileserver might add in a future release --
-is refused outright, not just ones carrying a recognized raster-source parameter.
-
-**Verified behind a path prefix.** Posit Connect and shinyapps.io serve an app under a sub-path of the public
-URL (e.g. `https://connect.example.com/content/app1/`), not at the domain root. Mounting the same Shiny app
-under `/app1/` with a Starlette wrapper and loading it in Chromium showed every tile request going to
-`http://.../app1/proxy/{port}/api/tiles/...` -- the *relative* URL rewrite (`proxy/{port}/...`, not
-`/proxy/{port}/...`) resolves correctly against whatever path the page itself is served from, which is exactly
-why the rewrite is relative rather than root-relative.
-
-None of this requires calling anything: `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` is the only knob, for the rare
-case you want to opt out entirely.
+The tile server is guarded deny-by-default: it serves only the rasters your app actually rendered, and only the
+tile route the feature uses -- a request for an unregistered file, an arbitrary path like `/etc/passwd`, or a
+remote `url=` is refused outright. `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` is the only knob, for the rare case
+you want to opt out entirely.
 
 ## Using real data
 

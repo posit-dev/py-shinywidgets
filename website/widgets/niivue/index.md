@@ -19,7 +19,7 @@ processing. [ipyniivue](https://github.com/niivue/ipyniivue) is the official Pyt
 shinywidgets builds on.
 
 `render_niivue` takes a function that returns a configured `ipyniivue.NiiVue` instance (volumes and/or meshes
-already loaded) and handles the Shiny-specific plumbing: the canvas tracks its container's size, including
+already loaded) and handles the Shiny-specific details: the canvas tracks its container's size, including
 `full_screen` and fill layouts, so you don't hand-tune pixel heights. The headline feature is `location()`, a
 reactive accessor that reports the crosshair's position -- voxel indices, millimeter coordinates, and the
 intensity under the cursor -- every time the user clicks or drags, so you can drive a readout, a linked plot, or
@@ -525,8 +525,8 @@ def readout():
 Every `set_*` method on `.widget` (`set_colormap`, `set_opacity`, `set_gamma`, `set_slice_type`, and so on) and
 every writable trait (`volumes[i].cal_min`, `volumes[i].frame_4d`, `scene.crosshair_pos`) applies live, in the
 browser, without re-rendering the output. This matters more for NiiVue than most widgets: a re-render resends the
-viewer's ~5 MB JavaScript bundle plus every volume (base64-encoded) over the websocket, and the browser re-uploads
-the decoded voxels back to Python afterward -- expensive on every re-render, free for an in-place update. The
+viewer's ~5 MB JavaScript bundle plus every volume, and the browser sends the decoded voxels back to Python
+afterward -- expensive on every re-render, free for an in-place update. The
 "Statistical overlay" and "Every slice type" examples above are both this pattern: a `@reactive.effect` reading an
 input and calling a `set_*` method or assigning a trait on `brain.widget`.
 
@@ -621,10 +621,10 @@ the `selected_rows()`-style accessor on the table side.
 
 NiiVue draws volumes with WebGL2 (the "draw it with the GPU in the browser" approach -- see
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data)),
-but every *re-render* sends the ~5 MB JavaScript bundle plus every loaded volume base64-encoded, and the browser
+but every *re-render* resends the ~5 MB JavaScript bundle plus every loaded volume, and the browser
 uploads the decoded voxels back to Python afterward -- see
 ["Re-renders are expensive for large volumes"](#gotchas-and-limitations) in Gotchas, where this is measured. Two
-things keep that cheap: `Volume(url=...)` for remote data skips the base64 down-leg entirely (the closest thing
+things keep that cheap: `Volume(url=...)` for remote data, which the browser fetches directly (the closest thing
 here to "only send what's visible"), and in-place `.widget` updates -- like the [4D volumes](#4d-volumes) and
 crosshair examples above -- send only the changed trait instead of re-exporting the whole scene.
 
@@ -651,9 +651,9 @@ crosshair examples above -- send only the changed trait instead of re-exporting 
   browser and never sync back; calling them from Python raises `RuntimeError` once a volume is loaded (and
   silently returns a meaningless identity-based answer before any volume loads -- don't rely on either). Load the
   same file with `nibabel` and use its affine instead.
-- **Re-renders are expensive for large volumes.** Every render sends the ~5 MB JavaScript bundle plus every
-  volume (base64-encoded); the browser also uploads the decoded voxels back to Python afterward. Prefer
-  `Volume(url=...)` for remote data (skips the base64 down-leg) and prefer in-place `.widget` updates over
+- **Re-renders are expensive for large volumes.** Every render resends the ~5 MB JavaScript bundle plus every
+  volume; the browser also uploads the decoded voxels back to Python afterward. Prefer
+  `Volume(url=...)` for remote data (fetched browser-side) and prefer in-place `.widget` updates over
   re-rendering whenever the data itself hasn't changed.
 
 ## More examples

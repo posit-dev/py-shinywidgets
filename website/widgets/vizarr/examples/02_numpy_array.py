@@ -1,6 +1,6 @@
 # Any in-memory numpy array can be viewed directly -- no zarr store, no file,
 # no server. vizarr wraps the array in a single-chunk in-memory zarr store and
-# streams it to the browser over the Shiny websocket. `scipy.datasets.face()`
+# streams it to the browser as you view it. `scipy.datasets.face()`
 # downloads a small sample photo the first time it's called (cached after).
 import numpy as np
 import vizarr

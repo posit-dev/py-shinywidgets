@@ -82,13 +82,13 @@ the channel names and colors straight from the store's `omero` metadata -- none 
 
 ### A plain numpy array, zero setup
 
-No zarr store, no file, no server round trip beyond the Shiny comm: `add_image()` accepts a numpy array
+No zarr store, no file: `add_image()` accepts a numpy array
 directly, wrapping it in a single-chunk in-memory zarr store for you.
 
 ```{.python file="examples/02_numpy_array.py"}
 # Any in-memory numpy array can be viewed directly -- no zarr store, no file,
 # no server. vizarr wraps the array in a single-chunk in-memory zarr store and
-# streams it to the browser over the Shiny websocket. `scipy.datasets.face()`
+# streams it to the browser as you view it. `scipy.datasets.face()`
 # downloads a small sample photo the first time it's called (cached after).
 import numpy as np
 import vizarr
@@ -121,14 +121,14 @@ you get a resolution pyramid instead of one full-resolution chunk.
 The recommended way to control per-channel color and contrast is the OME-NGFF `omero` metadata convention --
 write it once into the store's attributes, and both vizarr's standalone viewer and this Shiny integration read
 it identically. Here's a synthetic 3-channel tissue image (nuclei, cytoplasm, vessels) written as a local OME-Zarr
-store; shinywidgets streams its chunks to the browser over the Shiny comm as you pan and zoom.
+store; shinywidgets streams its chunks to the browser as you pan and zoom.
 
 ```{.python file="examples/03_multichannel_contrast.py"}
 # A local, synthetic 3-channel OME-Zarr store. The colors and contrast limits
 # come entirely from the store's own OME-NGFF "omero" metadata -- vizarr reads
 # that convention automatically, the same way it would for a real microscope's
 # export. shinywidgets serves this store's chunks to the browser on demand
-# over the Shiny comm (base64-encoded; prefer a remote URL for large images).
+# (prefer a remote URL for large images).
 import tempfile
 
 import numpy as np
@@ -590,19 +590,16 @@ vizarr is the clearest "only send what's visible" example in this roster -- see
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data):
 it reads a multiscale OME-Zarr pyramid and fetches only the chunks the current pan/zoom level needs, GPU-composited
 by Viv. The practical limit is how those chunks reach the browser, not image size itself: a remote URL is fetched
-by the browser directly and scales to gigapixel stores; a local array served over the Shiny comm (base64-encoded,
-since Shiny has no binary message channel) costs about 33% more in transit bytes and rides the websocket, so it's
-the slower path for anything large -- see ["Gotchas and limitations"](#gotchas-and-limitations) for the measured
-figure. Prefer a remote Zarr store over `add_image()` on a big local array when the image is large.
+by the browser directly and scales to gigapixel stores; a local array is served through the Shiny session at
+about 33% more transit bytes, so it's the slower path for anything large -- see
+["Gotchas and limitations"](#gotchas-and-limitations) for the measured figure. Prefer a remote Zarr store over
+`add_image()` on a big local array when the image is large.
 
 ## Layout and sizing
 
 In a filling layout, the viewer grows or shrinks to fit its container; an explicit `output_widget(height=...)`
 sizes it to that height instead. Otherwise vizarr's own `height` trait applies (default `"500px"`) -- setting it
 yourself (`vizarr.Viewer(height="300px")`) opts out of filling, and an explicit output height still wins over it.
-`render_vizarr` marks the widget with a `shinywidgets-vizarr` CSS class so the stylesheet can fit the viewer's
-(unstyled) root `<div>` to an explicit output height, which vizarr's own inline styles don't do on their own.
-
 ## Gotchas and limitations
 
 - **No accessors, and the layer panel doesn't sync back.** Channel color, contrast, visibility, and opacity set
@@ -616,9 +613,9 @@ yourself (`vizarr.Viewer(height="300px")`) opts out of filling, and an explicit 
   construction. A correct fix requires waiting for that one-time default report per widget and then overriding it
   exactly once, which is enough undocumented, order-dependent machinery that we recommend accepting the reset for
   controls that must change an existing layer, rather than shipping a timing-dependent workaround.
-- **Local arrays cost ~33% in transit size and ride the Shiny websocket.** `add_image()` on a non-URL source
-  serves chunks over the widget comm, base64-encoded (Shiny has no binary message channel). A remote URL is
-  fetched by the browser directly and scales far better for large images.
+- **Local arrays cost ~33% more in transit and load more slowly than a remote URL.** `add_image()` on a
+  non-URL source serves chunks through the Shiny session; a remote URL is fetched by the browser directly and
+  scales far better for large images.
 - **Requires internet access.** The viewer's JavaScript (vizarr + Viv) loads from a CDN at render time.
 
 ## More examples

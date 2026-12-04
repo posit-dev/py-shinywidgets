@@ -2,7 +2,7 @@
 # come entirely from the store's own OME-NGFF "omero" metadata -- vizarr reads
 # that convention automatically, the same way it would for a real microscope's
 # export. shinywidgets serves this store's chunks to the browser on demand
-# over the Shiny comm (base64-encoded; prefer a remote URL for large images).
+# (prefer a remote URL for large images).
 import tempfile
 
 import numpy as np

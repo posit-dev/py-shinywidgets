@@ -454,9 +454,8 @@ Measured: the default map filled a ~508px card, `height="300px"` held exactly to
   `get_center()`, `to_image()`, and the rest raise immediately if called from a render function, `reactive.calc`,
   or any `reactive.effect`. Their `*_async()` variants (`fly_to_async()`, ...) can run directly on the event
   loop, but only from inside a `reactive.extended_task` -- awaiting one from a plain `reactive.effect` deadlocks
-  the same way (verified directly; see "Updating the widget from Python"). This requires GeoLibre >= 3.6.0
-  (enforced by the `shinywidgets[geolibre]` extra), which added the `*_async()` variants and polls for the
-  command reply instead of pumping a Jupyter kernel event loop.
+  the same way (see "Updating the widget from Python"). This requires GeoLibre >= 3.6.0
+  (enforced by the `shinywidgets[geolibre]` extra), which added the `*_async()` variants.
 - **`extended_task` can't read reactive sources from inside its own body.** `input.x()` inside an
   `@extended_task async def` raises `"You're not allowed to read reactive sources from inside a Extended Task"`.
   Read the value before calling `.invoke()` and pass it as an argument, as every command-method example in this
