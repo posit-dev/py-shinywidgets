@@ -126,9 +126,8 @@ with ui.card(full_screen=True):
 
 ![2,000,000 points, overview](img/scale_overview.webp)
 
-This renders and stays responsive to pan, zoom, and lasso with 2 million points on an ordinary laptop in headless
-Chromium. Zoomed out, dense clusters blend into soft density blobs (above); scroll in and you see the individual
-points (below). The practical ceiling is less about rendering and more about getting the selection back to
+This renders and stays responsive to pan, zoom, and lasso with 2 million points. Zoomed out, dense clusters
+blend into soft density blobs (above); scroll in and you see the individual points (below). The practical ceiling is less about rendering and more about getting the selection back to
 Python -- see [Gotchas and limitations](#gotchas-and-limitations) for the message-size limit on very large
 lasso selections.
 
