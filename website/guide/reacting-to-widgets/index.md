@@ -618,8 +618,8 @@ with ui.layout_columns():
             return f"camera() fired {n_b()} times"
 ```
 
-One slow drag on each plot shows the difference: the plotly panels diverge sharply (3 vs. 8 fires) because
-`selecting()` has a default debounce, but the two k3d panels land on the same count regardless of
+One slow drag on each plot shows the difference: the plotly panels diverge sharply (the debounced one fires
+far less often) because `selecting()` has a default debounce, but the two k3d panels land on the same count regardless of
 `rate_delay`, because `camera()` has none -- k3d's own upstream throttle is the only thing limiting it:
 
 ![rate limiting](img/04_rate_limiting_after.webp)
