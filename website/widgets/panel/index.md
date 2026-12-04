@@ -210,7 +210,7 @@ with ui.layout_columns(col_widths=[3, 3, 3, 3]):
 `Dial`, `Number`, and `Progress` all stretch to fill their card with `sizing_mode="stretch_both"`/`"stretch_width"`.
 `Gauge` is ECharts-backed, so it needs `pn.extension("echarts")` up front; without it the gauge renders blank with
 a console error. A few other indicators (`LinearGauge`, `Trend`, `BooleanStatus`) are SVG-based and don't size
-responsively -- give them explicit `width=`/`height=` instead (see [Gotchas](#gotchas-and-limitations)).
+responsively -- give them explicit `width=`/`height=` instead (see [Layout and sizing](#layout-and-sizing)).
 
 ### A chat interface, no LLM required
 
@@ -292,8 +292,7 @@ with ui.card():
 
 Three clicks took `model.count` from 0 to 3 -- a real Playwright click, not a simulated event. `JSComponent` (and
 `pn.viewable.Viewer`) subclasses defined in your own app module now coerce correctly when returned directly;
-earlier shinywidgets releases required wrapping them in `pn.Column(...)` (see
-[Gotchas](#gotchas-and-limitations)).
+earlier shinywidgets releases required wrapping them in `pn.Column(...)`.
 
 ### Compose your own reusable component
 
@@ -736,8 +735,7 @@ underlying approaches compare.
 - **Panel templates aren't supported, with a cryptic error.** `pn.template.FastListTemplate(...)` (or any
   `BaseTemplate` subclass) raises `AttributeError: 'FastListTemplate' object has no attribute 'get_root'`,
   verified on current `main`. This matches the `render_panel` docstring's advice ("Panel templates are full
-  pages... use Shiny's page layouts instead"), but the implementation doesn't yet give a friendlier error for it
-  -- a long-standing rough edge, not a new regression.
+  pages... use Shiny's page layouts instead").
 - **`reactive_read()` doesn't work on Panel objects, and `.widget` isn't useful either.** See
   [Beyond `param()`: `reactive_read()` and `.read()`](#beyond-param-reactive_read-and-read) in Reacting to user
   interaction.
@@ -748,13 +746,7 @@ underlying approaches compare.
   `pn.extension("tabulator", "plotly", ...)` for everything you might use, at import time, avoids this.
 - **Build Panel objects inside your render function (or `server()`), not at the top level of a Shiny Core app.**
   A module-level widget is constructed once and shared by every visitor under Shiny Core (Shiny Express already
-  re-runs top-level code per session, so this is automatic there). Testing this directly with two concurrent
-  browser sessions against a module-level `pn.widgets.IntSlider` on current `main` did **not** reproduce a
-  cross-session leak (dragging the slider in one session's browser left the other session's browser
-  unaffected) -- but build Panel objects per session anyway, since that's the supported, tested pattern.
-- **Tabulator's multi-select modifier key follows the browser's reported platform**, not your deployment server's
-  OS: Ctrl-click on Windows/Linux, Cmd-click on macOS. This is standard Tabulator behavior, not specific to
-  Shiny.
+  re-runs top-level code per session, so this is automatic there).
 - **`render_panel.widget` is an internal `jupyter_bokeh.BokehModel`; don't use it.** Use `.value`, the Panel
   object exactly as you returned it, for everything -- reading state, mutating it in place, and passing it to
   `.param.watch()`.
