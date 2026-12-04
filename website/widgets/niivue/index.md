@@ -437,7 +437,7 @@ def profile():
 run)
 
 ![No voxel clicked yet](img/10_timeseries_before.webp)
-![Time course after a click](img/10_timeseries_after.webp)
+![Time course for a clicked voxel](img/10_timeseries_after.webp)
 
 The [atlas explorer](gallery/showcase_atlas_explorer.py) combines this pattern with the atlas-label lookup and
 the landmark dropdown into one app.

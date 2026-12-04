@@ -128,8 +128,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return "\n".join(f"{k}: {v}" for k, v in clicked["data"].items())
 ```
 
-![clicked_object: before clicking](img/clicked_object_before.webp)
-![clicked_object: after clicking Alcyone](img/clicked_object_after.webp)
+![No star clicked yet](img/clicked_object_before.webp)
+![Alcyone's catalog row](img/clicked_object_after.webp)
 
 `clicked_object()["data"]` is the clicked source's full catalog row -- every column from the `Table` passed to
 `add_table()`, not just `ra`/`dec`. `add_table()` takes any astropy `Table` or `QTable` with recognizable
@@ -179,8 +179,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return MESSIER[dist <= radius].reset_index(drop=True)
 ```
 
-![before zooming in: M45 and M1 both in view](img/whats_in_view_before.webp)
-![after zooming in: only M45 remains in view](img/whats_in_view_after.webp)
+![M45 and M1 in a wide field](img/whats_in_view_before.webp)
+![Only M45 in view, zoomed in](img/whats_in_view_after.webp)
 
 `target()` and `fov()` turn "where is the user looking and how zoomed in are they" into two ordinary values, so
 a `@render.data_frame` (or any computation) built on them stays in sync with every pan and zoom -- the same
@@ -238,8 +238,8 @@ with ui.card(full_screen=True):
         return f"ra={t.ra.deg:.3f} dec={t.dec.deg:.3f}  fov={sky.fov().deg:.3f} deg"
 ```
 
-![navigate: before](img/navigate_before.webp)
-![navigate: after selecting the Pleiades](img/navigate_after.webp)
+![Andromeda Galaxy in view](img/navigate_before.webp)
+![Pleiades selected from the dropdown](img/navigate_after.webp)
 
 Setting `.widget.target` in a `@reactive.effect` flies the *existing* viewer to the new position in place.
 `Aladin.target`'s setter also accepts a plain object name (`"M31"`, `"NGC 2244"`, a star name) resolved through
@@ -293,8 +293,8 @@ with ui.card(full_screen=True):
         return f"{SURVEYS[input.survey()]}, {input.cmap()} color map"
 ```
 
-![survey switch: before (DSS color)](img/survey_before.webp)
-![survey switch: after selecting 2MASS + viridis](img/survey_after.webp)
+![DSS color survey](img/survey_before.webp)
+![2MASS survey, viridis colormap](img/survey_after.webp)
 
 One HiPS URL swaps the base imagery entirely (optical, infrared, radio -- whatever HiPS survey you point it
 at), and `set_color_map()` re-palettes it, both without touching the camera. Assigning `survey` works the
@@ -341,12 +341,12 @@ with ui.card(full_screen=True):
 Zoomed to a custom field of view, then after "Update in place" (target changed to M31, field of view
 unchanged):
 
-![custom zoom, before either button](img/update_in_place_before.webp)
-![after update in place: target changed, zoom preserved](img/update_in_place_after.webp)
+![Custom zoom, M42 in view](img/update_in_place_before.webp)
+![Target changed to M31, zoom preserved](img/update_in_place_after.webp)
 
 And after "Re-render" instead (field of view reset to the constructor's `fov=1`):
 
-![after re-render: view reset](img/rerender_after.webp)
+![View reset by the re-render](img/rerender_after.webp)
 
 Don't read a reactive input in the render function for a value an effect also updates in place:
 `Aladin(survey=input.survey(), ...)` plus a `w.survey = input.survey()` effect rebuilds the whole viewer on
@@ -433,8 +433,8 @@ def _mark_selection():
 
 Before lassoing, and after (the lassoed points' real RA/Dec positions are marked on the sky):
 
-![before lassoing](img/jscatter_before.webp)
-![after lassoing: selected stars marked on the sky](img/jscatter_after.webp)
+![No stars selected](img/jscatter_before.webp)
+![Selected stars marked on the sky](img/jscatter_after.webp)
 
 `remove_overlay()` clears the previous selection's markers before drawing the new ones, so re-lassoing
 replaces the overlay instead of stacking another one on top. `jupyter-scatter`'s `selected()` returns row
@@ -512,7 +512,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return tables[0].to_pandas()[["name", "vmag"]]
 ```
 
-![selected_objects: after a box selection](img/selected_objects_after.webp)
+![Stars inside a box selection](img/selected_objects_after.webp)
 
 Box selection is opt-in: `.widget.selection("rectangle")` (or `"circle"`) arms it for the *next* drag, after
 which the viewer goes back to its normal pan behavior. `selected()` returns one `Table` per catalog that has an
@@ -612,7 +612,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"updates received: {count()}"
 ```
 
-![rate-limited counter after a drag](img/rate_limiting.webp)
+![Coalesced pan/zoom count](img/rate_limiting.webp)
 
 Debounce publishes once the stream goes quiet for `rate_delay`; it doesn't guarantee exactly one publish per
 gesture, since a long or jittery drag can have quiet gaps longer than the delay in the middle of it. If you
