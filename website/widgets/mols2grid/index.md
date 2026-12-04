@@ -716,9 +716,6 @@ card rather than one with dead space below the grid.
   worth reading.
 - **`iframe_height` alone doesn't make a card compact** -- pair it with `fill=False`, or the surrounding output
   div still stretches to its container (see Layout and sizing).
-- **`MolGrid()` logs its own `repr()` to the server console on every construction** -- a leftover
-  `IPython.display.display()` call in mols2grid's constructor, harmless but noisy; you'll see one
-  `<mols2grid.widget.MolGridWidget object at 0x...>` line per render in your server logs.
 - **shinywidgets supports mols2grid 2.x only**; 3.x changes several of the internals this integration depends
   on.
 
