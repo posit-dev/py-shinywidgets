@@ -1214,10 +1214,6 @@ Verified on current `main` (plotly 6.9.0, shiny 1.9.0):
 - **A double-click only clears `clicked()` if it lands on empty background.** Double-clicking a point leaves
   `clicked()` showing that point (the second click re-fires after the internal clear). This isn't mentioned in
   the docstring; see "Clearing semantics" above.
-- **A plain click resets `selected()`/`brushed()` when `dragmode` is `"select"`/`"lasso"`.** This is plotly.js
-  treating the click as a zero-area selection, not a shinywidgets bug, but it means click-to-inspect and
-  lasso-to-filter interactions sharing one figure will clear each other -- see the gallery template, which
-  documents this inline rather than fighting it.
 - **`relayout()` ranges are log10 on a log axis**, but `brushed()`/`selected()` coordinates are always in data
   units, even on the same log axis. Mixing the two without converting will silently misfilter.
 - **A re-render blanks the plot for roughly a second** (plotly.js reloading its ~5MB code bundle) before the
@@ -1227,9 +1223,6 @@ Verified on current `main` (plotly 6.9.0, shiny 1.9.0):
   plot's background never dispatches `plotly_doubleclick` (confirmed with a direct JS listener; the gesture
   just registers as two tiny camera-orbit `relayout` events), so a 3D view reset isn't observable this way.
   It does fire as documented on cartesian, `scattermap`/mapbox, and ternary charts.
-- **`customdata` is wrapped in a list per point** by `plotly.express` (even for a single `custom_data=[...]`
-  column), so reading it directly (rather than through `selected_rows()`) needs an extra `[0]`:
-  `pts["customdata"].iloc[0][0]`.
 - **`.value` is not the live figure.** When the render function returns a `go.Figure`, `.value` is exactly that
   object; `@render_plotly` coerces a *copy* into `.widget`. Mutating `.value` after returning it does nothing
   visible -- always mutate `.widget`.
@@ -1240,9 +1233,6 @@ Verified on current `main` (plotly 6.9.0, shiny 1.9.0):
   never fires, and `.widget.data[i].selectedpoints` never updates. Prefer the accessors above; otherwise
   register callbacks before returning the figure, or turn native events on app-wide with
   `shinywidgets.config(native_events=True)`.
-
-Plotly's ~5MB JS bundle being resent on every re-render is a real, measurable cost, but it's a cross-cutting
-anywidget/shinywidgets architecture question, not specific to this guide.
 
 ## More examples
 
