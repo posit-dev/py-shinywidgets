@@ -394,10 +394,6 @@ other two approaches, used by widgets that render discrete points or polygons ra
   why the draw/zonal-stats example above uses `feature()` rather than `part()` with `drawn_features()`'s
   geometry. Verified against localtileserver 1.0.0; the docstring is technically accurate about the default, it's
   just an easy trap when the two methods' coordinate conventions differ by default.
-- **`client.point(...).array` holds NumPy scalar types, not native `int`/`float`.** Formatting one with an
-  f-string format spec (`f"{value:.0f}"`) works fine, but under NumPy 2.x, dropping the raw value into a list or
-  an f-string without a format spec shows as `np.uint8(19)` rather than `19`. Cast with `int(...)`/`float(...)`
-  before displaying a collection of values.
 - **Colormap names are rio-tiler's, lowercase** (`"terrain"`, `"magma"`, `"rdylbu"` -- not matplotlib's
   `"RdYlBu"`). An invalid name raises inside the restyling effect, which Shiny reports as an unhandled error and
   tears down the session. Validate any user-facing colormap choices against `rio_tiler.colormap.cmap.list()`.

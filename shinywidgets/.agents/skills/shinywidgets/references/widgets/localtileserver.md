@@ -73,8 +73,6 @@ def _restyle():
   CRS, not WGS84** — passing lon/lat bounds without `bounds_crs="EPSG:4326"`
   returns a degenerate ~1x1-pixel crop with no error. `client.feature()`
   (GeoJSON input) doesn't have this problem.
-- **`client.point(...).array` holds NumPy scalar types** — cast with
-  `int(...)`/`float(...)` before displaying, or it shows as `np.uint8(19)`.
 - Always construct `TileClient` at module scope — inside a render function,
   every re-render re-opens the file.
 
