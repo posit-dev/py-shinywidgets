@@ -262,129 +262,6 @@ population by reading the grouped view's total row, not summed from every displa
 ![flat view, every country](img/filtered_summary_before.webp)
 ![grouped by continent, summary still correct](img/filtered_summary_after.webp)
 
-## Linking widgets
-
-Put the two ideas together and a viewer can drive -- or share state with -- another widget.
-
-### One table, two synced viewers
-
-Perspective tables aren't tied to a single viewer. Build one table and hand it to two `PerspectiveWidget`s -- a
-detail grid and a summary chart -- and both repaint whenever the table changes, with no extra wiring. Since
-Shiny Express re-runs the whole script once per session, a table built at the top level (not inside a render
-function) is already private to that session. Building the table with `index="country"` makes `update()` an
-upsert: rows matching an existing key are revised in place instead of appended, which is the right shape for "a
-few countries' estimates got revised," not just "new rows arrived."
-
-```{.python file="examples/11_linked_shared_table.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from perspective import Server
-from perspective.widget import PerspectiveWidget
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_perspective
-
-ui.page_opts(title="One table, two views", fillable=True)
-ui.input_action_button("revise", "Apply revised population estimates")
-
-countries = px.data.gapminder().query("year == 2007").drop(columns=["year", "iso_num"])
-
-# Express re-runs this whole script once per session, so a table built here
-# at the top level is already private to this session -- no extra bookkeeping
-# needed to share it between the two viewers below. `index="country"` makes
-# update() upsert: matching rows are revised in place instead of appended.
-table = Server().new_local_client().table(countries, index="country")
-
-
-@reactive.effect
-@reactive.event(input.revise)
-def _():
-    # A real-world update: a few countries get revised population figures.
-    # Streams to both viewers below at once -- they share one table.
-    table.update(
-        [
-            {"country": "China", "pop": 1_360_000_000},
-            {"country": "India", "pop": 1_200_000_000},
-            {"country": "Nigeria", "pop": 150_000_000},
-        ]
-    )
-
-
-with ui.layout_columns():
-
-    @render_perspective
-    def datagrid():
-        return PerspectiveWidget(table, plugin="Datagrid")
-
-    @render_perspective
-    def treemap():
-        return PerspectiveWidget(
-            table,
-            plugin="Treemap",
-            columns=["pop"],  # otherwise sizes by the auto "index" column
-            group_by=["continent", "country"],
-            aggregates={"pop": "sum"},
-        )
-```
-
-Clicking "Apply revised population estimates" updates China/India/Nigeria's figures once; reading the table
-*through the treemap's own connection* immediately shows China's revised number, confirming the two viewers
-share one table, not just the same starting data:
-
-![initial populations](img/shared_table_before.webp)
-![revised populations, both views updated](img/shared_table_after.webp)
-
-### A filter drives a chart
-
-`view_config()`/`filter()` aren't limited to driving other Perspective views -- replay them against the table
-from any other output. Here a [plotly](../plotly/index.md) bar chart re-aggregates exactly the rows the user's
-filter leaves visible in the grid. This one re-renders the chart on purpose: a different filter can change which
-continents exist in the result, so there's no fixed set of traces to restyle.
-
-```{.python file="examples/13_linked_crosswidget_chart.py"}
-from __future__ import annotations
-
-import pandas as pd
-import plotly.express as px
-from shiny.express import ui
-from shinywidgets import render_perspective, render_plotly
-
-ui.page_opts(title="Perspective filter -> plotly chart", fillable=True)
-
-countries = px.data.gapminder().query("year == 2007").drop(columns=["year", "iso_num"])
-
-with ui.layout_columns():
-
-    @render_perspective
-    def grid():
-        return countries
-
-    @render_plotly
-    def chart():
-        # Replay the user's filter (set in the viewer's settings panel)
-        # server-side and chart exactly those rows by continent. Drop
-        # "group_by": the raw rows are re-aggregated here in pandas instead.
-        cfg = {
-            k: v
-            for k, v in grid.view_config().items()
-            if k not in ("plugin", "group_by")
-        }
-        view = grid.widget.table.view(**cfg)
-        cols = view.to_columns()
-        view.delete()
-        df = pd.DataFrame({"continent": cols["continent"], "pop": cols["pop"]})
-        totals = df.groupby("continent", as_index=False)["pop"].sum()
-        return px.bar(
-            totals, x="continent", y="pop", title="Population by continent (filtered)"
-        )
-```
-
-Filtering the grid to Asia updates the plotly chart to a single bar at Asia's population:
-
-![unfiltered, every continent charted](img/crosswidget_chart_before.webp)
-![filtered to Asia, chart shows one bar](img/crosswidget_chart_after.webp)
-
 ## Updating in place
 
 Two ways to change what a viewer shows: re-run the render function (a full rebuild) or mutate `.widget` in
@@ -549,6 +426,129 @@ the saved pivot:
 
 ![reset to a flat grid](img/save_restore_before.webp)
 ![restored to the saved continent pivot](img/save_restore_after.webp)
+
+## Linking widgets
+
+Put the two ideas together and a viewer can drive -- or share state with -- another widget.
+
+### One table, two synced viewers
+
+Perspective tables aren't tied to a single viewer. Build one table and hand it to two `PerspectiveWidget`s -- a
+detail grid and a summary chart -- and both repaint whenever the table changes, with no extra wiring. Since
+Shiny Express re-runs the whole script once per session, a table built at the top level (not inside a render
+function) is already private to that session. Building the table with `index="country"` makes `update()` an
+upsert: rows matching an existing key are revised in place instead of appended, which is the right shape for "a
+few countries' estimates got revised," not just "new rows arrived."
+
+```{.python file="examples/11_linked_shared_table.py"}
+from __future__ import annotations
+
+import plotly.express as px
+from perspective import Server
+from perspective.widget import PerspectiveWidget
+from shiny import reactive
+from shiny.express import input, ui
+from shinywidgets import render_perspective
+
+ui.page_opts(title="One table, two views", fillable=True)
+ui.input_action_button("revise", "Apply revised population estimates")
+
+countries = px.data.gapminder().query("year == 2007").drop(columns=["year", "iso_num"])
+
+# Express re-runs this whole script once per session, so a table built here
+# at the top level is already private to this session -- no extra bookkeeping
+# needed to share it between the two viewers below. `index="country"` makes
+# update() upsert: matching rows are revised in place instead of appended.
+table = Server().new_local_client().table(countries, index="country")
+
+
+@reactive.effect
+@reactive.event(input.revise)
+def _():
+    # A real-world update: a few countries get revised population figures.
+    # Streams to both viewers below at once -- they share one table.
+    table.update(
+        [
+            {"country": "China", "pop": 1_360_000_000},
+            {"country": "India", "pop": 1_200_000_000},
+            {"country": "Nigeria", "pop": 150_000_000},
+        ]
+    )
+
+
+with ui.layout_columns():
+
+    @render_perspective
+    def datagrid():
+        return PerspectiveWidget(table, plugin="Datagrid")
+
+    @render_perspective
+    def treemap():
+        return PerspectiveWidget(
+            table,
+            plugin="Treemap",
+            columns=["pop"],  # otherwise sizes by the auto "index" column
+            group_by=["continent", "country"],
+            aggregates={"pop": "sum"},
+        )
+```
+
+Clicking "Apply revised population estimates" updates China/India/Nigeria's figures once; reading the table
+*through the treemap's own connection* immediately shows China's revised number, confirming the two viewers
+share one table, not just the same starting data:
+
+![initial populations](img/shared_table_before.webp)
+![revised populations, both views updated](img/shared_table_after.webp)
+
+### A filter drives a chart
+
+`view_config()`/`filter()` aren't limited to driving other Perspective views -- replay them against the table
+from any other output. Here a [plotly](../plotly/index.md) bar chart re-aggregates exactly the rows the user's
+filter leaves visible in the grid. This one re-renders the chart on purpose: a different filter can change which
+continents exist in the result, so there's no fixed set of traces to restyle.
+
+```{.python file="examples/13_linked_crosswidget_chart.py"}
+from __future__ import annotations
+
+import pandas as pd
+import plotly.express as px
+from shiny.express import ui
+from shinywidgets import render_perspective, render_plotly
+
+ui.page_opts(title="Perspective filter -> plotly chart", fillable=True)
+
+countries = px.data.gapminder().query("year == 2007").drop(columns=["year", "iso_num"])
+
+with ui.layout_columns():
+
+    @render_perspective
+    def grid():
+        return countries
+
+    @render_plotly
+    def chart():
+        # Replay the user's filter (set in the viewer's settings panel)
+        # server-side and chart exactly those rows by continent. Drop
+        # "group_by": the raw rows are re-aggregated here in pandas instead.
+        cfg = {
+            k: v
+            for k, v in grid.view_config().items()
+            if k not in ("plugin", "group_by")
+        }
+        view = grid.widget.table.view(**cfg)
+        cols = view.to_columns()
+        view.delete()
+        df = pd.DataFrame({"continent": cols["continent"], "pop": cols["pop"]})
+        totals = df.groupby("continent", as_index=False)["pop"].sum()
+        return px.bar(
+            totals, x="continent", y="pop", title="Population by continent (filtered)"
+        )
+```
+
+Filtering the grid to Asia updates the plotly chart to a single bar at Asia's population:
+
+![unfiltered, every continent charted](img/crosswidget_chart_before.webp)
+![filtered to Asia, chart shows one bar](img/crosswidget_chart_after.webp)
 
 ## Accessor reference
 
