@@ -74,7 +74,7 @@ The verdict gates phase 2. A library with no synced traits and no widget (e.g. p
 Implement the renderer TDD-style (unit tests in `tests/unit/`, a Playwright app fixture in `tests/playwright/<app>/` driving the key gestures). Then write the guide as verified source material. Structure that has worked:
 
 - **Quick start** (minimal app + screenshot) → **feature tour** (4–8 highlights, short snippets) → **Reacting to user interaction** (accessor reference table: accessor | returns | before any interaction | across re-render | default rate policy; one verified snippet per accessor) → **Updating from Python** (in-place vs re-render, what's preserved) → **Coordinating multiple views** (2–4 complete linked-view patterns, e.g. lasso → filtered table) → **Layout and sizing** → **Gotchas and limitations** (verified only, no hypotheticals).
-- Every snippet is a runnable file in `examples/`, run in a browser and screenshotted; look at every screenshot before referencing it. Keep a `NOTES.md` verification log (versions, what ran, bugs found, judgment calls).
+- Save each snippet as a runnable file in the guide's `examples` directory. Run each file in a browser and capture a screenshot. Check each screenshot before you reference it. Record versions, tests, bugs, and decisions in `NOTES.md`.
 - Shiny Express, real datasets, 10–40 line snippets, no marketing fluff.
 
 ## Phase 3: Website article
