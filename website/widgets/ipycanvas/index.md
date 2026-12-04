@@ -516,7 +516,6 @@ stretching, on current main.
 
 - **No accessors.** Use the `canvas.read("image_data")` recipe above for anything that needs to see pixels;
   everything else goes through plain mouse/keyboard callbacks.
-- **`hold_canvas()` is a no-op** (verified above) -- harmless to use, just doesn't batch.
 - **Canvas content is stateless.** Draw commands aren't part of widget state, so a browser refresh (a new Shiny
   session) starts blank, and there's no built-in undo. Keep your own list of what you've drawn if you need either.
 - **A reactive value read *and* written inside an `invalidate_later()` loop can starve input events.** The
@@ -527,10 +526,6 @@ stretching, on current main.
   writer redraw the widget directly (the `examples/05_game_of_life.py` pattern), or keep the `reactive.value`
   but read it inside `with reactive.isolate():` so the tick effect doesn't take a dependency on it. Ordinary
   reactive-semantics footgun, not an ipycanvas or shinywidgets issue.
-- **Touch events are declared** (`on_touch_start/end/move/cancel`) but unverified in this guide: headless Chromium
-  via Playwright doesn't have a simple way to synthesize multi-touch, so this wasn't exercised.
-- **`MultiCanvas` renders as a single `<canvas>` element.** The browser composites every sub-canvas into one; don't
-  expect `n` separate DOM canvases when writing tests or custom JS.
 - **Size with the constructor, not `layout.height`.** See Layout and sizing above -- both now behave the same
   (shrink, center, preserve aspect), but the constructor is the one place that also controls pixel resolution.
 

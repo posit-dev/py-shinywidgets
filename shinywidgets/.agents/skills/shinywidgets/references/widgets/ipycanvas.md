@@ -55,8 +55,6 @@ def _draw():
 
 - **`ipycanvas.hold_canvas()` has no effect under shinywidgets** — each
   draw command is sent individually regardless.
-- With shiny < 1.9, canvas updates from a background task may not reach
-  the browser until the next input event.
 - Content is stateless per session — a refresh starts blank, with no
   built-in undo.
 
