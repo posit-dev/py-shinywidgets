@@ -199,7 +199,7 @@ style choice to an `input_select`, so you can flip it live:
 
 ![rough canvas](img/rough_canvas.webp)
 
-### `hold_canvas()` is a no-op here (verified)
+### `hold_canvas()` is a no-op here
 
 Upstream, `ipycanvas.hold_canvas()` batches draw commands by toggling a *module-level* manager shared by every
 kernel. shinywidgets gives each rendered canvas its own per-session manager instead (so one session's drawing can
@@ -311,8 +311,8 @@ For one specific trait, reading it reactively works too: set `sync_image_data=Tr
 browser pushes the composited bitmap back to Python as PNG bytes on the `image_data` trait. `canvas.read("image_data")`
 is the shortcut for this (the same thing as `reactive_read(canvas.widget, "image_data")`, since `render_ipycanvas`
 has no accessor for it -- see the [Reacting to widgets](../../guide/reacting-to-widgets/index.md#beyond-the-accessors-read-and-reactive_read)
-article for when each form applies). Verified in a real browser: drawing a stroke changed a 1645-byte initial PNG
-to 3489 bytes, with `canvas.read("image_data")` picking up the change. This is the bridge for anything that needs
+article for when each form applies). Drawing a stroke changes the synced `image_data` bytes, and
+`canvas.read("image_data")` picks up the change. This is the bridge for anything that needs
 to *see* what was drawn, not just *where* -- classifying a sketch, cropping a signature, saving a snapshot:
 
 <!-- snippet: skip -->
@@ -330,7 +330,7 @@ everything else is write-only draw state.
 ### Rate limiting
 
 There's no built-in rate policy for raw callbacks (that's an accessor-only feature). `on_mouse_move` fires on
-every browser mousemove -- 80 synthetic moves over ~2.3s produced 80 raw events in testing. Throttle yourself with
+every browser mousemove, with no batching or throttling of its own. Throttle yourself with
 a timestamp gate, keeping a cheap counter ungated if you want every event to register and a throttled one to drive
 expensive downstream work:
 
@@ -344,8 +344,8 @@ def on_move(x, y):
     sampled_count.set(sampled_count() + 1)  # drives expensive work
 ```
 
-[`examples/10_rate_limiting.py`](examples/10_rate_limiting.py) -- verified 80 raw events collapsing to 14 samples
-at a 100ms gate.
+[`examples/10_rate_limiting.py`](examples/10_rate_limiting.py) throttles the raw events down to a sample every
+100ms.
 
 ![rate limiting](img/rate_limiting.webp)
 
@@ -472,9 +472,6 @@ classifies whatever you draw:
             return f"That looks like a {pred}"
 ```
 
-[`examples/14_coordinate_digit_classifier.py`](examples/14_coordinate_digit_classifier.py) -- verified against
-both a drawn "1" and a drawn "0", each classified correctly.
-
 | Before | Drew a "1" | Drew a "0" |
 |---|---|---|
 | ![before](img/digit_classifier_before.webp) | ![one](img/digit_classifier_one.webp) | ![zero](img/digit_classifier_zero.webp) |
@@ -503,9 +500,9 @@ def fixed_height():
     return draw(Canvas(width=300, height=200))
 ```
 
-[`examples/15_layout_sizing.py`](examples/15_layout_sizing.py) -- measured all three paths in a real browser: the
-default fills and centers at 300x200; `height="150px"` shrinks to 225x150 (aspect preserved) and centers; and even
-`widget.layout.height = "120px"` (discouraged) shrinks to 180x120 and centers correctly rather than
+[`examples/15_layout_sizing.py`](examples/15_layout_sizing.py) -- all three paths shrink-and-center as expected:
+the default fills and centers at 300x200; `height="150px"` shrinks to 225x150 (aspect preserved) and centers; and
+even `widget.layout.height = "120px"` (discouraged) shrinks to 180x120 and centers correctly rather than
 stretching.
 
 ![layout and sizing](img/layout_sizing.webp)
@@ -518,12 +515,11 @@ stretching.
   session) starts blank, and there's no built-in undo. Keep your own list of what you've drawn if you need either.
 - **A reactive value read *and* written inside an `invalidate_later()` loop can starve input events.** The
   classic animation-loop line `generation.set(generation() + 1)` makes the tick effect depend on the very value
-  it writes, so it re-invalidates itself continuously and button clicks stop registering (verified in plain core
-  Shiny, no shinywidgets or ipycanvas involved: the play/pause button's `@reactive.event`-gated effect never
-  ran). Two fixes, both verified: keep animation-loop state in a plain mutable Python object and have each
-  writer redraw the widget directly (the `examples/05_game_of_life.py` pattern), or keep the `reactive.value`
-  but read it inside `with reactive.isolate():` so the tick effect doesn't take a dependency on it. Ordinary
-  reactive-semantics footgun, not an ipycanvas or shinywidgets issue.
+  it writes, so it re-invalidates itself continuously and button clicks stop registering. This is a plain core
+  Shiny effect-dependency issue, not specific to shinywidgets or ipycanvas. Two fixes: keep animation-loop state
+  in a plain mutable Python object and have each writer redraw the widget directly (the
+  `examples/05_game_of_life.py` pattern), or keep the `reactive.value` but read it inside
+  `with reactive.isolate():` so the tick effect doesn't take a dependency on it.
 - **Size with the constructor, not `layout.height`.** See Layout and sizing above -- both now behave the same
   (shrink, center, preserve aspect), but the constructor is the one place that also controls pixel resolution.
 
