@@ -763,8 +763,6 @@ static image.
 - `clicked()`/`limits()` coordinates are in plotnine's transformed space, not necessarily your data's units.
   Under `scale_x_log10()`, values are `log10(x)`; dates are matplotlib's own `num2date` epoch; discrete scales
   use integer positions `1..n` in their displayed order. Convert before comparing against your own data.
-- Returning something that isn't a `ggplot` or a composition raises a `TypeError` up front naming what you
-  returned and what's expected.
 
 ## Learn more
 

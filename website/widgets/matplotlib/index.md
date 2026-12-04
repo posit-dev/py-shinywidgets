@@ -776,8 +776,6 @@ place](#updating-in-place) to change styling without losing the user's view.
   `Figure()` or an explicit `plt.subplots()` over implicit current-figure idioms (`plt.plot()`, `plt.gca()`, a
   seaborn call without `ax=`): those share state across the whole process, so a concurrent session can still
   interact with another session's figure before it closes.
-- A draw-time error, such as invalid mathtext, shows as a normal output error rather than crashing the session.
-  This covers both the first render and later in-place `draw_idle()` calls from an effect.
 - Without `layout="constrained"` (or a tight-layout call), labels can get clipped when the figure resizes to
   fill a card. Set `layout="constrained"` when you create the `Figure`, as the examples above do.
 
