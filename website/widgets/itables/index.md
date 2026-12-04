@@ -21,10 +21,9 @@ listing:
   image-height: 160px
 ---
 
-[ITables](https://itables.org) wraps [DataTables](https://datatables.net) (the jQuery table library) for pandas
-and polars, maintained by Marc Wouts. Return a data frame -- or an `itables.widget.ITable` built with options
-like `select=True`, `buttons=[...]`, or `column_filters="header"` -- and `@render_itables` gives you a
-searchable, sortable, exportable table, sized to fill its card.
+[ITables](https://itables.org) brings [DataTables](https://datatables.net), the JavaScript table library, to
+pandas and polars. Return a data frame, or an `ITable` with options like `select=True`, `buttons=[...]`, or
+`column_filters="header"`, and `@render_itables` shows it sized to fill its card.
 
 ![hero](img/gallery_showcase_gapminder_dashboard_after.webp)
 
@@ -100,22 +99,6 @@ DataTables' global search box is on by default. Add `column_filters="header"` fo
 useful once a table has more than a handful of columns and a single search box starts returning too much.
 
 ```{.python file="examples/02_search_and_filters.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables.widget import ITable
-from shiny.express import ui
-from shinywidgets import render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="Search and column filters", fillable=True)
-
-with ui.card(full_screen=True):
-    ui.card_header("Global search box (top right) plus a per-column filter row")
-
     @render_itables
     def table():
         # The global search box is on by default; column_filters adds one text
@@ -131,22 +114,6 @@ For a categorical column, [SearchPanes](https://datatables.net/extensions/search
 with a live row count per value -- closer to a BI tool's filter pane than a text box.
 
 ```{.python file="examples/03_search_panes.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables.widget import ITable
-from shiny.express import ui
-from shinywidgets import render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="SearchPanes", fillable=True)
-
-with ui.card(full_screen=True):
-    ui.card_header("Check continents in the pane to filter the table")
-
     @render_itables
     def table():
         # SearchPanes draws a faceted filter panel (one pane per listed column,
@@ -169,22 +136,6 @@ The [Buttons](https://datatables.net/extensions/buttons/) extension adds copy-to
 with no server round trip -- the browser already has the data.
 
 ```{.python file="examples/04_buttons_export.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables.widget import ITable
-from shiny.express import ui
-from shinywidgets import render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="Export buttons", fillable=True)
-
-with ui.card(full_screen=True):
-    ui.card_header("Copy and CSV export, no server-side code required")
-
     @render_itables
     def table():
         return ITable(countries, buttons=["copyHtml5", "csvHtml5"], select=True)
@@ -194,28 +145,11 @@ with ui.card(full_screen=True):
 
 ### Cell formatting and conditional styling
 
-`columnDefs` accepts a DataTables `render` (reformat a cell's display value) or `createdCell` (restyle the `<td>`
-after it's built) as a `JavascriptFunction`. This runs in the browser, so it costs nothing server-side and
-applies as the user sorts, searches, and pages.
+`columnDefs` accepts a DataTables `render` (reformat a cell's display value) or `createdCell` (restyle the cell)
+as a `JavascriptFunction`. It runs in the browser, as the user sorts, searches, and pages. DataTables' own JS
+recipes, such as `$.fn.dataTable.render.number(...)`, work as written.
 
 ```{.python file="examples/05_styling.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables import JavascriptFunction
-from itables.widget import ITable
-from shiny.express import ui
-from shinywidgets import render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="Cell formatting and styling", fillable=True)
-
-with ui.card(full_screen=True):
-    ui.card_header("A formatted column and conditional cell colors")
-
     @render_itables
     def table():
         return ITable(
@@ -253,10 +187,8 @@ with ui.card(full_screen=True):
 
 ![styling](img/05_styling.webp)
 
-A numeric column with no `render` of its own hands `createdCell` itables' internal `[display_string,
-raw_number]` pair rather than a plain number (a column with its own `render`, like `gdpPercap` above, isn't
-affected). Comparing that pair directly (`data < 60`) always comes out false -- index into it (`data[1]`) as
-shown above.
+In a numeric column without its own `render`, `createdCell` receives a `[display_string, raw_number]` pair, not
+a number, so compare `data[1]` as above; `data < 60` is always false.
 
 ### pandas Styler, rendered as-is
 
@@ -265,22 +197,6 @@ renders its computed HTML and inline styles unchanged -- gradients, bold, custom
 `Styler` can produce. `allow_html=True` means the content is trusted; don't point it at user-supplied HTML.
 
 ```{.python file="examples/06_pandas_styler.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables.widget import ITable
-from shiny.express import ui
-from shinywidgets import render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="pandas Styler", fillable=True)
-
-with ui.card(full_screen=True):
-    ui.card_header("A pandas Styler's gradient and number format, rendered as-is")
-
     @render_itables
     def table():
         styler = (
@@ -343,29 +259,6 @@ re-runs whenever the selection changes.
 ### Click a row for detail
 
 ```{.python file="examples/12_selection_detail_card.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables.widget import ITable
-from shiny.express import render, ui
-from shinywidgets import render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="Click row for detail", fillable=True)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_itables
-        def table():
-            return ITable(countries, select=True)
-
-    with ui.card():
-        ui.card_header("Detail")
-
         @render.ui
         def detail():
             rows = table.selected()
@@ -382,10 +275,9 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![Nothing selected yet](img/12_selection_detail_card_before.webp)
-![Row clicked, detail shown](img/12_selection_detail_card_after.webp)
+![Row clicked](img/12_selection_detail_card_after.webp)
 
-A single `@render.ui` reading `table.selected()` is enough for a master-detail layout -- handle the "nothing
-selected yet" case explicitly, since that's the state on first load.
+`selected()` is `[]` until the user clicks a row, so handle that case, as above.
 
 ## Updating in place
 
@@ -399,37 +291,6 @@ the selection -- update `table.widget` in place from a `@reactive.effect` instea
 Set `.selected_rows` directly for the same effect as a click:
 
 ```{.python file="examples/10_programmatic_selection.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables.widget import ITable
-from shiny import reactive
-from shiny.express import input, render, ui
-from shinywidgets import render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="Select from Python", fillable=True)
-
-ui.input_action_button("top5", "Select the 5 most populous")
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_itables
-        def table():
-            return ITable(countries, select=True)
-
-    with ui.card():
-        ui.card_header("Selected")
-
-        @render.data_frame
-        def selected():
-            return countries.iloc[table.selected()]
-
-
 @reactive.effect
 @reactive.event(input.top5)
 def _select_top5():
@@ -441,33 +302,15 @@ def _select_top5():
 ```
 
 ![Before clicking Select](img/10_programmatic_selection_before.webp)
-![Top 5 selected programmatically](img/10_programmatic_selection_after.webp)
+![Top 5 selected](img/10_programmatic_selection_after.webp)
 
 ### Swapping the data
 
-`.widget.update(df, **options)` updates in place rather than tearing down and rebuilding the DataTables
-instance a re-render would cause -- the browser never re-fetches itables' JS bundle, and anything the update
-doesn't touch (sort column, scroll position) survives:
+`.widget.update(df, **options)` replaces the data in place, so the sort column and scroll position survive.
+`update()` drops options like `columnDefs` and `buttons` unless you pass them again, so keep them in one dict and
+reuse it:
 
 ```{.python file="examples/13_update_in_place.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables.widget import ITable
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="Update in place", fillable=True)
-
-ui.input_action_button("shrink", "Keep only the 10 most populous")
-
-with ui.card(full_screen=True):
-
     @render_itables
     def table():
         return ITable(countries, select=True, buttons=["copyHtml5"])
@@ -483,47 +326,13 @@ def _shrink():
 ```
 
 ![Before shrinking](img/13_update_in_place_before.webp)
-![Shrunk to the 10 most populous](img/13_update_in_place_after.webp)
+![10 most populous](img/13_update_in_place_after.webp)
 
 ### Filtering, with the selection preserved
 
 Positions survive a filter only if you remap them by a stable key:
 
 ```{.python file="examples/14_filter_preserves_selection.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables.widget import ITable
-from shiny import reactive, req
-from shiny.express import input, render, ui
-from shinywidgets import render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-continents = ["All", *sorted(countries["continent"].unique())]
-
-TABLE_OPTS = {"select": True, "buttons": ["copyHtml5"]}
-
-ui.page_opts(title="Filter keeps the selection", fillable=True)
-
-ui.input_select("continent", "Continent", continents)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_itables
-        def table():
-            return ITable(countries, **TABLE_OPTS)
-
-    with ui.card():
-        ui.card_header("Still selected after filtering")
-
-        @render.data_frame
-        def selected():
-            return current_rows().iloc[table.selected()]
-
-
 # The current (possibly continent-filtered) rows. Positions from
 # table.selected() are only meaningful against whatever data frame is
 # currently shown, so track it here (ITable.update(df) doesn't expose its
@@ -550,13 +359,10 @@ def _filter():
         current_rows.set(shown)
 ```
 
-![All continents, Albania and Australia selected](img/14_filter_preserves_selection_before.webp)
-![Filtered to Europe, Albania still selected](img/14_filter_preserves_selection_after.webp)
+![All continents](img/14_filter_preserves_selection_before.webp)
+![Europe only, Albania still selected](img/14_filter_preserves_selection_after.webp)
 
 ## Linking widgets
-
-Put the accessor together with another widget's own update-in-place trick, and the table can drive it
-directly.
 
 ### Selection highlights a plot
 
@@ -564,48 +370,6 @@ Read `table.selected()` in an effect and write the result into another widget's 
 `reactive.isolate()` so the write doesn't re-trigger the effect:
 
 ```{.python file="examples/11_selection_updates_plot.py"}
-from __future__ import annotations
-
-import plotly.express as px
-import plotly.graph_objects as go
-from itables.widget import ITable
-from shiny import reactive
-from shiny.express import ui
-from shinywidgets import render_itables, render_plotly
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="Selection highlights a plot", fillable=True)
-
-with ui.layout_columns(col_widths=[6, 6]):
-    with ui.card(full_screen=True):
-        ui.card_header("Select rows here")
-
-        @render_itables
-        def table():
-            return ITable(countries, select=True)
-
-    with ui.card(full_screen=True):
-        ui.card_header("...to highlight them here")
-
-        @render_plotly
-        def scatter():
-            fig = go.FigureWidget(
-                go.Scatter(
-                    x=countries["gdpPercap"],
-                    y=countries["lifeExp"],
-                    mode="markers",
-                    marker={"color": "#bbb", "size": 8},
-                    text=countries["country"],
-                )
-            )
-            fig.update_xaxes(type="log", title="GDP per capita")
-            fig.update_yaxes(title="Life expectancy")
-            return fig
-
-
 @reactive.effect
 def _highlight_selection():
     selected = set(table.selected())
@@ -618,42 +382,26 @@ def _highlight_selection():
 ```
 
 ![No rows selected](img/11_selection_updates_plot_before.webp)
-![Selected countries highlighted on the plot](img/11_selection_updates_plot_after.webp)
+![Selected countries highlighted](img/11_selection_updates_plot_after.webp)
 
-*(Pairs well with [plotly](../plotly/index.md); the same pattern works with any renderer whose widget exposes a
-settable trait.)*
+The same pattern works with any widget that has a trait you can set, not only [plotly](../plotly/index.md).
 
 ## Accessor reference
 
 | Accessor | Returns | Before any interaction | Across a re-render | Default rate policy |
 |---|---|---|---|---|
-| `selected()` | `list[int]` | seeded `[]` (the widget's initial `selected_rows` trait) | re-seeded from the new table (starts `[]` unless the new `ITable(...)` is constructed with `selected_rows=` set) | none -- fires once per click |
+| `selected()` | `list[int]` | `[]`, or the table's `selected_rows=` | The new table's selection (`[]` unless it sets `selected_rows=`) | none |
+
+A plain `@render_widget` returning an `ITable` also works, with the same sizing but without `.selected()`.
 
 ### `selected()`
 
-Positions are into the table's **data**, not its current display: they survive sorting, searching, and paging.
-They don't survive the data itself changing, in either of the two ways it can: a **re-render** (a new
-`ITable(...)` from the decorated function) resets `selected()` to the new table's own selection (`[]` unless
-you set one), so there's no stale-position risk there; `.widget.update(df)` (in place, same widget) is the risky
-one -- the *old* positions carry over unchanged, now pointing into the *new* frame, which silently selects the
-wrong rows if the position happens to still be in range. If your table's data can change, track selections by a
-stable key (an ID column) instead of trusting the raw position across the change -- see [Filtering, with the
-selection preserved](#filtering-with-the-selection-preserved) for the pattern.
+Positions index the table's data, not its display, so they survive sorting, searching, and paging. A re-render
+resets them. `.widget.update(df)` doesn't: the old positions now point into the new data and can select the wrong
+rows. If the data can change, track selections by an ID column, as in
+[Filtering, with the selection preserved](#filtering-with-the-selection-preserved).
 
 ```{.python file="examples/08_selected_rows_accessor.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables.widget import ITable
-from shiny.express import render, ui
-from shinywidgets import render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="selected()", fillable=True)
-
 with ui.layout_columns(col_widths=[8, 4]):
     with ui.card(full_screen=True):
 
@@ -679,7 +427,7 @@ Click two rows, then sort by life expectancy and click the new first row -- the 
 the screen location:
 
 ![Before sorting](img/08_selected_rows_accessor_before.webp)
-![Sorted by life expectancy, new row clicked](img/08_selected_rows_accessor_after.webp)
+![Sorted, new row clicked](img/08_selected_rows_accessor_after.webp)
 
 ## Tuning accessors
 
@@ -731,25 +479,6 @@ with ui.layout_columns(col_widths=[8, 4]):
 ### Rate limiting
 
 ```{.python file="examples/09_rate_limiting.py"}
-from __future__ import annotations
-
-import plotly.express as px
-from itables.widget import ITable
-from shiny import reactive, req
-from shiny.express import render, ui
-from shinywidgets import reactive_read, render_itables
-
-countries = px.data.gapminder().query("year == 2007")[
-    ["country", "continent", "lifeExp", "pop", "gdpPercap"]
-].reset_index(drop=True)
-
-ui.page_opts(title="Rate limiting", fillable=True)
-
-# selected() fires once per click, not a continuous stream, so there's
-# nothing to smooth there: rate_policy/rate_delay has no effect on it. They
-# rate-limit reactive_read() on the widget instead -- useful if several rapid
-# clicks (e.g. shift-click across many rows) would otherwise each trigger an
-# expensive recompute.
 with ui.layout_columns(col_widths=[8, 4]):
     with ui.card(full_screen=True):
 
@@ -792,45 +521,27 @@ counter is still waiting out the window; once the window elapses, it catches up 
 ### `.read()`
 
 `table.read("selected_rows")` (or `reactive_read(table.widget, "selected_rows")`) returns the same value as
-`table.selected()`, but follows the rate policy above instead of firing on every click. `ITable` has little
-else worth reading reactively: `caption` and the DataTables options are write-only (set from Python, never read
-back), and the data itself isn't a trait at all.
+`table.selected()`, but follows the rate policy above instead of firing on every click. Nothing else on an
+`ITable` is worth reading reactively.
 
 ## Large data
 
-itables is client-side: the whole frame is serialized to the browser up front. **`maxBytes`** (64 KB by
-default, measured after JSON-encoding) downsamples anything larger and shows a note in the info line; pass
-`maxBytes=0` to send everything, but expect tens of thousands of rows to take seconds to first paint -- see
-[ITables vs. `render.data_frame`](#itables-vs-renderdata_frame) below. This is the "only send what's visible"
-approach from [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data):
-downsampling keeps the *initial* payload bounded, but it isn't a virtualized grid -- for real scale, prefer
-`render.DataGrid`/`DataTable` (virtualized, 100k+ rows smoothly) or
-[ipydatagrid](../ipydatagrid/index.md#large-data)'s `StreamingDataGrid`.
+The whole table is sent to the browser up front. Past `maxBytes` (64 KB by default), ITables downsamples and
+says so in the info line; `maxBytes=0` sends everything, but tens of thousands of rows take seconds to appear.
+For more rows, use Shiny's `render.DataGrid`/`render.DataTable`, which draw only the visible rows, or
+[ipydatagrid](../ipydatagrid/index.md)'s `StreamingDataGrid`. See
+[Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data) for the general
+approaches.
 
 ## Layout and sizing
 
-In a filling layout (the default), the table fills its container: a flex layout keeps the search box, column
-filters, and footer fixed while the row area scrolls. This needs DataTables' own scrolling body, so
-`render_itables` defaults `scrollY="100%"` unless you set `scrollY` yourself.
-
-Give the output **at least ~350px** of height: at 200px, the search box and footer alone eat
-most of the budget and the scrolling row area shrinks to a sliver (one row, mostly clipped); at 350px there's
-room for roughly five rows before scrolling kicks in. `height=` on `@render_itables` (or `output_widget(...,
-height=...)`) opts out of filling and uses that height as a fixed size with its own internal scroll, the same as
-other `shinywidgets` renderers.
-
-`full_screen=True` on the containing card works as expected; the table re-measures on resize. `buttons` and
-`column_filters="header"` each add a row of controls, which eats into the same fixed height budget -- account
-for that if you also set a short explicit height.
-
-## Gotchas
-
-- **A plain `@render_widget` works too.** `@render_widget` returning an `ITable` gets the same fill defaults
-  and compatibility fixes as `@render_itables`; use `@render_itables` for the typed `.selected()` accessor and
-  the narrower `ImportError` message.
-- **No jQuery conflicts.** itables' bundled jQuery doesn't clash with Shiny's/bslib's own; JS option recipes
-  that rely on DataTables' jQuery plugin (`$.fn.dataTable.render.number(...)` and friends) work as written.
-- **Dark mode just works.** `ui.input_dark_mode()` needs no extra configuration.
+- In a filling layout (the default), the table fills its container: the search box, filters, and footer stay
+  put while the rows scroll. This relies on `scrollY="100%"`, the default unless you set `scrollY` yourself.
+- `height=` on `@render_itables` (or `output_widget(..., height=...)`) sets a fixed height instead. Give it at
+  least 350px; below that, the controls leave little room for rows. `buttons` and `column_filters="header"` each
+  take another row of that height.
+- In a `full_screen=True` card, the table fills the expanded card.
+- Dark mode follows `ui.input_dark_mode()`.
 
 ## ITables vs. `render.data_frame`
 
@@ -865,6 +576,6 @@ Complete apps in the [gallery](../../gallery/index.qmd) that use itables:
 - [itables.org: Shiny](https://mwouts.github.io/itables/shiny.html) -- upstream's own Shiny notes.
 - [DataTables](https://datatables.net) -- the underlying jQuery table library, for option names and extension
   docs that itables passes through.
-- Related guides: [ipydatagrid](../ipydatagrid/index.md) for cell-block selection, in-cell bars, and editable
-  cells; [reactable](../reactable/index.md) for a lighter, theming-focused alternative;
-  [perspective](../perspective/index.md) for pivot/BI-style exploration over very large data.
+- [ipydatagrid](../ipydatagrid/index.md): cell-block selection, in-cell bars, and editable cells.
+- [reactable](../reactable/index.md): a lighter, theming-focused table.
+- [perspective](../perspective/index.md): pivot-style exploration over very large data.
