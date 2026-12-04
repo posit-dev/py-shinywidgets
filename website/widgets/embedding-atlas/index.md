@@ -21,12 +21,10 @@ listing:
   image-height: 160px
 ---
 
-[Embedding Atlas](https://apple.github.io/embedding-atlas/) is Apple's tool for exploring large collections of
-text or image embeddings: drop in a data frame with a 2D projection (or let the library compute one with UMAP)
-and it builds a GPU-rendered scatter map, automatic bar/histogram charts, a searchable table, and auto-generated
-cluster labels, all crossfiltering together through DuckDB. `@render_embedding_atlas` takes an
-`EmbeddingAtlasWidget` you construct yourself -- unlike most renderers in this roster, a bare data frame isn't
-enough -- and turns its selection into two reactive accessors, `predicate()` and `selected_rows()`.
+[Embedding Atlas](https://apple.github.io/embedding-atlas/) explores large collections of text or image
+embeddings: a GPU-rendered map with cluster labels, charts, and a searchable table that all filter together.
+With `@render_embedding_atlas`, the user's selection reaches your app through `predicate()` and
+`selected_rows()`.
 
 ![hero](img/quickstart.webp)
 
@@ -782,27 +780,20 @@ shinywidgets controls.
 
 ### Security defaults
 
-The explorer sends SQL from the browser to its own DuckDB connection, so without restrictions any visitor
-could read or write files on the server. `@render_embedding_atlas` locks the connection down before display,
-the same way [quak](../quak/index.md) and [mosaic](../mosaic/index.md) do. Pass
-`allow_unrestricted_connection=True` to opt out for a local, single-user app.
+The explorer runs SQL that the visitor's browser sends, in your Python process. `@render_embedding_atlas`
+restricts it to the explorer's data, so a query that tries to read or write server files is refused. Pass
+`allow_unrestricted_connection=True` to lift the restriction for a local, single-user app.
 
-Even locked down, a visitor can still run expensive queries that block your server while they run -- there's
-no DuckDB statement timeout to cap this.
+Nothing limits how expensive a query is, and a slow one blocks the Python process while it runs.
 
 ### Other gotchas
 
-- Reading `.widget` inside `atlas`'s own render function is a silent trap: on the first render it's `None`
-  there (so it cancels the output like an unready `req()`), but on every render after that it silently returns
-  the previous render's widget, stale, with nothing marking it as such. Keep state you need in a
-  `reactive.value` written by a separate effect instead. `predicate()` and `selected_rows()` are safer here --
-  calling either inside `atlas`'s own render function raises a clear `RuntimeError` instead of returning
-  something stale.
+- Inside `atlas`'s own render function, `.widget` is the previous render's widget (or `None` on the first
+  render). Keep state you need in a `reactive.value` written by a separate effect.
 - Two widgets can't share one DuckDB connection: a second `EmbeddingAtlasWidget(df, connection=con)` on an
   already-used connection raises a `CatalogException`. Create the connection inside the render function, or
   let the widget make its own, rather than sharing one at module scope.
-- Changing `_props` from Python has no effect on a live explorer, even for options that do work at construction
-  time (`point_size`, ...). A re-render is the only way to change them, the same as `_predicate`.
+- Construction options such as `point_size` can't be changed on a live explorer; re-render to change them.
 
 ## In the gallery
 

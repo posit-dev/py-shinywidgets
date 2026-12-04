@@ -21,11 +21,9 @@ listing:
   image-height: 160px
 ---
 
-[Mosaic](https://idl.uw.edu/mosaic/) is a framework from the University of Washington Interactive Data Lab for
-building linked, data-driven dashboards backed by a real database. A spec -- a plain dict, or YAML -- declares
-marks, selections, and inputs that read from and write to shared parameters; brush one chart and every other view
-that references the same selection re-queries DuckDB and redraws, whether the backing table has a thousand rows or
-ten million.
+[Mosaic](https://idl.uw.edu/mosaic/) builds linked dashboards from a spec (a dict or YAML) of charts, inputs, and
+shared selections. Brush one chart and every view that shares the selection redraws, whether the table has a
+thousand rows or ten million.
 
 ![hero](img/gallery_showcase_flight_delays_before.webp)
 
@@ -905,38 +903,24 @@ clipped) -- give explicit heights room for what the spec actually draws.
 
 ### Security defaults
 
-Mosaic computes every plot by sending compiled SQL from the browser to the widget's DuckDB connection, so
-without restrictions any visitor could send SQL that reads or writes files on the server. `render_mosaic_widget`
-locks the connection down before display, the same way [quak](../quak/index.md) and
-[embedding-atlas](../embedding-atlas/index.md) do. Pass `allow_unrestricted_connection=True` to opt out for a
-local, single-user app, or for a connection you've already locked yourself.
+Mosaic runs SQL that the visitor's browser sends, in your Python process. `render_mosaic_widget` restricts it to
+the dashboard's data, so a query that tries to read or write server files is refused. Pass
+`allow_unrestricted_connection=True` to lift the restriction for a local, single-user app.
 
-The lockdown is permanent for the connection it's applied to, and database-wide: it locks every other cursor on
-the same database, not just the one the renderer set it on. If you share a `con=` or a `duckdb.DuckDBPyRelation`
-across more than one widget, the first dashboard render locks it for everything else that touches that
-connection -- do any server-side file reads on a shared connection before the first render, or pass
-`allow_unrestricted_connection=True` for it. Every example in this guide passes `data={"t": df}` (a fresh,
-private connection per widget), so none of them are affected.
+The restriction is permanent for that DuckDB connection. If you pass a `con=` your own code also uses, do its file
+reads before the first render. The examples here pass `data={"t": df}`, which gets its own connection.
 
-Even locked down, a visitor can still send expensive queries, which block the Python process while they run.
+Nothing limits how expensive a query is, and a slow one blocks the Python process while it runs.
 
 ### Other gotchas
 
-- Passing `data={"t": df}` (the default throughout this guide) registers each DataFrame in a fresh, private
-  in-memory DuckDB connection per widget -- sessions can't see each other's data. Passing a shared `con=` instead
-  falls back to DuckDB's process-global default connection whenever no explicit `con=` is given, so two sessions
-  registering different data under the same table name collide. Only share a connection for data that's
-  genuinely the same for every user.
-- Mosaic's own pre-aggregation cache is shared too: two sessions whose cube SQL hashes the same (same table
-  name, columns, and bin edges) reuse each other's cached cube, which compounds the connection-sharing trap
-  above.
-- Each re-render builds a new `MosaicWidget`, a new DuckDB connection, and loads another copy of the JS bundle;
-  anywidget currently keeps all of it alive for the life of the process. Prefer assigning a new spec to
-  `.widget.spec` (see "Updating in place") for anything that re-renders often; it reuses the existing widget and
-  connection.
-- `params` is a synced trait, so Python *can* assign to `dashboard.widget.params`, but nothing on the JavaScript
-  side listens for that change -- the chart keeps showing the unfiltered data. Sending a new spec is the only
-  way to reset a selection from Python.
+- With `data={"t": df}`, each session's data stays private. A shared connection is shared across sessions, so
+  two sessions registering different data under the same table name collide. Share a connection only for data
+  that's the same for every user.
+- Each re-render keeps its widget's memory for the life of the process. For anything that changes often, assign
+  a new spec to `.widget.spec` instead, as in [Updating in place](#updating-in-place).
+- Assigning to `dashboard.widget.params` doesn't change the charts. Send a new spec to reset a selection from
+  Python.
 
 ## In the gallery
 
