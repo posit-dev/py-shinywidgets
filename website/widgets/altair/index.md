@@ -395,8 +395,8 @@ with ui.layout_columns():
 
 The right-hand chart's gray brush overlay confirms the drag registered, and the count below it (131 cars across
 the dragged years) is computed from the correct, Vega-Lite-equivalent range test. The left-hand chart is also
-genuinely selected -- `bin_count` updates correctly -- even though, as covered in Gotchas below, Vega-Lite itself
-doesn't visually highlight the clicked bar in this particular case.
+genuinely selected -- `bin_count` updates correctly -- even though Vega-Lite itself doesn't visually
+highlight the clicked bar in this particular case.
 
 ### Multiple named selections
 
@@ -944,19 +944,6 @@ container.
 
 Verified on current `main`:
 
-- **A point selection's own highlight can fail to show on an aggregated, binned bar chart.** In
-  `06_binned_temporal.py`, clicking a histogram bar correctly updates `selected()`/`selected_rows()` in Python,
-  but the clicked bar itself doesn't turn blue the way `alt.condition(pick, ...)` suggests it should. This
-  reproduces in plain `vega-embed` with no shinywidgets involved at all, so it's an upstream Vega-Lite behavior:
-  highlighting a mark by testing a selection against *aggregated* data doesn't resolve the way it does against
-  raw rows. The selection itself is correct; only the in-chart color feedback is missing. If you need a visual
-  cue here, drive it from a second, Python-rendered element instead (as the example does with the `bin_count`
-  text), rather than from `alt.condition` on the same bar mark.
-- **Two selections in the same view can clear each other.** Clicking a legend-bound point selection clears an
-  interval brush in the same chart, and dragging the brush clears the legend pick -- verified in both directions
-  (`07_multiple_selections.py`). This is Vega-Lite's own behavior for co-located selections, not something
-  shinywidgets introduces or can suppress. If you want two selections that stay independently "sticky," put them
-  in separate views.
 - **`selected_rows()` needs a real data frame on the chart, and layered/concatenated charts only hoist one under
   a specific condition.** Altair hoists a shared data frame to the top of a layered or concatenated spec only
   when every layer was built from the *same frame object* -- checked by identity, not by equal content. Calling a
@@ -983,9 +970,6 @@ Verified on current `main`:
 - **`JupyterChart` loads its JavaScript from a CDN at runtime.** For an offline or firewalled deployment, call
   `alt.JupyterChart.enable_offline()` (requires `vl-convert-python`, not in the `altair` extra -- install it
   separately) once at import time.
-- **A module-level docstring renders as page text in Shiny Express**, not just as Python metadata -- this bit
-  both gallery apps below during writing. Use a `#`-comment header instead of a triple-quoted string at the top
-  of an Express file if you want file-level notes that don't show up in the UI.
 
 ## More examples
 
