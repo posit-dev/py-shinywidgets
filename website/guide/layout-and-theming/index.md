@@ -312,8 +312,8 @@ itables and bqplot (not pictured above, but in the same position) follow with no
 `@reactive.effect` and re-theme the figure in place (update `.widget` rather than re-rendering, so you don't
 lose the user's zoom/selection along the way -- re-rendering is simpler to write but resets both). The
 matplotlib guide's "Figures can match bslib's light/dark theme" example (in
-[What you can build](../../widgets/matplotlib/index.md#what-you-can-build)) and the perspective guide's theme-sync
-effect (in [Updating the widget from Python](../../widgets/perspective/index.md#updating-the-widget-from-python)) both
+[What you can build](../../widgets/matplotlib/index.md#overview)) and the perspective guide's theme-sync
+effect (in [Updating the widget from Python](../../widgets/perspective/index.md#updating-in-place)) both
 show this pattern end to end; this page doesn't repeat the code.
 
 ### lonboard, on its own page

@@ -465,7 +465,7 @@ A **pulse** accessor like `double_clicked()` declares `priority="event"`: it re-
 unchanged value on purpose, because the gesture itself -- not the value -- is what matters. If your effect
 does something visible on every fire (a highlight flash, a log line), a marker double-click will visibly
 fire `clicked()`'s readers twice even though its value ends up unchanged. See the
-[plotly guide](../../widgets/plotly/index.md#reacting-to-user-interaction) for its other accessors' clearing
+[plotly guide](../../widgets/plotly/index.md#double_clicked) for its other accessors' clearing
 behavior, and the [ipyleaflet guide](../../widgets/ipyleaflet/index.md) for its own click/double-click story.
 
 ## Rate limiting
@@ -677,22 +677,22 @@ those rows, ready for a table or a downstream calculation:
 ![rows of your data](img/05_rows_of_data_after.webp)
 
 For a frame without row labels (polars, or any `key=`-based match), pass `key="id"` with
-`custom_data=["id"]` instead -- see the [plotly guide](../../widgets/plotly/index.md#reacting-to-user-interaction)
+`custom_data=["id"]` instead -- see the [plotly guide](../../widgets/plotly/index.md#polars-and-key)
 for both forms. The same idea, different mechanics per library:
 
 - **altair**: `selected_rows(name, df=...)` replays Vega-Lite's own selection test against `df`, including
-  binned and temporal fields -- see the [altair guide](../../widgets/altair/index.md#reacting-to-user-interaction).
+  binned and temporal fields -- see the [altair guide](../../widgets/altair/index.md#reacting-to-interaction).
 - **bokeh**: `selected_rows()` reads straight from the plot's `ColumnDataSource` (`source.to_df()`), since a
   bokeh plot's data source *is* the data frame -- see the [bokeh guide](../../widgets/bokeh/index.md).
 - **jscatter**: `selected_rows(df=None)` maps the lasso/click positions back into the frame the `Scatter` was
   built with (or an explicit `df`, pandas or polars) -- see the
-  [jscatter guide](../../widgets/jscatter/index.md#reacting-to-user-interaction).
+  [jscatter guide](../../widgets/jscatter/index.md#reacting-to-interaction).
 - **bqplot**: `selected_rows(df, *, mark=None)` maps one mark's selected positions back into `df` (required --
   a figure retains no data frame); `mark=` picks the mark for multi-mark figures -- see the
-  [bqplot guide](../../widgets/bqplot/index.md#reacting-to-user-interaction).
+  [bqplot guide](../../widgets/bqplot/index.md#reacting-to-interaction).
 - **lonboard**: `selected_rows(df=None)` is the picked row of `df`, defaulting to a frame rebuilt from the
   pickable layer's own data (fresh `RangeIndex`; the default needs exactly one pickable layer and
-  geopandas) -- see the [lonboard guide](../../widgets/lonboard/index.md#reacting-to-user-interaction).
+  geopandas) -- see the [lonboard guide](../../widgets/lonboard/index.md#reacting-to-interaction).
 - **itables** / **reactable**: `selected()` returns row *positions*, already in your original data's
   order (itables: data order, survives sort/search; reactable: data order, survives sort/filter/paging) --
   no customdata contract needed, because the table is rendered straight from the frame. See the
@@ -775,12 +775,12 @@ Two recipes for the second tier -- `reactive_read()` on a *child* widget, where 
 - **lonboard**, multiple pickable layers: `selected()` tells you *a* row was picked, across every
   layer, but not which layer. Read each layer's own `selected_index` trait directly instead:
   `reactive_read(layer, "selected_index")`. See the lonboard guide's
-  [Beyond the accessors](../../widgets/lonboard/index.md#beyond-the-accessors-reactive_read) section
+  [Beyond the accessors](../../widgets/lonboard/index.md#reactive_read) section
   (`examples/08_reactive_read_layer.py`) for the full pattern.
 - **bqplot**: a `PanZoom` interaction's scales report the zoomed-in domain live as the user pans --
   `reactive_read(scale, ["min", "max"])` on `fig.widget.marks[0].scales["x"]` -- and a mark's own `selected`
   trait is the one-mark escape hatch when there's no figure-level `interaction` to intercept clicks. See the
-  bqplot guide's [Beyond the accessors](../../widgets/bqplot/index.md#beyond-the-accessors-reactive_read) section.
+  bqplot guide's [Beyond the accessors](../../widgets/bqplot/index.md#read-and-reactive_read) section.
 
 To find a trait worth reading on a widget without a guide yet (or for a library-specific state no accessor
 covers, e.g. perspective's `theme`), skim the widget class's `trait_names()` for anything that looks

@@ -110,6 +110,17 @@ def test_anchor_slug(tmp_path: Path) -> None:
     assert len(problems) == 1
 
 
+def test_link_text_wrapped_across_lines_checked(tmp_path: Path) -> None:
+    (tmp_path / "other.md").write_text("## Real heading\n")
+    md = tmp_path / "guide.md"
+    md.write_text("See the [other\nguide](other.md#nope) for more.\n")
+
+    problems = check_links(md)
+
+    assert len(problems) == 1
+    assert "guide.md:2:" in problems[0]
+
+
 CLONE = "git clone --depth 1 https://github.com/posit-dev/py-shinywidgets"
 
 

@@ -9,36 +9,27 @@ tagline: A WebGL molecular structure viewer -- proteins, nucleic acids, trajecto
 accessors: [camera_orientation]
 description: "A WebGL molecular structure viewer -- proteins, nucleic acids, trajectories -- as a reactive Shiny output."
 image: "img/hero.webp"
+listing:
+  id: gallery-apps
+  contents: "../../gallery/*/*/index.md"
+  include:
+    widgets: nglview
+  type: grid
+  grid-columns: 3
+  fields: [image, title]
+  sort: false
+  image-height: 160px
 ---
 
-[NGLView](https://nglviewer.org/nglview/latest/) is a Python wrapper around [NGL](https://nglviewer.org/ngl/),
-a WebGL viewer for macromolecular structures built and maintained by Alexander Rose and the NGL/nglview
-community. It's the viewer behind a large share of structural-biology notebooks: it renders cartoons, surfaces,
-ball-and-stick and space-filling representations of proteins, nucleic acids and small molecules, colors them by
-any of NGL's built-in or custom schemes, and -- uniquely among the widgets in this roster -- plays back
-molecular-dynamics trajectories frame by frame, streaming only the changed atom coordinates to the browser.
-
-`@render_nglview` accepts an `nglview.NGLWidget`, most often built with `nglview.show_file()`, `show_text()`,
-`show_url()`, or a trajectory loader like `show_mdtraj()`. It applies shinywidgets' layout defaults (the
-viewer fills its container unless the widget has its own height), and it quietly works around two upstream
-rough edges so the integration is safe to use inside Shiny's render-per-session model: every `NGLWidget` starts
-background threads that poll forever in a notebook, and shinywidgets stops them when the widget closes instead
-of leaking a pair per re-render; and nglview constructs a process-global color-scheme registry at import time,
-which shinywidgets exempts from Shiny's "no widgets outside a session" rule the same way it does for lonboard.
-
-NGLView has one curated reactive accessor, `camera_orientation()` (opt-in; see
-[below](#reacting-to-user-interaction)) -- the other most useful piece of interaction, clicking an atom, is
-a synced widget trait you read with `structure.read("picked")` (the generic trait-reading primitive every
-output has), exactly like reading `"zoom"` on an `ipyleaflet.Map` output that also has no accessor for it.
-That's enough to build real linked views: a click gives you a full atom record (residue, chain, element,
-coordinates, B-factor) to drive a detail card or highlight, and setting `.widget.frame` streams a trajectory
-into any plot you build alongside it. Choose NGLView when the subject is a real molecular structure or
-trajectory; for generic
-3D scenes (meshes, point clouds, custom geometry) see [k3d](../k3d/index.md), [ipyvolume](../ipyvolume/index.md),
-or [pythreejs](../pythreejs/index.md), and for 2D chemistry (molecule grids, substructure search) see
-[mols2grid](../mols2grid/index.md).
+[NGLView](https://nglviewer.org/nglview/latest/) is a Python wrapper around [NGL](https://nglviewer.org/ngl/), a
+WebGL viewer for macromolecular structures -- cartoons, surfaces, ball-and-stick, and full playback of
+molecular-dynamics trajectories frame by frame. With `@render_nglview`, a click on an atom reaches your app as a full atom record, and the
+camera's orientation through `camera_orientation()`.
 
 ![hero](img/hero.webp)
+
+*Hemoglobin (PDB 4HHB), fetched live from RCSB by the browser.
+[Try the app](examples/02_sources.py).*
 
 ## Installation
 
@@ -46,9 +37,8 @@ or [pythreejs](../pythreejs/index.md), and for 2D chemistry (molecule grids, sub
 pip install 'shinywidgets[nglview]'
 ```
 
-This installs nglview itself (an sdist that builds from source; it also pulls in `notebook`/`jupyterlab` as
-dependencies, which only matters for install time, not for a Shiny app). Loading a trajectory additionally needs
-a structure/trajectory backend such as [MDTraj](https://www.mdtraj.org) (`pip install mdtraj`) or
+This installs nglview itself (an sdist that builds from source). Loading a trajectory additionally needs a
+structure/trajectory backend such as [MDTraj](https://www.mdtraj.org) (`pip install mdtraj`) or
 [MDAnalysis](https://www.mdanalysis.org); the trajectory examples below use MDTraj.
 
 ## Quick start
@@ -78,9 +68,30 @@ with ui.card(full_screen=True):
 
 ![quickstart](img/01_quickstart.webp)
 
-## What you can build
+## Overview
 
-### Any structure source, local or remote
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
+
+::: {.sw-tour}
+[![](img/gallery_showcase_interactive.webp) A full MD trajectory explorer](gallery/showcase_md_explorer.py)
+[![](img/07_trajectory_rmsd_after_click.webp) Scrub a trajectory, linked to an RMSD chart](examples/07_trajectory_rmsd_linked.py)
+[![](img/06_click_after.webp) Click an atom for its detail](examples/06_click_atom_highlight.py)
+[![](img/05_trajectory.webp) Scrub a molecular-dynamics trajectory](examples/05_trajectory_playback.py)
+[![](img/08_camera_after.webp) Read the camera after a drag](examples/08_camera_orientation.py)
+[![](img/03_representations_after.webp) Restyle representation and color in place](examples/03_representations.py)
+[![](img/04_selection_after.webp) Highlight a residue range](examples/04_selection_highlight.py)
+[![](img/09_inplace_after_restyle.webp) Keep the camera: in place vs. re-render](examples/09_inplace_vs_rerender.py)
+[![](img/02_sources_rcsb.webp) Any structure source, local or remote](examples/02_sources.py)
+[![](img/10_read_on_demand_after.webp) Log picks from a button, read later](examples/10_read_on_demand.py)
+[![](img/gallery_template.webp) A minimal starting template](gallery/template_structure_explorer.py)
+:::
+
+## Viewer features
+
+Where a structure comes from, how it's drawn, and how to highlight part of it -- the building blocks the rest
+of this guide uses.
+
+### Any structure source
 
 `show_file()`/`show_text()`/`show_structure_file()` read on the server. `show_url()` instead queues a `loadFile`
 call that the *browser* fetches directly -- the server never downloads the structure, which matters for a
@@ -116,18 +127,15 @@ with ui.card(full_screen=True):
         return nglview.show_url("https://files.rcsb.org/download/4HHB.cif")
 ```
 
-![sources bundled](img/02_sources_bundled.webp)
+![Bundled file (no network)](img/02_sources_bundled.webp)
+![Fetched by the browser from RCSB](img/02_sources_rcsb.webp)
 
-Switching to the RCSB-hosted option fetches live from `files.rcsb.org` and renders hemoglobin's four chains:
-
-![sources rcsb](img/02_sources_rcsb.webp)
-
-### Representations and coloring, restyled in place
+### Representations and coloring
 
 NGL separates *what's drawn* (representation: cartoon, licorice, spacefill, surface, ...) from *how it's
 colored* (scheme: by residue index, chain, B-factor, hydrophobicity, a custom scheme, ...). Changing either from
 a `@reactive.effect` that mutates `.widget` restyles the live viewer -- no re-render, so the user's camera
-position survives (see [Updating the widget from Python](#updating-the-widget-from-python)).
+position survives.
 
 ```{.python file="examples/03_representations.py"}
 import nglview
@@ -169,11 +177,10 @@ with ui.card(full_screen=True):
         )
 ```
 
-| Cartoon, by residue index | Surface, by hydrophobicity |
-|---|---|
-| ![representations before](img/03_representations_before.webp) | ![representations after](img/03_representations_after.webp) |
+![Cartoon, by residue index](img/03_representations_before.webp)
+![Surface, by hydrophobicity](img/03_representations_after.webp)
 
-### Selection language: highlight what you choose in Shiny
+### Selection language
 
 NGL's [selection language](https://nglviewer.org/ngl/api/manual/selection-language.html) picks out atoms by
 residue number (`"262"`), range (`"260-265"`), residue name (`"LRT"`), or keyword (`"protein"`, `"hetero"`).
@@ -216,9 +223,8 @@ with ui.card(full_screen=True):
         view.add_representation("spacefill", selection=f"{lo}-{hi}", color="red")
 ```
 
-| Residues 260-265 | Residues ~35-45 |
-|---|---|
-| ![selection before](img/04_selection_before.webp) | ![selection after](img/04_selection_after.webp) |
+![Residues 260-265 highlighted](img/04_selection_before.webp)
+![Residues 35-45 highlighted](img/04_selection_after.webp)
 
 ### Trajectory playback
 
@@ -259,31 +265,18 @@ with ui.card(full_screen=True):
 
 ![trajectory](img/05_trajectory.webp)
 
-## Reacting to user interaction
+## Reacting to interaction
 
-### Accessor reference
+NGLView has one curated reactive accessor, `camera_orientation()`; the other most useful interaction, clicking
+an atom, is a plain synced trait read with `structure.read("picked")`.
 
-`render_nglview` declares one curated accessor -- the opt-in `camera_orientation()`, covered in its own
-section below. The traits below live on the rendered `NGLWidget`
-itself, so read them with `structure.read("trait")` -- every output's generic trait-by-name reader, which falls
-through to `reactive_read()` on `.widget` under the hood. It's the same tier used for any renderer's
-un-curated traits; reach for plain `reactive_read(obj, "trait")` instead only when the trait lives on a
-*different* widget than the one the renderer returns (there's no such case in this guide -- nglview has no
-child widgets with traits worth reading).
-
-| trait | returns | fires when | starting value | notes |
-|---|---|---|---|---|
-| `"picked"` | `dict` | the user clicks the viewer | `{}` | `{}` on every click too, briefly, before the atom record (see below); `{}` again if nothing is hit |
-| `"frame"` | `int` | `.widget.frame` is set, from Python *or* synced back from a displayed `_iplayer`/GUI player | the render function's initial value (usually `0`) | also settable from Python to drive playback |
-
-### `picked`: click an atom
+### Click an atom
 
 A click fires `picked` twice: once with `{}` immediately (NGL clears the previous pick before raising the new
-one), then with the real record. Code that reads
-`picked` should treat `{}` as "nothing (yet)", which `picked.get("atom1")` does naturally. The atom record has
-`resname`, `resno`, `chainname`, `atomname`, `element`, `bfactor`, `x`/`y`/`z`, `index`, `serial`, and `name` (a
-composed label like `"[ASN]302:B.CA"`). Clicking empty space resets `picked` to `{}` too, so there's no separate
-"deselect" case to handle.
+one), then with the real record. Code that reads `picked` should treat `{}` as "nothing (yet)", which
+`picked.get("atom1")` does naturally. The atom record has `resname`, `resno`, `chainname`, `atomname`,
+`element`, `bfactor`, `x`/`y`/`z`, `index`, `serial`, and `name` (a composed label like `"[ASN]302:B.CA"`).
+Clicking empty space resets `picked` to `{}` too, so there's no separate "deselect" case to handle.
 
 This example also highlights the clicked residue in place, combining the click-driven read with an in-place
 representation change:
@@ -339,31 +332,15 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-| Before clicking | After clicking an atom |
-|---|---|
-| ![click before](img/06_click_before.webp) | ![click after](img/06_click_after.webp) |
+![No atom picked](img/06_click_before.webp)
+![An atom picked, highlighted in orange](img/06_click_after.webp)
 
-### `frame`: scrub or stream a trajectory
+### Read the camera
 
-Setting `.widget.frame` from Python (as in the playback example above) is the common direction. It's also
-readable with `structure.read("frame")`, which matters when something *other* than your own code might move it
--- nglview's constructor always builds a `Play`/`IntSlider` pair (`.widget._iplayer`) linked to `frame` via
-`ipywidgets.jslink`; if an app displays that player, dragging it updates `frame` in the browser, and
-`structure.read("frame")` sees it exactly like any other synced trait. The
-[trajectory + RMSD example](#coordinating-multiple-views) below reads `frame` indirectly, through a shared
-`reactive.value` that both a Shiny slider and a plot click can set.
-
-### `camera_orientation()`: camera state after a drag
-
-Dragging to rotate, scrolling to zoom, and right-click-dragging to pan all update the camera's flattened 4x4
-orientation matrix, after NGL's own ~100 ms debounce, and `structure.camera_orientation()` reads it
-reactively. The accessor is opt-in -- pass `listen_to=["camera_orientation"]` to `@render_nglview` -- because
-nglview streams the matrix to Python while the camera moves, so shinywidgets stops the browser syncing the
-`_camera_orientation` trait unless the accessor is enabled (`shinywidgets.config(native_events=True)` opens
-the wire app-wide, e.g. for direct `.widget._camera_orientation` reads). The trait is private API upstream
-(and nglview's docs call camera control "unstable"), but it's been stable across versions and is what nglview
-itself uses to sync cameras between multiple linked views. Reach for it if you want to save/restore a view,
-or log what orientation a user settled on.
+Dragging to rotate, scrolling to zoom, and right-click-dragging to pan all update the camera's orientation, and
+`structure.camera_orientation()` reads it reactively. The accessor is opt-in -- pass
+`listen_to=["camera_orientation"]` to `@render_nglview`. Reach for it if you want to save or restore a view, or
+log what orientation a user settled on.
 
 ```{.python file="examples/08_camera_orientation.py"}
 import nglview
@@ -397,34 +374,17 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-| Before dragging | After dragging |
-|---|---|
-| ![camera before](img/08_camera_before.webp) | ![camera after](img/08_camera_after.webp) |
+![Waiting for a drag](img/08_camera_before.webp)
+![Orientation matrix printed](img/08_camera_after.webp)
 
-### Rate limiting
-
-Neither `structure.read("trait")` nor plain `reactive_read()` is rate-limited on its own -- every change to the
-trait invalidates your reactive context immediately, as many times as the browser reports a change
-(`@render_nglview`'s own `rate_policy`/`rate_delay` kwargs apply here too, since `.read()` falls through to
-`reactive_read()` under the hood). In practice this rarely matters
-for NGLView: `picked` only changes on discrete clicks (twice per click, as noted above, not a stream); `frame`
-changes once per slider step or trajectory tick; and the one truly continuous interaction, camera dragging,
-already arrives pre-throttled from NGL's own JS at roughly 10 updates/second, which the
-`camera_orientation()` accessor then debounces (250 ms) by default. If
-you still want to throttle further (e.g. to avoid redrawing an expensive downstream plot on every camera
-update), wrap the read in your own `@reactive.calc` and poll it, or debounce the *consuming* output rather than
-the trait itself.
-
-## Updating the widget from Python
+## Updating in place
 
 Every example above restyles or scrubs `.widget` from a `@reactive.effect` rather than returning a new widget
 from the render function. This matters more for NGLView than most widgets: a full re-render resets the camera
 to NGL's default view, discarding any zoom, rotation, or pan the user has made, and re-sends the structure file
 to the browser. An in-place change (`.widget.add_representation(...)`, `.widget.frame = ...`,
 `.widget.clear_representations()`) keeps the camera exactly where the user left it and sends only the small
-message the change requires -- even though nglview makes many of these calls from its own background thread
-rather than the main one (this needs `shiny>=1.9`, shinywidgets'
-own minimum pinned version, so it's automatic, not something to configure).
+message the change requires.
 
 ```{.python file="examples/09_inplace_vs_rerender.py"}
 import nglview
@@ -465,86 +425,19 @@ with ui.card(full_screen=True):
             view.add_representation("surface", color="skyblue", opacity=0.6)
 ```
 
-Drag to rotate, then restyle in place -- the camera holds:
+Drag to rotate, then restyle in place -- the camera holds; only re-rendering resets it:
 
-| After dragging | After "Restyle in place" | After "Rerender" |
-|---|---|---|
-| ![inplace drag](img/09_inplace_after_drag.webp) | ![inplace restyle](img/09_inplace_after_restyle.webp) | ![inplace rerender](img/09_inplace_after_rerender.webp) |
+![Camera rotated by a drag](img/09_inplace_after_drag.webp)
+![Restyled in place, camera unchanged](img/09_inplace_after_restyle.webp)
+![Re-rendered: camera and style reset](img/09_inplace_after_rerender.webp)
 
 The rerender screenshot shows the camera snapped back to NGL's default centered view, and the representation
 reset to the render function's own cartoon -- exactly the two things an in-place update preserves.
 
-### Read on demand: log picks from a button
+## Linking widgets
 
-`structure.read("picked")` is live from the moment the viewer renders, not just from the moment something first
-reads it -- so a button handler that fires long after the last click still sees it correctly, with no warm-up
-read needed first. That makes "build a list as you go" patterns simple: click a few atoms, then log the ones
-worth keeping.
-
-```{.python file="examples/10_read_on_demand.py"}
-import nglview
-import pandas as pd
-from shiny import reactive
-from shiny.express import input, render, ui
-from shinywidgets import render_nglview
-
-ui.page_opts(fillable=True)
-
-log = reactive.value(pd.DataFrame(columns=["resname", "resno", "chain"]))
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-        ui.card_header("Click an atom, then log it")
-
-        @render_nglview
-        def structure():
-            view = nglview.show_file(
-                nglview.datafiles.PDB, default_representation=False
-            )
-            view.add_representation("cartoon", color="lightgrey")
-            view.add_representation("ball+stick", selection="hetero")
-            view.center()
-            return view
-
-        ui.input_action_button("log", "Log current pick")
-
-    with ui.card():
-        ui.card_header("Logged residues")
-
-        @render.data_frame
-        def logged():
-            return log.get()
-
-
-# `picked` is live from the moment the viewer renders -- reading it here, in
-# a button handler that may fire minutes after the last click, needs no
-# warm-up read and never misses an interaction that happened before this
-# ran.
-@reactive.effect
-@reactive.event(input.log)
-def _log_pick():
-    picked = structure.read("picked")
-    atom = picked.get("atom1") if picked else None
-    if atom is None:
-        return
-    row = {"resname": atom["resname"], "resno": atom["resno"], "chain": atom["chainname"]}
-    with reactive.isolate():
-        log.set(pd.concat([log.get(), pd.DataFrame([row])], ignore_index=True))
-```
-
-Click an atom, then click "Log current pick" -- the residue is appended to the table on the right:
-
-![read on demand before](img/10_read_on_demand_before.webp)
-![read on demand after](img/10_read_on_demand_after.webp)
-
-## Coordinating multiple views
-
-**Click an atom, see it highlighted and described.** The [`picked` example](#picked-click-an-atom) above is
-already a complete linked-view pattern: a click on the 3D viewer updates both a text card and a highlight
-representation on the same widget, with no re-render.
-
-**Scrub or click to move through a trajectory, with an RMSD chart along for the ride.** This is the richest
-pattern NGLView supports: a Shiny slider and a [plotly](../plotly/index.md) chart's `clicked()` accessor both
+Scrub or click to move through a trajectory, with an RMSD chart along for the ride -- the richest pattern
+NGLView supports: a Shiny slider and a [plotly](../plotly/index.md) chart's `clicked()` accessor both
 drive one shared `reactive.value`, and three separate effects keep the viewer's frame, the chart's marker, and
 the slider all in sync -- each one updating in place.
 
@@ -627,26 +520,116 @@ def _move_marker():
             fig.layout.shapes[0].x1 = frame
 ```
 
-Starting state, then after clicking the RMSD peak near frame 40 -- the marker, the slider, and the 3D
+Starting state, then after clicking the RMSD peak on the chart -- the marker, the slider, and the 3D
 conformation all moved together:
 
-| Initial (frame 0) | After clicking frame 40 on the chart |
-|---|---|
-| ![trajectory rmsd initial](img/07_trajectory_rmsd_initial.webp) | ![trajectory rmsd after click](img/07_trajectory_rmsd_after_click.webp) |
+![Frame 0, RMSD baseline](img/07_trajectory_rmsd_initial.webp)
+![Jumped to the RMSD peak](img/07_trajectory_rmsd_after_click.webp)
 
-*Pairs with: [plotly](../plotly/index.md) (`clicked()` drives the frame; see also the
-[matplotlib](../matplotlib/index.md) guide's similar `clicked()` accessor if you'd rather plot with ipympl).*
+## Accessor reference
+
+`render_nglview` declares one curated accessor, `camera_orientation()`, shown above. `picked` and `frame` are
+plain traits on the rendered `NGLWidget` itself, read with `structure.read("trait")` -- every output's generic
+trait-by-name reader, which falls through to `reactive_read()` on `.widget` under the hood. Reach for plain
+`reactive_read(obj, "trait")` instead only when the trait lives on a *different* widget than the one the
+renderer returns (there's no such case in this guide).
+
+| Trait | Returns | Fires when | Starting value | Notes |
+|---|---|---|---|---|
+| `"picked"` | `dict` | the user clicks the viewer | `{}` | `{}` on every click too, briefly, before the atom record (see above); `{}` again if nothing is hit |
+| `"frame"` | `int` | `.widget.frame` is set, from Python *or* synced back from a displayed trajectory player | the render function's initial value (usually `0`) | also settable from Python to drive playback |
+| `camera_orientation()` (opt-in) | `list[float]` (16-value flattened 4x4 matrix) | the user drags, scrolls, or pans | `None` | debounced 250 ms by default; enable with `listen_to=["camera_orientation"]` |
+
+### `frame`
+
+Setting `.widget.frame` from Python (as in the playback example above) is the common direction. It's also
+readable with `structure.read("frame")`, which matters when something *other* than your own code might move it
+-- for example, a displayed trajectory player that the user drags directly. The
+[trajectory + RMSD example](#linking-widgets) reads `frame` indirectly, through a shared `reactive.value` that
+both a Shiny slider and a plot click can set.
+
+## Tuning accessors
+
+### Reading on demand
+
+`structure.read("picked")` is live from the moment the viewer renders, not just from the moment something first
+reads it -- so a button handler that fires long after the last click still sees it correctly, with no warm-up
+read needed first. That makes "build a list as you go" patterns simple: click a few atoms, then log the ones
+worth keeping.
+
+```{.python file="examples/10_read_on_demand.py"}
+import nglview
+import pandas as pd
+from shiny import reactive
+from shiny.express import input, render, ui
+from shinywidgets import render_nglview
+
+ui.page_opts(fillable=True)
+
+log = reactive.value(pd.DataFrame(columns=["resname", "resno", "chain"]))
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+        ui.card_header("Click an atom, then log it")
+
+        @render_nglview
+        def structure():
+            view = nglview.show_file(
+                nglview.datafiles.PDB, default_representation=False
+            )
+            view.add_representation("cartoon", color="lightgrey")
+            view.add_representation("ball+stick", selection="hetero")
+            view.center()
+            return view
+
+        ui.input_action_button("log", "Log current pick")
+
+    with ui.card():
+        ui.card_header("Logged residues")
+
+        @render.data_frame
+        def logged():
+            return log.get()
+
+
+# `picked` is live from the moment the viewer renders -- reading it here, in
+# a button handler that may fire minutes after the last click, needs no
+# warm-up read and never misses an interaction that happened before this
+# ran.
+@reactive.effect
+@reactive.event(input.log)
+def _log_pick():
+    picked = structure.read("picked")
+    atom = picked.get("atom1") if picked else None
+    if atom is None:
+        return
+    row = {"resname": atom["resname"], "resno": atom["resno"], "chain": atom["chainname"]}
+    with reactive.isolate():
+        log.set(pd.concat([log.get(), pd.DataFrame([row])], ignore_index=True))
+```
+
+Click an atom, then click "Log current pick" -- the residue is appended to the table on the right:
+
+![No residues logged yet](img/10_read_on_demand_before.webp)
+![One residue logged](img/10_read_on_demand_after.webp)
+
+### Rate limiting
+
+Neither `structure.read("trait")` nor plain `reactive_read()` is rate-limited on its own -- every change to the
+trait invalidates your reactive context immediately. In practice this rarely matters for NGLView: `picked` only
+changes on discrete clicks, not a stream; `frame` changes once per slider step or trajectory tick; and camera
+dragging already debounces by default (see the accessor reference above). To throttle further, wrap the read
+in your own `@reactive.calc`, or debounce the *consuming* output rather than the trait itself.
 
 ## Large data
 
-NGL draws with the GPU (WebGL), the "draw it with the GPU in the browser" approach -- see
+NGL draws with the GPU (WebGL) -- see
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data)
 -- so a single large assembly's rendering cost is NGL's own (see the
-[upstream NGL docs](https://nglviewer.org/ngl/) for per-representation scale guidance).
-The scale question most relevant to a Shiny app is trajectories: `show_mdtraj()` loads every frame's coordinates
-once, and after that, scrubbing with `.widget.frame` (see ["Trajectory playback"](#trajectory-playback) above)
-streams only the new frame's positions -- not the whole structure again -- so long trajectories stay cheap to
-scrub once loaded.
+[upstream NGL docs](https://nglviewer.org/ngl/) for per-representation scale guidance). The scale question most
+relevant to a Shiny app is trajectories: `show_mdtraj()` loads every frame's coordinates once, and after that,
+scrubbing with `.widget.frame` streams only the new frame's positions, so long trajectories stay cheap to scrub
+once loaded.
 
 ## Layout and sizing
 
@@ -658,51 +641,29 @@ honors all of them:
 - `NGLWidget(height=...)` (or `show_file(..., height=...)`): the viewer keeps that height and stops filling,
   but its width still tracks the container.
 - `NGLWidget(width=...)`: the viewer keeps that width regardless of the container's size.
-- `widget.layout = Layout(width=..., height=...)`: both dimensions are pinned to the `Layout`, applied once
-  ipywidgets attaches the styles to the view (which happens slightly after display, so the stage resizes a
-  moment later).
+- `widget.layout = Layout(width=..., height=...)`: both dimensions are pinned to the `Layout`.
 
 For an explicit pixel size on the *output* instead of the widget, use `output_widget("id", height="400px")` as
 with any shinywidgets renderer.
 
-## Gotchas and limitations
+## Gotchas
 
+- The NGL GUI (`view.gui_style = "ngl"`) renders unstyled, since Shiny doesn't load the theme CSS a notebook
+  would load automatically. Build your own Shiny inputs instead (as every example in this guide does).
 
-- **The NGL GUI (`view.gui_style = "ngl"`) renders unstyled.** Its theme CSS ships as a separate file
-  (`nglview/theme/{light,main}.css`) that a notebook loads implicitly; Shiny never does, so the panel shows as
-  stacked, unstyled HTML. You can inject the CSS yourself with
-  `ui.head_content(ui.tags.style(...))`, but `main.css` restyles page-wide elements (links, range inputs), so
-  shinywidgets doesn't do this for you automatically. For an in-app GUI, build your own Shiny inputs instead (as
-  every example in this guide does).
-- **`nglview.show_pdbid()` blocks the server.** It calls `urlopen()` synchronously inside widget construction,
-  stalling every session's event loop for the download. Use `show_url()` (browser-side fetch) or `show_file()`/
-  `show_text()` (server-side, but local/fast) instead.
-- **A click on empty space, or on a representation with no underlying atoms (e.g. an undecorated surface
-  patch), resets `picked` to `{}` rather than leaving the previous pick in place.** Code reading `picked` across
-  multiple clicks should not assume monotonic state.
+## In the gallery
 
-## More examples
+Complete apps in the [gallery](../../gallery/index.qmd) that use nglview:
 
-**`template_structure_explorer.py`** -- a compact starting point: pick a representation and color scheme,
-click an atom for its residue/chain/element, all on nglview's bundled rhodopsin structure (no network).
-
-![gallery template](img/gallery_template.webp)
-
-**`showcase_md_explorer.py`** -- "Rhodopsin in motion": the full trajectory + RMSD linked-view pattern from
-above, plus representation switching and a residue-range highlight, combined into one MD trajectory explorer.
-
-| Initial | After scrubbing to frame 30 and clicking an atom |
-|---|---|
-| ![gallery showcase initial](img/gallery_showcase_initial.webp) | ![gallery showcase interactive](img/gallery_showcase_interactive.webp) |
-
-A polished version of this app is also in the gallery: [Rhodopsin in motion](../../gallery/showcases/rhodopsin-in-motion/index.md).
+::: {#gallery-apps}
+:::
 
 ## Learn more
 
-- [nglview documentation](https://nglviewer.org/nglview/latest/) and its
-  [API reference](https://nglviewer.org/nglview/latest/api.html)
+- [nglview documentation](https://nglviewer.org/nglview/latest/) and its [API reference](https://nglviewer.org/nglview/latest/api.html)
 - [NGL selection language](https://nglviewer.org/ngl/api/manual/selection-language.html)
 - [NGL molecular representations](https://nglviewer.org/ngl/api/manual/usage/molecular-representations.html)
-- Related guides in this roster: [plotly](../plotly/index.md) (used here for the RMSD chart),
-  [mols2grid](../mols2grid/index.md) (2D chemistry), [k3d](../k3d/index.md) /
-  [ipyvolume](../ipyvolume/index.md) / [pythreejs](../pythreejs/index.md) (general-purpose 3D)
+- [plotly](../plotly/index.md) -- used here for the RMSD chart
+- [matplotlib](../matplotlib/index.md) -- a similar `clicked()` accessor, via ipympl
+- [mols2grid](../mols2grid/index.md) -- 2D chemistry (molecule grids)
+- [k3d](../k3d/index.md), [ipyvolume](../ipyvolume/index.md), [pythreejs](../pythreejs/index.md) -- general-purpose 3D

@@ -32,7 +32,7 @@ with ui.card(full_screen=True):
         return p3.Renderer(scene=sc, camera=camera, controls=[controls])
 
     # pythreejs's `rotation` (Euler) trait doesn't render (an upstream bug --
-    # see Gotchas and limitations); animate the `quaternion` instead.
+    # see Gotchas); animate the `quaternion` instead.
     # OrbitControls(autoRotate=True) is also inert upstream, so a Python timer
     # is the only way to get a continuous spin.
     @reactive.effect

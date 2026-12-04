@@ -9,30 +9,27 @@ tagline: Turn a networkx graph into an interactive, clickable network, with comm
 accessors: [clicked_node, clicked_edge, selected_nodes, selected_edges]
 description: "Turn a networkx graph into an interactive, clickable network, with communities, shortest paths, and styles computed in Python and painted onto the live graph."
 image: "img/gallery_showcase_click.webp"
+listing:
+  id: gallery-apps
+  contents: "../../gallery/*/*/index.md"
+  include:
+    widgets: ipycytoscape
+  type: grid
+  grid-columns: 3
+  fields: [image, title]
+  sort: false
+  image-height: 160px
 ---
 
-[ipycytoscape](https://github.com/cytoscape/ipycytoscape) is a Jupyter widget built by QuantStack that wraps
-[Cytoscape.js](https://js.cytoscape.org), the network-visualization library behind a lot of bioinformatics and graph
-tooling. Its appeal is the combination: networkx does the graph analysis in Python (communities, shortest paths,
-centrality), and Cytoscape.js draws the result as a draggable, zoomable network with a CSS-like stylesheet language
-for mapping data onto size, color, and shape.
-
-`@render_ipycytoscape` accepts a `networkx.Graph` (`Graph`, `DiGraph`, or `MultiGraph`, coerced automatically) or an
-`ipycytoscape.CytoscapeWidget` you've already built, and handles the layout work shinywidgets does for every
-widget: filling its card or output, tracking container resizes, and sizing correctly whether you pass a fixed
-height or let it fill. Four accessors turn graph interaction into reactive values, so reading them is like reading
-`input.my_slider()`: `clicked_node()`/`clicked_edge()` report single clicks, and `selected_nodes()`/
-`selected_edges()` report the current selection, including shift-drag box-select and multi-select.
-
-Reach for ipycytoscape when you want an interactive, explorable network for small-to-medium graphs (up to roughly a
-thousand nodes) with a rich styling and layout vocabulary. For graphs in the tens of thousands of nodes or more,
-where ipycytoscape's one-ipywidget-per-element design becomes the bottleneck, see
-[ipysigma](../ipysigma/index.md), which renders with WebGL instead. For geographic networks, see
-[ipyleaflet](../ipyleaflet/index.md) or [lonboard](../lonboard/index.md) with line layers.
+[ipycytoscape](https://github.com/cytoscape/ipycytoscape) wraps [Cytoscape.js](https://js.cytoscape.org) to turn a
+networkx graph into an interactive, clickable network, with communities, shortest paths, and other networkx
+analysis mapped onto size, color, and shape through a CSS-like stylesheet. Four accessors turn clicks and
+selections into reactive values, read the same way you'd read `input.my_slider()`.
 
 ![hero](img/gallery_showcase_click.webp)
 
-It is the most capable interactive-network widget in the Jupyter ecosystem.
+*Clicking a character fades everyone outside their circle while a detail card lists their top co-stars. [Try the
+app](gallery/showcase_les_miserables.py).*
 
 ## Installation
 
@@ -64,249 +61,39 @@ with ui.card(full_screen=True):
 
 Returning a plain networkx graph is enough for a pannable, zoomable, draggable network: node ids become strings,
 node and edge attributes land in each element's `data`, and `DiGraph`/`MultiGraph` get arrows and curved parallel
-edges automatically. The graph fills its card and tracks resizes, sidebar toggles, and full-screen mode.
+edges automatically. The graph fills its card and tracks resizes, sidebar toggles, and full-screen mode. The
+renderer only auto-coerces networkx graphs; build from Cytoscape JSON, a pandas edge list
+(`nx.from_pandas_edgelist()`), or anything else via `CytoscapeWidget(...)` yourself and return that instead.
 
-## What you can build
+## Overview
 
-### A stylesheet for your data
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
-Cytoscape's selector language maps data onto visual properties declaratively: `mapData(attr, min, max, loVal,
-hiVal)` scales a numeric attribute into a size or width range, and selectors like `node[degree >= 10]` or
-`node.focus` combine data conditions with manually-toggled classes.
+::: {.sw-tour}
+[![](img/gallery_showcase_select.webp) Communities, click-to-focus, and shortest path](gallery/showcase_les_miserables.py)
+[![](img/gallery_template_after.webp) Pick a graph and layout, click for detail](gallery/template_network_explorer.py)
+[![](img/node_clicked_after.webp) Click a member for their connections](examples/06_clicked_node.py)
+[![](img/selection_after.webp) Shift-drag a box to select a group](examples/08_selected_nodes.py)
+[![](img/edge_clicked_after.webp) Click an edge for its shared-scene count](examples/07_clicked_edge.py)
+[![](img/path_after.webp) Trace the shortest path between two picks](examples/11_shortest_path.py)
+[![](img/neighborhood_after.webp) Click to fade everything outside a neighborhood](examples/10_click_neighborhood_highlight.py)
+[![](img/filter_after.webp) Filter by degree without losing the layout](examples/12_filter_preserve_layout.py)
+[![](img/data_driven_style.webp) Map data onto size and color with a stylesheet](examples/02_data_driven_style.py)
+[![](img/layouts_dagre.webp) Switch between force-directed and hierarchical layouts](examples/04_layouts.py)
+[![](img/tooltips_after.webp) Click a node for a tooltip](examples/05_tooltips.py)
+[![](img/pandas_edgelist.webp) Build a graph from a pandas edge list](examples/03_pandas_edgelist.py)
+:::
 
-```{.python file="examples/02_data_driven_style.py"}
-import networkx as nx
-from ipycytoscape import CytoscapeWidget
-from shiny.express import ui
-from shinywidgets import render_ipycytoscape
+Cytoscape's full stylesheet and layout vocabulary -- more selectors, layouts, and visual properties than fit here
+-- is in [Cytoscape.js's documentation](https://js.cytoscape.org).
 
-G = nx.les_miserables_graph()
-for n in G.nodes:
-    G.nodes[n]["degree"] = G.degree(n)
+## Reacting to interaction
 
-STYLE = [
-    {
-        "selector": "node",
-        "style": {
-            "background-color": "#447099",
-            "width": "mapData(degree, 1, 36, 10, 46)",
-            "height": "mapData(degree, 1, 36, 10, 46)",
-        },
-    },
-    {
-        "selector": "node[degree >= 15]",
-        "style": {"label": "data(id)", "font-size": "10px", "color": "#212529"},
-    },
-    {
-        "selector": "edge",
-        "style": {
-            "width": "mapData(weight, 1, 31, 0.5, 8)",
-            "line-color": "#c9d6e8",
-            "curve-style": "haystack",
-        },
-    },
-]
+Every `@render_ipycytoscape` output has methods, called *accessors*, that report what the user did:
+`network.clicked_node()`, `network.selected_nodes()`, and [more](#accessor-reference). Call one from any reactive
+context, the same way you'd call `input.my_slider()`, and that context re-runs whenever the user does it again.
 
-ui.page_opts(title="Les Misérables: degree and co-appearance weight", fillable=True)
-
-with ui.card(full_screen=True):
-
-    @render_ipycytoscape
-    def network():
-        widget = CytoscapeWidget(G)
-        widget.set_style(STYLE)
-        widget.set_layout(name="cose", idealEdgeLength=80, nodeRepulsion=8000)
-        return widget
-```
-
-![data-driven style](img/data_driven_style.webp)
-
-Node and edge attributes computed in Python (here, just `G.degree(n)`, but community membership, centrality, or
-anything else networkx computes works the same way) flow straight into `data(...)` and `mapData(...)`. Attributes
-named `classes`, `position`, `locked`, `selected`, or `selectable` are special: they set the element's own trait
-instead of landing in `data`.
-
-### Build from a pandas edge list
-
-`nx.from_pandas_edgelist()` turns a two-column (or weighted) data frame into a graph, which the renderer accepts
-exactly like any other networkx graph.
-
-```{.python file="examples/03_pandas_edgelist.py"}
-import networkx as nx
-import pandas as pd
-from ipycytoscape import CytoscapeWidget
-from shiny.express import ui
-from shinywidgets import render_ipycytoscape
-
-edges = pd.DataFrame(
-    {
-        "source": [
-            "shinywidgets",
-            "shinywidgets",
-            "shiny",
-            "shiny",
-            "shiny",
-            "pandas",
-            "ipywidgets",
-            "ipywidgets",
-        ],
-        "target": [
-            "shiny",
-            "ipywidgets",
-            "starlette",
-            "uvicorn",
-            "htmltools",
-            "numpy",
-            "traitlets",
-            "ipython",
-        ],
-    }
-)
-G = nx.from_pandas_edgelist(edges, create_using=nx.DiGraph)
-
-STYLE = [
-    {"selector": "node", "style": {"label": "data(id)", "background-color": "#447099"}},
-    {
-        "selector": "edge",
-        "style": {
-            "curve-style": "bezier",
-            "target-arrow-shape": "triangle",
-            "target-arrow-color": "#9dbaea",
-            "line-color": "#9dbaea",
-        },
-    },
-]
-
-ui.page_opts(title="A dependency graph from a pandas edge list", fillable=True)
-
-with ui.card(full_screen=True):
-
-    @render_ipycytoscape
-    def network():
-        widget = CytoscapeWidget(G)
-        widget.set_style(STYLE)
-        widget.set_layout(name="breadthfirst", directed=True, padding=20)
-        return widget
-```
-
-![pandas edge list](img/pandas_edgelist.webp)
-
-ipycytoscape also accepts Cytoscape JSON (a dict or path) and pandas data frames directly via
-`CytoscapeWidget(json_or_df)` or `widget.graph.add_graph_from_json(...)`/`add_graph_from_df(...)`; the renderer
-itself only auto-coerces networkx graphs, so wrap other formats yourself before returning them.
-
-### A layout for every shape
-
-Cytoscape ships force-directed (`cose`), radial (`concentric`, `circle`), and hierarchical (`breadthfirst`) layouts
-in its core, and ipycytoscape bundles the `cola`, `dagre`, and `klay` extensions on top. Switch layouts in place
-with `widget.set_layout(name=...)`.
-
-```{.python file="examples/04_layouts.py"}
-import networkx as nx
-from ipycytoscape import CytoscapeWidget
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_ipycytoscape
-
-G = nx.les_miserables_graph()
-LAYOUTS = ["cose", "concentric", "breadthfirst", "dagre"]
-
-ui.page_opts(title="Layouts", fillable=True)
-ui.input_select("layout", "Layout", LAYOUTS)
-
-with ui.card(full_screen=True):
-
-    @render_ipycytoscape
-    def network():
-        widget = CytoscapeWidget(G)
-        with reactive.isolate():
-            widget.set_layout(name=input.layout())
-        return widget
-
-    @reactive.effect
-    def _():
-        # Re-run the chosen layout in place; the graph is never re-rendered
-        network.widget.set_layout(name=input.layout())
-```
-
-| `cose` (force-directed) | `dagre` (hierarchical) |
-|---|---|
-| ![cose](img/layouts_cose.webp) | ![dagre](img/layouts_dagre.webp) |
-
-`set_layout()` merges its keyword arguments onto the existing layout dict rather than replacing it, so switching
-`name` keeps any spacing options you've already set. Every layout change re-fits the viewport to the new
-arrangement and re-runs on the *whole* graph (there's no incremental layout), which is fine for the graph sizes
-this widget is meant for.
-
-### Tooltips
-
-Put text in a node's `data["tooltip"]` (or point `set_tooltip_source()` at a different key) and ipycytoscape shows
-it in a popup on click.
-
-```{.python file="examples/05_tooltips.py"}
-import networkx as nx
-from ipycytoscape import CytoscapeWidget
-from shiny.express import ui
-from shinywidgets import render_ipycytoscape
-
-G = nx.les_miserables_graph()
-for n in G.nodes:
-    scenes = sorted(G[n].items(), key=lambda kv: -kv[1]["weight"])[:3]
-    top = ", ".join(f"{m} ({d['weight']})" for m, d in scenes)
-    G.nodes[n]["tooltip"] = f"{n}\nTop co-stars: {top}"
-
-STYLE = [{"selector": "node", "style": {"background-color": "#447099"}}]
-
-ui.page_opts(title="Click a node for its tooltip", fillable=True)
-
-with ui.card(full_screen=True):
-
-    @render_ipycytoscape
-    def network():
-        widget = CytoscapeWidget(G)
-        widget.set_style(STYLE)
-        widget.set_layout(name="concentric")
-        return widget
-```
-
-| Before | After clicking Valjean |
-|---|---|
-| ![tooltip before](img/tooltips_before.webp) | ![tooltip after](img/tooltips_after.webp) |
-
-Newlines in the tooltip text become `<br>`. The tooltip toggles on each click of the same node and hides on the
-next click.
-
-## Reacting to user interaction
-
-### Accessor reference
-
-| accessor | returns | before any interaction | across re-render | default rate policy |
-|---|---|---|---|---|
-| `clicked_node()` | the clicked node's cytoscape `ele.json()` dict (`["data"]` holds its data, including `"id"`) | `None` | kept | none |
-| `clicked_edge()` | the clicked edge's `ele.json()` dict (`["data"]` has `"id"`, `"source"`, `"target"`) | `None` | kept | none |
-| `selected_nodes()` | the selected nodes' `data` dicts, in graph order | `[]` | re-seeded | debounce (0.25s) |
-| `selected_edges()` | the selected edges' `data` dicts, in graph order | `[]` | re-seeded | debounce (0.25s) |
-
-All four attach the moment the graph renders, so an interaction is never lost to timing -- there's no warm-up
-step and no "first read" gotcha. `clicked_node()`/`clicked_edge()` are click events: they return `None` until the
-first matching click, and then **keep** that payload across a re-render until the user clicks the new graph (the
-click still happened, though the payload then refers to the previous render's graph -- node ids from networkx are
-always strings, but edge ids are fresh UUIDs every render, so don't persist a retained edge id across renders).
-`selected_nodes()`/`selected_edges()` instead **re-seed** from the new graph on every render, so they always
-describe what's currently selected -- `[]` right after a render unless you pre-select nodes in the render function.
-Wrap a dependent read in `req(...)` when you want to wait for the first click; the selection accessors need no
-`req()` since `[]` is already a valid, checkable "nothing selected" value.
-
-All four are **eager**: shinywidgets registers their handlers (`CytoscapeWidget.on()` for clicks,
-`Node`/`Edge.observe()` for selection) while the widget is being constructed, before the view reaches the browser.
-This matters because of an upstream quirk in ipycytoscape 1.3.3: the frontend only wires up *new* event
-types the first time it sees them per element type, so a handler registered later -- for example, from inside a
-`@reactive.effect` instead of at render time -- can be silently dropped. If you register your own `widget.on(...)`
-callbacks for other event types (`mouseover`, `tap`, etc.), do it inside the render function before returning the
-widget, the same way the built-in accessors do. Each accessor can also be read by name, `network.read("clicked_node")`,
-which is useful for code that reads accessors generically.
-
-### `clicked_node()`: a detail card and neighbor list
+### Click a node for detail
 
 ```{.python file="examples/06_clicked_node.py"}
 import networkx as nx
@@ -344,80 +131,14 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-| Before | After clicking member 33 |
-|---|---|
-| ![clicked_node before](img/node_clicked_before.webp) | ![clicked_node after](img/node_clicked_after.webp) |
+![Nothing clicked yet](img/node_clicked_before.webp)
+![Member 33 clicked](img/node_clicked_after.webp)
 
-### `clicked_edge()`: the data behind a tie
+`clicked_node()` is `None` until the first click, then a dict with the clicked node's cytoscape data. It attaches
+the moment the graph renders, so a click is never lost to timing, and it's kept across a re-render until the user
+clicks the new graph.
 
-```{.python file="examples/07_clicked_edge.py"}
-import networkx as nx
-from ipycytoscape import CytoscapeWidget
-from shiny.express import render, ui
-from shinywidgets import render_ipycytoscape
-
-# A small corner of the Les Miserables co-appearance graph, with fixed
-# positions so every edge lands in a predictable spot
-G = (
-    nx.les_miserables_graph()
-    .subgraph(["Valjean", "Cosette", "Javert", "Marius"])
-    .copy()
-)
-POSITIONS = {
-    "Valjean": (200, 150),
-    "Cosette": (400, 150),
-    "Javert": (200, 300),
-    "Marius": (400, 300),
-}
-
-STYLE = [
-    {"selector": "node", "style": {"label": "data(id)"}},
-    {"selector": "edge", "style": {"width": "mapData(weight, 1, 31, 1, 10)"}},
-]
-
-ui.page_opts(title="clicked_edge()", fillable=True)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_ipycytoscape
-        def network():
-            widget = CytoscapeWidget(G)
-            widget.set_style(STYLE)
-            for node in widget.graph.nodes:
-                node.position = {
-                    "x": POSITIONS[node.data["id"]][0],
-                    "y": POSITIONS[node.data["id"]][1],
-                }
-            widget.set_layout(name="preset", fit=True, padding=40)
-            return widget
-
-    with ui.card():
-        ui.card_header("Clicked tie")
-
-        @render.ui
-        def detail():
-            clicked = network.clicked_edge()
-            if clicked is None:
-                return ui.p("Click an edge to see the shared scene count.")
-            d = clicked["data"]
-            return ui.p(f"{d['source']} and {d['target']} share {d['weight']} scenes.")
-```
-
-| Before | After clicking Valjean–Cosette |
-|---|---|
-| ![clicked_edge before](img/edge_clicked_before.webp) | ![clicked_edge after](img/edge_clicked_after.webp) |
-
-### `selected_nodes()`/`selected_edges()`: box and multi-select
-
-`clicked_node()` only reports single clicks. `selected_nodes()` and `selected_edges()` cover the rest of
-ipycytoscape's selection model -- shift-drag box selection and multi-select -- as a one-line read of the current
-selection, with no need to loop over the graph's children yourself.
-
-Two things to set up first: ipycytoscape makes nodes unselectable by
-default (`Node.selectable` defaults to `False`, diverging from the JS default), so set `node.selectable = True` on
-each node; and box selection itself needs `CytoscapeWidget(..., auto_unselectify=False,
-box_selection_enabled=True)`.
+### Select a group
 
 ```{.python file="examples/08_selected_nodes.py"}
 import networkx as nx
@@ -460,153 +181,16 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-| Before | After a shift-drag box select |
-|---|---|
-| ![selection before](img/selection_before.webp) | ![selection after](img/selection_after.webp) |
+![Nothing selected](img/selection_before.webp)
+![A group box-selected](img/selection_after.webp)
 
-A click selects one node (or adds to the selection with `selection_type="additive"`); shift-drag box-selects a
-group; clicking the background clears everything. Don't try to *set* `node.selected` from Python to drive
-selection -- writing it toggles the node's *selectability* instead of its selection state, an
-upstream mismatch between the Python trait and the JS property it's supposed to mirror. Use classes to highlight
-from Python instead (see "Coordinating multiple views" below).
+A click selects one node; shift-drag box-selects a group; clicking the background clears everything.
+`selected_nodes()` reports `[]` until something is selected, and re-seeds (rather than carries over) on every
+re-render, since it describes the graph's current selection state. Box selection needs
+`CytoscapeWidget(..., auto_unselectify=False, box_selection_enabled=True)`, and ipycytoscape defaults nodes to
+unselectable, so set `node.selectable = True` on each one, as above.
 
-### Reading an accessor on demand
-
-Because every accessor is already live and recording interactions the moment the graph renders, reading one for
-the first time inside a button handler or download handler works -- there's no need to display it reactively
-first to "warm it up". A handler that only runs when the user asks for it still sees the latest selection:
-
-```{.python file="examples/13_read_on_demand.py"}
-import io
-
-import networkx as nx
-from ipycytoscape import CytoscapeWidget
-from shiny.express import render, ui
-from shinywidgets import render_ipycytoscape
-
-G = nx.les_miserables_graph()
-STYLE = [{"selector": "node:selected", "style": {"background-color": "#e15759"}}]
-
-ui.page_opts(title="Read on demand", fillable=True)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-        ui.card_header("Select a group, then export it -- no need to display it first")
-
-        @render_ipycytoscape
-        def network():
-            widget = CytoscapeWidget(
-                G, auto_unselectify=False, box_selection_enabled=True
-            )
-            widget.set_style(STYLE)
-            widget.set_layout(name="cose")
-            for node in widget.graph.nodes:
-                node.selectable = True
-            return widget
-
-    with ui.card():
-        ui.card_header("Export")
-        ui.p("Nothing on this page reads selected_nodes() until you click Download.")
-
-        @render.download_button(
-            filename="selection.csv", label="Download selected characters"
-        )
-        def export():
-            # Read on demand: no warm-up, no earlier display of this value --
-            # selected_nodes() already has the latest selection the moment
-            # the handler runs.
-            rows = ["id"] + [d["id"] for d in network.selected_nodes()]
-            yield io.BytesIO("\n".join(rows).encode()).getvalue()
-```
-
-| Before download | Downloaded file |
-|---|---|
-| ![read on demand before](img/read_on_demand_before.webp) | ![read on demand download](img/read_on_demand_download.webp) |
-
-### Beyond the accessors: `reactive_read`
-
-The accessors above cover clicks and selection. A couple of other traits sync from the browser but aren't worth an
-accessor of their own: each node's `grabbed` trait is `True` while the user is actively dragging it, and `removed`
-tracks structural edits. Read either with `reactive_read(node, "grabbed")` on a node in
-`.widget.graph.nodes`. Node `position` does *not* sync back (see "Gotchas and limitations"), so there's no way to
-read a user's manual drag target from Python.
-
-For box-selection at a larger scale than `selected_nodes()`/`selected_edges()` comfortably handle (well past Les
-Mis's 77 nodes, under very heavy selection churn), the accessors' own implementation is the pattern to copy: one
-`node.observe(callback, "selected")` per node, folded into a single `reactive.value`, which is exactly what
-`selected_nodes()` already does for you in the common case.
-
-### Rate limiting
-
-`render_ipycytoscape`'s `rate_policy`/`rate_delay` kwargs cover `reactive_read()` on the top-level
-`CytoscapeWidget` *and* the graph's child `Node`/`Edge` widgets -- the ones that actually own `selected` and
-`grabbed`. They also override `selected_nodes()`/`selected_edges()`'s own debounce default (0.25s);
-`clicked_node()`/`clicked_edge()` aren't rate-limited (every click is discrete and immediate, so there's nothing to
-smooth out). One limitation worth knowing: nodes or edges added to the graph *after* a render aren't covered until
-the next render.
-
-## Updating the widget from Python
-
-Because the widget lives on in the browser between renders, you can restyle it from Python without resending the
-graph or losing the user's pan and zoom. The difference matters: re-rendering (returning a new value from the
-`@render_ipycytoscape` function) tears down and rebuilds every node and edge widget -- recall each one is its own
-ipywidget -- resets the camera to the layout's default fit, and clears any classes you'd set. An in-place update
-(`network.widget.<trait> = ...`, called from a `@reactive.effect`) touches only what you change.
-
-```{.python file="examples/09_inplace_vs_rerender.py"}
-import networkx as nx
-from ipycytoscape import CytoscapeWidget
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_ipycytoscape
-
-G = nx.les_miserables_graph()
-STYLE = [
-    {"selector": "node", "style": {"background-color": "#447099"}},
-    {"selector": "node.highlight", "style": {"background-color": "#e15759"}},
-]
-
-ui.page_opts(title="In-place update vs. re-render", fillable=True)
-ui.p("Scroll to zoom or drag to pan, then try each button.", class_="text-muted")
-with ui.layout_columns(col_widths=[6, 6]):
-    ui.input_action_button("highlight", "Highlight high-degree nodes (in place)")
-    ui.input_action_button("rerender", "Re-render from scratch")
-
-with ui.card(full_screen=True):
-
-    @render_ipycytoscape
-    def network():
-        input.rerender()  # only this button forces a full rebuild
-        widget = CytoscapeWidget(G)
-        widget.set_style(STYLE)
-        widget.set_layout(name="cose")
-        return widget
-
-    @reactive.effect
-    @reactive.event(input.highlight)
-    def _():
-        # Toggles a class on each node: no re-render, no relayout, so the
-        # user's current pan/zoom is untouched
-        for node in network.widget.graph.nodes:
-            node.classes = "highlight" if G.degree(node.data["id"]) >= 15 else ""
-```
-
-Zoomed in, then highlighted in place (same pan/zoom):
-
-![zoomed in](img/inplace_zoomed.webp)
-![after in-place highlight](img/inplace_after_highlight.webp)
-
-After "re-render from scratch" (camera reset to the default fit, highlight lost):
-
-![after re-render](img/inplace_after_rerender.webp)
-
-Use in-place updates for anything the user is actively exploring (styling, classes, layout tweaks, selection
-handling); reserve re-rendering for when the underlying data actually changes shape (different graph, different
-node set).
-
-## Coordinating multiple views
-
-### Click a node, highlight its neighborhood
+### Highlight a neighborhood
 
 Combining `clicked_node()` with a restyle effect gives you a "focus" interaction: fade everything except the
 clicked node and its neighbors, without ever re-running the layout.
@@ -671,9 +255,104 @@ with ui.layout_columns(col_widths=[8, 4]):
             edge.classes = "" if not focus or center in (s, t) else "faded"
 ```
 
-| Before | After clicking Valjean |
+![Nothing focused](img/neighborhood_before.webp)
+![Valjean's circle focused, rest faded](img/neighborhood_after.webp)
+
+For an app that combines clicking, selecting, and a shortest-path picker, start from the
+[network explorer template](../../gallery/templates/ipycytoscape-network-explorer/index.md).
+
+## Updating in place
+
+When an input changes, the simplest thing is to let the render function re-run. For ipycytoscape that's an
+expensive rebuild: every node and edge is its own ipywidget, so re-rendering tears all of them down, resets the
+camera to the layout's default fit, and clears any classes you've set.
+
+For everything else -- restyling, toggling classes, switching layouts -- don't read the input in the render
+function. Instead, change the widget in place through `network.widget` from a `@reactive.effect`. This touches
+only what you change, and the user's pan and zoom survive:
+
+```{.python file="examples/09_inplace_vs_rerender.py"}
+import networkx as nx
+from ipycytoscape import CytoscapeWidget
+from shiny import reactive
+from shiny.express import input, ui
+from shinywidgets import render_ipycytoscape
+
+G = nx.les_miserables_graph()
+STYLE = [
+    {"selector": "node", "style": {"background-color": "#447099"}},
+    {"selector": "node.highlight", "style": {"background-color": "#e15759"}},
+]
+
+ui.page_opts(title="In-place update vs. re-render", fillable=True)
+ui.p("Scroll to zoom or drag to pan, then try each button.", class_="text-muted")
+with ui.layout_columns(col_widths=[6, 6]):
+    ui.input_action_button("highlight", "Highlight high-degree nodes (in place)")
+    ui.input_action_button("rerender", "Re-render from scratch")
+
+with ui.card(full_screen=True):
+
+    @render_ipycytoscape
+    def network():
+        input.rerender()  # only this button forces a full rebuild
+        widget = CytoscapeWidget(G)
+        widget.set_style(STYLE)
+        widget.set_layout(name="cose")
+        return widget
+
+    @reactive.effect
+    @reactive.event(input.highlight)
+    def _():
+        # Toggles a class on each node: no re-render, no relayout, so the
+        # user's current pan/zoom is untouched
+        for node in network.widget.graph.nodes:
+            node.classes = "highlight" if G.degree(node.data["id"]) >= 15 else ""
+```
+
+![Zoomed in](img/inplace_zoomed.webp)
+![Highlighted, same view](img/inplace_after_highlight.webp)
+![Re-rendered, view reset](img/inplace_after_rerender.webp)
+
+### Switching layouts in place
+
+`widget.set_layout(name=...)` re-runs a different layout algorithm without rebuilding the graph:
+
+```{.python file="examples/04_layouts.py"}
+import networkx as nx
+from ipycytoscape import CytoscapeWidget
+from shiny import reactive
+from shiny.express import input, ui
+from shinywidgets import render_ipycytoscape
+
+G = nx.les_miserables_graph()
+LAYOUTS = ["cose", "concentric", "breadthfirst", "dagre"]
+
+ui.page_opts(title="Layouts", fillable=True)
+ui.input_select("layout", "Layout", LAYOUTS)
+
+with ui.card(full_screen=True):
+
+    @render_ipycytoscape
+    def network():
+        widget = CytoscapeWidget(G)
+        with reactive.isolate():
+            widget.set_layout(name=input.layout())
+        return widget
+
+    @reactive.effect
+    def _():
+        # Re-run the chosen layout in place; the graph is never re-rendered
+        network.widget.set_layout(name=input.layout())
+```
+
+| `cose` (force-directed) | `dagre` (hierarchical) |
 |---|---|
-| ![neighborhood before](img/neighborhood_before.webp) | ![neighborhood after](img/neighborhood_after.webp) |
+| ![cose](img/layouts_cose.webp) | ![dagre](img/layouts_dagre.webp) |
+
+`set_layout()` merges its keyword arguments onto the existing layout dict rather than replacing it, so switching
+`name` keeps any spacing options you've already set. Every layout change re-fits the viewport to the new
+arrangement and re-runs on the *whole* graph -- there's no incremental layout, which is fine at the graph sizes
+this widget is meant for.
 
 ### Shortest path between two picks
 
@@ -743,11 +422,10 @@ def _():
         edge.classes = "path" if key in on_path_edges else ""
 ```
 
-| Before | After picking Champtercier / Grantaire |
-|---|---|
-| ![path before](img/path_before.webp) | ![path after](img/path_after.webp) |
+![Nothing picked yet](img/path_before.webp)
+![Shortest path drawn](img/path_after.webp)
 
-### Filter from a slider without losing the layout
+### Filter, keep the layout
 
 A force-directed layout is expensive to compute and meaningful positions take a moment to settle, so you don't
 want to re-run it every time a filter changes. Hiding elements with a `display: none` style class -- rather than
@@ -792,23 +470,183 @@ with ui.card(full_screen=True):
             edge.classes = "" if s in shown and t in shown else "hidden"
 ```
 
-| Before (all 77 characters) | After raising the slider to 11 |
-|---|---|
-| ![filter before](img/filter_before.webp) | ![filter after](img/filter_after.webp) |
+![All 77 characters shown](img/filter_before.webp)
+![Filtered to high-degree characters](img/filter_after.webp)
 
-Hiding (rather than removing) elements keeps every node exactly where it was: comparing each node's
-`renderedPosition()` before and after moving the slider shows zero movement across all 77 nodes (17 of them stay
-visible at the `>= 11` threshold shown above). Removing nodes instead (`remove_node_by_id()`) is a
-structural edit that doesn't preserve positions; prefer
+Removing nodes instead (`remove_node_by_id()`) is a structural edit that doesn't preserve positions; prefer
 hiding for anything you expect the user to toggle back and forth.
+
+## Accessor reference
+
+| accessor | returns | before any interaction | across re-render | default rate policy |
+|---|---|---|---|---|
+| `clicked_node()` | the clicked node's cytoscape `ele.json()` dict (`["data"]` holds its data, including `"id"`) | `None` | kept | none |
+| `clicked_edge()` | the clicked edge's `ele.json()` dict (`["data"]` has `"id"`, `"source"`, `"target"`) | `None` | kept | none |
+| `selected_nodes()` | the selected nodes' `data` dicts, in graph order | `[]` | re-seeded | debounce (0.25s) |
+| `selected_edges()` | the selected edges' `data` dicts, in graph order | `[]` | re-seeded | debounce (0.25s) |
+
+All four attach the moment the graph renders, so an interaction is never lost to timing. `clicked_node()`/
+`clicked_edge()` keep their payload across a re-render until the user clicks the new graph -- node ids from
+networkx are always strings, but edge ids are fresh UUIDs every render, so don't persist a retained edge id
+across renders. `selected_nodes()`/`selected_edges()` instead re-seed from the new graph on every render, so they
+always describe what's currently selected.
+
+If you register your own `widget.on(...)` callbacks for other event types (`mouseover`, `tap`, etc.), do it inside
+the render function before returning the widget. A handler registered later, e.g. from a `@reactive.effect`, can
+be silently dropped.
+
+### `clicked_edge()`
+
+```{.python file="examples/07_clicked_edge.py"}
+import networkx as nx
+from ipycytoscape import CytoscapeWidget
+from shiny.express import render, ui
+from shinywidgets import render_ipycytoscape
+
+# A small corner of the Les Miserables co-appearance graph, with fixed
+# positions so every edge lands in a predictable spot
+G = (
+    nx.les_miserables_graph()
+    .subgraph(["Valjean", "Cosette", "Javert", "Marius"])
+    .copy()
+)
+POSITIONS = {
+    "Valjean": (200, 150),
+    "Cosette": (400, 150),
+    "Javert": (200, 300),
+    "Marius": (400, 300),
+}
+
+STYLE = [
+    {"selector": "node", "style": {"label": "data(id)"}},
+    {"selector": "edge", "style": {"width": "mapData(weight, 1, 31, 1, 10)"}},
+]
+
+ui.page_opts(title="clicked_edge()", fillable=True)
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+
+        @render_ipycytoscape
+        def network():
+            widget = CytoscapeWidget(G)
+            widget.set_style(STYLE)
+            for node in widget.graph.nodes:
+                node.position = {
+                    "x": POSITIONS[node.data["id"]][0],
+                    "y": POSITIONS[node.data["id"]][1],
+                }
+            widget.set_layout(name="preset", fit=True, padding=40)
+            return widget
+
+    with ui.card():
+        ui.card_header("Clicked tie")
+
+        @render.ui
+        def detail():
+            clicked = network.clicked_edge()
+            if clicked is None:
+                return ui.p("Click an edge to see the shared scene count.")
+            d = clicked["data"]
+            return ui.p(f"{d['source']} and {d['target']} share {d['weight']} scenes.")
+```
+
+![Nothing clicked yet](img/edge_clicked_before.webp)
+![Valjean-Cosette tie clicked](img/edge_clicked_after.webp)
+
+### `selected_nodes()` and `selected_edges()`
+
+Shown above, in [Reacting to interaction](#reacting-to-interaction). `clicked_node()` only reports single clicks;
+these cover the rest of ipycytoscape's selection model -- shift-drag box selection and multi-select -- as a
+one-line read of the current selection, with no need to loop over the graph's children yourself.
+
+Don't try to *set* `node.selected` from Python to drive selection -- it toggles the node's selectability instead.
+Use classes to highlight from Python instead, as in [Reacting to interaction](#reacting-to-interaction) above.
+
+## Tuning accessors
+
+### Reading on demand
+
+Because every accessor is already live and recording interactions the moment the graph renders, reading one for
+the first time inside a button handler or download handler works -- there's no need to display it reactively
+first to "warm it up". A handler that only runs when the user asks for it still sees the latest selection:
+
+```{.python file="examples/13_read_on_demand.py"}
+import io
+
+import networkx as nx
+from ipycytoscape import CytoscapeWidget
+from shiny.express import render, ui
+from shinywidgets import render_ipycytoscape
+
+G = nx.les_miserables_graph()
+STYLE = [{"selector": "node:selected", "style": {"background-color": "#e15759"}}]
+
+ui.page_opts(title="Read on demand", fillable=True)
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+        ui.card_header("Select a group, then export it -- no need to display it first")
+
+        @render_ipycytoscape
+        def network():
+            widget = CytoscapeWidget(
+                G, auto_unselectify=False, box_selection_enabled=True
+            )
+            widget.set_style(STYLE)
+            widget.set_layout(name="cose")
+            for node in widget.graph.nodes:
+                node.selectable = True
+            return widget
+
+    with ui.card():
+        ui.card_header("Export")
+        ui.p("Nothing on this page reads selected_nodes() until you click Download.")
+
+        @render.download_button(
+            filename="selection.csv", label="Download selected characters"
+        )
+        def export():
+            # Read on demand: no warm-up, no earlier display of this value --
+            # selected_nodes() already has the latest selection the moment
+            # the handler runs.
+            rows = ["id"] + [d["id"] for d in network.selected_nodes()]
+            yield io.BytesIO("\n".join(rows).encode()).getvalue()
+```
+
+![Group selected, nothing read yet](img/read_on_demand_before.webp)
+![Downloaded CSV of the selection](img/read_on_demand_download.webp)
+
+### Other traits worth reading
+
+A couple of other traits sync from the browser but aren't worth an accessor of their own: each node's `grabbed`
+trait is `True` while the user is actively dragging it, and `removed` tracks structural edits. Read either with
+`reactive_read(node, "grabbed")` on a node in `.widget.graph.nodes`. Node `position` does *not* sync back (see
+[Gotchas](#gotchas)), so there's no way to read a user's manual drag target from Python.
+
+For box-selection under heavier selection churn than this guide's examples, the accessors' own implementation is
+the pattern to copy: one `node.observe(callback, "selected")` per node, folded into a single `reactive.value`.
+
+### Rate limiting
+
+`render_ipycytoscape`'s `rate_policy`/`rate_delay` kwargs cover `reactive_read()` on the top-level
+`CytoscapeWidget` *and* the graph's child `Node`/`Edge` widgets -- the ones that actually own `selected` and
+`grabbed`. They also override `selected_nodes()`/`selected_edges()`'s own debounce default (0.25s);
+`clicked_node()`/`clicked_edge()` aren't rate-limited (every click is discrete and immediate, so there's nothing
+to smooth out). One limitation worth knowing: nodes or edges added to the graph *after* a render aren't covered
+until the next render.
+
+### `.read()`
+
+Each accessor can also be read by name, `network.read("clicked_node")`, which is useful for code that reads
+accessors generically.
 
 ## Large data
 
-ipycytoscape doesn't have a large-data mode: every node and edge is its own ipywidget (see
-["Gotchas and limitations"](#gotchas-and-limitations)), so render time scales with element count --
-comfortable into the low thousands of nodes, slow well past that. For graphs in the
-tens of thousands of nodes or more, reach for [ipysigma](../ipysigma/index.md#large-data) instead, which draws
-with the GPU (WebGL) rather than one widget per element -- the "draw it with the GPU in the browser" approach in
+ipycytoscape doesn't have a large-data mode: every node and edge is its own ipywidget, so render time scales with
+element count -- comfortable into the low thousands of nodes, slow well past that. For graphs in the tens of
+thousands of nodes or more, reach for [ipysigma](../ipysigma/index.md#large-data) instead, which draws with the
+GPU (WebGL) rather than one widget per element -- the "draw it with the GPU in the browser" approach in
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data).
 
 ## Layout and sizing
@@ -825,73 +663,32 @@ sidebar collapses, full-screen toggles, and window resizes. A few things specifi
   after a big resize. Call `widget.relayout()` (re-runs the layout with a fresh fit) if you want to recover from
   that.
 - `output_widget(height="auto")` (or `"fit-content"`) keeps ipycytoscape's intrinsic 400px default instead of
-  collapsing to 0px -- this was a real shinywidgets regression in an earlier development branch, fixed on current
-  main and covered by a Playwright test (`tests/playwright/render_ipycytoscape_fill`).
+  collapsing to 0px.
 
-## Gotchas and limitations
+## Gotchas
 
-These apply to ipycytoscape 1.3.3:
+- Node positions, pan, and zoom don't sync from the browser back to Python. You can't persist a user's manual
+  drag or read the current viewport; setting a node's position from Python does still move it.
+- Setting `CytoscapeWidget.zoom` from Python has no effect in the browser -- there's no way to drive the
+  viewport's zoom level from Python. Restyle individual nodes and edges instead (position, classes, and style all
+  work).
+- An invalid event name passed to `widget.on()` corrupts the widget's callback registry, and every later `.on()`
+  call then raises. Only use names from `ipycytoscape.MONITORED_USER_INTERACTIONS` (there's no `dblclick`, for
+  instance), and validate the name at import time if you're taking it from user input.
 
-- **Positions, zoom, and pan don't sync from the browser to Python.** `node.position` stays empty after a layout
-  runs or after the user drags a node (though setting it *from* Python does move the node); the top-level `zoom`
-  trait has no browser-side listener at all. You can't persist a user's manual arrangement or read the current
-  viewport.
-- **Setting `CytoscapeWidget.zoom` from Python has no effect in the browser**, the opposite direction of the gap
-  above -- there's no way to drive the viewport's zoom level from Python either way. Only node/edge-level traits
-  (position, classes, style) sync Python -> browser.
-- **An invalid event name passed to `widget.on()` corrupts the widget's callback registry**, and every later
-  `.on()` call then raises. Only use names from `ipycytoscape.MONITORED_USER_INTERACTIONS` (there's no `dblclick`,
-  for instance). Inside a Shiny effect, this is an unhandled exception that ends the session, so validate the
-  event name once at import time if you're taking it from user input.
-- **Every node and edge is a separate ipywidget** (three widget models per node: the node itself plus data/style
-  bookkeeping), so render time scales with element count -- comfortable into the low thousands of nodes, slow
-  beyond that. For bigger graphs, use [ipysigma](../ipysigma/index.md).
+## In the gallery
 
-## More examples
+Complete apps in the [gallery](../../gallery/index.qmd) that use ipycytoscape:
 
-### Network explorer (template)
-
-[`gallery/template_network_explorer.py`](gallery/template_network_explorer.py) -- pick a built-in graph and
-layout, click a node for its neighbor list. A small, adaptable starting point: swap in your own graph by replacing
-the `GRAPHS` dict.
-
-| Before | After clicking member 33 |
-|---|---|
-| ![template before](img/gallery_template_before.webp) | ![template after](img/gallery_template_after.webp) |
-
-A polished version of this app is also in the gallery: [Network explorer](../../gallery/templates/ipycytoscape-network-explorer/index.md).
-
-### Les Misérables network (showcase)
-
-[`gallery/showcase_les_miserables.py`](gallery/showcase_les_miserables.py) -- the full combination: Louvain
-communities drive node color, degree drives size, `clicked_node()` focuses a character's circle with a detail
-card, shift-drag box selection (via `selected_nodes()`) reports group density, `clicked_edge()` reports a tie's
-scene count, and a shortest-path picker traces the chain between any two characters. Everything restyles in place;
-the graph is rendered once.
-
-![showcase initial](img/gallery_showcase_initial.webp)
-
-Clicking Valjean fades everyone outside his circle and lists his top co-stars:
-
-![showcase click](img/gallery_showcase_click.webp)
-
-Shift-dragging a box over a cluster reports its size and density:
-
-![showcase select](img/gallery_showcase_select.webp)
-
-Picking two characters traces the path between them, on top of whatever focus/selection is already active:
-
-![showcase path](img/gallery_showcase_path.webp)
-
-A polished version of this app is also in the gallery: [Les Misérables network](../../gallery/showcases/les-miserables-network/index.md).
+::: {#gallery-apps}
+:::
 
 ## Learn more
 
-- [ipycytoscape on GitHub](https://github.com/cytoscape/ipycytoscape) and its
-  [documentation](https://ipycytoscape.readthedocs.io)
-- [Cytoscape.js documentation](https://js.cytoscape.org) for the full stylesheet and layout reference (every
-  layout name and style property ipycytoscape accepts comes straight from here)
-- [networkx documentation](https://networkx.org) for graph construction and algorithms (communities, shortest
-  paths, centrality)
-- [ipysigma](../ipysigma/index.md) for large graphs (tens of thousands of nodes and up)
-- [ipyleaflet](../ipyleaflet/index.md) and [lonboard](../lonboard/index.md) for geographic networks
+- [ipycytoscape on GitHub](https://github.com/cytoscape/ipycytoscape)
+- [ipycytoscape documentation](https://ipycytoscape.readthedocs.io)
+- [Cytoscape.js documentation](https://js.cytoscape.org) -- the full stylesheet and layout reference
+- [networkx documentation](https://networkx.org) -- graph construction and algorithms
+- [ipysigma](../ipysigma/index.md) -- for large graphs
+- [ipyleaflet](../ipyleaflet/index.md) -- for geographic networks
+- [lonboard](../lonboard/index.md) -- for geographic networks

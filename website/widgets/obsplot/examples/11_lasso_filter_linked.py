@@ -50,7 +50,7 @@ with ui.layout_columns():
 def _():
     rows = scatter.selected_rows(gapminder_2007)
     # selected_rows() keeps the original pandas index of the selected rows,
-    # which pyobsplot 0.5.4 can't serialize unless it starts at 0 (see the
-    # Gotchas section) -- reset it before handing the frame to Plot.
+    # which pyobsplot can't serialize unless it starts at 0 (see Gotchas) --
+    # reset it before handing the frame to Plot.
     data = rows.reset_index(drop=True) if len(rows) else gapminder_2007
     hist.widget.spec = hist_spec(data)

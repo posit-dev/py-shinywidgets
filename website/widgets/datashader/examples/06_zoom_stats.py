@@ -4,8 +4,8 @@
 # This example also reads that same internal RangeXY stream into Shiny, to
 # show a "points in view" stat computed on the full data (not just the
 # rasterized pixels). The subscriber stores the range tuple itself (an
-# idempotent `.set()`) rather than a counter -- see the guide's Gotchas
-# section for why that distinction matters.
+# idempotent `.set()`) rather than a counter, so repeated reports of the
+# same range don't re-run readers for nothing.
 import holoviews as hv
 import numpy as np
 import pandas as pd

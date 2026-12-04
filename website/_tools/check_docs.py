@@ -260,25 +260,17 @@ def collect_md_files(paths: list[Path]) -> list[Path]:
 
 
 def find_links(line: str) -> list[str]:
+    # Match on "](" alone: a link's [text] may start on an earlier, wrapped line.
     targets: list[str] = []
     i = 0
     while True:
-        start = line.find("[", i)
+        start = line.find("](", i)
         if start == -1:
             break
-        close_bracket = line.find("]", start)
-        if (
-            close_bracket == -1
-            or close_bracket + 1 >= len(line)
-            or line[close_bracket + 1] != "("
-        ):
-            i = start + 1
-            continue
-        close_paren = line.find(")", close_bracket + 2)
+        close_paren = line.find(")", start + 2)
         if close_paren == -1:
-            i = start + 1
-            continue
-        targets.append(line[close_bracket + 2 : close_paren])
+            break
+        targets.append(line[start + 2 : close_paren])
         i = close_paren + 1
     return targets
 
