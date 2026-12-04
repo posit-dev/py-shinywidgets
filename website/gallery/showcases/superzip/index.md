@@ -73,17 +73,3 @@ Source: [app.py](app.py)
   `reactive.value`; a Shiny-rendered overlay card and the plotly dashed lines both read
   it. (The original demo used an ipywidgets popup, which doesn't work with ipywidgets 8;
   the Shiny-side card replaces it.)
-
-## Verification
-
-Driven end-to-end with Playwright in headless Chromium: the national view renders the
-heatmap (48 basemap tiles, one overlay canvas) and all four density plots; panning and
-zooming to the Kansas City metro swaps the heatmap for 99 markers and shifts the green
-"in bounds" curves off the black "overall" curves; clicking a marker opens the overlay
-("Blue Springs, MO 64015 · Score 73.0 · 28.7% college educated · $82k median income")
-and draws dashed lines at its values on every density plot; "Clear selection" removes
-both. The Data explorer tab counts the in-view zips, filters the grid, and drops a
-marker on its locator map when a row is clicked. Zooming to a spot with a single zip
-leaves the plots empty instead of erroring (a KDE needs two points). No page errors or
-server-log errors throughout. `img/hero.webp` is the national view; `img/after_zoom.webp`
-is the Kansas City metro with a zip selected.

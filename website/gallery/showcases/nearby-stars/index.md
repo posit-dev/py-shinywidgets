@@ -65,11 +65,3 @@ Source: [app.py](app.py)
 - **Waiting for a widget to be ready.** Aladin's all-sky projection is applied only once
   `reactive_read(w, "_is_loaded")` fires, and the sky overlay is rebuilt only while the
   widget is loaded -- the pattern for widgets with an asynchronous client-side init.
-
-## Verification
-
-Driven end-to-end with Playwright on the hosted parquet: the preset buttons select exactly
-the independently computed counts from Gaia DR3 (Hyades 372, halo visitors 1,421, white
-dwarfs 18,632 out of 256,326 stars), the caption's `data-space`/`data-sky` attributes
-confirm what was pushed to k3d and Aladin, and the HR diagram, 3D view, and sky all render
-within ~3 s of first paint. See `img/hero.webp`: the Hyades preset mid-flight.

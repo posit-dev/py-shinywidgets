@@ -46,13 +46,3 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
   read via `reactive_read()` since `render_pythreejs` has no dedicated click accessor;
   `distance` is `None` until the first click, and `.object` (not itself a trait) resolves to
   whichever mesh the picker most recently hit.
-
-## Verification
-
-No extra packages needed (pure pythreejs, no data download). A real Playwright click at the
-canvas center (where the sun always renders, since it sits at the scene origin) changed
-**Picked body** from `"click a planet"` to `"clicked the sun"` -- confirming the shared
-`Picker` resolves clicks to the correct object across re-renders of the moving scene. See
-`img/hero.webp` and `img/after_click.webp`.
-
-Source: promoted from `website/widgets/pythreejs/gallery/showcase_orrery.py`.

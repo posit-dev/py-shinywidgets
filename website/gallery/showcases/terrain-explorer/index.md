@@ -51,16 +51,3 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
 - `terrain.camera()` -- the plot's camera as 9 floats, re-seeded from the new widget on every
   render and updated on every orbit/zoom/fly-to. Inherent widget state (not kept across
   re-renders like a click), and never `None` once the browser auto-fits.
-
-## Verification
-
-No extra packages needed. Two real gestures confirmed against server-rendered text:
-
-- Clicking **Fly to highest point** moved `terrain.camera()`'s first
-  three components to `(6.9, 1.4, 9.0)` and dropped a visible marker at the peak --
-  `img/after_peak.webp`.
-- A real click on the terrain canvas then set the click callback's payload: **Picked point**
-  changed from `"None (click the terrain)"` to `"elevation: 1021 m\nrow, col: 139, 108"` --
-  `img/after_click.webp`.
-
-Source: promoted from `website/widgets/k3d/gallery/showcase_terrain_explorer.py`.

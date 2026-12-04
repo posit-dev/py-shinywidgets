@@ -49,14 +49,3 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
 - `scatter.selected()` / `scatter.selected_rows()` -- the plotly lasso's selection, converted
   to a boolean mask over the same dataframe and combined with the slider mask before calling
   `grid.grid.filter()`.
-
-## Verification
-
-Server boots clean, no extra packages needed beyond the base `shinywidgets[mols2grid]` +
-`shinywidgets[plotly]` install (RDKit ships with mols2grid). A real Playwright click on a
-grid cell's `.m2g-callback` element (the per-cell click target mols2grid adds under
-`clicks=True`) moved the "Click a molecule" card from a placeholder to a real RDKit
-depiction and descriptor line (`MW 86.2 LogP 2.44 LogS -3.68`), confirmed against the
-rendered text -- see `img/hero.webp` and `img/after_click.webp`.
-
-Source: promoted from `website/widgets/mols2grid/gallery/showcase_chem_explorer.py`.

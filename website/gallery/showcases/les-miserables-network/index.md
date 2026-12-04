@@ -54,16 +54,3 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
   box-select toggles many children's `selected` trait in a burst). Replaced a hand-rolled loop
   that read `reactive_read(n, "selected")` on every child node widget directly; `selected_nodes()`
   is the dedicated accessor for exactly this.
-
-## Verification
-
-No extra packages needed beyond `networkx` (already bundled). A real Playwright click landed
-on a tie between Javert and a minor character ("Woman1"): the sidebar updated from "Click a
-character or tie." to `"Javert + Woman1: 1 scenes"`, and a dashed box-selection outline
-appeared around the clicked area -- confirmed against the rendered sidebar text, not just a
-screenshot. See `img/hero.webp` and `img/after_click.webp`. A real shift-drag box-select over
-most of the canvas reported `"72 characters · 249 ties inside the group · density 0.10"` via
-`selected_nodes()`, with visible black selection outlines on every caught node --
-`img/after_box_select.webp`.
-
-Source: promoted from `website/widgets/ipycytoscape/gallery/showcase_les_miserables.py`.

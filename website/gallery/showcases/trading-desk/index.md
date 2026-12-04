@@ -47,13 +47,3 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
   `in_view()` calc that drives the three value boxes. This is the accessor that makes
   "the boxes always match whatever the user is looking at" possible without re-deriving the
   filter logic in Python.
-
-## Verification
-
-No extra packages needed. Confirmed the streaming accessor directly: **Trades matching your
-filter** read `680 / 680` at page load, then `880 / 880` about 2.5 seconds later (with
-streaming on at the default rate) -- a real, growing count, not a static display. Switching
-**Left viewer layout** to Pivot visibly regrouped the blotter by sector/symbol/side and
-changed the treemap's labels, confirmed in `img/after_pivot.webp` against `img/hero.webp`.
-
-Source: promoted from `website/widgets/perspective/gallery/showcase_trading_desk.py`.

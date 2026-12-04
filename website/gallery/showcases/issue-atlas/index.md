@@ -73,13 +73,3 @@ Source: [app.py](app.py)
   the main reactive graph so the rest of the UI (stats, twin list) stays responsive while
   "Reading issues..." is showing, and the result is keyed by `selection_key(sel)` so a stale
   response for a since-changed selection is dropped instead of displayed.
-
-## Verification
-
-Driven end-to-end with Playwright in headless Chromium (`--enable-unsafe-webgpu
---use-angle=metal`): a shift-drag selection over a dense cluster narrowed `6,088` points to
-`1,492`, the "Asked twice" list populated with real issue pairs (e.g. py-shiny #1770 next to
-the older shiny #2922 it echoes), and clicking **Summarize selection** returned a real,
-on-topic Claude summary -- confirmed in `img/after_summary.webp` against `img/hero.webp`.
-
-Source: promoted from `website/gallery/showcases/issue-atlas/README.md`.

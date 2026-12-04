@@ -49,16 +49,3 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
   fallback for any synced trait on a renderer output, replacing `reactive_read(x.widget, ...)`)
   since `render_nglview` has no dedicated accessors; `None` then an atom record once something
   has been clicked.
-
-## Verification
-
-Needs one ephemeral package (`mdtraj`, not in the project's locked venv; harmless to
-overlay since nothing else in the venv depends on a specific mdtraj version). A real
-Playwright click on the RMSD chart's line-plot markers moved the frame slider from `0` to
-`20` and visibly shifted both the chart's reference line and the highlighted residue range
-in the 3D view -- confirmed against the slider's actual value, not just a screenshot. A real
-click on the 3D structure itself identified `TRP 265 chain B` in the **Picked atom** card. See
-`img/hero.webp`, `img/after_click.webp` (chart click), `img/after_atom_click.webp` (structure
-click).
-
-Source: promoted from `website/widgets/nglview/gallery/showcase_md_explorer.py`.
