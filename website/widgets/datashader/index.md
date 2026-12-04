@@ -724,11 +724,9 @@ re-aggregates at the new pixel dimensions) the same way a plain Bokeh plot does.
   `next(s for s in img.streams if isinstance(s, RangeXY))` and use an idempotent `.set()`. A second,
   independently-constructed `RangeXY(source=img)` no longer risks the re-render loop older shinywidgets versions
   had, but it's still a redundant stream to maintain for no benefit.
-- **Aggregation runs on the server's event loop.** A very large aggregation briefly delays every other session
-  that Shiny process is serving (same note as the HoloViews guide's general stream-callback behavior). In
-  practice this is rarely the bottleneck: Datashader's Numba-compiled aggregation itself stays well under 100 ms
-  even at 10,000,000 points; see the latency numbers below, which are dominated by debounce and network
-  transfer, not aggregation time.
+- **Aggregation runs on the server's event loop.** A large aggregation delays every other session that Shiny
+  process is serving until it finishes (same note as the HoloViews guide's general stream-callback behavior).
+  How long that takes depends on the reduction, the hardware, and the load.
 
 ## Payload and latency at scale
 
@@ -748,10 +746,9 @@ row); the rasterize payload is **flat regardless of N**, because it's always one
 10,000,000 points, a plain scatter is not a viable option at all, while the rasterized version still renders
 quickly.
 
-Re-aggregation on zoom is sub-second even at 10,000,000 points, and the response payload is just the new image
-frame -- a few MB regardless of whether the underlying data is 1,000,000 or 10,000,000 points. A zoom gesture
-doesn't re-aggregate on every wheel tick either; it's debounced to a couple of updates per gesture -- consistent
-with "the payload is the image, not the data."
+Each re-aggregation on zoom sends just the new image frame -- a few MB whether the underlying data is 1,000,000
+or 10,000,000 points. Zooming is debounced too, so the wheel ticks of one gesture are coalesced into a few
+updates rather than one per tick.
 
 ## Session and shared-data memory notes
 
