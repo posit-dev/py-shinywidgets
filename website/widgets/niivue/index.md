@@ -313,7 +313,7 @@ def readout():
 |---|---|
 | ![before click](img/07_location_before.webp) | ![after click](img/07_location_after.webp) |
 
-The payload, verified live:
+The payload:
 
 - **`mm`**: a 4-vector `[x, y, z, 1]` (the trailing `1` is a homogeneous-coordinate artifact; slice to `[:3]`).
 - **`vox`**: integer voxel indices `[i, j, k]` into the *first* loaded volume's array.
@@ -484,10 +484,10 @@ on first run)
 ### Beyond the accessor: `reactive_read`
 
 There's nothing to reach for here. The crosshair position lives on `nv.widget.scene.crosshair_pos`, and it looks
-like an ordinary synced trait -- but it's write-only from Python. Verified directly: clicking and dragging the
-crosshair in the browser never changes it server-side (`reactive_read(nv.widget.scene, "crosshair_pos")` reads
-`[0.5, 0.5, 0.5]` before, during, and after a real drag). `location()`/`on_location_change` are the only paths
-from browser interaction to Python for this widget.
+like an ordinary synced trait -- but it's write-only from Python: clicking and dragging the
+crosshair in the browser never changes it server-side (`reactive_read(nv.widget.scene, "crosshair_pos")` keeps
+reporting its last Python-set value regardless of browser interaction). `location()`/`on_location_change` are the
+only paths from browser interaction to Python for this widget.
 
 ### Rate limiting
 
@@ -533,13 +533,13 @@ input and calling a `set_*` method or assigning a trait on `brain.widget`.
 One wrinkle this widget *doesn't* have: most in-place-update patterns need `reactive.isolate()` to avoid a loop
 when the effect also depends on the widget's own reported state. NiiVue never needs it, because programmatic
 writes (like setting `scene.crosshair_pos`) don't echo back through `location()` -- only genuine browser clicks
-and drags do (verified above). An effect that sets the crosshair from an input can't re-trigger itself.
+and drags do. An effect that sets the crosshair from an input can't re-trigger itself.
 
 ### Jumping the crosshair from Python
 
-`nv.frac2mm()`/`nv.mm2frac()` don't work server-side (verified: calling `frac2mm` after loading a volume raises
+`nv.frac2mm()`/`nv.mm2frac()` don't work server-side: calling `frac2mm` after loading a volume raises
 `RuntimeError: Volume coordinate transformation matrices are not available` -- those matrices exist only in the
-browser). To jump to a known millimeter coordinate, load the same file with `nibabel` locally and use its affine
+browser. To jump to a known millimeter coordinate, load the same file with `nibabel` locally and use its affine
 to compute a voxel index, then divide by the volume's shape to get the `[0, 1]` fraction `scene.crosshair_pos`
 expects.
 
@@ -596,7 +596,7 @@ this won't show up in a `location()`-driven readout until the user clicks again.
 
 ## Coordinating multiple views
 
-Three complete, verified patterns -- combine them as needed.
+Three complete patterns -- combine them as needed.
 
 **1. Click -> atlas label + MNI coordinate card.** Load a label atlas as a second volume; read its intensity
 directly out of `location()["values"][1]`, no coordinate math required. See "Voxel value to atlas label" above.
@@ -623,7 +623,7 @@ NiiVue draws volumes with WebGL2 (the "draw it with the GPU in the browser" appr
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data)),
 but every *re-render* resends the ~5 MB JavaScript bundle plus every loaded volume, and the browser
 uploads the decoded voxels back to Python afterward -- see
-["Re-renders are expensive for large volumes"](#gotchas-and-limitations) in Gotchas, where this is measured. Two
+["Re-renders are expensive for large volumes"](#gotchas-and-limitations) in Gotchas. Two
 things keep that cheap: `Volume(url=...)` for remote data, which the browser fetches directly (the closest thing
 here to "only send what's visible"), and in-place `.widget` updates -- like the [4D volumes](#4d-volumes) and
 crosshair examples above -- send only the changed trait instead of re-exporting the whole scene.
@@ -658,7 +658,7 @@ crosshair examples above -- send only the changed trait instead of re-exporting 
 
 ## More examples
 
-**[`gallery/template_mri_viewer.py`](gallery/template_mri_viewer.py)** (template) -- a clean ~55-line starting
+**[`gallery/template_mri_viewer.py`](gallery/template_mri_viewer.py)** (template) -- a clean starting
 point: slice-type, colormap, and gamma controls plus a `location()`-driven crosshair readout.
 
 ![template](img/gallery_template_mri_viewer.webp)
