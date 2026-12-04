@@ -265,8 +265,8 @@ with ui.card(full_screen=True):
 |---|---|
 | ![before](img/03_scale_raster_before.webp) | ![after](img/03_scale_raster_after.webp) |
 
-Dragging the box on the raster took the histogram from showing all 1M rows to the ~9,400 inside the box, with no
-perceptible lag in either case.
+Dragging a box on the raster filters the histogram down to just the rows inside it, with no perceptible lag
+even against the full 1M-row dataset.
 
 ### Declarative inputs: menu, search, table -- zero Python callbacks
 
@@ -487,8 +487,7 @@ with ui.card():
 `predicate` is the selection's clauses already ANDed together and ready to drop into a `WHERE` clause; `value` is
 the latest raw value only (here, the two x bounds of the drag). Before any interaction this is `{}`, not `None`:
 there's no not-ready state to guard with `req()`, so you can read it immediately. (The very first browser sync can
-briefly report `{"brush": {"predicate": ""}}` instead of `{}` -- both mean "nothing filtered," and the Playwright
-tests treat them as equivalent.)
+briefly report `{"brush": {"predicate": ""}}` instead of `{}` -- both mean "nothing filtered.")
 
 ### `data()`: the selected rows, as a lazy relation
 
@@ -735,13 +734,13 @@ with ui.card(full_screen=True):
 | ![before](img/09_update_spec_in_place_before.webp) | ![after](img/09_update_spec_in_place_after.webp) |
 
 Notice the brush (the gray selection rectangle) is present on the left and gone on the right: restyling really
-does reset the selection, confirmed here, not just a theoretical caveat. If your styling change doesn't need to
+does reset the selection, not just a theoretical caveat. If your styling change doesn't need to
 survive a reset-free brush, this is still almost always the right tool -- re-rendering the whole output recreates
 the widget, its DuckDB connection, and reloads the JS bundle (see Gotchas).
 
 `params` itself is a synced trait too, but it's effectively read-only from Python: there's no listener on the
 JavaScript side for changes to it, so setting `dashboard.widget.params = {...}` updates the Python-side value
-without filtering anything in the browser (verified: the chart doesn't change). To change what's selected, send a
+without filtering anything in the browser (the chart doesn't change). To change what's selected, send a
 new spec (which clears the selection) or wait for the user to brush again.
 
 ## Coordinating multiple views
@@ -1081,10 +1080,8 @@ narrow flipper-length window:
 ![after](img/13_export_filtered_after.webp)
 
 The species bar chart visibly narrows to two species after the click, and the flipper histogram shows the
-brushed range -- both selections are genuinely active. The downloaded CSV still has both species in it (191
-rows, 141 Adelie and 50 Chinstrap, flipper lengths 178-200mm): `filter_by="flipper"` picked only the brush,
-exactly as documented, confirmed by inspecting the downloaded file's `species` column directly rather than
-trusting the chart alone.
+brushed range -- both selections are genuinely active. The downloaded CSV still has both species in it:
+`filter_by="flipper"` picked only the brush, exactly as documented.
 
 ## Large data
 
@@ -1093,11 +1090,11 @@ ships individual points -- DuckDB bins every row into a pixel grid server-side, 
 are set by plot resolution, not row count. That's the "summarize on the server" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data). It doesn't make
 every query free, though: every other mark here (bar, line, point) ships the query
-*result* to the browser, and on a 5-million-row dataset that result was measured at about 3 MB per brush
-step, because `MosaicWidget(spec, data={...})` registers your DataFrame in a DuckDB connection that lives in
+*result* to the browser, and on a large dataset several MB can cross the wire per brush step, because
+`MosaicWidget(spec, data={...})` registers your DataFrame in a DuckDB connection that lives in
 this Python process, not in the browser's own WASM DuckDB -- see
 [Linking widgets, pattern 7: brushing large data](../../guide/linked-views/index.md#7-brushing-large-data-push-summaries-not-points)
-for the full measurement, which contrasts this guide's own raster + crossfilter idiom (example 20 there) against
+for the full comparison, which contrasts this guide's own raster + crossfilter idiom (example 20 there) against
 a datashader/holoviews raster and a raw-point `Scattergl` anti-pattern.
 
 ## Layout and sizing
@@ -1112,10 +1109,10 @@ expect.
 Two things do adapt automatically:
 
 - **Narrow columns shrink plots.** Observable Plot applies `max-width: 100%`, so a 600px-wide plot in a 300px
-  column measures 218x109 -- scaled down, not clipped. Plots never grow past their spec'd size, only shrink.
+  column scales down proportionally, not clipped. Plots never grow past their spec'd size, only shrink.
 - **`full_screen=True` cards work, and the brush survives.** Entering and leaving full screen on a card re-flows
   the layout without touching the widget; a brush made before entering full screen is still there after leaving
-  it (verified above with the `params()` accessor example).
+  it.
 
 An explicit `height` smaller than the plots causes them to overflow visibly below the output (they aren't
 clipped) -- give explicit heights room for what the spec actually draws.
@@ -1163,7 +1160,7 @@ there's no statement timeout.
   to `.widget.spec` (see "Updating the widget from Python") for anything that re-renders often; it reuses the
   existing widget and connection.
 - **`params` is read-only in practice.** It's a synced trait, so Python *can* assign to `dashboard.widget.params`,
-  but nothing on the JavaScript side listens for that change -- verified: assigning a predicate from Python left
+  but nothing on the JavaScript side listens for that change -- assigning a predicate from Python leaves
   the chart showing the unfiltered data. Sending a new spec is the only way to reset a selection from Python.
 - **`narwhals` version mismatch at import time.** See Installation -- mosaic-widget 0.34.0 still under-declares
   its narwhals requirement.
