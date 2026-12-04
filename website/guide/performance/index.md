@@ -403,9 +403,9 @@ embedding-atlas's GPU map plus its auto-generated table:
 ### The real story isn't "JSON vs. binary" -- it's bundle size and client-side cost
 
 It's tempting to assume plotly sends inefficient JSON text while jscatter and lonboard send efficient binary
-buffers, and that's why plotly is bigger. It isn't: **plotly's `Scattergl` trace data travels as packed
-binary just like jscatter's and lonboard's**. The marginal cost per point is essentially the
-same rate, about 20-21 bytes/point on the wire (two float64 coordinates), for all three libraries.
+buffers, and that's why plotly is bigger. It isn't: **plotly's `Scattergl` trace data travels as binary
+arrays just like jscatter's and lonboard's**. The marginal cost per point is essentially the
+same rate, about 20-21 bytes/point on the wire (two float64 coordinates, base64-encoded), for all three libraries.
 The story is a **fixed one-time bundle cost, not a per-point transport difference**:
 
 | Renderer | Extrapolated bundle (N->0) | Marginal cost/point |
