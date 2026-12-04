@@ -321,7 +321,7 @@ module-level `reactive.Value`, and read that value from any reactive function. A
   managing it yourself here, since streams have no accessor machinery to do it for you.
 - **`None` is the normal "nothing yet" state.** `req(bounds_val())` works if you want to wait for the first
   interaction instead of handling `None` explicitly.
-- **It fires once per gesture**, not continuously during a drag (verified for `BoundsXY` and `Tap`).
+- **It fires once per gesture**, not continuously during a drag.
 - **A `BoundsXY` subscriber's parameter must be named `bounds`.** `BoundsXY` invokes subscribers by keyword
   (`bounds=...`), so `lambda b: bounds_val.set(b)` raises `TypeError: ... got an unexpected keyword argument
   'bounds'` -- inside HoloViews' own asyncio task, where it surfaces only as "Task exception was never
@@ -349,8 +349,8 @@ useful here.)
 
 `render_holoviews` accepts `rate_policy`/`rate_delay` kwargs (inherited from the base renderer class), but **they
 do nothing for the stream recipe above** -- those kwargs only rate-limit accessors and `reactive_read()`, and
-this renderer has neither wired into them. In practice this is rarely a problem: verified gesture-by-gesture,
-`Tap` and `BoundsXY` each fire once per click or drag, not continuously, so there's nothing to debounce. If you do
+this renderer has neither wired into them. In practice this is rarely a problem: `Tap` and `BoundsXY` each fire
+once per click or drag, not continuously, so there's nothing to debounce. If you do
 attach a continuously-firing stream and need to throttle it, gate the subscriber yourself (e.g., check
 `time.monotonic()` against a module-level timestamp before calling `.set()`).
 
@@ -425,8 +425,7 @@ def summary():
 ![before zoom](img/10_zoom_before.webp)
 ![after zoom: box-zoomed in, summary recomputes](img/10_zoom_after.webp)
 
-Verified with a real box-zoom gesture: the summary goes from "244 of 244 points visible" to "9 of 244 points
-visible", with no re-render loop (0 `RuntimeError`s in the server log across the whole session).
+A box-zoom gesture narrows the visible-point count correctly, with no re-render loop.
 
 ## Updating the widget from Python
 
@@ -650,8 +649,8 @@ HoloViews' own large-data mode is [Datashader](../datashader/index.md): hvPlot's
 HoloViews' `rasterize()` operation (see [Datashader and GeoViews](#datashader-and-geoviews) above), bins
 millions of rows into a fixed-size image server-side through this same `@render_holoviews` decorator, so message
 size and render cost are set by screen resolution, not row count. See the Datashader guide's own
-[Large data](../datashader/index.md#large-data) section for the measured numbers. This is the "summarize on the
-server" approach from
+[Large data](../datashader/index.md#large-data) section for how payload size scales with point count. This is the
+"summarize on the server" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data). Without
 `rasterize()`, a plain HoloViews/Bokeh element (a `Scatter`, a `Points` layer) has no scale story of its own
 beyond [bokeh](../bokeh/index.md#large-data)'s `output_backend="webgl"`, which also applies here since HoloViews
