@@ -169,8 +169,8 @@ def camera_position():
     return f"position = ({cam.position[0]:.2f}, {cam.position[1]:.2f}, {cam.position[2]:.2f})"
 ```
 
-![Camera at its construction-time default](img/06_camera_before.webp)
-![After one drag: the new position](img/06_camera_after.webp)
+![Before orbiting](img/06_camera_before.webp)
+![Orbited](img/06_camera_after.webp)
 
 ## Updating in place
 
@@ -225,8 +225,8 @@ def camera_unchanged():
     return f"camera position = ({cam.position[0]:.2f}, {cam.position[1]:.2f}, {cam.position[2]:.2f})"
 ```
 
-![Default size and color, camera orbited to a custom position](img/09_inplace_before.webp)
-![Bigger, blue points, same camera position](img/09_inplace_after.webp)
+![Default size and color](img/09_inplace_before.webp)
+![Bigger, blue, same camera](img/09_inplace_after.webp)
 
 In-place updates beat re-rendering whenever the *shape* of the data doesn't change: the browser already
 has the point cloud, so there's no reason to re-send it or reset the view. Re-render instead when the

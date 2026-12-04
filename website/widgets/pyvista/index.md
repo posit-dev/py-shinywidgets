@@ -200,7 +200,7 @@ points at.
 pyvista has nothing to mutate in place: the only way to change what's on screen is to have the render function
 build a new `Plotter` and return it.
 
-**The camera resets on every re-render**, to whatever `view_isometric()`/`camera_position` the render function
+The camera resets on every re-render, to whatever `view_isometric()`/`camera_position` the render function
 sets -- never to wherever the user last dragged it:
 
 ```{.python file="examples/10_camera_presets.py"}
@@ -249,16 +249,16 @@ def plot():
 
 Dragging to rotate, then clicking a different preset button, jumps straight to that preset -- the drag is gone:
 
-![Dragged to an arbitrary angle](img/camera_rotated.webp)
-![After clicking Top](img/camera_top.webp)
+![Dragged](img/camera_rotated.webp)
+![Top preset](img/camera_top.webp)
 
 Clicking the *same* preset button twice does nothing new, since nothing changed -- easy to misread as a broken
 button while testing your own app.
 
 ## Large data
 
-pyvista's large-data story is summarizing on the server, the same bucket as datashader and VegaFusion in
-[Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data):
+Summarize on the server (see
+[Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data)):
 decimate or downsample the mesh in Python before it's exported, since every re-render re-sends the whole scene
 and cost scales with mesh size.
 
@@ -306,7 +306,7 @@ with ui.layout_columns():
 ![layout sizing](img/layout_sizing.webp)
 
 - With no `height` (the default), the view fills its container -- card, sidebar, `full_screen`, fillable page --
-  and tracks resizes. This is what the quick start and every example above relies on.
+  and tracks resizes.
 - `render_pyvista(height="250px")` is respected exactly, independent of the surrounding card's own height.
 - If you pre-build the widget yourself (`trame_pyvista.jupyter.show_trame(pl, mode="html")`) instead of returning
   the `Plotter`, pass `width="100%", height="100%"` explicitly -- without them it keeps the plotter's pixel
