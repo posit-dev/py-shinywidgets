@@ -57,10 +57,9 @@ def plot():
 ![quickstart](img/quickstart.webp)
 
 Decorate a function that returns a `Figure`, an `Axes`, or an `ipympl.backend_nbagg.Canvas` directly -- build it
-with `matplotlib.figure.Figure()` (or `plt.subplots()`, closed automatically when rendered) rather than relying
-on pyplot's implicit current figure, which is shared, process-wide state (see [Gotchas](#gotchas)). The figure
-renders with a toolbar (it fades in on hover): zoom-to-rectangle, pan, step back and forward through views, home,
-and download as PNG. Drag a box over the 2007-2008 runup and crash to see it:
+with `matplotlib.figure.Figure()` or `plt.subplots()` rather than relying on pyplot's implicit current figure.
+The figure renders with a toolbar (it fades in on hover): zoom-to-rectangle, pan, step back and forward through
+views, home, and download as PNG. Drag a box over the 2007-2008 runup and crash to see it:
 
 ![quickstart zoomed](img/quickstart_zoomed.webp)
 
@@ -83,9 +82,8 @@ A look at what you can build. Click any of them to open the app, with its code, 
 :::
 
 Anything that hands matplotlib a `Figure` or `Axes` -- pandas' own `.plot()`, seaborn, statsmodels, scikit-learn
-displays -- renders the same way. 3D axes (`mplot3d`) rotate by dragging with no extra code, and matplotlib's own
-interactive widgets (`RectangleSelector`, `SpanSelector`, sliders, buttons) work unmodified (see
-[Beyond the accessors](#beyond-the-accessors)).
+displays -- renders the same way. 3D axes (`mplot3d`) rotate by dragging with no extra code, and matplotlib's
+own interactive widgets (`RectangleSelector`, `SpanSelector`, sliders, buttons) work unmodified.
 
 ## Reacting to interaction
 
@@ -158,9 +156,8 @@ def window():
     return f"x: {x0:.1f} to {x1:.1f}\ny: {y0:.2f} to {y1:.2f}"
 ```
 
-| Before zoom | After zoom |
-|---|---|
-| ![limits before](img/accessor_limits_before.webp) | ![limits after](img/accessor_limits_after.webp) |
+![Before zoom](img/accessor_limits_before.webp)
+![After zoom](img/accessor_limits_after.webp)
 
 `limits(ax=0)` is seeded from the figure's rendered limits, then updates after every zoom or pan step --
 including ones made from Python (e.g. `ax.set_xlim(...)` in an effect). It can't be read inside the plot's own
@@ -234,17 +231,16 @@ def _():
 
 Both panels zoomed to the same region, then the frequency slider moved from 3 to 8:
 
-| Both zoomed in | After moving the slider |
-|---|---|
-| ![zoomed](img/inplace_vs_rerender_zoomed.webp) | ![after slider](img/inplace_vs_rerender_after_slider.webp) |
+![Both zoomed in](img/inplace_vs_rerender_zoomed.webp)
+![After moving the slider](img/inplace_vs_rerender_after_slider.webp)
 
 The left panel snaps back to the full x-axis range (a fresh `Figure`, fresh axes limits); the right panel keeps
 the exact zoomed window while its line restyles underneath. `reactive.isolate()` around the `.widget` read keeps
 the effect from depending on *every* render of `inplace` (it would otherwise re-run whenever the widget identity
 changed, pointlessly) -- read inputs normally outside the isolate block so the effect still re-runs when they
 change. The same pattern drives animation and streaming: a `reactive.effect` that calls
-`reactive.invalidate_later(dt)` and edits the figure on each tick delivers updates to the browser immediately
-on current Shiny (>= 1.9) -- call `relim()`/`autoscale_view()` first if the data range changes.
+`reactive.invalidate_later(dt)` and edits the figure on each tick delivers updates to the browser as they
+happen -- call `relim()`/`autoscale_view()` first if the data range changes.
 
 ## Linking widgets
 
@@ -299,9 +295,8 @@ def summary():
     )
 ```
 
-| Full range | Zoomed to 6 weeks |
-|---|---|
-| ![zoom summary before](img/coordinate_zoom_summary_before.webp) | ![zoom summary after](img/coordinate_zoom_summary_after.webp) |
+![Full range](img/coordinate_zoom_summary_before.webp)
+![Zoomed to six weeks](img/coordinate_zoom_summary_after.webp)
 
 ### Click drives a detail card
 
@@ -345,9 +340,8 @@ Note the `from shiny import ui as core_ui` import: Shiny Express's own `ui.value
 manager with no return value, so a `@render.ui` function that needs to build and return a `Tag` uses the plain
 `shiny.ui` module instead.
 
-| Before click | After click |
-|---|---|
-| ![click detail before](img/coordinate_click_detail_before.webp) | ![click detail after](img/coordinate_click_detail_after.webp) |
+![Before click](img/coordinate_click_detail_before.webp)
+![After click](img/coordinate_click_detail_after.webp)
 
 ### Box-select drives a filtered table
 
@@ -521,10 +515,10 @@ zooming in and clicking **Save** again appends the new window.
 
 ### Rate limiting
 
-`limits()` is debounced 250 ms by default -- a zoom-to-rectangle drag fires about a dozen `xlim_changed`/
-`ylim_changed` events, and only the settled value after the pause reaches Python. Pass `rate_delay=0` to react to
-every event instead (e.g. to drive a second plot smoothly while panning), or `rate_policy="throttle"` to get
-evenly-spaced updates during a long drag rather than waiting for it to stop:
+`limits()` is debounced 250 ms by default -- a zoom-to-rectangle drag fires many `xlim_changed`/`ylim_changed`
+events, and only the settled value after the pause reaches Python. Pass `rate_delay=0` to react to every event
+instead (e.g. to drive a second plot smoothly while panning), or `rate_policy="throttle"` to get evenly-spaced
+updates during a long drag rather than waiting for it to stop:
 
 ```{.python file="examples/10_rate_limiting.py"}
 import numpy as np
@@ -576,8 +570,8 @@ with ui.layout_columns():
             return f"limits() recomputed {counts['fast']} times"
 ```
 
-Panning the same distance on both plots: the debounced plot recomputed twice (the initial seed, then the settled
-value), while the `rate_delay=0` plot recomputed 16 times, once per intermediate event along the drag.
+Panning the same distance on both plots: the debounced plot recomputes once the drag settles, while the
+`rate_delay=0` plot recomputes continuously, once per intermediate event along the drag.
 
 ![rate limiting](img/rate_limiting.webp)
 
@@ -632,9 +626,8 @@ def summary():
     return f"{n_selected()} cars in the box"
 ```
 
-| Before | After dragging a box |
-|---|---|
-| ![rectangle before](img/rectangle_selector_before.webp) | ![rectangle after](img/rectangle_selector_after.webp) |
+![Before](img/rectangle_selector_before.webp)
+![After dragging a box](img/rectangle_selector_after.webp)
 
 Keep a reference to the selector (`fig._selector = ...` above): matplotlib selectors stop working once garbage
 collected. The same goes for connecting a raw event, such as mouse movement:
@@ -773,25 +766,22 @@ def plot():
     return fig
 ```
 
-| Light | Dark |
-|---|---|
-| ![dark mode light](img/dark_mode_light.webp) | ![dark mode dark](img/dark_mode_dark.webp) |
+![Light](img/dark_mode_light.webp)
+![Dark](img/dark_mode_dark.webp)
 
 Re-rendering on a mode switch resets zoom, since it rebuilds the figure; see [Updating in
 place](#updating-in-place) to change styling without losing the user's view.
 
 ## Gotchas
 
-- **Pyplot figures are closed automatically when rendered**, the same way `@render.plot` closes its figure -- so
-  `plt.subplots()` is safe to use across sessions. Prefer `Figure()` or an explicit `plt.subplots()` over
-  implicit current-figure idioms (`plt.plot()`, `plt.gca()`, a seaborn call without `ax=`) anyway: those are
-  shared process-wide state, and a second concurrent session's call can still interact with the first session's
-  figure before it's closed.
-- **A draw-time error (e.g. invalid mathtext) shows as a normal output error**, not a session crash -- this
-  includes both the first render and later in-place `draw_idle()` calls triggered from an effect.
-- **No default layout engine.** Without `layout="constrained"` (or a tight-layout call), labels can get clipped
-  when the figure resizes to fill a card. The examples above all use `Figure(layout="constrained")` for this
-  reason.
+- Pyplot figures are closed automatically once rendered, the same way `@render.plot` closes its figure. Prefer
+  `Figure()` or an explicit `plt.subplots()` over implicit current-figure idioms (`plt.plot()`, `plt.gca()`, a
+  seaborn call without `ax=`): those share state across the whole process, so a concurrent session can still
+  interact with another session's figure before it closes.
+- A draw-time error, such as invalid mathtext, shows as a normal output error rather than crashing the session.
+  This covers both the first render and later in-place `draw_idle()` calls from an effect.
+- Without `layout="constrained"` (or a tight-layout call), labels can get clipped when the figure resizes to
+  fill a card. Set `layout="constrained"` when you create the `Figure`, as the examples above do.
 
 ## Learn more
 
@@ -799,5 +789,5 @@ place](#updating-in-place) to change styling without losing the user's view.
 - [ipympl documentation](https://matplotlib.org/ipympl/)
 - [plotnine guide](../plotnine/index.md) -- grammar-of-graphics plots on the same ipympl engine, sharing
   `clicked()` and `limits()`
-- Shiny's [`@render.plot`](https://shiny.posit.co/py/api/express/express.render.plot.html) -- the static
-  alternative: cheaper, safer for many concurrent users, and the right choice when a picture is enough
+- Shiny's [`@render.plot`](https://shiny.posit.co/py/api/express/express.render.plot.html) -- the static,
+  higher-concurrency alternative
