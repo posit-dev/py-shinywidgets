@@ -834,9 +834,6 @@ the height at construction if you need a specific, unchanging size.
 
 Verified on current `main`:
 
-- **At most 2 distinct data dimensions can drive color/size/opacity at once.** A third distinct column raises
-  `AssertionError: Only 2 data encodings are supported` at render time. Reuse a dimension across channels (as in
-  [the encodings example](#color-size-and-opacity-encodings)) to combine more than two visual channels.
 - **`height=240` is treated as "unspecified."** It's jupyter-scatter's own default, and shinywidgets can't tell
   it apart from a user not setting a height at all, so a plot built with `height=240` still fills its container.
   See [Layout and sizing](#layout-and-sizing).
@@ -856,11 +853,6 @@ Verified on current `main`:
   `selected()` accessor), or render the plots as separate `@render_jscatter` outputs and link them in Python, as
   in [Coordinating multiple views](#coordinating-multiple-views) -- which also composes more flexibly with the
   rest of a Shiny layout.
-- **Fixed, compared to the earlier PR-review report**: the jupyter-scatter toolbar's own "Full Screen" button
-  used to leave a filling plot's canvas stuck at the wrong size after exiting fullscreen. Re-verified on current
-  `main`: entering and exiting fullscreen now leaves the canvas correctly tracking its container
-  (`tests/playwright/render_jscatter/test_render_jscatter.py::test_jscatter_fills_again_after_its_fullscreen_button`,
-  and reproduced independently for this guide).
 
 ## More examples
 
