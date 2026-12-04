@@ -310,8 +310,8 @@ with ui.card(full_screen=True):
 ```
 
 ![Zoomed in](img/inplace_zoomed.webp)
-![Highlighted in place, same pan/zoom](img/inplace_after_highlight.webp)
-![Re-rendered from scratch: camera reset, highlight lost](img/inplace_after_rerender.webp)
+![Highlighted, same view](img/inplace_after_highlight.webp)
+![Re-rendered, view reset](img/inplace_after_rerender.webp)
 
 ### Switching layouts in place
 
