@@ -87,6 +87,7 @@ Turn the guide into `website/widgets/<slug>/`: `index.md` (front matter: `title`
 
 ## Common mistakes
 
+- Editorializing about an upstream project in user-facing docs (release cadence, maintenance status, whether to expect fixes) — it throws shade and goes stale. Describe how to use the integration, defer to the upstream project's own docs for its details, and only document a deficiency when it broadly affects users AND the docs offer a concrete workaround for it.
 - Claiming something works without seeing it rendered — screenshot everything, and look.
 - Testing browser→Python sync with a plain `@reactive.effect` on a trait (never refires) instead of `reactive_read()`/`.observe()`.
 - Documenting accessor semantics from docstrings or design docs instead of verifying them live — both have been stale.
