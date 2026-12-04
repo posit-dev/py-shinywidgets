@@ -497,13 +497,9 @@ Layouts (`+`) and overlays (`*`) made of responsive elements fill their containe
 - Each stream expects its subscriber's parameters named a specific way (`BoundsXY` needs `bounds`, `Tap` needs
   `x, y`, `RangeXY` needs `x_range, y_range`). Get it wrong and the callback raises, but the only visible
   symptom is the box-select or click doing nothing in the browser -- check the server log for the actual error.
-- `reactive_read()` doesn't apply to HoloViews streams or `link_selections` -- they're plain
-  `param.Parameterized` objects, not ipywidgets traits it can watch. Use the stream-subscriber recipe above
-  instead.
-- `rate_policy`/`rate_delay` on `@render_holoviews` don't throttle streams; those options only rate-limit
-  accessors and `reactive_read()`, which this renderer doesn't use. `Tap` and `BoundsXY` already fire once per
-  gesture, not continuously; if you attach a stream that fires continuously and need to throttle it, gate the
-  subscriber yourself.
+- `reactive_read()` can't read HoloViews streams or `link_selections`. Use the stream-subscriber recipe above.
+- `rate_policy`/`rate_delay` on `@render_holoviews` don't throttle streams. `Tap` and `BoundsXY` fire once per
+  gesture; to throttle a stream that fires continuously, gate its subscriber yourself.
 
 ## Learn more
 

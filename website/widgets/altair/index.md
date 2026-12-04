@@ -24,7 +24,7 @@ listing:
 [Altair](https://altair-viz.github.io) is the Python API for [Vega-Lite](https://vega.github.io/vega-lite/), a
 declarative grammar for interactive charts: describe data, encodings, and marks, and Vega-Lite compiles a
 complete, interactive visualization with selections built in. `@render_altair` turns a chart into a reactive
-**input** -- read `chart.selected()` or `chart.selected_rows()` from any `@render.*` function, `@reactive.calc`,
+input: read `chart.selected()` or `chart.selected_rows()` from any `@render.*` function, `@reactive.calc`,
 or `@reactive.effect`, the same way you'd read `input.my_slider()`.
 
 ![hero](img/04_interval_selection_after.webp)
@@ -846,10 +846,8 @@ size regardless of its container.
   every layer, or pass `selected_rows(df=...)` explicitly.
 - Selections are read-only from Python -- there's no way to move a brush or set a legend pick from code. Use a
   param (`alt.param`) for anything you want to drive from the server side.
-- Reassigning `chart.widget.chart` (or `.spec`) wholesale resends the chart's entire data payload and resets
-  `chart.widget.selections`/`.params` -- Altair's own `jchart.selections.observe()` callback idiom stops firing
-  afterward. `selected()`/`selected_rows()` keep working across such a reassignment. Prefer a param update or a
-  full re-render instead.
+- Replacing `chart.widget.chart` (or `.spec`) as a whole resends all the chart's data and resets its
+  selections. Prefer a param update or a full re-render.
 - More than 5,000 rows raises `MaxRowsError` unless you call `alt.data_transformers.disable_max_rows()` or
   enable the VegaFusion transformer (`alt.data_transformers.enable("vegafusion")`, which also requires
   `pyarrow`).
