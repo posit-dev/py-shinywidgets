@@ -4,8 +4,8 @@ Not published. Context for whoever next edits or re-checks this page.
 
 ## Measurements
 
-- "What you can build" section (`rasterize` vs `datashade`): measured directly, a rasterized frame was roughly
-  2.7 MB vs 4.9 MB raw for the same 760x600 frame, before websocket compression.
+- "What you can build" section (`rasterize` vs `datashade`): measured directly, `datashade=True` sent roughly
+  2.7 MB vs 4.9 MB for `rasterize=True`, for the same 760x600 frame, before websocket compression.
 - "Payload and latency at scale" table: measured on Playwright Chromium (headless, websocket frames captured
   directly), plain hvPlot scatter vs `rasterize=True`, both `responsive=True` at a similar viewport.
   - plain scatter: 100,000 rows -> 2.2 s to first pixels, 2.1 MB; 1,000,000 rows -> 3.8 s, 20.6 MB;
