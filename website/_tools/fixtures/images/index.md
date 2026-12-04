@@ -1,6 +1,6 @@
 ---
 title: Fixture
-filters: [image-alt.lua]
+filters: [images.lua]
 ---
 
 A standalone image:
