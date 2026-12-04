@@ -1166,13 +1166,6 @@ there's no statement timeout.
 - **`params` is read-only in practice.** It's a synced trait, so Python *can* assign to `dashboard.widget.params`,
   but nothing on the JavaScript side listens for that change -- verified: assigning a predicate from Python left
   the chart showing the unfiltered data. Sending a new spec is the only way to reset a selection from Python.
-- **Bad specs fail silently in the UI.** An unknown mark name, column, or table produces a blank output with no
-  error styling -- the only signal is a browser console error (e.g. `Unrecognized mark type: dott`). Verified
-  still true on current main. Python-side exceptions in your render function still show up normally.
-- **The native `table` input has low contrast in dark mode.** Its header row is hard-coded white-on-black
-  regardless of theme, and body text renders faint against a dark card background (visible if you flip the
-  declarative-inputs example into dark mode). Mosaic `menu`/`search` inputs are also unstyled native HTML controls
-  that don't pick up Bootstrap theming.
 - **`narwhals` version mismatch at import time.** See Installation -- mosaic-widget 0.34.0 still under-declares
   its narwhals requirement.
 
