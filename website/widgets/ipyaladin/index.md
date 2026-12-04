@@ -88,7 +88,7 @@ ipyaladin exposes four accessors that report what the user did to the sky: `clic
 `target()`, and `fov()`. Call one from any reactive context, the same way you'd call `input.my_slider()`, and
 that context re-runs whenever the user does it again.
 
-### Click a catalog source for detail
+### Click a catalog source
 
 ```{.python file="examples/06_clicked_object.py"}
 from astropy.table import Table
@@ -360,7 +360,7 @@ finished loading. `set_color_map()` and `selection()` are not: gate both on
 
 ## Linking widgets
 
-### Select stars in a plot, mark them on the sky
+### Lasso stars on the sky
 
 [`examples/11_jscatter_stars_on_sky.py`](examples/11_jscatter_stars_on_sky.py) pairs ipyaladin with
 [jupyter-scatter](../jscatter/index.md): lasso a region of a color-magnitude diagram, and the selected stars'
