@@ -59,10 +59,33 @@ def plot():
 Return any plotly figure -- from `plotly.express` or `graph_objects` -- and it fills its output. No height
 settings needed.
 
-## Reacting to user interaction
+## Quick tour
+
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive; the rest of this
+page walks through how they work.
+
+::: {.sw-tour}
+[![](img/gallery_gapminder_dark.webp) An animated bubble chart](gallery/showcase_gapminder_explorer.py)
+[![](img/click_detail_card_after.webp) Click a point for details](examples/17_click_detail_card.py)
+[![](img/selected_rows_pandas_after.webp) Lasso points into a table](examples/10_selected_rows_pandas.py)
+[![](img/linked_highlight_after.webp) Highlight one plot from another](examples/15_linked_highlight.py)
+[![](img/hover_after.webp) Preview a point on hover](examples/19_hover_detail.py)
+[![](img/relayout_filter_after.webp) Zoom to filter a second chart](examples/16_relayout_filter.py)
+[![](img/visible_traces_after.webp) Filter a table from the legend](examples/21_legend_visible_traces.py)
+[![](img/update_in_place_after.webp) Restyle without redrawing](examples/13_update_in_place.py)
+[![](img/large_data.webp) 200,000 points with WebGL](examples/05_large_data_config.py)
+[![](img/facets.webp) Small multiples with trendlines](examples/02_facets.py)
+[![](img/scatter3d.webp) A 3D scatter plot](examples/03_scatter3d.py)
+[![](img/subplots.webp) Mixed chart types, two y-axes](examples/04_subplots.py)
+:::
+
+Every chart type in [plotly.express](https://plotly.com/python-api-reference/plotly.express.html) works the same
+way.
+
+## Reacting to interaction
 
 Every `@render_plotly` output has methods, called *accessors*, that report what the user did: `plot.clicked()`,
-`plot.selected_rows(df)`, and [more](#every-accessor). Call one from any reactive context, the same way you'd
+`plot.selected_rows(df)`, and [more](#accessor-reference). Call one from any reactive context, the same way you'd
 call `input.my_slider()`, and that context re-runs whenever the user does it again.
 
 ### Click for details
@@ -166,7 +189,7 @@ raises an error that names what to add. The same goes for `selected()`, `selecti
 For an app that combines both -- lasso to filter a table, click for details -- start from the
 [lasso explorer template](../../gallery/templates/plotly-lasso-explorer/index.md).
 
-## Updating the widget from Python
+## Updating in place
 
 When an input changes, the simplest thing is to let the render function re-run. That rebuilds the figure from
 scratch: the plot goes blank for a moment while it redraws, and the user's zoom and selection are lost. That's
@@ -212,7 +235,7 @@ Moving the slider resizes the markers without touching the zoom:
 `plot.widget.batch_animate(duration=..., easing=...)`, tweens the changes smoothly -- the
 [gapminder app](gallery/showcase_gapminder_explorer.py) above animates its bubble chart this way, with no plotly frames.
 
-## Coordinating multiple views
+## Linking widgets
 
 Put the two ideas together and one plot can drive another.
 
@@ -307,99 +330,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ![Full range](img/relayout_filter_before.webp)
 ![Zoomed to high life expectancy](img/relayout_filter_after.webp)
 
-## What you can build
-
-Everything plotly builds works here -- facets, 3D, subplots, maps, and the rest of
-[plotly.express](https://plotly.com/python-api-reference/plotly.express.html) -- and every accessor works on all
-of it. A few examples (expand for the code):
-
-**Small multiples from one line**, each panel with its own trendline:
-
-```{.python file="examples/02_facets.py" collapse="true"}
-import plotly.express as px
-from shiny.express import ui
-from shinywidgets import render_plotly
-
-df = px.data.tips()
-
-ui.page_opts(title="Tips by day", fillable=True)
-
-
-@render_plotly
-def facets():
-    fig = px.scatter(
-        df,
-        x="total_bill",
-        y="tip",
-        color="sex",
-        facet_col="day",
-        trendline="ols",
-    )
-    fig.update_layout(showlegend=False)
-    return fig
-```
-
-![facets](img/facets.webp)
-
-**3D scatter** with the same API as 2D:
-
-```{.python file="examples/03_scatter3d.py" collapse="true"}
-import plotly.express as px
-from shiny.express import ui
-from shinywidgets import render_plotly
-
-df = px.data.iris()
-
-ui.page_opts(title="Iris in 3D", fillable=True)
-
-
-@render_plotly
-def plot3d():
-    return px.scatter_3d(
-        df,
-        x="sepal_length",
-        y="sepal_width",
-        z="petal_width",
-        color="species",
-        size="petal_length",
-        size_max=18,
-    )
-```
-
-![3D scatter](img/scatter3d.webp)
-
-**Mixed chart types and dual axes** with `make_subplots`:
-
-```{.python file="examples/04_subplots.py" collapse="true"}
-import plotly.express as px
-from plotly.subplots import make_subplots
-from shiny.express import ui
-from shinywidgets import render_plotly
-
-df = px.data.stocks()
-
-ui.page_opts(title="Stocks", fillable=True)
-
-
-@render_plotly
-def combo():
-    fig = make_subplots(specs=[[{"secondary_y": True}]])
-    fig.add_scatter(x=df["date"], y=df["GOOG"], name="GOOG", secondary_y=False)
-    fig.add_bar(
-        x=df["date"],
-        y=df["GOOG"].diff(),
-        name="day/day change",
-        secondary_y=True,
-        opacity=0.3,
-    )
-    fig.update_yaxes(title_text="price (normalized)", secondary_y=False)
-    fig.update_yaxes(title_text="change", secondary_y=True)
-    return fig
-```
-
-![subplots](img/subplots.webp)
-
-## Every accessor
+## Accessor reference
 
 | Accessor | Returns | Before any interaction | Across a re-render | Default rate policy |
 |---|---|---|---|---|
@@ -808,7 +739,7 @@ the new one, so a reader may briefly see a click from the previous figure. If th
 `selected()`, `brushed()`, and `visible_traces()` are the exception: they describe the figure's current state,
 so they reset to what the new figure shows (nothing selected).
 
-## Fine-tuning accessors
+## Tuning accessors
 
 ### Reading on demand
 
@@ -1003,7 +934,7 @@ with ui.card():
 
 ![layout and sizing](img/layout_sizing.webp)
 
-## Gotchas and limitations
+## Gotchas
 
 - **`.value` is not the live figure.** When the render function returns a `go.Figure`, `.value` is exactly that
   object; `@render_plotly` coerces a *copy* into `.widget`. Mutating `.value` after returning it does nothing

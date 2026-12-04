@@ -1591,7 +1591,7 @@ different libraries, one shared calc:
   demand, rate limits, writing back, and lifetimes.
 - Every guide's own "Coordinating multiple views" section has 2-4 more patterns specific
   to that widget, including several not shown here: start with
-  [plotly](../../widgets/plotly/index.md#coordinating-multiple-views),
+  [plotly](../../widgets/plotly/index.md#linking-widgets),
   [itables](../../widgets/itables/index.md#coordinating-multiple-views),
   [ipyleaflet](../../widgets/ipyleaflet/index.md#coordinating-multiple-views),
   [lonboard](../../widgets/lonboard/index.md#coordinating-multiple-views),

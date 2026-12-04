@@ -111,7 +111,7 @@ full version with a runnable example; this table is the index into all of them, 
 
 | Widget | In-place API |
 |---|---|
-| [plotly](../../widgets/plotly/index.md#updating-the-widget-from-python) | `.widget` traces under `batch_update()` (`trace.marker.color = ...`) |
+| [plotly](../../widgets/plotly/index.md#updating-in-place) | `.widget` traces under `batch_update()` (`trace.marker.color = ...`) |
 | [altair](../../widgets/altair/index.md#updating-the-widget-from-python) | `chart.widget.params.<name> = value` (selections are read-only from Python) |
 | [bokeh](../../widgets/bokeh/index.md#updating-the-widget-from-python) | mutate a kept `ColumnDataSource`/model reference directly |
 | [matplotlib](../../widgets/matplotlib/index.md#updating-the-widget-from-python) | edit the `Figure`'s artists, then `.widget.draw_idle()` |
