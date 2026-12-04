@@ -13,27 +13,14 @@ image: "img/hero.webp"
 
 [MapLibre GL JS](https://maplibre.org) is the open-source engine behind many of today's web maps: smooth vector-tile
 rendering, a declarative style language, and native 3D (pitch, bearing, extrusions, globe projection). The
-[`maplibre`](https://eoda-dev.github.io/py-maplibregl/) Python package (eoda-dev) wraps it with a `Map` builder and
-an [anywidget](https://anywidget.dev)-based `MapWidget`, and `@render_maplibre` turns that widget into a two-way
+[`maplibre`](https://eoda-dev.github.io/py-maplibregl/) Python package wraps it with a `Map` builder and an
+[anywidget](https://anywidget.dev)-based `MapWidget`, and `@render_maplibre` turns that widget into a two-way
 Shiny output.
 
-The decorated function can return a `maplibre.Map` or a `maplibre.ipywidget.MapWidget` directly. In a filling
-layout the map grows to fill its container -- including a `full_screen` card -- unless the widget has an explicit
-height. The decorated output also gains a `.widget` attribute: call `MapWidget`/`Map` methods on it from a
-`@reactive.effect` (`set_paint_property()`, `set_filter()`, `set_data()`, `add_layer()`, `fit_bounds()`, or
-`add_call()` for any MapLibre GL JS map method) to restyle, recenter, or fly the camera **without re-rendering** --
-the data and the user's pan/zoom position both survive. And the output reads map state back with accessors:
-`view_state()`, `clicked()`, and `drawn_features()`.
-
-Choose MapLibre when you want control over basemap styling, labels, and vector-tile sources, or a 3D view
-(`fill-extrusion`, pitch/bearing, globe projection) -- and you're working with up to a few hundred thousand
-features. For **millions** of points or polygons, prefer [lonboard](../lonboard/index.md) (binary Arrow data,
-GPU-rendered deck.gl layers, a richer selection model). For **per-feature click and hover callbacks** in Python
-(not just a lng/lat), prefer [ipyleaflet](../ipyleaflet/index.md). If you already have `pydeck.Layer` objects
-(the deck.gl Python API), this is also the renderer that replaces the now-deprecated `render_pydeck`: pass your
-layers to a `Map`'s `add_deck_layers()`.
-
 ![hero](img/hero.webp)
+
+*A 3D choropleth of US population density, colored and extruded from one GeoJSON source. [Try the
+app](examples/04_fill_extrusion_3d.py).*
 
 ## Installation
 
@@ -41,8 +28,7 @@ layers to a `Map`'s `add_deck_layers()`.
 pip install 'shinywidgets[maplibre]'
 ```
 
-This installs `maplibre[anywidget]`. To render `pydeck.Layer` objects on a MapLibre map (see
-[Deck.GL layers](#deckgl-layers-the-render_pydeck-migration-path)), also install `pydeck`.
+This installs `maplibre[anywidget]`. To render `pydeck.Layer` objects on a MapLibre map, also install `pydeck`.
 
 ## Quick start
 
@@ -67,9 +53,31 @@ with ui.card(full_screen=True):
 
 ![quickstart](img/quickstart.webp)
 
-## What you can build
+## Overview
 
-### Vector-tile basemaps, no API key
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
+
+::: {.sw-tour}
+[![](img/gallery_showcase_after.webp) Hexagon bins restyled live over 140,000 points](gallery/showcase_uk_accidents.py)
+[![](img/gallery_template.webp) A filter + click-to-detail template](gallery/template_quake_explorer.py)
+[![](img/extrusion_3d.webp) A 3D choropleth with fill-extrusion](examples/04_fill_extrusion_3d.py)
+[![](img/globe.webp) Spin the globe in 3D](examples/07_globe.py)
+[![](img/heatmap.webp) Earthquake density as a heatmap](examples/05_heatmap.py)
+[![](img/choropleth.webp) A GeoJSON choropleth with data-driven paint](examples/03_geojson_choropleth.py)
+[![](img/click_detail_after.webp) Click the map for a detail card](examples/13_click_to_detail.py)
+[![](img/viewport_chart_after.webp) Chart what's on screen](examples/14_viewport_to_chart.py)
+[![](img/table_fly_after.webp) Click a table row to fly the camera](examples/16_table_to_fly_to.py)
+[![](img/deck_after.webp) deck.gl hexagon bins, restyled in place](examples/08_deck_layers.py)
+[![](img/draw_after.webp) Draw shapes with MapboxDraw](examples/10_mapbox_draw.py)
+[![](img/popup.webp) Click or hover for a popup, client-side](examples/06_circle_popups.py)
+:::
+
+## Map features
+
+Each of the following is a plain `maplibre`/MapLibre GL JS capability -- nothing Shiny-specific yet;
+`render_maplibre` just displays whatever `Map` you build.
+
+### Vector-tile basemaps
 
 `maplibre.basemaps` ships ready-to-use style URLs for [Carto](https://carto.com/basemaps) (dark matter, positron,
 voyager) and [OpenFreeMap](https://openfreemap.org) (liberty, positron, bright) -- all free, keyless vector tiles.
@@ -107,14 +115,13 @@ def _set_style():
     city.widget.add_call("setStyle", STYLES[input.style()])
 ```
 
-| Before | After |
-|---|---|
-| ![basemap before](img/basemap_before.webp) | ![basemap after](img/basemap_after.webp) |
+![Dark Matter](img/basemap_before.webp)
+![OpenFreeMap Liberty](img/basemap_after.webp)
 
-Note: `setStyle` replaces the whole style, including any custom sources and layers you've added -- re-add them
-after switching if you need to keep them.
+`setStyle` replaces the whole style, including any custom sources and layers you've added -- re-add them after
+switching if you need to keep them.
 
-### GeoJSON choropleth with data-driven paint
+### GeoJSON choropleth
 
 Point a `GeoJSONSource` at the data (a dict, or a URL the browser fetches directly) and use a MapLibre **paint
 expression** to color each feature from a property. The expression runs in the browser, so pan and zoom never
@@ -173,10 +180,8 @@ with ui.card(full_screen=True):
 ### 3D with `fill-extrusion`
 
 The same `fill-extrusion` layer type and a `pitch`/`bearing` camera turn a GeoJSON polygon layer into a skyline --
-no separate 3D library needed. `fill-extrusion-height` is just another paint expression.
-
-Same data as the choropleth above, plus a height expression and a pitched camera -- see
-[`examples/04_fill_extrusion_3d.py`](examples/04_fill_extrusion_3d.py):
+no separate 3D library needed. `fill-extrusion-height` is just another paint expression. Same data as the
+choropleth above, plus a height expression and a pitched camera:
 
 ```{.python file="examples/04_fill_extrusion_3d.py"}
 import requests
@@ -282,7 +287,7 @@ with ui.card(full_screen=True):
 
 ![heatmap](img/heatmap.webp)
 
-### Popups and tooltips (client-side)
+### Popups and tooltips
 
 `add_tooltip()` (hover) and `add_popup()` (click) render a mustache template -- or a single property, or every
 property -- from the clicked/hovered feature, entirely in the browser.
@@ -331,15 +336,13 @@ with ui.card(full_screen=True):
         return m
 ```
 
-| Hover tooltip | Click popup |
-|---|---|
-| ![tooltip](img/tooltip.webp) | ![popup](img/popup.webp) |
+![Hover tooltip](img/tooltip.webp)
+![Click popup](img/popup.webp)
 
 ### Globe projection
 
-`Map.set_projection("vertical-perspective")` switches to a 3D globe (MapLibre GL JS's name for it; see
-[Gotchas](#gotchas-and-limitations) for why the string matters). Add a `GlobeControl()` to let users toggle it
-themselves.
+`Map.set_projection("vertical-perspective")` switches to a 3D globe. Add a `GlobeControl()` to let users toggle
+it themselves.
 
 ```{.python file="examples/07_globe.py"}
 import requests
@@ -384,11 +387,11 @@ with ui.card(full_screen=True):
 
 ![globe](img/globe.webp)
 
-### Deck.GL layers (the `render_pydeck` migration path)
+### Deck.GL layers
 
 `pydeck.Layer` objects pass straight to `add_deck_layers()` / `set_deck_layers()`. This is the supported
-replacement for `@render_pydeck`, which pydeck 0.9 broke (it removed pydeck's own Jupyter widget). Updating the
-layer list restyles in place -- the 6,100-point dataset isn't re-sent, only the layer's style properties are.
+replacement for `@render_pydeck`, which pydeck 0.9 broke by removing pydeck's own Jupyter widget. Updating the
+layer list restyles in place -- the point data isn't re-sent, only the layer's style properties are.
 
 ```{.python file="examples/08_deck_layers.py"}
 import pydeck as pdk
@@ -438,267 +441,18 @@ def hexagon_layer() -> pdk.Layer:
     )
 ```
 
-| Radius 200 km | Radius 500 km |
-|---|---|
-| ![deck before](img/deck_before.webp) | ![deck after](img/deck_after.webp) |
+![Radius 200 km](img/deck_before.webp)
+![Radius 500 km](img/deck_after.webp)
 
-See [More examples](#more-examples) for a more complete deck.gl example (140,000 points, click-to-probe,
-viewport count) adapted from the package's own `examples/pydeck/app.py`.
-
-## Reacting to user interaction
-
-### Accessor reference
+## Reacting to interaction
 
 Read an accessor in a reactive function (a `@render.*` function, `@reactive.calc`, or `@reactive.effect`) and
-the function re-runs whenever the user gestures, much like `input.my_slider()` reads an input:
+the function re-runs whenever the user gestures, much like `input.my_slider()` reads an input.
 
-| accessor | returns | before any interaction | across re-render | default rate policy |
-|---|---|---|---|---|
-| `view_state()` | `{center, zoom, bounds, bearing, pitch}` | cancels (`req(False)`) until the browser's first report (the map's `load` event) | kept until the new map's browser reports, then re-seeded from the new map | none (the browser reports once per completed gesture -- `load`/`moveend`/`zoomend` -- not per frame) |
-| `clicked()` | `{lng, lat}` of the last click | `None` | kept until the user clicks the new map | none |
-| `drawn_features()` | list of drawn GeoJSON features | `[]` | re-seeded to the new map's own (empty) set | none |
+### Click for feature detail
 
-The remaining MapboxDraw event traits have no accessor; read them with `.read()` (see the [reacting to widgets
-article](../../guide/reacting-to-widgets/index.md#beyond-the-accessors-read-and-reactive_read) for how `.read()`
-reaches a bare trait):
-
-| Trait | Returns | Fires when |
-|---|---|---|
-| `draw_features_selected` | list of selected GeoJSON features | MapboxDraw `draw.selectionchange` |
-| `draw_features_created` / `_updated` / `_deleted` | list of GeoJSON features | the matching MapboxDraw event |
-
-### `view_state()` and `clicked()`
-
-[`examples/09_reactive_read.py`](examples/09_reactive_read.py) renders both accessors to a `@render.code` output.
-Dragging, scroll-zooming, and clicking the map on the left all update the panel on the right in real time:
-
-```{.python file="examples/09_reactive_read.py"}
-import json
-
-from maplibre import Map, MapOptions
-from maplibre.basemaps import Carto
-from shiny.express import render, ui
-from shinywidgets import render_maplibre
-
-ui.page_opts(fillable=True)
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-
-        @render_maplibre
-        def city():
-            return Map(MapOptions(style=Carto.DARK_MATTER, center=(2.3522, 48.8566), zoom=11))
-
-    with ui.card():
-        ui.card_header("Map state (accessors)")
-
-        @render.code
-        def state():
-            vs = city.view_state()
-            clicked = city.clicked()
-            return (
-                f"view_state:\n{json.dumps(vs, indent=2)}\n\n"
-                f"clicked:\n{json.dumps(clicked) if clicked else '(nothing clicked yet)'}"
-            )
-```
-
-Before any interaction, then after a drag, a scroll-zoom, and a click:
-
-| Before | After drag + zoom + click |
-|---|---|
-| ![reactive_read before](img/reactive_read_before.webp) | ![reactive_read after](img/reactive_read_after.webp) |
-
-`view_state()["bounds"]` gives the visible viewport as `{_sw: {lng, lat}, _ne: {lng, lat}}` (note the underscores --
-that's MapLibre GL JS's own `LngLatBounds` field naming). `clicked()` is a bare lng/lat: MapLibre doesn't tell you
-*which* feature was clicked, only where. See [Click to feature detail](#click---detail-card) for the workaround.
-
-### Beyond the basics: MapboxDraw
-
-`m.add_mapbox_draw()` adds drawing controls (point, line, polygon, trash); `drawn_features()` reports the current
-shapes on every create/update/delete. [`examples/10_mapbox_draw.py`](examples/10_mapbox_draw.py):
-
-```{.python file="examples/10_mapbox_draw.py"}
-from maplibre import Map, MapOptions
-from maplibre.basemaps import Carto
-from shiny.express import render, ui
-from shinywidgets import render_maplibre
-
-ui.page_opts(fillable=True)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_maplibre
-        def city():
-            m = Map(MapOptions(style=Carto.POSITRON, center=(2.3522, 48.8566), zoom=11))
-            m.add_mapbox_draw()
-            return m
-
-    with ui.card():
-        ui.card_header("Drawn features")
-
-        @render.code
-        def drawn():
-            feats = city.drawn_features()
-            return f"{len(feats)} feature(s) drawn\n\n{feats}"
-```
-
-| Before drawing | After drawing a polygon |
-|---|---|
-| ![draw before](img/draw_before.webp) | ![draw after](img/draw_after.webp) |
-
-The drawn polygon's **fill** renders correctly; its outline doesn't (a MapLibre GL JS / MapboxDraw version
-incompatibility, visible as `line-dasharray: Expression name must be a string` in the console).
-
-### Rate limiting
-
-Every `render_*` decorator accepts `rate_policy` (`"debounce"` or `"throttle"`) and `rate_delay` (seconds), which
-rate-limit `reactive_read()` on that output's widget. They don't apply to the `view_state()` accessor (it declares
-no default rate policy -- the browser reports once per completed gesture, so there's nothing continuous to smooth),
-and `.read("view_state")` resolves to the accessor, so it isn't rate-limited either. To debounce view-state reads,
-call `reactive_read(map.widget, "view_state")` -- that's what to reach for when rapid programmatic camera moves (a
-burst of `flyTo`s) would otherwise invalidate a reactive context faster than you need.
-
-[`examples/11_rate_limiting.py`](examples/11_rate_limiting.py) counts how many times an effect depending on
-`view_state` runs, with and without a 1-second debounce, while the same burst of ten rapid view changes is
-applied to both maps:
-
-```{.python file="examples/11_rate_limiting.py"}
-from maplibre import Map, MapOptions
-from maplibre.basemaps import Carto
-from shiny import reactive
-from shiny.express import render, ui
-from shinywidgets import reactive_read, render_maplibre
-
-ui.page_opts(fillable=True)
-
-with ui.layout_columns():
-    with ui.card():
-        ui.card_header("Default: every view_state change")
-
-        @render_maplibre
-        def fast():
-            return Map(MapOptions(style=Carto.DARK_MATTER, center=(2.3522, 48.8566), zoom=11))
-
-        @render.text
-        def fast_count():
-            return f"{n_fast.get()} reads"
-
-    with ui.card():
-        ui.card_header("rate_delay=1 (debounced)")
-
-        @render_maplibre(rate_policy="debounce", rate_delay=1)
-        def slow():
-            return Map(MapOptions(style=Carto.DARK_MATTER, center=(2.3522, 48.8566), zoom=11))
-
-        @render.text
-        def slow_count():
-            return f"{n_slow.get()} reads"
-
-
-n_fast = reactive.value(0)
-n_slow = reactive.value(0)
-
-
-@reactive.effect
-def _count_fast():
-    reactive_read(fast.widget, "view_state")
-    # isolate(): reading n_fast here must not make this effect depend on
-    # itself -- that would make .set() below re-trigger it forever
-    with reactive.isolate():
-        n_fast.set(n_fast.get() + 1)
-
-
-@reactive.effect
-def _count_slow():
-    reactive_read(slow.widget, "view_state")
-    with reactive.isolate():
-        n_slow.set(n_slow.get() + 1)
-```
-
-| Before the burst | After |
-|---|---|
-| ![rate before](img/rate_before.webp) | ![rate after](img/rate_after.webp) |
-
-The default map's counter climbs with every change (12 reads); the debounced map collapses the whole burst into a
-couple of publishes (3 reads). Reach for `rate_delay` when a `view_state`-driven computation (a viewport filter, a
-network request) is too expensive to run on every report.
-
-## Updating the widget from Python
-
-Treat the render function as one-time setup and restyle the live map from effects. This matters because
-**re-rendering rebuilds the map from scratch** -- the user's pan, zoom, and any selection state resets -- while
-`.widget` method calls (`set_paint_property`, `set_filter`, `set_data`, `add_layer`, `fit_bounds`, `add_call`) are
-sent as commands to the existing map and never touch the camera unless you ask them to.
-
-[`examples/12_update_in_place.py`](examples/12_update_in_place.py) shows the pattern end to end: a color-ramp
-dropdown and a density-filter slider both restyle the same rendered choropleth. The render function reads the
-*initial* ramp under `reactive.isolate()`, so changing the dropdown later never re-triggers it:
-
-```{.python file="examples/12_update_in_place.py"}
-import requests
-from maplibre import Layer, LayerType, Map, MapOptions
-from maplibre.basemaps import Carto
-from maplibre.sources import GeoJSONSource
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_maplibre
-
-STATES = requests.get(
-    "https://raw.githubusercontent.com/PublicaMundi/MappingAPI/master/data/geojson/us-states.json"
-).json()
-RAMPS = {
-    "Sequential (orange-red)": ["interpolate", ["linear"], ["get", "density"], 0, "#ffffb2", 200, "#fd8d3c", 1000, "#bd0026"],
-    "Diverging (blue-red)": ["interpolate", ["linear"], ["get", "density"], 0, "#2166ac", 200, "#f7f7f7", 1000, "#b2182b"],
-}  # fmt: skip
-
-ui.page_opts(fillable=True)
-ui.input_select("ramp", "Color ramp", list(RAMPS))
-ui.input_slider("min_density", "Minimum density shown", 0, 500, 0, step=25)
-
-with ui.card(full_screen=True):
-
-    @render_maplibre
-    def choropleth():
-        # Read once: the slider and dropdown restyle the existing map below,
-        # so this function never needs to run again as the user adjusts them --
-        # which also means the camera (pan/zoom) is never reset.
-        with reactive.isolate():
-            ramp = RAMPS[input.ramp()]
-        m = Map(MapOptions(style=Carto.POSITRON, center=(-98.5, 39.8), zoom=3.3))
-        m.add_source("states", GeoJSONSource(data=STATES))
-        m.add_layer(
-            Layer(id="states-fill", type=LayerType.FILL, source="states", paint={"fill-color": ramp})
-        )
-        return m
-
-
-@reactive.effect
-def _recolor():
-    choropleth.widget.set_paint_property("states-fill", "fill-color", RAMPS[input.ramp()])
-
-
-@reactive.effect
-def _refilter():
-    choropleth.widget.set_filter("states-fill", [">=", ["get", "density"], input.min_density()])
-```
-
-The map was panned and zoomed to the Northeast before either control was touched. After switching the ramp and
-raising the filter, the camera hasn't moved an inch:
-
-| Panned, before restyling | After changing ramp + filter |
-|---|---|
-| ![update in place before](img/update_in_place_before.webp) | ![update in place after](img/update_in_place_after.webp) |
-
-For camera moves you *do* want, `add_call("flyTo", {...})` (or `"easeTo"`, `"jumpTo"`) animates the view from
-Python -- see [Table row to `flyTo`](#table-row---flyto) below.
-
-## Coordinating multiple views
-
-### Click -> detail card
-
-`clicked` only gives a lng/lat, not a feature. Find the nearest feature in Python and render its details --
-[`examples/13_click_to_detail.py`](examples/13_click_to_detail.py):
+`clicked()` only gives a lng/lat, not a feature -- MapLibre doesn't report which feature was clicked, only where.
+Find the nearest feature in Python and render its details:
 
 ```{.python file="examples/13_click_to_detail.py"}
 import numpy as np
@@ -755,33 +509,19 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-| Before | After clicking the M8.1 dot |
-|---|---|
-| ![click detail before](img/click_detail_before.webp) | ![click detail after](img/click_detail_after.webp) |
+![No quake clicked yet](img/click_detail_before.webp)
+![Clicked the M8.1 dot](img/click_detail_after.webp)
 
-### Viewport -> chart of what's visible
+### Drawing shapes with MapboxDraw
 
-`view_state["bounds"]` is a ready-made bounding box: mask your data against it and the rest is a normal chart.
-[`examples/14_viewport_to_chart.py`](examples/14_viewport_to_chart.py) recomputes a magnitude histogram for
-whatever's on screen (pairs with [matplotlib](../matplotlib/index.md), but any charting output works the same
-way):
+`m.add_mapbox_draw()` adds drawing controls (point, line, polygon, trash); `drawn_features()` reports the current
+shapes on every create/update/delete:
 
-```{.python file="examples/14_viewport_to_chart.py"}
-import matplotlib.pyplot as plt
-import numpy as np
-import requests
-from maplibre import Layer, LayerType, Map, MapOptions
+```{.python file="examples/10_mapbox_draw.py"}
+from maplibre import Map, MapOptions
 from maplibre.basemaps import Carto
-from maplibre.sources import GeoJSONSource
 from shiny.express import render, ui
 from shinywidgets import render_maplibre
-
-EARTHQUAKES = requests.get(
-    "https://maplibre.org/maplibre-gl-js/docs/assets/earthquakes.geojson"
-).json()
-LNG = np.array([f["geometry"]["coordinates"][0] for f in EARTHQUAKES["features"]])
-LAT = np.array([f["geometry"]["coordinates"][1] for f in EARTHQUAKES["features"]])
-MAG = np.array([f["properties"]["mag"] for f in EARTHQUAKES["features"]])
 
 ui.page_opts(fillable=True)
 
@@ -789,44 +529,93 @@ with ui.layout_columns(col_widths=[8, 4]):
     with ui.card(full_screen=True):
 
         @render_maplibre
-        def quakes():
-            m = Map(MapOptions(style=Carto.DARK_MATTER, center=(0, 20), zoom=1.2))
-            m.add_source("quakes", GeoJSONSource(data=EARTHQUAKES))
-            m.add_layer(
-                Layer(
-                    id="quakes-circle",
-                    type=LayerType.CIRCLE,
-                    source="quakes",
-                    paint={"circle-radius": 2, "circle-color": "#fd8d3c", "circle-opacity": 0.6},
-                )
-            )
+        def city():
+            m = Map(MapOptions(style=Carto.POSITRON, center=(2.3522, 48.8566), zoom=11))
+            m.add_mapbox_draw()
             return m
 
     with ui.card():
-        ui.card_header("What's on screen")
+        ui.card_header("Drawn features")
 
-        @render.plot
-        def visible_mags():
-            vs = quakes.view_state()
-            sw, ne = vs["bounds"]["_sw"], vs["bounds"]["_ne"]
-            mask = (LNG >= sw["lng"]) & (LNG <= ne["lng"]) & (LAT >= sw["lat"]) & (LAT <= ne["lat"])
-            fig, ax = plt.subplots()
-            ax.hist(MAG[mask], bins=np.arange(0, 9, 0.5))
-            ax.set_title(f"{int(mask.sum())} earthquakes in view")
-            ax.set_xlabel("Magnitude")
-            return fig
+        @render.code
+        def drawn():
+            feats = city.drawn_features()
+            return f"{len(feats)} feature(s) drawn\n\n{feats}"
 ```
 
-Zooming into North America drops the count from 829 to 184 and reshapes the histogram:
+![No shapes drawn](img/draw_before.webp)
+![Drew a polygon](img/draw_after.webp)
 
-| World view (829 in view) | Zoomed to the Americas (184 in view) |
-|---|---|
-| ![viewport chart before](img/viewport_chart_before.webp) | ![viewport chart after](img/viewport_chart_after.webp) |
+## Updating in place
 
-### Shiny input -> `set_filter` without losing the viewport
+Treat the render function as one-time setup and restyle the live map from effects. Re-rendering rebuilds the map
+from scratch -- the user's pan, zoom, and any selection state resets -- while `.widget` method calls
+(`set_paint_property`, `set_filter`, `set_data`, `add_layer`, `fit_bounds`, `add_call`) are sent as commands to
+the existing map and never touch the camera unless you ask them to.
 
-A magnitude-threshold slider drives `set_filter()` on an effect; because it's an in-place restyle, wherever the
-user has panned stays put. [`examples/15_filter_keep_viewport.py`](examples/15_filter_keep_viewport.py):
+### Restyling a choropleth
+
+A color-ramp dropdown and a density-filter slider both restyle the same rendered choropleth. The render function
+reads the *initial* ramp under `reactive.isolate()`, so changing the dropdown later never re-triggers it:
+
+```{.python file="examples/12_update_in_place.py"}
+import requests
+from maplibre import Layer, LayerType, Map, MapOptions
+from maplibre.basemaps import Carto
+from maplibre.sources import GeoJSONSource
+from shiny import reactive
+from shiny.express import input, ui
+from shinywidgets import render_maplibre
+
+STATES = requests.get(
+    "https://raw.githubusercontent.com/PublicaMundi/MappingAPI/master/data/geojson/us-states.json"
+).json()
+RAMPS = {
+    "Sequential (orange-red)": ["interpolate", ["linear"], ["get", "density"], 0, "#ffffb2", 200, "#fd8d3c", 1000, "#bd0026"],
+    "Diverging (blue-red)": ["interpolate", ["linear"], ["get", "density"], 0, "#2166ac", 200, "#f7f7f7", 1000, "#b2182b"],
+}  # fmt: skip
+
+ui.page_opts(fillable=True)
+ui.input_select("ramp", "Color ramp", list(RAMPS))
+ui.input_slider("min_density", "Minimum density shown", 0, 500, 0, step=25)
+
+with ui.card(full_screen=True):
+
+    @render_maplibre
+    def choropleth():
+        # Read once: the slider and dropdown restyle the existing map below,
+        # so this function never needs to run again as the user adjusts them --
+        # which also means the camera (pan/zoom) is never reset.
+        with reactive.isolate():
+            ramp = RAMPS[input.ramp()]
+        m = Map(MapOptions(style=Carto.POSITRON, center=(-98.5, 39.8), zoom=3.3))
+        m.add_source("states", GeoJSONSource(data=STATES))
+        m.add_layer(
+            Layer(id="states-fill", type=LayerType.FILL, source="states", paint={"fill-color": ramp})
+        )
+        return m
+
+
+@reactive.effect
+def _recolor():
+    choropleth.widget.set_paint_property("states-fill", "fill-color", RAMPS[input.ramp()])
+
+
+@reactive.effect
+def _refilter():
+    choropleth.widget.set_filter("states-fill", [">=", ["get", "density"], input.min_density()])
+```
+
+The map was panned and zoomed to the Northeast before either control was touched. Switching the ramp and raising
+the filter restyles the same view, camera untouched:
+
+![Panned to the Northeast](img/update_in_place_before.webp)
+![Diverging ramp, high density only](img/update_in_place_after.webp)
+
+### Filtering without losing the viewport
+
+The same `set_filter()` call works from any input. Here a magnitude-threshold slider drives the filter on a
+different map than the one above, to show the viewport survives untouched:
 
 ```{.python file="examples/15_filter_keep_viewport.py"}
 import requests
@@ -868,18 +657,13 @@ def _filter():
     quakes.widget.set_filter("quakes-circle", [">=", ["get", "mag"], input.min_mag()])
 ```
 
-Zoomed into California, then raising the minimum magnitude to 6 -- same camera, fewer dots:
+![Zoomed in, unfiltered](img/filter_viewport_before.webp)
+![Filtered to higher magnitudes](img/filter_viewport_after.webp)
 
-| Zoomed in, unfiltered | Filtered to magnitude >= 6 |
-|---|---|
-| ![filter viewport before](img/filter_viewport_before.webp) | ![filter viewport after](img/filter_viewport_after.webp) |
+### Flying to a table selection
 
-### Table row -> `flyTo`
-
-A plain Shiny `@render.data_frame` (no accessor needed on that side either) drives the camera: clicking a row
-flies the map to that earthquake. Pairs with [itables](../itables/index.md) or
-[reactable](../reactable/index.md) just as well if you'd rather use one of those tables.
-[`examples/16_table_to_fly_to.py`](examples/16_table_to_fly_to.py):
+For camera moves you *do* want, `add_call("flyTo", {...})` (or `"easeTo"`, `"jumpTo"`) animates the view from
+Python. A plain Shiny `@render.data_frame` drives it here: clicking a row flies the map to that earthquake.
 
 ```{.python file="examples/16_table_to_fly_to.py"}
 import pandas as pd
@@ -931,26 +715,155 @@ def _fly_to():
     quakes.widget.add_call("flyTo", {"center": [row["lng"], row["lat"]], "zoom": 5})
 ```
 
-| Table (unselected) | After clicking the M8.1 row (map mid-`flyTo`) |
-|---|---|
-| ![table fly before](img/table_fly_before.webp) | ![table fly after](img/table_fly_after.webp) |
+![Table, unselected](img/table_fly_before.webp)
+![Clicked the M8.1 row, map mid-flight](img/table_fly_after.webp)
+
+## Accessor reference
+
+| accessor | returns | before any interaction | across re-render | default rate policy |
+|---|---|---|---|---|
+| `view_state()` | `{center, zoom, bounds, bearing, pitch}` | cancels (`req(False)`) until the browser's first report | kept until the new map reports, then re-seeded | none |
+| `clicked()` | `{lng, lat}` of the last click | `None` | kept until the user clicks the new map | none |
+| `drawn_features()` | list of drawn GeoJSON features | `[]` | re-seeded to the new map's own (empty) set | none |
+
+The remaining MapboxDraw event traits have no accessor; read them with `.read()` (see the [reacting to widgets
+article](../../guide/reacting-to-widgets/index.md#beyond-the-accessors-read-and-reactive_read) for how `.read()`
+reaches a bare trait):
+
+| Trait | Returns | Fires when |
+|---|---|---|
+| `draw_features_selected` | list of selected GeoJSON features | MapboxDraw `draw.selectionchange` |
+| `draw_features_created` / `_updated` / `_deleted` | list of GeoJSON features | the matching MapboxDraw event |
+
+### `view_state()`
+
+Gives the center, zoom, bounds, bearing, and pitch together, updated on every drag, scroll-zoom, and click:
+
+```{.python file="examples/09_reactive_read.py"}
+import json
+
+from maplibre import Map, MapOptions
+from maplibre.basemaps import Carto
+from shiny.express import render, ui
+from shinywidgets import render_maplibre
+
+ui.page_opts(fillable=True)
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+
+        @render_maplibre
+        def city():
+            return Map(MapOptions(style=Carto.DARK_MATTER, center=(2.3522, 48.8566), zoom=11))
+
+    with ui.card():
+        ui.card_header("Map state (accessors)")
+
+        @render.code
+        def state():
+            vs = city.view_state()
+            clicked = city.clicked()
+            return (
+                f"view_state:\n{json.dumps(vs, indent=2)}\n\n"
+                f"clicked:\n{json.dumps(clicked) if clicked else '(nothing clicked yet)'}"
+            )
+```
+
+![Just loaded, nothing clicked](img/reactive_read_before.webp)
+![Panned south, point clicked](img/reactive_read_after.webp)
+
+`view_state()["bounds"]` gives the visible viewport as `{_sw: {lng, lat}, _ne: {lng, lat}}` (note the underscores --
+that's MapLibre GL JS's own `LngLatBounds` field naming). `clicked()` is the same bare lng/lat described under
+[Click for feature detail](#click-for-feature-detail) above.
+
+## Tuning accessors
+
+### Rate limiting
+
+Every `render_*` decorator accepts `rate_policy` (`"debounce"` or `"throttle"`) and `rate_delay` (seconds), which
+rate-limit `reactive_read()` on that output's widget. They don't apply to the `view_state()` accessor, which
+fires once per gesture rather than continuously, and `.read("view_state")` resolves to the accessor, so it isn't
+rate-limited either. To debounce view-state reads, call `reactive_read(map.widget, "view_state")` instead -- reach
+for this when rapid programmatic camera moves would otherwise invalidate a reactive context faster than you need.
+
+The example below counts how many times an effect depending on `view_state` runs, with and without a debounce,
+while the same burst of rapid view changes is applied to both maps:
+
+```{.python file="examples/11_rate_limiting.py"}
+from maplibre import Map, MapOptions
+from maplibre.basemaps import Carto
+from shiny import reactive
+from shiny.express import render, ui
+from shinywidgets import reactive_read, render_maplibre
+
+ui.page_opts(fillable=True)
+
+with ui.layout_columns():
+    with ui.card():
+        ui.card_header("Default: every view_state change")
+
+        @render_maplibre
+        def fast():
+            return Map(MapOptions(style=Carto.DARK_MATTER, center=(2.3522, 48.8566), zoom=11))
+
+        @render.text
+        def fast_count():
+            return f"{n_fast.get()} reads"
+
+    with ui.card():
+        ui.card_header("rate_delay=1 (debounced)")
+
+        @render_maplibre(rate_policy="debounce", rate_delay=1)
+        def slow():
+            return Map(MapOptions(style=Carto.DARK_MATTER, center=(2.3522, 48.8566), zoom=11))
+
+        @render.text
+        def slow_count():
+            return f"{n_slow.get()} reads"
+
+
+n_fast = reactive.value(0)
+n_slow = reactive.value(0)
+
+
+@reactive.effect
+def _count_fast():
+    reactive_read(fast.widget, "view_state")
+    # isolate(): reading n_fast here must not make this effect depend on
+    # itself -- that would make .set() below re-trigger it forever
+    with reactive.isolate():
+        n_fast.set(n_fast.get() + 1)
+
+
+@reactive.effect
+def _count_slow():
+    reactive_read(slow.widget, "view_state")
+    with reactive.isolate():
+        n_slow.set(n_slow.get() + 1)
+```
+
+![Partway through the burst](img/rate_before.webp)
+![Burst settled](img/rate_after.webp)
+
+The default map's counter climbs with every change; the debounced map collapses the whole burst into a couple of
+publishes. Reach for `rate_delay` when a `view_state`-driven computation (a viewport filter, a network request)
+is too expensive to run on every report.
 
 ## Large data
 
 MapLibre's basemap is already "only send what's visible": vector- and raster-tile sources page in only the
 tiles the current viewport needs, however large the source data is. For your own point or polygon data at
-scale, [`add_deck_layers()`](#deckgl-layers-the-render_pydeck-migration-path) hands rendering to deck.gl's WebGL
-pipeline instead -- the GPU-in-browser approach. This guide's gallery app
-[`showcase_uk_accidents.py`](gallery/showcase_uk_accidents.py) renders 140,000 points as an extruded hexagon
-layer; it pans, zooms, and restyles smoothly, and restyling never re-sends the underlying point data (see
-[More examples](#more-examples)). GeoJSON sources added directly, not through deck.gl, have no
-large-data mode of their own and ship the whole feature collection to the browser once, the same as ipyleaflet.
-See the [Large data & performance article](../../guide/performance/index.md#three-approaches-to-large-data)
-for how these approaches compare.
+scale, [`add_deck_layers()`](#deckgl-layers) hands rendering to deck.gl's WebGL pipeline instead -- the
+GPU-in-browser approach. The [hexagon-bin showcase](gallery/showcase_uk_accidents.py) above renders UK road
+accidents this way: it pans, zooms, and restyles smoothly, and restyling never re-sends the underlying point
+data. GeoJSON sources added directly, not through deck.gl, have no large-data mode of their own and ship the
+whole feature collection to the browser once, the same as ipyleaflet. See the
+[Large data & performance article](../../guide/performance/index.md#three-approaches-to-large-data) for how
+these approaches compare.
 
 ## Layout and sizing
 
-A map fills its card by default (including following it into and out of `full_screen`). Give the renderer an
+A map fills its card by default, including following it into and out of `full_screen`. Give the renderer an
 explicit height -- `@render_maplibre(height="250px")`, or `output_widget("id", height="250px")` in core Shiny --
 and it keeps that height instead of growing. Both paths are exercised in
 [`examples/17_layout_sizing.py`](examples/17_layout_sizing.py):
@@ -958,59 +871,30 @@ and it keeps that height instead of growing. Both paths are exercised in
 ![layout sizing](img/layout_sizing.webp)
 
 This matches `MapWidget(height=...)` semantics too: an explicit widget height is respected inside a filling card,
-and the default (`400`) is treated as unset so the map still fills.
+and the default is treated as unset so the map still fills.
 
-## Gotchas and limitations
+## Gotchas
 
-- **`Map.set_projection()`'s default argument is not JSON-serializable and silently drops every other queued call
-  for that map.** `ProjectionType.GLOBE` is an enum member, and `set_projection()` passes it raw into the queued
-  `setProjection` call instead of its `.value`. The whole init message is one JSON blob, so the `TypeError` (logged
-  server-side, not shown to the user) means `addSource`/`addLayer` calls queued around it are silently lost too --
-  the map renders its basemap and nothing else. **Always pass the projection as a string**:
-  `m.set_projection("vertical-perspective")` (MapLibre's current name for the 3D globe projection; `"mercator"`
-  for flat).
-- **Clicks only report a location, not a feature.** `clicked` is `{lng, lat}`; there's no feature id or
-  properties. Find the nearest (or `queryRenderedFeatures`-equivalent) feature yourself in Python, as in
-  [Click to detail card](#click---detail-card).
-- **Hover is client-only.** `add_tooltip()` works entirely in the browser; there's no `hovered` trait to read in
+- `Map.set_projection()`'s default argument isn't JSON-serializable, and the resulting error silently drops
+  every other queued call for that map -- the map renders its basemap and nothing else. Always pass the
+  projection as a string: `m.set_projection("vertical-perspective")` (MapLibre's current name for the 3D globe
+  projection; `"mercator"` for flat).
+- Hover is client-only: `add_tooltip()` works entirely in the browser, with no `hovered` trait to read in
   Python.
-- **`add_popup()`/`add_tooltip()` without a `template=` inject raw property values via `setHTML`, unescaped.**
-  Passing `prop="some_field"` (or omitting both `prop` and `template`, which shows every property) puts the raw
-  property string into the popup's HTML. A `template=` mustache string **is** escaped. If a layer's properties can
-  contain untrusted or user-supplied text, use `template=`, not `prop=`.
-  Low severity for typical use (most feature properties come from your own data pipeline, not end users), but
-  worth knowing if you're joining in anything user-submitted.
-- **Assigning traits after render does nothing.** `widget.map_options = ...` or `widget.height = ...` once the map
-  has rendered has no effect -- the JS reads them once at construction. Use `.widget` methods for anything after
-  that.
-
-## More examples
-
-### `template_quake_explorer.py`
-
-A small, adaptable starting point (about 70 lines): one map, a magnitude filter, a click-to-detail panel, and an
-on-screen count -- the three patterns from [Coordinating multiple views](#coordinating-multiple-views) combined
-into one app.
-
-![gallery template](img/gallery_template.webp)
-
-### `showcase_uk_accidents.py`
-
-A more involved example adapted from the shinywidgets repository's own `examples/pydeck/app.py`: 140,000 UK road
-accidents rendered as an extruded hexagon bin layer via `add_deck_layers()`. Three sliders restyle the bins in
-place; panning counts what's visible; clicking probes a 5 km radius and draws it on the map, all without
-re-sending the underlying point data.
-
-| Initial | After clicking near Stoke |
-|---|---|
-| ![gallery showcase before](img/gallery_showcase_before.webp) | ![gallery showcase after](img/gallery_showcase_after.webp) |
+- `add_popup()`/`add_tooltip()` without a `template=` inject raw property values unescaped. Passing
+  `prop="some_field"` (or omitting both `prop` and `template`, which shows every property) puts the raw property
+  string into the popup's HTML; a `template=` mustache string is escaped. Use `template=` if a layer's
+  properties can contain untrusted or user-supplied text.
+- Assigning traits after render does nothing: `widget.map_options = ...` or `widget.height = ...` once the map
+  has rendered has no effect. Use `.widget` methods for anything after that.
+- The drawn polygon's fill renders correctly in [MapboxDraw](#drawing-shapes-with-mapboxdraw); its outline
+  doesn't, a MapLibre GL JS / MapboxDraw version mismatch.
 
 ## Learn more
 
 - [py-maplibregl documentation](https://eoda-dev.github.io/py-maplibregl/)
-- [MapLibre GL JS style spec](https://maplibre.org/maplibre-style-spec/) (paint/layout properties and expressions)
-- [MapLibre GL JS heatmap tutorial](https://maplibre.org/maplibre-gl-js/docs/examples/heatmap-layer/) (source of
-  the earthquake dataset used throughout this guide)
-- Related guides in this roster: [lonboard](../lonboard/index.md) (large-scale point/polygon data),
-  [ipyleaflet](../ipyleaflet/index.md) (per-feature click/hover callbacks), [leafmap](../leafmap/index.md) (can
-  also drive a MapLibre backend), [geolibre](../geolibre/index.md)
+- [MapLibre GL JS style spec](https://maplibre.org/maplibre-style-spec/)
+- [MapLibre GL JS heatmap tutorial](https://maplibre.org/maplibre-gl-js/docs/examples/heatmap-layer/)
+- Related guides: [lonboard](../lonboard/index.md) for millions of points or polygons; [ipyleaflet](../ipyleaflet/index.md)
+  for per-feature click and hover callbacks in Python; [leafmap](../leafmap/index.md), which can also drive a
+  MapLibre backend; [geolibre](../geolibre/index.md), another take on Python + MapLibre GL JS.
