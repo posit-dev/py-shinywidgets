@@ -455,17 +455,16 @@ with ui.layout_columns(col_widths=[9, 3]):
 
 ![linked download](img/linked_download.webp)
 
-Verified end to end: with the same `lifeExp` filter as above, the downloaded CSV has exactly 667 data rows --
-matching `table.data()`'s count, not quak's own "688" status-bar text.
+With the same `lifeExp` filter as above, the downloaded CSV has exactly 667 data rows -- matching
+`table.data()`'s count, not quak's own "688" status-bar text.
 
 ## Large data
 
 quak's whole premise is this: your DataFrame never leaves Python. It's registered in a DuckDB connection quak
 queries directly, sending only the rows on screen and the per-column histogram bin counts -- not the
 underlying table. [`examples/03_scale.py`](examples/03_scale.py) renders and crossfilters a 5-million-row
-table; we didn't tabulate exact bytes for it this pass (the
-architecture guarantees cost scales with what's on screen, not row count, which is why a table of 5 million
-rows renders about as fast as a table of 5 thousand). This is the "only send what's visible" approach from
+table: cost scales with what's on screen, not row count, which is why a table of 5 million rows renders about
+as fast as a table of 5 thousand. This is the "only send what's visible" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data).
 
 ## Layout and sizing
