@@ -18,6 +18,11 @@ $code-bg: #141722;
 // Bootstrap's reboot colors plain `pre` blocks (fenced blocks with no language)
 // with $pre-color, which defaults to $body-emphasis-color = #000 in both bundles.
 $pre-color: $body-color;
+// Same default for the active tab's label; the borders would otherwise use light-mode colors.
+$nav-tabs-link-active-color: $body-color;
+$nav-tabs-link-active-bg: $body-bg;
+$nav-tabs-border-color: $border-color;
+$nav-tabs-link-active-border-color: $border-color $border-color $body-bg;
 
 /* Reference pages: dark signature panels and parameter colors */
 html body.sw-ref .ref-usage div.sourceCode, html body.sw-ref .ref-usage-member div.sourceCode, html body.sw-ref dl dt code { background: #0e1017 !important; }

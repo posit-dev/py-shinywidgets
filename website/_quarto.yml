@@ -145,6 +145,7 @@ website:
 # Header bar + Shinylive links on ```{.python file=...} example blocks.
 filters:
   - _filters/example-header/example-header.lua
+  - _filters/images/images.lua
 
 format:
   html:
