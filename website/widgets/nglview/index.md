@@ -424,8 +424,8 @@ to NGL's default view, discarding any zoom, rotation, or pan the user has made, 
 to the browser. An in-place change (`.widget.add_representation(...)`, `.widget.frame = ...`,
 `.widget.clear_representations()`) keeps the camera exactly where the user left it and sends only the small
 message the change requires -- even though nglview makes many of these calls from its own background thread
-rather than the main one (confirmed working on current `main`; this needs `shiny>=1.9`, which is
-shinywidgets' own minimum pinned version, so it's automatic, not something to configure).
+rather than the main one (this needs `shiny>=1.9`, shinywidgets'
+own minimum pinned version, so it's automatic, not something to configure).
 
 ```{.python file="examples/09_inplace_vs_rerender.py"}
 import nglview
@@ -654,8 +654,7 @@ scrub once loaded.
 The viewer fills its container by default -- a `ui.card(full_screen=True)`, a sidebar, a column -- and tracks
 width (and height, if nothing claims it) as the container resizes, including on `full_screen` enter/exit and
 sidebar collapse. Three constructor-level overrides opt a viewer out of parts of that tracking, and shinywidgets
-honors all of them, verified against the shipped `tests/playwright/render_nglview` suite plus this guide's own
-examples:
+honors all of them:
 
 - `NGLWidget(height=...)` (or `show_file(..., height=...)`): the viewer keeps that height and stops filling,
   but its width still tracks the container.
@@ -669,27 +668,19 @@ with any shinywidgets renderer.
 
 ## Gotchas and limitations
 
-Verified on current `main`:
 
 - **The NGL GUI (`view.gui_style = "ngl"`) renders unstyled.** Its theme CSS ships as a separate file
   (`nglview/theme/{light,main}.css`) that a notebook loads implicitly; Shiny never does, so the panel shows as
-  stacked, unstyled HTML (verified with a screenshot). You can inject the CSS yourself with
+  stacked, unstyled HTML. You can inject the CSS yourself with
   `ui.head_content(ui.tags.style(...))`, but `main.css` restyles page-wide elements (links, range inputs), so
   shinywidgets doesn't do this for you automatically. For an in-app GUI, build your own Shiny inputs instead (as
   every example in this guide does).
-- **`show_file(..., gui=True)` does nothing.** The stored flag is read nowhere in nglview; set
-  `view.gui_style = "ngl"` instead.
 - **`nglview.show_pdbid()` blocks the server.** It calls `urlopen()` synchronously inside widget construction,
   stalling every session's event loop for the download. Use `show_url()` (browser-side fetch) or `show_file()`/
   `show_text()` (server-side, but local/fast) instead.
 - **A click on empty space, or on a representation with no underlying atoms (e.g. an undecorated surface
   patch), resets `picked` to `{}` rather than leaving the previous pick in place.** Code reading `picked` across
   multiple clicks should not assume monotonic state.
-- **Two prior releases' issues are now fixed on `main` and don't need workarounds**: nglview's background
-  "remote call" threads (two per `NGLWidget`, polling forever) are stopped when shinywidgets retires or closes
-  the widget, so repeated re-renders don't leak threads; and in-place method calls made from nglview's
-  background thread (e.g. `add_representation()` right after construction) are delivered promptly rather than
-  waiting for an unrelated input, because shinywidgets requires `shiny>=1.9`.
 
 ## More examples
 

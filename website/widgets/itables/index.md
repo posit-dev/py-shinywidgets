@@ -14,7 +14,7 @@ image: "img/gallery_showcase_gapminder_dashboard_after.webp"
 [ITables](https://itables.org) wraps [DataTables](https://datatables.net) (the jQuery table library) for pandas
 and polars, maintained by Marc Wouts. In Jupyter it renders any data frame as an interactive HTML table with
 almost no code; in Shiny, `@render_itables` gives you the same table, with layout defaults that make it fill a
-card and scroll its rows, and a fix for a conflict between itables' bundled jQuery and the page's own.
+card and scroll its rows.
 
 The decorated function returns either a plain data frame (coerced to a default `ITable`) or an
 `itables.widget.ITable` constructed with options -- `select=True` for row selection, `buttons=[...]` for
@@ -528,8 +528,7 @@ After: 30 Europe-only rows, Albania (the only one still in Europe) still selecte
 itables is client-side: the whole frame is serialized to the browser up front. **`maxBytes`** (64 KB by
 default, measured after JSON-encoding) downsamples anything larger and shows a note in the info line; pass
 `maxBytes=0` to send everything, but expect tens of thousands of rows to take seconds to first paint -- see
-[Gotchas and limitations](#gotchas-and-limitations) and the
-[ITables vs. `render.DataGrid`](#render_itables-vs-shinys-renderdata_frame) comparison table below. This is the
+the [ITables vs. `render.DataGrid`](#render_itables-vs-shinys-renderdata_frame) comparison table below. This is the
 "only send what's visible" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data): downsampling
 keeps the *initial* payload bounded, but it isn't a virtualized grid -- for real scale, prefer
@@ -542,7 +541,7 @@ In a filling layout (the default), the table fills its container: a flex layout 
 filters, and footer fixed while the row area scrolls. This needs DataTables' own scrolling body, so
 `render_itables` defaults `scrollY="100%"` unless you set `scrollY` yourself.
 
-Give the output **at least ~350px** of height. Verified on main: at 200px, the search box and footer alone eat
+Give the output **at least ~350px** of height: at 200px, the search box and footer alone eat
 most of the budget and the scrolling row area shrinks to a sliver (one row, mostly clipped); at 350px there's
 room for roughly five rows before scrolling kicks in. `height=` on `@render_itables` (or `output_widget(...,
 height=...)`) opts out of filling and uses that height as a fixed size with its own internal scroll, the same as
@@ -554,38 +553,17 @@ for that if you also set a short explicit height.
 
 ## Gotchas and limitations
 
-Verified on current main:
 
-- **Client-side only.** The whole data frame is serialized to the browser. itables downsamples anything over
-  `maxBytes` (64KB by default, applied after JSON-encoding) and shows a note in the info line ("downsampled from
-  N rows..."); nothing is logged on the Python side. Pass `maxBytes=0` to send everything, but expect tens of
-  thousands of rows to take seconds to first paint -- for real scale, see `render.DataGrid` below.
-- **`columnDefs` targeting a numeric column without its own `render` sees itables' internal `[display, raw]`
-  pair in `createdCell`, not a plain number.** Index `data[1]` for the raw value (see "What you can build" above
-  for a worked example). Not shinywidgets-specific; this is how itables' own number formatting is implemented.
 - **`ITable.update(df)` drops options you don't re-pass.** `columnDefs`, `buttons`, and similar are not
   preserved across `.update()` unless included in that call too. Keep them in one dict and reuse it (see
   "Updating the widget from Python").
-- **The initial `caption` doesn't render.** `ITable(df, caption="...")` sets the `caption` trait, but the table's
-  HTML is built before that trait change is observed, so nothing appears until a later `.update(caption=...)`.
-  Upstream itables behavior, not new. Put the caption in the card header instead, or set it via `update()`
-  immediately after first use if you need the trait path.
-- **`footer=True` together with `column_filters="header"` renders empty data cells** (verified: all `<td>`s
-  blank, with the column names duplicated into the footer instead). Avoid the combination; use `footer=True`
-  with `column_filters="row"` or without column filters.
-- **Sorting is icon-only by default.** `text_in_header_can_be_selected=True` (itables' default) makes header
-  text selectable, so clicking it doesn't sort -- only the small arrow does. Pass
-  `text_in_header_can_be_selected=False` to make the whole header clickable.
-- **A plain `@render_widget` works too.** `@render_widget` returning an `ITable` gets the same fill defaults and
-  the jQuery fix as `@render_itables`; use `@render_itables` for the typed `.selected()` accessor and the
-  narrower `ImportError` message.
+- **A plain `@render_widget` works too.** `@render_widget` returning an `ITable` gets the same fill defaults
+  and compatibility fixes as `@render_itables`; use `@render_itables` for the typed `.selected()` accessor and
+  the narrower `ImportError` message.
 
-Fixed, confirmed on current main:
-itables' bundled jQuery no longer clobbers Shiny's/bslib's global `$` (verified with bslib card resize,
-full-screen, `ui.input_dark_mode()`, and a page script using `$.fn.myPlugin`); `$.fn.dataTable.render.number(...)`
-and other JS option recipes that depend on DataTables' jQuery plugin now work via a compatibility shim; and
-dark mode (`ui.input_dark_mode()`) is legible (a CSS rule maps itables' DataTables theme variables onto
-Bootstrap's).
+itables' bundled jQuery doesn't conflict with Shiny's/bslib's own, JS option recipes that rely on DataTables'
+jQuery plugin (`$.fn.dataTable.render.number(...)` and friends) work as written, and dark mode
+(`ui.input_dark_mode()`) just works.
 
 ## `@render_itables` vs. Shiny's `render.data_frame`
 
@@ -600,7 +578,7 @@ Both render a data frame as an interactive table; the difference is in what the 
 | Styling | DataTables `columnDefs`/CSS (JS), or a rendered pandas `Styler` | Python `styles=` callable -- no JS required |
 | Export | `buttons=[...]` (copy, CSV, Excel, print) built in | None built in |
 | Extras | SearchPanes, RowGroup, FixedColumns, and the rest of the DataTables extension catalog | None of that catalog; zero extra JS dependency |
-| Dark mode | Needs the shinywidgets CSS fix (included) | Native (it's a Shiny/bslib component) |
+| Dark mode | Follows `ui.input_dark_mode()` | Native (it's a Shiny/bslib component) |
 
 Choose ITables when you want the DataTables feature set -- global search, export buttons, SearchPanes, a
 Jupyter-familiar look -- and your data comfortably fits in the browser. Choose `render.DataGrid`/`DataTable`

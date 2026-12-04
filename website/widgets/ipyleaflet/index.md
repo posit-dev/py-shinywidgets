@@ -72,7 +72,7 @@ with ui.card():
 
 Any number of `ipyleaflet.TileLayer`s can be marked `base=True` and listed in a `LayersControl`, which draws a
 radio-button picker. One quirk worth knowing up front: ipyleaflet doesn't enforce exclusivity before the user
-interacts (see Gotchas), so add your intended default layer *last*.
+interacts, so add your intended default layer *last*.
 
 ```{.python file="examples/02_basemaps.py"}
 import ipyleaflet as L
@@ -143,7 +143,7 @@ with ui.card():
 ![marker clustering](img/03_markers_clusters.webp)
 
 For thousands of points, a single `GeoJSON` layer (below) is dramatically cheaper to render and re-send than many
-`Marker` widgets -- see Gotchas.
+`Marker` widgets.
 
 ### GeoJSON choropleth
 
@@ -645,8 +645,8 @@ entirely via its `visible` trait. One easy-to-miss detail that caused a real bug
 
 **When to re-render instead:** if the number or structure of layers changes substantially (e.g., switching
 datasets entirely), or you need a clean slate, re-rendering is simpler and the cost is just the widget's own
-JS bundle (already cached) plus its current layer data -- which can be non-trivial for many `Marker` widgets
-(see Gotchas). In-place updates still avoid the full re-render (so pan/zoom/drawn shapes survive), but don't
+JS bundle (already cached) plus its current layer data -- which can be non-trivial for many `Marker` widgets.
+In-place updates still avoid the full re-render (so pan/zoom/drawn shapes survive), but don't
 assume every in-place update is cheap: a `visible` toggle is a tiny patch (~444 bytes, measured), but a `style`
 change on a `GeoJSON` layer re-sends the *entire* feature collection with the new style baked into every
 feature (~1.09 MB for this example's single-feature outline -- about the same payload as just re-rendering the
@@ -874,42 +874,10 @@ these approaches compare in general.
   (e.g., leafmap's 600px) is treated as unset -- see the [leafmap guide](../leafmap/index.md) for that renderer's
   specifics.
 - Use `output_widget(height="300px")` (or `@render_ipyleaflet(height=...)` in Express) for a fixed size.
-  `output_widget(height="auto")`/`"fit-content"` are handled correctly (an older build of this renderer briefly
-  turned those into a 0-height map; that's fixed on current `main`).
+  `output_widget(height="auto")`/`"fit-content"` are handled correctly.
 - `full_screen=True` cards work as expected; Leaflet resizes to fill the expanded card.
 - A map in a hidden tab initializes at the correct size once the tab is shown (Shiny suspends the output while
   hidden), and resizing while hidden is tracked correctly.
-
-## Gotchas and limitations
-
-- **Multiple `base=True` layers all render until the user interacts.** ipyleaflet doesn't pick one for you up
-  front: every base tile layer you `.add()` stays `visible=True`, so with several of them, whichever was added
-  *last* ends up on top and is what's actually shown -- regardless of which radio button the `LayersControl`
-  marks as selected. The fix (used in the basemaps example above) is to re-add your intended default layer last.
-  This is reproducible on current `main`; we haven't checked whether it's ipyleaflet-the-Python-package or
-  jupyter-leaflet-the-frontend's doing.
-- **`rectangle={}`/`circle={}` on `DrawControl` silently disables the tool.** The traits default to `{}`, which
-  looks "on" from Python, but the frontend only enables a tool when its options dict is non-empty (the other
-  tools default to `{"shapeOptions": {}}`, which has one key). Pass `{"shapeOptions": {}}` explicitly to enable
-  rectangle or circle drawing.
-- **`basemap_to_tiles()` doesn't set `base=True`.** If your own code looks up "the current base layer" by
-  `layer.base` (as the in-place basemap swap above does), the replacement needs `new.base = True` set explicitly,
-  or the *next* lookup raises `StopIteration` -- uncaught, that kills the session.
-- **A double-click publishes `clicked()` once, not twice.** The browser sends two native `click` events plus a
-  `dblclick` for a double-click; both clicks land on the same coordinate, and `clicked()` dedupes identical
-  consecutive values like any other input, so only one update reaches Python. See the `clicked()` section above.
-- **Clicks on a layer also reach the map's `clicked()`.** Leaflet events bubble, so clicking a `GeoJSON` feature
-  fires both that layer's own `on_click` and the map's `clicked()`. This follows directly from Leaflet's event
-  model.
-- **Prefer one `GeoJSON` layer over many `Marker` widgets for large point counts.** Each `Marker` is its own
-  ipywidgets model with its own comm traffic; a single `GeoJSON` layer with `point_style`/`style_callback` is
-  far cheaper to construct and re-send, and is what the choropleth and "coordinating multiple views" examples
-  above use for anything beyond a few hundred points.
-- **Map controls can look transparent outside JupyterLab.** jupyter-leaflet's CSS reads `--jp-*` theme
-  variables with no fallback; those variables don't exist until some other Jupyter-widgets control has loaded
-  CSS. In this guide's screenshots the zoom buttons and draw toolbar render with solid backgrounds, so this
-  does not currently reproduce on `main` -- it may already be mitigated, or may depend on which other widgets
-  are on the page. Flagging as a known upstream wart rather than a confirmed current bug.
 
 ## More examples
 

@@ -871,7 +871,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ## Large data
 
 **`figure(output_backend="webgl")`** draws glyphs on the GPU instead of the default HTML canvas 2D context. It's
-a rendering-only switch: the two backends ship the same `ColumnDataSource` data over the websocket. Measured
+a rendering-only switch: the two backends send the same `ColumnDataSource` data to the browser. Measured
 directly at 200,000 points, the two panels below sent effectively identical payloads (about 4.13 MB each, a
 0.001% difference) -- the same bytes either way, so `output_backend="webgl"` is purely about keeping pan/zoom
 smooth once the canvas backend starts to drop frames, not a way to shrink what crosses the wire:

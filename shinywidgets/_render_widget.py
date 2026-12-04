@@ -2314,12 +2314,11 @@ class render_geolibre(render_widget_base[GeolibreMap, GeolibreMap]):
     Posit Connect, ...) as well as locally. This includes layers read from
     files on the server's disk (e.g., ``add_cog()``/``add_raster()`` of a
     local GeoTIFF): geolibre serves those from a localhost server in the
-    Python process, and shinywidgets mounts a reverse proxy at
-    ``/proxy/{port}/`` that forwards that server to the browser, same-origin
-    (the same role jupyter-server-proxy plays for Jupyter servers). Note this
-    makes the localhost server reachable by anyone who can reach the app;
-    its file routes are protected by unguessable per-process tokens. Basemap
-    tiles and remote data URLs require internet access from the browser.
+    Python process, and shinywidgets forwards it to the browser, same-origin.
+    Note this makes the localhost server reachable by anyone who can reach
+    the app; its file routes are protected by unguessable per-process tokens.
+    Basemap tiles and remote data URLs require internet access from the
+    browser.
 
     **The ``app_layout`` parameter**: `geolibre.Map(app_layout=...)`
     chooses the app's chrome (``"embed"``, ``"full"``, or ``"maponly"``).
@@ -5644,9 +5643,7 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
         if is_dataframe(value, "polars") and not polars_supported():
             raise TypeError(
                 "PyGWalker can't read polars DataFrames with polars >= 1.0 (its polars "
-                "parser still uses dtype groups that polars removed; the fix is merged "
-                "upstream and due in pygwalker 0.6, but no release has it yet "
-                "-- https://github.com/Kanaries/pygwalker/commit/5055d702). Pass a "
+                "parser still uses dtype groups that polars removed). Pass a "
                 "pandas DataFrame instead (e.g., df.to_pandas())."
             )
         if not (is_dataframe(value, "pandas") or is_dataframe(value, "polars")):
@@ -6074,9 +6071,8 @@ class render_vizarr(render_widget_base[ValueT, VizarrViewer]):
     **Data sources**: ``add_image()`` accepts a remote URL string (e.g., an
     OME-Zarr store on S3), which the browser fetches directly, or a local
     `zarr.Array`/`zarr.Group`/store/numpy array, in which case chunks are served
-    on demand over the widget comm (base64-encoded, since Shiny has no binary
-    message channel). Prefer remote URLs for large images: they avoid the ~33%
-    base64 inflation and keep chunk traffic off the Shiny websocket.
+    on demand through the Shiny session at ~33% more transit bytes. Prefer
+    remote URLs for large images.
 
     **Sizing**: in a filling layout the viewer grows or shrinks to fit its
     container, and an explicit ``output_widget(height=...)`` sizes the viewer to
@@ -6210,8 +6206,8 @@ class render_mols2grid(render_widget_base[Mols2GridValueT, Widget]):
     ``removeHs``, ``use_coords``, ``coordGen``, ``MolDrawOptions``, ``name``,
     ``rename``), or, for any other name, an RDKit draw option
     (``addStereoAnnotation=True``, ``addAtomIndices=True``, ...). The grid is
-    always displayed in an iframe (``use_iframe=True``), which keeps its
-    jQuery/Bootstrap globals out of your app's page.
+    always displayed in an iframe (``use_iframe=True``), so its JavaScript and
+    styles stay isolated from your app's page.
 
     Note
     ---

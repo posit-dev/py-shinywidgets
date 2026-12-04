@@ -826,7 +826,6 @@ than useful).
 
 ## Gotchas and limitations
 
-Verified on current `main`.
 
 - **Zooming in close enough can leave an axis with no tick labels at all.** plotnine computes its axis breaks
   once, when it draws (a `FixedLocator`/`FixedFormatter` pair), so a toolbar zoom into a narrow enough window can
@@ -841,10 +840,6 @@ Verified on current `main`.
   ```
   For a numeric (non-date) axis, use `matplotlib.ticker.MaxNLocator` and `ScalarFormatter` the same way. This is
   an upstream plotnine design choice (interactive zooming isn't part of its use case), not a shinywidgets bug.
-- **Facet panels zoom and pan independently.** Each facet is its own matplotlib `Axes`; the toolbar's zoom/pan
-  tools only affect whichever panel the drag started in, even with `scales="fixed"` (the plotnine default). Link
-  them yourself with matplotlib's `ax.sharex()`/`sharey()` if you want zooming one panel to zoom the rest --
-  not verified here in a filling layout, so treat it as a starting point, not a guarantee.
 - **Click coordinates are in plotnine's transformed space, not necessarily your data's units.** Under
   `scale_x_log10()`, `event.xdata` is `log10(x)` (confirmed: `10 ** event.xdata` recovers the original value, up
   to axis padding); dates are matplotlib's own `num2date` epoch (days since an internal reference date, not your
@@ -857,18 +852,9 @@ Verified on current `main`.
   [Updating the widget from Python](#updating-the-widget-from-python)), and the artist index you need
   (`ax.lines[0]`, `ax.collections[0]`, ...) depends on your specific geoms and isn't part of any stability
   contract.
-- **Returning a non-plot object now raises a clear error.** Returning something that isn't a `ggplot` or a
-  composition (e.g., `guide_legend()`, which merely has a `.draw()` method) used to fail deep inside plotnine's
-  drawing code with a confusing `AttributeError`. It now raises a `TypeError` up front naming what you returned
-  and what's expected: *"Don't know how to coerce `guide_legend(...)` into a plotnine plot: a guide_legend is not
-  a plot. Return a plotnine.ggplot or a plot composition (e.g., p1 | p2)."* (verified).
-- **`req(accessor())` can silently swallow a valid falsy result.** `clicked()` itself is immune (a `MouseEvent`
-  is always truthy), but anything *you* derive from it and store in your own `reactive.value` -- a row position,
-  an index, a coordinate of `0` -- is not. `req(my_value())` treats `0` the same as "nothing yet" and cancels. The
-  accessor examples above all compare to `None` explicitly for this reason; see
-  [`examples/05_accessor_clicked.py`](examples/05_accessor_clicked.py)'s `detail()` for the pattern. This isn't
-  specific to plotnine -- it applies to any accessor-derived value across the roster -- but it's easy to hit here
-  because "nearest point" naturally produces row position `0`.
+- **Returning a non-plot object raises a clear error.** Returning something that isn't a `ggplot` or a
+  composition (e.g., `guide_legend()`, which merely has a `.draw()` method) raises a `TypeError` up front naming
+  what you returned and what's expected.
 - **When to use `@render.plot` instead:** large data (each pan/zoom frame is a fresh server-side Agg render sent
   as an image -- fine for a few thousand points, choppy well before a million), brush-to-select (Shiny's
   `@render.plot(..., brush=True)` ships a rectangular/lasso selection input that `render_plotnine` has no

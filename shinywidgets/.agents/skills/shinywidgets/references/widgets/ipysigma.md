@@ -67,9 +67,6 @@ def sigma():
 - **No Python-to-browser trait sync at all** — this is the one network
   widget in the roster with zero in-place update path; budget for a
   re-render on every change.
-- Each `Sigma` view holds 3 WebGL contexts; browsers cap around 16 per
-  page, so keep to about 5 ipysigma graphs on one page before older ones
-  start going blank.
 
 **More:** <https://shinywidgets.org/widgets/ipysigma/>
 

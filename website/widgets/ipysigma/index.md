@@ -266,7 +266,7 @@ Before capturing, and after clicking "Capture PNG":
 ### Rate limiting
 
 `rate_policy`/`rate_delay` on `@render_ipysigma` rate-limit `.read()`/`reactive_read()` for *every* trait on
-that widget (not a per-trait setting), the same as every other renderer's `.read()` tier. Verified on current main:
+that widget (not a per-trait setting), the same as every other renderer's `.read()` tier.
 ipysigma's own camera sync is already coarse under normal use -- a continuous ~4-second drag with 60 intermediate
 mouse positions produced only 1-2 raw `camera_state` changes on the model, so a real pan/zoom rarely gives
 `rate_policy` much to smooth. It matters when something else produces a genuine burst of changes close together
@@ -300,7 +300,7 @@ burst and catches up once it settles:
 ## Updating the widget from Python
 
 ipysigma reads its constructor options once, when the graph is first drawn, and registers no listeners for
-later trait changes -- verified on current main: setting `graph.widget.selected_node = "5"` from an effect does
+later trait changes: setting `graph.widget.selected_node = "5"` from an effect does
 reach the browser's copy of the model (`graph.read("selected_node")` sees the new value), but nothing changes
 on screen, the same as the class docstring says. There's no in-place update path here, unlike widgets that
 mirror trait changes into their view (plotly, itables' `.update()`).
@@ -456,7 +456,7 @@ one ipywidget per element -- is the one that falls over first, not this renderer
 In a filling layout, the graph fills its container -- unless the widget has an explicit `height`/`raw_height`
 (a height of 500px, sigma's default, or one set globally with `Sigma.set_defaults(height=...)`, still counts as
 "unset" and fills). `output_widget(..., fillable=False)` -- a container with no definite height -- falls back to
-sigma's 500px default rather than collapsing to 0, fixed and confirmed on current main.
+sigma's 500px default rather than collapsing to 0.
 
 `full_screen=True` cards and ipysigma's own fullscreen button both work and restore the prior size on exit. The
 250px info/legend panel eats into a narrow card's width -- pass `hide_info_panel=True` if you're embedding a
@@ -465,29 +465,11 @@ positioned on top), which only matters if you're scripting clicks against it, no
 
 ## Gotchas and limitations
 
-Verified on current main:
 
-- **Keep to about 5 ipysigma graphs on one page.** Each `Sigma` view uses 3 WebGL contexts (confirmed: 2 views
-  measured 6 WebGL + 8 2D canvases total), and browsers cap live contexts at roughly 16 per page. Past that,
-  the browser evicts the *oldest* contexts, blanking whichever graphs were already on the page -- a sigma.js/
-  browser limit, not specific to Shiny's re-rendering. Re-rendering one graph no longer leaks its old context
-  (confirmed: the full `render_ipysigma` Playwright suite, including the dedicated re-render/context-release
-  tests, passes on current main), so the remaining constraint is the simultaneous-graphs-per-page ceiling itself.
 - **No Python -> browser trait sync.** Setting `graph.widget.selected_node`, `.camera_state`, or any other trait
   from Python updates the ipywidgets model (so `graph.read()` sees the new value) but changes nothing on
   screen -- ipysigma reads its options once, at first draw. Re-render instead (see
   [Updating the widget from Python](#updating-the-widget-from-python)).
-- **igraph works, undocumented.** `networkx_to_sigma()` (the coercion behind returning a bare graph) just calls
-  `Sigma(x)`, which accepts an `igraph.Graph` directly (`ig.Graph.Famous("Zachary")` renders fine) even though
-  neither ipysigma's nor shinywidgets' docs mention it for this path.
-- **`node_metrics` only supports `"louvain"`.** It's not a general metrics engine -- PageRank, betweenness, and
-  everything else still need computing in Python and attaching as a node attribute first (`03_computed_metrics.py`
-  does both side by side).
-- **A numeric mapping for `node_color` is categorical unless you add a gradient or scale.** `node_color=degree_dict`
-  alone buckets values into (at most 10, by default) discrete colors; pass `node_color_gradient=(...)` for a
-  continuous scale (used in `11_carry_state_rerender.py` and `14_linked_views_sync_key.py`). Literal CSS colors
-  (e.g., a precomputed `{node: "#e41a1c"}` map) belong in `raw_node_color`, not `node_color`, which otherwise
-  treats them as category labels needing a palette (used in `gallery/showcase_stdlib_imports.py`).
 - **Node keys must be `int`, `str`, or `float`, and not mixed.** `selected_node` always comes back as a `str`
   regardless of the original key type; convert with `int(...)` or `graph.widget.get_selected_node()` (call the
   latter only after a `.read()` on the same widget has already established the reactive dependency, since

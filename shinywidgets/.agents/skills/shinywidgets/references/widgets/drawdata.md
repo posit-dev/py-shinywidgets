@@ -45,9 +45,6 @@ change `n_bins`, `y_max`, etc.
 - **`BarWidget` always starts empty** — its frontend overwrites any `data`
   passed to the constructor, so seeding initial data is impossible, even
   via re-render.
-- **Don't put two `BarWidget`s on the same page** — clicking one's
-  collection buttons silently switches the other's active collection
-  (upstream [drawdata#43](https://github.com/koaning/drawdata/issues/43)).
 
 **More:** <https://shinywidgets.org/widgets/drawdata/>
 

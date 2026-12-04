@@ -131,8 +131,8 @@ Typing `../secret.txt` leaves the Select button disabled (grayed out); Playwrigh
 Note what that enforcement *is*, though: the disabled state of a button in the browser. `_apply_selection()` never
 re-validates the filename (or checks the result against `sandbox_path`), and the filename is an ordinary synced
 text trait. A user clicking around in the rendered UI can't escape the sandbox -- but a hostile client isn't
-limited to clicking. Widget state is just messages on the session's websocket, and nothing server-side stops a
-script from setting the filename trait to `../secret.txt` and dispatching the button's click message directly,
+limited to clicking. Nothing server-side stops a
+script from setting the filename trait to `../secret.txt` and dispatching the button's click directly,
 landing an out-of-sandbox path in `.selected`. So the sandbox is real server-side enforcement for *browsing*
 (the listings are computed in Python, behind the check), but `.selected` is still client-influenced input. If
 your app reads the selected file and serves its contents back, validate the resolved path yourself:
@@ -352,7 +352,7 @@ def chooser():
     return fc
 ```
 
-What to know about this, all verified against current `main`:
+What to know about this:
 
 * **Fires on confirm, not on every keystroke or navigation.** Browsing the listing or editing the filename field
   doesn't call the callback; only the button click that applies a selection does.
@@ -519,7 +519,6 @@ keeps ipyfilechooser's own 500px width in a 600px-tall card, rather than growing
 
 ## Gotchas and limitations
 
-Verified on current `main`:
 
 * **`selected`/`selected_path`/`selected_filename` are properties, not traits.** This is the single most
   important thing to internalize about this widget -- see "Reacting to user interaction" above. It's an upstream
@@ -528,22 +527,10 @@ Verified on current `main`:
   selection *programmatically*; the callback is reserved for user-confirmed picks. Seed/re-read your mirrored
   `reactive.value` manually in both cases (see "Reacting to user interaction" and the startup-ordering trap in
   "Updating the widget from Python").
-* **`.reset(path=...)` closes the dialog if it was open.** Driving the chooser to a new location from Python
-  collapses any in-progress browsing back to the collapsed "Select"/"Change" button state. Verified with
-  Playwright: the file listing is hidden immediately after a Python-triggered `reset()`.
-* **Directory navigation is a single click on the row; Select/Change only opens or confirms.** Clicking a folder
-  row navigates into it immediately; there's no separate "enter" gesture. This matches ipyfilechooser's own
-  Jupyter behavior exactly and isn't shinywidgets-specific, but it means "click a folder, then click Select"
-  confirms *the current directory* (useful with `show_only_dirs=True`), not "navigate into that folder and keep
-  browsing."
-* **A shared default `Layout` at import time, fixed by shinywidgets.** `FileChooser.__init__` defaults
-  `layout=Layout(width='500px')`, a single object constructed once when `ipyfilechooser.filechooser` is imported
-  -- outside any Shiny session, and shared by every default-constructed chooser unless something intervenes.
-  shinywidgets detects this (`importing_ipyfilechooser()`) and gives each default-constructed chooser its own
-  session-owned copy of that layout (`own_ipyfilechooser_layout()`) before it's displayed, so `FileChooser()`
-  works regardless of import order and two choosers' layouts can never leak into each other. You don't need to do
-  anything for this -- it's mentioned here because it's the reason `FileChooser()` with zero arguments is safe to
-  use, which wasn't always true.
+* **`FileChooser()` with zero arguments is safe in a multi-session app.** ipyfilechooser's own default
+  `Layout` is a single shared object, which would let two choosers' layouts leak into each other; shinywidgets
+  handles that for you, so default-constructed choosers work regardless of import order and never share
+  layout state. You don't need to do anything for this.
 * **The output never fills its container** (see "Layout and sizing") -- don't expect `height=`/`fillable=True`
   to do anything useful here.
 

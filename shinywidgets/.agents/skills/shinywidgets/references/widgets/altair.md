@@ -76,8 +76,6 @@ objects — any observer registered on the old ones silently stops firing.
 - **Offline use**: `JupyterChart` loads its JS from a CDN by default; call
   `alt.JupyterChart.enable_offline()` (requires `vl-convert-python`) for
   apps without internet access.
-- Two Vega-Lite selections sharing one view clear each other — a legend
-  click can clear a brush.
 - `selected_rows()` only matches layers that share the *identical*
   underlying frame object, not merely an equal one — `alt.Chart(df.copy())`
   per layer breaks it.

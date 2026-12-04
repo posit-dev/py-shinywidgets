@@ -396,15 +396,14 @@ behind re-aggregation on zoom, and it needs its own verification.
 This is Datashader's headline feature in an interactive app: zoom in, and the server re-aggregates just the
 visible region, so detail invisible at the full extent sharpens into view instead of staying a blur. It needs
 checking carefully, because an older version of shinywidgets let a `hv.streams.RangeXY` subscriber cause an
-infinite re-render loop (see [the HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations) for
-the mechanism and the fix). `rasterize()`'s re-aggregation is a **separate mechanism** regardless -- it drives the
+infinite re-render loop. `rasterize()`'s re-aggregation is a **separate mechanism** regardless -- it drives the
 existing Bokeh model's image glyph directly, through HoloViews' own plotting pipeline, not through a Shiny
 `reactive.Value` write at all -- so it was verified independently, with real scroll-zoom gestures:
 
 - The repo's own Playwright test
   (`tests/playwright/render_holoviews_datashader/test_render_holoviews_datashader.py`) drives a real mouse-wheel
   zoom and a real drag-pan against a 200,000-point rasterized scatter and asserts the displayed image's extent
-  matches the server's latest aggregation. Both pass on current main (confirmed by running them directly).
+  matches the server's latest aggregation. Both pass.
 - This guide re-verified it independently at 1,000,000 and 10,000,000 points with real `page.mouse.wheel()`
   gestures: the image re-aggregates to the new region, with **zero console or server errors**, and the displayed
   point count (read from the full dataframe, not just the image) drops from the full count to just what's in
@@ -498,7 +497,7 @@ simpler than two. And store the range tuple itself with `.set()` (idempotent -- 
 invalidation when the new value equals the old one), not a counter or anything that changes on every call, so
 repeated reports of the same range don't re-run readers for nothing. Verified: this combination re-renders exactly
 once per gesture, with no re-render loop (shinywidgets isolates widget coercion from the render's reactive
-context -- see [the HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations)), at 1,000,000
+context), at 1,000,000
 points.
 
 ### Box-select: an explicit region, read against the full data
@@ -582,7 +581,7 @@ with ui.layout_columns():
 
 The subscriber's parameter must be named `bounds` -- `BoundsXY` calls it by keyword, and a differently-named
 parameter raises a silent `TypeError` inside HoloViews' detached asyncio task (visible only in the server log,
-not in the browser; see [Gotchas](#gotchas-and-limitations)). Once wired up, `bounds` unpacks to `(x0, y0, x1,
+not in the browser). Once wired up, `bounds` unpacks to `(x0, y0, x1,
 y1)` in data coordinates, and a pandas boolean mask over the *original* dataframe gives exact row counts and
 aggregates (here, `len(sel)` and `sel.fare.mean()`) -- numbers datashader's own pixel grid can't give you, since
 it only ever computed one aggregate per pixel.
@@ -724,7 +723,6 @@ re-aggregates at the new pixel dimensions) the same way a plain Bokeh plot does.
 
 ## Gotchas and limitations
 
-Verified on current main.
 
 - **Build the plot inside the render function, never at module level.** This is the HoloViews guide's
   cross-session leak finding, and it matters even more here: a module-level `DynamicMap` is shared by every
@@ -735,26 +733,12 @@ Verified on current main.
   above under [Reading the current viewport into Shiny](#reading-the-current-viewport-into-shiny) -- grab it with
   `next(s for s in img.streams if isinstance(s, RangeXY))` and use an idempotent `.set()`. A second,
   independently-constructed `RangeXY(source=img)` no longer risks the re-render loop older shinywidgets versions
-  had (see [the HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations)), but it's still a
-  redundant stream to maintain for no benefit.
-- **A `BoundsXY` subscriber's parameter must be named `bounds`.** `BoundsXY` invokes subscribers by keyword
-  (`bounds=...`); a subscriber with a differently-named parameter raises `TypeError: <lambda>() got an unexpected
-  keyword argument 'bounds'` inside HoloViews' own asyncio task. This is swallowed -- it shows up only as "Task
-  exception was never retrieved" in the **server log**, with no browser-visible error and no exception in your
-  own code, so the box-select silently does nothing until you notice the log line. (This is an authoring hazard
-  in user code, not a shinywidgets or holoviews bug -- flagging it because it cost real debugging time while
-  verifying this guide, and the failure mode gives almost no signal.)
+  had, but it's still a redundant stream to maintain for no benefit.
 - **Aggregation runs on the server's event loop.** A very large aggregation briefly delays every other session
   that Shiny process is serving (same note as the HoloViews guide's general stream-callback behavior). In
   practice this is rarely the bottleneck: Datashader's Numba-compiled aggregation itself stayed well under 100 ms
   even at 10,000,000 points on this machine; see the latency numbers below, which are dominated by debounce and
   network transfer, not aggregation time.
-- **`datashade` can't show a colorbar or hover values; only `rasterize` can.** This is by design (see
-  [rasterize vs datashade](#rasterize-vs-datashade-which-one-and-why)), not a bug, but it's easy to reach for
-  `datashade` for its smaller payload and then wonder why hover stopped working.
-- Everything in the [HoloViews guide's Gotchas section](../holoviews/index.md#gotchas-and-limitations) applies
-  here too (the `ui.sidebar()`/`link_selections` concern there was investigated and did **not** reproduce,
-  so sidebars are fine to use, as the showcase gallery app does).
 
 ## Payload and latency at scale
 

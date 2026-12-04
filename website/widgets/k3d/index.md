@@ -126,8 +126,8 @@ def cloud():
 
 ![a million points](img/02_point_cloud_scale.webp)
 
-A million points render and stay orbitable at interactive frame rates (verified on current main; SwiftShader
-software rendering, no GPU -- see Gotchas). `camera_auto_fit`'s default framing leaves generous margin around the
+A million points render and stay orbitable at interactive frame rates (SwiftShader
+software rendering, no GPU). `camera_auto_fit`'s default framing leaves generous margin around the
 data (`camera_reset(factor=1.5)`'s default); setting `plot.camera` explicitly, as above, composes a tighter shot.
 
 **A real terrain surface, colored by elevation.** `k3d.surface` turns a 2D height array into a 3D surface;
@@ -364,11 +364,9 @@ def time():
 
 ![animation playing](img/07_animation.webp)
 
-The comment above matters in practice: calling `scene.start_auto_play()` directly inside the render function (before
-returning) used to send nothing at all, because the comm was still a placeholder at that point -- that's fixed.
-Verified on current main: the message is now delivered to the browser even from the render function (confirmed with
-a websocket capture), but k3d's JS registers its custom-message handler per view when the view connects, so a
-message that arrives before then is dropped silently and playback never starts. The render function (and a bare
+The comment above matters in practice: k3d only listens for server-initiated calls once its view has
+connected, so a `scene.start_auto_play()` call made inside the render function (before
+returning) arrives too early and is dropped silently -- playback never starts. The render function (and a bare
 startup effect) is always that early. Once the view is up, any call works -- no user gesture needed; an effect
 delayed a few seconds with `reactive.invalidate_later()` starts playback fine. Buttons are simply the most robust
 form of "later". See Gotchas.
@@ -424,7 +422,7 @@ Before orbiting, and after a drag:
 ![camera before orbit](img/08_camera_accessor_before.webp)
 ![camera after orbit](img/08_camera_accessor_after.webp)
 
-**Verified on current main:** `camera()` never returns `None`. Before the browser's auto-fit reports (which, with
+`camera()` never returns `None`. Before the browser's auto-fit reports (which, with
 the default `camera_auto_fit=True`, happens within the same render pass the user sees), reading it cancels the
 calling context, the same way `req(False)` does; downstream outputs just wait, with no error. With
 `camera_auto_fit=False` and no explicit `plot.camera` assigned, it cancels forever -- seed `plot.camera` yourself
@@ -521,7 +519,7 @@ it's the same widget `camera()` reads from, just by name, with no post-processin
   PNG once the browser responds (verified: ~400KB for a simple scene, 2x `screenshot_scale` by default).
   There's no accessor for this because it's one-shot, not a stream.
 - **Menu-panel edits** -- toggling `gridVisible`/`cameraAutoFit`/etc. in K3D's own on-canvas panel syncs back:
-  `plot.read("grid_visible")` changes when a user toggles it there (verified on current main).
+  `plot.read("grid_visible")` changes when a user toggles it there.
 
 ### Rate limiting
 
@@ -603,7 +601,7 @@ with ui.layout_columns():
 ```
 
 The same 5 seconds of autoplay fires `.read("time")` about 200 times unthrottled vs. 11 times with
-`rate_delay=0.5` (re-measured on current main; the exact counts vary run to run with system load, but the
+`rate_delay=0.5` (the exact counts vary run to run with system load, but the
 ~18x gap between unthrottled and throttled is the point):
 
 ![rate limiting comparison](img/10_rate_limiting.webp)
@@ -918,7 +916,7 @@ K3D draws with the GPU (WebGL via three.js), so it's the "draw it with the GPU i
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data).
 `shader="flat"` billboard sprites (see [`examples/02_point_cloud_scale.py`](examples/02_point_cloud_scale.py) in
 "What you can build" above) are the fast path at scale: a million points stayed orbitable at interactive frame
-rates, verified on current `main` even under SwiftShader software rendering with no real GPU. K3D doesn't
+rates, even under SwiftShader software rendering with no real GPU. K3D doesn't
 decimate, chunk, or level-of-detail a cloud for you past that -- for tens of millions of points you'd thin the
 data in Python before handing it to `k3d.points()`.
 
@@ -926,8 +924,7 @@ data in Python before handing it to `k3d.points()`.
 
 A plot fills its output by default. `k3d.plot(height=N)` (any `N` other than K3D's own default of 512) opts out of
 filling and renders at that fixed pixel height instead; so does an `ipywidgets.Layout(height="...")` assigned to
-`plot.layout` -- both are honored without clipping or overflow (verified on current main; this was previously
-broken -- see Gotchas for what changed).
+`plot.layout` -- both are honored without clipping or overflow.
 
 ```{.python file="examples/16_layout_sizing.py"}
 from __future__ import annotations
@@ -982,39 +979,15 @@ no clipped or overflowing content either way.
 
 ## Gotchas and limitations
 
-Verified on current `main`:
 
-- **`start_auto_play()` called before the k3d view connects is dropped silently.** A `.send()`-backed call (e.g.
-  `scene.start_auto_play()`) made inside the render function is now delivered to the browser instead of being
-  dropped by shinywidgets -- confirmed with a websocket capture. But k3d's own JS registers its custom-message
-  handler per view, at view-connect time, so a message that arrives earlier (the render function, or a bare startup
-  effect on a slow page) is lost for good: playback never starts, with no error anywhere. Once the view is
-  connected, server-initiated calls work with no user gesture needed (verified: an effect delayed ~5 s via
-  `reactive.invalidate_later()` starts playback). Even so, wire `start_auto_play()`/`stop_auto_play()` to buttons,
+- **`start_auto_play()` called before the k3d view connects is dropped silently.** k3d only listens for
+  server-initiated calls once its view has connected, so a `scene.start_auto_play()` sent earlier (from the
+  render function, or a bare startup effect on a slow page) is lost for good: playback never starts, with no
+  error anywhere. Once the view is connected, server-initiated calls work with no user gesture needed. Even so,
+  wire `start_auto_play()`/`stop_auto_play()` to buttons,
   as `examples/07_animation.py` does -- a click always lands after the view is up, however slow the page.
-- **`k3d.text`'s default LaTeX rendering drops spaces.** `k3d.text("Highest point (1068 m)")` renders as
-  "Highestpoint(1068m)" -- text is KaTeX by default, which strips plain spaces. Pass `is_html=True` (as the terrain
-  example does) or escape spaces as `\ `.
 - **There is no `clicked()` accessor, by design.** Picking requires `plot.mode = "callback"`, a visible change to
   the plot's interaction mode, which this design's accessor model won't make silently. See "Beyond the accessors."
-- **`marching_cubes` ignores your field's coordinate range.** The isosurface always comes out in a unit cube
-  centered on the origin, regardless of the `linspace` range used to build the field -- rescale with
-  `spacings_x`/`_y`/`_z` or a `model_matrix` if you need it in your own coordinate system.
-- **`fetch_screenshot()` 404s on KaTeX font files.** The screenshot path re-requests relative
-  `fonts/KaTeX_*.woff`/`.ttf` URLs that resolve against the Shiny app's origin instead of k3d's bundled fonts. Live
-  rendering is unaffected (the fonts are already loaded as inline data URLs); this only shows up as harmless 404s
-  in the browser console during a screenshot capture. Upstream k3d behavior, not a shinywidgets bug.
-- **`camera_auto_fit`'s margin is generous.** The default camera frames data with real whitespace around it
-  (`camera_reset()`'s default `factor=1.5`); for a tighter, more deliberate composition (e.g. a hero screenshot or
-  gallery app), set `camera_auto_fit=False` and an explicit `plot.camera` instead of relying on auto-fit.
-- **Camera moves set this way are instant cuts, not smooth flights.** `plot.widget.camera = [...]` jumps directly
-  to the new view. K3D has no built-in camera tween; if you want eased motion, interpolate the 9 numbers yourself
-  across a few `reactive.invalidate_later()` ticks, or accept the cut (it still reads clearly as "flying to X" in
-  context, per the fly-to example above).
-
-Two historical k3d bugs are fixed on current main: a re-render comm/model leak from `Plot.close()` not calling
-`super().close()` (now patched with a shim), and a `Layout(height=)` clipping issue (see Layout and sizing
-above, `examples/16_layout_sizing.py`).
 
 ## More examples
 

@@ -781,7 +781,7 @@ jupyter-scatter's whole premise is scale: every point is drawn by the GPU (via
 "large data mode" to opt into -- see [Millions of points, interactively](#millions-of-points-interactively)
 above, which renders and stays responsive to pan, zoom, and lasso with 2,000,000 points. The practical ceiling
 isn't rendering, it's getting a *selection* back to Python: a lasso over roughly 3 million points can exceed
-Shiny's default 16 MiB websocket message limit (the selection array is base64-encoded JSON). Since
+Shiny's default 16 MiB websocket message limit. Since
 [#481](https://github.com/posit-dev/py-shinywidgets/pull/481) such an oversized message is dropped client-side
 with a sticky error notification -- the app keeps running, but that selection never reaches Python. Raise the
 limit with `shiny run --ws-max-size <bytes>` (and set `SHINYWIDGETS_WS_MAX_SIZE` to match) if you lasso at that
@@ -824,43 +824,32 @@ with ui.layout_columns():
 ![fill vs. fixed height](img/layout.webp)
 
 A plot fills its output (card or page) unless it has a height of its own. One quirk worth knowing: jupyter-scatter's
-own default, `Scatter(..., height=240)`, is specifically treated as "no height" and still fills -- verified
-against current main: a plot built with `height=240` fills a 372px card, while `height=241` is honored as a fixed
+own default, `Scatter(..., height=240)`, is specifically treated as "no height" and still fills: a plot built
+with `height=240` fills a 372px card, while `height=241` is honored as a fixed
 241px plot. If you want a genuinely fixed 240px plot, ask for 241 (or anything else) instead. Once a plot has
 filled its output, Python can no longer resize it by setting `.widget.height` -- the browser's fit wins; choose
 the height at construction if you need a specific, unchanging size.
 
 ## Gotchas and limitations
 
-Verified on current `main`:
 
-- **At most 2 distinct data dimensions can drive color/size/opacity at once.** A third distinct column raises
-  `AssertionError: Only 2 data encodings are supported` at render time. Reuse a dimension across channels (as in
-  [the encodings example](#color-size-and-opacity-encodings)) to combine more than two visual channels.
 - **`height=240` is treated as "unspecified."** It's jupyter-scatter's own default, and shinywidgets can't tell
   it apart from a user not setting a height at all, so a plot built with `height=240` still fills its container.
   See [Layout and sizing](#layout-and-sizing).
 - **`selection` holds row positions, not index labels**, unless the `Scatter` was built with
   `data_use_index=True`. Passing index labels from a non-default-indexed frame into `.widget.selection` selects
   the wrong rows silently (no error) and can make `.zoom(to=...)` raise out-of-range errors.
-- **Selections over roughly 3 million points can exceed Shiny's default 16 MiB websocket message limit** (the
-  selection array is base64-encoded JSON, not a binary frame). Since
+- **Selections over roughly 3 million points can exceed Shiny's default 16 MiB websocket message limit.** Since
   [#481](https://github.com/posit-dev/py-shinywidgets/pull/481) the oversized message is dropped client-side with
   a sticky error notification rather than disconnecting the session -- the app keeps running, but that selection
   never reaches Python. Raise the limit with `shiny run --ws-max-size <bytes>` and set
-  `SHINYWIDGETS_WS_MAX_SIZE` to match if your app lassoes selections at that scale. Not independently
-  re-triggered at that scale in this pass.
+  `SHINYWIDGETS_WS_MAX_SIZE` to match if your app lassoes selections at that scale.
 - **`jscatter.compose()` and `.link()` return a plain `ipywidgets.GridBox`**, not a `JupyterScatter`, so
   `@render_jscatter` can't render their result directly (it isn't a `Scatter`/`JupyterScatter`). Use
   `@render_widget` instead if you want `compose()`'s side-by-side layout (it won't get fill behavior or the
   `selected()` accessor), or render the plots as separate `@render_jscatter` outputs and link them in Python, as
   in [Coordinating multiple views](#coordinating-multiple-views) -- which also composes more flexibly with the
   rest of a Shiny layout.
-- **Fixed, compared to the earlier PR-review report**: the jupyter-scatter toolbar's own "Full Screen" button
-  used to leave a filling plot's canvas stuck at the wrong size after exiting fullscreen. Re-verified on current
-  `main`: entering and exiting fullscreen now leaves the canvas correctly tracking its container
-  (`tests/playwright/render_jscatter/test_render_jscatter.py::test_jscatter_fills_again_after_its_fullscreen_button`,
-  and reproduced independently for this guide).
 
 ## More examples
 

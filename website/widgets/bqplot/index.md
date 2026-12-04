@@ -1130,17 +1130,6 @@ can clip in a small container.
   output, and session, and fails outright after the first re-render ("widget has been closed"). `bplt.figure(key=
   ...)` doesn't fix this -- the keyed figure persists in pyplot's registry and the *second* render of that output
   fails. Always start a `bqplot.pyplot`-based render function with `fig = bplt.figure(...)` and return `fig`.
-- **`BrushSelector.clear = True` and `selector.reset()` are no-ops upstream.** Clear a selection from Python with
-  `selector.selected_x = selector.selected_y = None` (or `selected = None` for other selector types) and, if the
-  mark should stop looking faded, also set `mark.selected = None`.
-- **`FastIntervalSelector` and `IndexSelector` need a click before they track the mouse,** despite their
-  docstrings describing mouse control as the default. This matches plain Jupyter/html-manager behavior, so it
-  isn't a shinywidgets issue.
-- **`default_size` is a maximum, not a per-point size,** once a mark has a `size` scale (see the gapminder
-  example above). Setting it too low silently shrinks every bubble to invisible rather than erroring.
-- **Small cards clip fixed-pixel elements.** bqplot's default 60px margins, its axis tick counts, and `Pie`'s /
-  `Radar`'s pixel-based radii don't shrink with the container -- size cards generously or override `fig_margin`
-  and `num_ticks` explicitly.
 - **Returning a bare `bqplot.Scatter` (or other mark) instead of a `Figure`** type-checks against
   `render_bqplot`'s current signature but renders a silently blank output, with no error anywhere. Always return
   a `Figure`.

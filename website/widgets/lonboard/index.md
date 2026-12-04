@@ -961,7 +961,6 @@ card enter/exit. The flip side is a trap worth knowing about:
 
 ## Gotchas and limitations
 
-Verified on current `main`:
 
 - **`GlobeView` breaks `view_state()`.** The browser's view-state sync message always includes
   `pitch`/`bearing` (the same payload shape used for the regular Mercator view), but
@@ -975,8 +974,6 @@ Verified on current `main`:
   layer's own `selected_index` trait via `reactive_read()` instead (see [Beyond the
   accessors](#beyond-the-accessors-reactive_read)). For the same reason, `selected_rows()`'s
   `df` default raises on such a map -- pass `df=` for the layer you mean.
-- **Select BBox is click-click, not drag.** Click the button, click one corner, click the opposite
-  corner. Setting `selected_bounds` from Python doesn't draw the overlay rectangle.
 - **`view_state()` can lag during an active zoom transition.** The browser reports a new value on
   every frame of a wheel-zoom or double-click-zoom animation, and each one re-arms the 250 ms
   debounce, so `view_state()` doesn't settle until the animation stops producing frames -- longer
@@ -989,12 +986,6 @@ Verified on current `main`:
   [`apply_continuous_cmap`](https://developmentseed.org/lonboard/api/colormap/) as in
   [Choropleths with `apply_continuous_cmap`](#choropleths-with-apply_continuous_cmap), which returns exactly
   that shape.
-- **`GlobeView` is a private import** (`lonboard._map.GlobeView`) -- there's no public top-level
-  export for it yet.
-- An older review of this integration reported that changing `basemap` after a fly-to desynced
-  `view_state` from the visible map. That does **not** reproduce on current `main`: toggling
-  `basemap` leaves the pre-existing pan/zoom in place and `view_state()` stays accurate. It appears
-  to have been fixed upstream since that review; dropped from this list.
 
 ## More examples
 

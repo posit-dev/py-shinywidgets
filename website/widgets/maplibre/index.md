@@ -547,8 +547,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 |---|---|
 | ![draw before](img/draw_before.webp) | ![draw after](img/draw_after.webp) |
 
-The drawn polygon's **fill** renders correctly; its outline doesn't -- see
-[Gotchas](#gotchas-and-limitations).
+The drawn polygon's **fill** renders correctly; its outline doesn't (a MapLibre GL JS / MapboxDraw version
+incompatibility, visible as `line-dasharray: Expression name must be a string` in the console).
 
 ### Rate limiting
 
@@ -958,8 +958,7 @@ and it keeps that height instead of growing. Both paths are exercised in
 ![layout sizing](img/layout_sizing.webp)
 
 This matches `MapWidget(height=...)` semantics too: an explicit widget height is respected inside a filling card,
-and the default (`400`) is treated as unset so the map still fills. (This used to be broken; it's fixed on
-current `main`.)
+and the default (`400`) is treated as unset so the map still fills.
 
 ## Gotchas and limitations
 
@@ -969,7 +968,7 @@ current `main`.)
   server-side, not shown to the user) means `addSource`/`addLayer` calls queued around it are silently lost too --
   the map renders its basemap and nothing else. **Always pass the projection as a string**:
   `m.set_projection("vertical-perspective")` (MapLibre's current name for the 3D globe projection; `"mercator"`
-  for flat). This is an upstream `maplibre` bug, verified on the version this guide was written against.
+  for flat).
 - **Clicks only report a location, not a feature.** `clicked` is `{lng, lat}`; there's no feature id or
   properties. Find the nearest (or `queryRenderedFeatures`-equivalent) feature yourself in Python, as in
   [Click to detail card](#click---detail-card).
@@ -981,29 +980,9 @@ current `main`.)
   contain untrusted or user-supplied text, use `template=`, not `prop=`.
   Low severity for typical use (most feature properties come from your own data pipeline, not end users), but
   worth knowing if you're joining in anything user-submitted.
-- **MapboxDraw line styles don't render under this MapLibre GL JS version.** A drawn polygon's fill shows; its
-  outline doesn't (`line-dasharray: Expression name must be a string` in the console). Upstream `maplibre` /
-  `mapbox-gl-draw` incompatibility, not a shinywidgets issue.
 - **Assigning traits after render does nothing.** `widget.map_options = ...` or `widget.height = ...` once the map
   has rendered has no effect -- the JS reads them once at construction. Use `.widget` methods for anything after
   that.
-- **`setStyle` wipes custom sources and layers.** Re-add them after a style switch if your style-switching UI also
-  carries user data layers (the [basemap styles example](#vector-tile-basemaps-no-api-key) above has none, so it
-  doesn't need to).
-- **Two maps on one page log a `luma.gl: already been initialized` console warning.** Cosmetic (seen in both the
-  rate-limiting and deck.gl gallery examples here); it doesn't affect rendering or interaction.
-
-### Already fixed on `main`
-
-- **Explicit heights were ignored or cropped the map.** `output_widget(height=...)` and `MapWidget(height=...)`
-  both now size the map correctly, including inside a filling card and through `full_screen` -- see
-  [Layout and sizing](#layout-and-sizing).
-- **A module-level `Map` leaked queued calls across sessions.** `as_widget_maplibre()` now copies the `Map`'s
-  options and call queue rather than aliasing them (still build your `Map` inside the render function, though --
-  it's clearer, and nothing relies on the old aliasing bug being present).
-- **A 2-second anywidget init timeout could permanently drop a map's messages under load** (slow GPU init, several
-  maps on one page, or a busy first render). shinywidgets now serves a patched copy of anywidget's front end with a
-  60-second budget.
 
 ## More examples
 

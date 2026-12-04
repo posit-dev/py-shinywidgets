@@ -1092,9 +1092,9 @@ A `raster` mark (see [Scale: a million rows, still instant](#scale-a-million-row
 ships individual points -- DuckDB bins every row into a pixel grid server-side, so message size and render cost
 are set by plot resolution, not row count. That's the "summarize on the server" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data). It doesn't make
-every query free, though: every other mark here (bar, line, point) crosses the Shiny websocket as the query
-*result*, and on a 5-million-row dataset that result was measured at about 3 MB per brush step (an Arrow
-buffer), because `MosaicWidget(spec, data={...})` registers your DataFrame in a DuckDB connection that lives in
+every query free, though: every other mark here (bar, line, point) ships the query
+*result* to the browser, and on a 5-million-row dataset that result was measured at about 3 MB per brush
+step, because `MosaicWidget(spec, data={...})` registers your DataFrame in a DuckDB connection that lives in
 this Python process, not in the browser's own WASM DuckDB -- see
 [Linking widgets, pattern 7: brushing large data](../../guide/linked-views/index.md#7-brushing-large-data-push-summaries-not-points)
 for the full measurement, which contrasts this guide's own raster + crossfilter idiom (example 20 there) against
@@ -1109,7 +1109,7 @@ bigger (clearly visible, for example, above and to the right of the single histo
 example). There's no `fill`-style auto-sizing for the plots themselves -- size them for the column width you
 expect.
 
-Two things do adapt automatically, verified on current main:
+Two things do adapt automatically:
 
 - **Narrow columns shrink plots.** Observable Plot applies `max-width: 100%`, so a 600px-wide plot in a 300px
   column measures 218x109 -- scaled down, not clipped. Plots never grow past their spec'd size, only shrink.
@@ -1122,7 +1122,6 @@ clipped) -- give explicit heights room for what the spec actually draws.
 
 ## Gotchas and limitations
 
-Verified on current main unless noted.
 
 ### Security: the DuckDB connection is locked down by default
 
@@ -1166,13 +1165,6 @@ there's no statement timeout.
 - **`params` is read-only in practice.** It's a synced trait, so Python *can* assign to `dashboard.widget.params`,
   but nothing on the JavaScript side listens for that change -- verified: assigning a predicate from Python left
   the chart showing the unfiltered data. Sending a new spec is the only way to reset a selection from Python.
-- **Bad specs fail silently in the UI.** An unknown mark name, column, or table produces a blank output with no
-  error styling -- the only signal is a browser console error (e.g. `Unrecognized mark type: dott`). Verified
-  still true on current main. Python-side exceptions in your render function still show up normally.
-- **The native `table` input has low contrast in dark mode.** Its header row is hard-coded white-on-black
-  regardless of theme, and body text renders faint against a dark card background (visible if you flip the
-  declarative-inputs example into dark mode). Mosaic `menu`/`search` inputs are also unstyled native HTML controls
-  that don't pick up Bootstrap theming.
 - **`narwhals` version mismatch at import time.** See Installation -- mosaic-widget 0.34.0 still under-declares
   its narwhals requirement.
 

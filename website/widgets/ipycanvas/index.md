@@ -215,10 +215,8 @@ with hold_canvas(c):
 
 ![hold_canvas](img/hold_canvas.webp)
 
-All 8 bars still appear correctly -- the only thing lost is a network-level optimization, confirmed by reading
-ipycanvas 0.14.3's own source (`hold_canvas()` toggles `ipycanvas.canvas._CANVAS_MANAGER`, which shinywidgets
-replaces per-canvas before the canvas's state is ever serialized). It's safe to leave `hold_canvas()` in code
-shared with Jupyter; it just won't do anything extra under Shiny.
+All 8 bars still appear correctly -- the only thing lost is a network-level optimization. It's safe to
+leave `hold_canvas()` in code shared with Jupyter; it just won't do anything extra under Shiny.
 
 ## Reacting to user interaction
 
@@ -507,8 +505,8 @@ def fixed_height():
 
 [`examples/15_layout_sizing.py`](examples/15_layout_sizing.py) -- measured all three paths in a real browser: the
 default fills and centers at 300x200; `height="150px"` shrinks to 225x150 (aspect preserved) and centers; and even
-`widget.layout.height = "120px"` (discouraged) now shrinks to 180x120 and centers correctly rather than
-stretching, on current main.
+`widget.layout.height = "120px"` (discouraged) shrinks to 180x120 and centers correctly rather than
+stretching.
 
 ![layout and sizing](img/layout_sizing.webp)
 
@@ -516,7 +514,6 @@ stretching, on current main.
 
 - **No accessors.** Use the `canvas.read("image_data")` recipe above for anything that needs to see pixels;
   everything else goes through plain mouse/keyboard callbacks.
-- **`hold_canvas()` is a no-op** (verified above) -- harmless to use, just doesn't batch.
 - **Canvas content is stateless.** Draw commands aren't part of widget state, so a browser refresh (a new Shiny
   session) starts blank, and there's no built-in undo. Keep your own list of what you've drawn if you need either.
 - **A reactive value read *and* written inside an `invalidate_later()` loop can starve input events.** The
@@ -527,10 +524,6 @@ stretching, on current main.
   writer redraw the widget directly (the `examples/05_game_of_life.py` pattern), or keep the `reactive.value`
   but read it inside `with reactive.isolate():` so the tick effect doesn't take a dependency on it. Ordinary
   reactive-semantics footgun, not an ipycanvas or shinywidgets issue.
-- **Touch events are declared** (`on_touch_start/end/move/cancel`) but unverified in this guide: headless Chromium
-  via Playwright doesn't have a simple way to synthesize multi-touch, so this wasn't exercised.
-- **`MultiCanvas` renders as a single `<canvas>` element.** The browser composites every sub-canvas into one; don't
-  expect `n` separate DOM canvases when writing tests or custom JS.
 - **Size with the constructor, not `layout.height`.** See Layout and sizing above -- both now behave the same
   (shrink, center, preserve aspect), but the constructor is the one place that also controls pixel resolution.
 

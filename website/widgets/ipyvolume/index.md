@@ -28,13 +28,9 @@ Reach for ipyvolume when you need genuine volumetric rendering or a GPU-friendly
 and don't need the broader scene-graph control of `pythreejs` or the picking/physics of `pyvista`. It's the
 only option in the roster for ray-marched volume rendering of a 3D array. If you need object picking,
 per-vertex selection that maps back to data indices, or very large point clouds (100k+), see `k3d` or
-`pythreejs` instead (this guide's Gotchas section is specific about where ipyvolume falls short).
+`pythreejs` instead.
 
 ![hero](img/gallery_showcase_initial.webp)
-
-One thing to know up front: **ipyvolume has had no release since 0.6.3 (2021) and its upstream repo is
-largely dormant.** It still works well for the things this guide covers, but don't expect upstream fixes --
-treat the Gotchas section below as load-bearing, not optional reading.
 
 ## Installation
 
@@ -272,7 +268,7 @@ def controls():
 replaced.
 
 That's the only accessor ipyvolume has. There is no `selected()`/`clicked()` accessor: selections arrive as
-raw pixel-region custom messages, not indices (see Gotchas), so there's nothing index-shaped to expose.
+raw pixel-region custom messages, not indices, so there's nothing index-shaped to expose.
 
 ### `camera()`
 
@@ -316,7 +312,7 @@ After a single drag, `camera()` has fired once with the new position:
 
 ![camera after](img/06_camera_after.webp)
 
-**Verified on current main:** `camera()` doesn't wait for an orbit to return something -- read it with no prior
+`camera()` doesn't wait for an orbit to return something -- read it with no prior
 interaction and it reports the figure's camera as constructed (`position = (0.00, 0.00, 2.00)` for the pylab
 default above), the same way pythreejs's `camera()` does. It only cancels (like `req(False)`) in the narrow case
 where `fig.camera` is explicitly set to `None`, which the pylab API never does on its own. Across a re-render it
@@ -383,7 +379,7 @@ def state():
 ![reactive_read](img/07_reactive_read.webp)
 
 A trait *not* worth reading this way: `scatter.selected`. It's a real synced trait, but it only flows
-Python-to-browser (see Gotchas) -- `reactive_read()` on it will only ever show you what you last set from
+Python-to-browser -- `reactive_read()` on it will only ever show you what you last set from
 Python, never what the user lassoed.
 
 ### Rate limiting
@@ -595,10 +591,11 @@ Orbiting the left figure moves the right one to match, in the same reactive cycl
 
 ### Table row selection -> 3D highlight
 
-ipyvolume can't tell you which points a browser lasso covers (see Gotchas), but nothing stops you driving a
+ipyvolume can't tell you which points a browser lasso covers, but nothing stops you driving a
 highlight the *other* way: select a row in an ordinary data table and highlight the matching point in 3D.
 This recomputes plain `color`/`size` arrays (baking the highlight into them) rather than using ipyvolume's
-dedicated `selected`/`size_selected` mechanism -- see the Gotchas section for why.
+dedicated `selected`/`size_selected` mechanism -- assigning `selected = []` crashes the view, and a repeatedly
+reassigned `selected` never moves the highlight past its first value.
 
 ```{.python file="examples/11_table_selection_highlight.py"}
 import ipyvolume as ipv
@@ -811,10 +808,6 @@ back on exit).
 
 ## Gotchas and limitations
 
-Verified against shinywidgets `main` @ `00f90249` (ipyvolume 0.6.3); all of the following are upstream ipyvolume
-bugs untouched by anything in the `00f90249..32ca7035` range (the accessor redesign, the comm-queue fix, and the
-pythreejs model-leak fix don't reach this code), so they still apply on current `main`:
-
 - **A per-point array of color *strings* hangs the entire server process -- not just that output.**
   `ipv.scatter(..., color=["tomato", "seagreen", ...])` (or any per-point array/list of multi-character
   strings) triggers an infinite loop in ipyvolume's own `color_to_binary_or_json()` serializer the moment
@@ -823,28 +816,6 @@ pythreejs model-leak fix don't reach this code), so they still apply on current 
   string (`color="tomato"`) and a **numeric** `(N, 3)`/`(N, 4)` RGB(A) float array both work fine; only a
   per-point array of strings is broken. Always use a numeric RGB array for per-point coloring (every
   example above that colors by category does this).
-- **`scatter.selected` is broken for a repeatedly-updated highlight -- two separate upstream bugs.**
-  (1) Assigning `selected` to anything that serializes as an *empty* sequence (`selected = []`, the natural
-  "nothing selected" state) crashes the view: ipyvolume's frontend treats an empty array as truthy, then
-  indexes it with `i % 0` (`NaN` in JS), and a later `.forEach()` on the resulting `undefined` throws
-  `Cannot read properties of undefined (reading 'forEach')`, blanking the figure. An out-of-range sentinel
-  index (e.g. `selected=[len(x)]`) avoids this by never being empty. Filed upstream as
-  [ipyvolume#451](https://github.com/widgetti/ipyvolume/issues/451). (2) Even with that sentinel, the
-  highlight only ever reflects the *first* non-empty value `selected` is set to after a render: a second,
-  different assignment changes the trait correctly (confirmed with `reactive_read()`) but the highlighted
-  point never moves, with no error -- not after a redraw-forcing orbit-drag or viewport resize. Both are
-  upstream ipyvolume bugs in its own bundled frontend JS, not shinywidgets. Net effect: don't use
-  `selected`/`size_selected`/`color_selected` for a highlight that needs to change more than once. Bake it
-  into plain `color`/`size` arrays instead (see
-  [Table row selection -> 3D highlight](#table-row-selection---3d-highlight)), which re-renders the figure
-  but is verified correct across repeated, different selections.
-- **Lasso/rectangle selection is pixel-space only, not point indices.** Set `fig.selector = "rectangle"` or
-  `"lasso"` and register `fig.on_selection(fn)`; the payload is `{"type": ..., "pixel": [[x, y], ...]}` --
-  ipyvolume's JS never computes which points fall inside the region. Mapping a browser selection back to
-  data indices would mean reimplementing the camera frustum/polygon test yourself (the camera is available
-  via `camera()`, so it's possible, just not built in). `scatter.selected` is Python-to-browser only (and,
-  per above, unreliable even for that): set it to highlight points you already know the indices of; it
-  never reflects a user's lasso back to you.
 - **Direct construction doesn't auto-fit axes.** `ipv.Figure()` defaults to a `[0, 1]^3` box with nothing
   clipped or reframed; pylab drawing functions (`ipv.scatter()`, `ipv.quiver()`, `ipv.plot_surface()`, ...)
   call `_grow_limits()` for you, but if you build `Scatter`/`Mesh` objects directly and assign them to
@@ -852,21 +823,6 @@ pythreejs model-leak fix don't reach this code), so they still apply on current 
 - **Direct `Scatter` construction needs `size_selected`/`color_selected` set explicitly.** Their trait
   defaults are 0-d numpy arrays, which don't JSON-serialize; the pylab functions set sensible defaults for
   you, but a bare `ipyvolume.widgets.Scatter(...)` does not.
-- **`size` is a percentage of the viewport, not pixels.** `size=2` is roughly 20px on a 1000px-tall canvas;
-  dense clouds usually want `size` in the 0.2-1 range. Points also balloon as the camera gets close (that's
-  the 3D perspective, not a bug).
-- **ipyvolume is unmaintained since 2023** (last release 0.6.3). It still renders correctly on current
-  ipywidgets, but don't expect upstream fixes for anything above, including the color-array hang.
-- An upstream docs nit, not worth a workaround beyond awareness: the pylab `scatter()`/`quiver()`/etc.
-  functions document a `selection=` keyword for setting initial indices; it's a no-op on 0.6.3 (the real
-  trait is `selected`, and the kwarg is silently dropped). Use `selected=` directly if you need to set it
-  at construction time (but see the `selected`-after-render gotcha above before using it reactively).
-
-What's *not* a gotcha, despite an earlier internal report flagging it: pylab-style re-renders (rebuilding a
-figure with `ipv.figure()` + `ipv.scatter()` on every reactive invalidation) used to stall for ~29 seconds
-on alternating re-renders, caused by ipyvue/ipyvuetify template widgets shared across figures being closed
-by cleanup. That's fixed on current `main` (process-global widgets now survive re-renders and sessions) --
-both pylab and direct construction re-render cleanly.
 
 ## More examples
 
@@ -890,7 +846,7 @@ along the trajectory, and a `camera()` + `sequence_index` readout in the sidebar
 ## Learn more
 
 - [ipyvolume documentation](https://ipyvolume.readthedocs.io)
-- [ipyvolume GitHub](https://github.com/maartenbreddels/ipyvolume) (dormant since 2023)
+- [ipyvolume GitHub](https://github.com/maartenbreddels/ipyvolume)
 - Related guides in this roster: [pythreejs](../pythreejs/index.md) (shares the `camera()` accessor and
   `Camera` type; richer scene-graph control), [k3d](../k3d/index.md) (alternative 3D point
   cloud/mesh/volume renderer, different performance/feature trade-offs), [render-widget](../../guide/any-widget/index.md)

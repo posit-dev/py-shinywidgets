@@ -73,9 +73,6 @@ view region.
   differently-named parameter raises inside HoloViews' own asyncio task,
   swallowed as "Task exception was never retrieved" in the **server log**
   only — no browser-visible error, so a box-select can silently do nothing.
-- **`datashade` can't show a colorbar or hover values; only `rasterize`
-  can.** This is by design, not a bug — don't reach for `datashade` for its
-  smaller payload and then wonder why hover stopped working.
 - Aggregation runs on the server's event loop; a very large aggregation
   briefly delays every other session that process serves (in practice,
   Numba-compiled aggregation stays well under 100ms even at 10M points).

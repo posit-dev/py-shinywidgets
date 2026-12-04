@@ -49,9 +49,8 @@ those.
 
 ## Gotchas
 
-- **Current regression**: a shared, process-wide viewer widget
-  (trame-pyvista 0.3.x) breaks multi-session apps — a fix exists on an
-  unmerged upstream branch, not yet on main.
+- **A shared, process-wide viewer widget (trame-pyvista 0.3.x) breaks
+  multi-session apps.**
 - If you pre-build the widget (`show_trame(pl, mode="html")`), pass
   `width="100%", height="100%"` or it keeps the plotter's pixel
   `window_size` instead of filling the container.

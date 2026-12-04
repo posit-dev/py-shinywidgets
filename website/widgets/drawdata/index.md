@@ -141,11 +141,10 @@ regression example below); call one on its own and it never refires.
 stroke and `canvas.read("data")` still reports the old (possibly empty) value; draw a second
 stroke and Python receives *all* points from both. Undo and reset sync immediately, so they're not affected.
 
-This is an upstream drawdata bug: its frontend keeps a plain JavaScript array of points and reuses it across
-strokes, mutating it in place; by the time it hands the array to the model, deep-equality logic upstream sees "no
-change" against the model's current (identical, pre-mutation-detection) copy and skips the sync. The next stroke's
-array differs by more than just the new points, so the whole thing finally goes through. There's no Python-side
-workaround -- the browser genuinely hasn't told Python about the first batch yet.
+drawdata's frontend reuses the same array of points across strokes without reporting the first batch as a
+change, so it never syncs; the next stroke's array differs by more than just the new points, so the whole thing
+finally goes through. There's no Python-side workaround -- the browser genuinely hasn't told Python about the
+first batch yet.
 
 ```{.python file="examples/04_reading_drawn_data.py"}
 @render.code
@@ -484,25 +483,10 @@ Practical implications:
 
 ## Gotchas and limitations
 
-Verified on current main:
 
-- **`ScatterWidget`'s first drawing batch doesn't sync until a second one starts** -- see
-  ["The one-batch sync lag"](#the-one-batch-sync-lag) above. This is the thing you will hit first; don't build a
-  flow that depends on seeing the user's very first stroke in isolation.
 - **`BarWidget` ignores every Python-side trait write after its first render**, including the `data` you pass to
   its constructor (which gets silently overwritten with zeros on mount). Treat a rendered `BarWidget` as
   browser-driven only; re-render to change anything, including resetting it.
-- **`BarWidget`'s default `collection_names` is `["collection1", "collection2"]`**, not a single distribution --
-  you get a two-way switcher and a "Clear" button out of the box. Pass a one-element list
-  (`collection_names=["dist"]`) for a single plain distribution with no extra controls.
-  Also avoid putting two `BarWidget`s on the same page: clicking one's collection buttons can affect the other's
-  active collection (both attach the same global `button.control` click listener).
-- **`data_as_X_y` reports hex color codes as `y` for classification**, not the `"a"`/`"b"`/`"c"`/`"d"` labels --
-  use `data_as_pandas["label"]` (or build the array from `.read("data")` yourself, as the classifier
-  example above does) if you need the actual class names.
-- **One harmless console error per `ScatterWidget` render**: `<svg> attribute height: Expected length, "auto"`.
-  It's an invalid attribute upstream sets (the real sizing comes from CSS `aspect-ratio`); it shows up in Jupyter
-  too and has no visible effect.
 - **`.data_as_pandas` / `.data_as_polars` / `.data_as_X_y` are plain property reads, not reactive.** Call them
   only after a `.read("data")` elsewhere in the same function; on their own they compute once
   from whatever the trait held at that moment and never refire.

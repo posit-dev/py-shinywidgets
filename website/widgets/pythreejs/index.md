@@ -49,7 +49,7 @@ pip install 'shinywidgets[pythreejs]'
 A scene is a `Scene` (holding meshes and lights), a `Camera`, and the `Renderer` that draws them together. Two
 upstream defaults are worth setting explicitly from the start: `Scene.background` is white, and a
 `DirectionalLight` left without an explicit `target`/`shadow` has pythreejs create them in the browser instead,
-which logs a harmless console error on every re-render (see [Gotchas and limitations](#gotchas-and-limitations)).
+which logs a harmless console error on every re-render.
 
 ```{.python file="examples/01_quickstart.py"}
 import pythreejs as p3
@@ -215,7 +215,10 @@ surface is a regular grid of heights and you don't need per-vertex colors.
 
 Because the scene graph is just widgets, a `@reactive.effect` with `reactive.invalidate_later()` can drive a
 smooth animation over the same comm channel that `reactive_read()` uses to read it back -- no custom JavaScript,
-no `requestAnimationFrame` loop to manage yourself.
+no `requestAnimationFrame` loop to manage yourself. Animate `mesh.quaternion`, not `mesh.rotation` -- writes to
+the Euler `rotation` trait don't render (and echo a `TraitError` back per write), and
+`OrbitControls(autoRotate=True)` is inert in the bundled three.js build, so a Python timer is the way to get a
+continuous spin.
 
 ```{.python file="examples/07_inplace_animation.py"}
 import math
@@ -275,8 +278,7 @@ with ui.card(full_screen=True):
 | `camera()` | the live `pythreejs.Camera` (usually a `PerspectiveCamera`) | seeded value: the camera as constructed in Python (pythreejs doesn't sync it at mount; verified, never `None`) | re-seeded to the new scene's camera | not rate-limited |
 
 `camera()` fires on `position`, `quaternion`, or `zoom` changes -- once per `OrbitControls` drag, on mouse-up.
-Call it before any orbit and it reports the Python-constructed camera's starting pose, not an empty value (verified
-on current main); after a re-render it re-seeds to the *new* scene's camera the same way, since the camera is
+Call it before any orbit and it reports the Python-constructed camera's starting pose, not an empty value; after a re-render it re-seeds to the *new* scene's camera the same way, since the camera is
 inherent widget state, not a one-off interaction to preserve. The object it returns is the same mutable `Camera`
 instance across reads -- copy out the fields you want to keep, don't hold onto the object itself across a session.
 (`scene.read("camera")` is *not* a plain substitute here: `camera()` post-processes the raw synced value into the
@@ -718,47 +720,6 @@ height instead of the 200px default. `OrthographicCamera` fills the canvas the s
 `aspect` on cameras that have it -- an `OrthographicCamera`'s `left`/`right`/`top`/`bottom` frustum stays fixed,
 so a non-square container stretches the image (set the frustum to the container's aspect yourself if that
 matters).
-
-## Gotchas and limitations
-
-pythreejs used to have an infinite-resize-loop blocker in unconstrained containers -- that's fixed on current
-`main` (a content-derived-height card or plain `page_fluid` now settles to a stable canvas size instead of
-growing without bound).
-
-- **`mesh.rotation` doesn't render, and spams server tracebacks** -- an upstream bug. pythreejs's Euler-to-quaternion
-  conversion lowercases the rotation order string (`'XYZ'` &rarr; `'xyz'`), which three.js's `Quaternion.setFromEuler`
-  rejects: every `rotation` write echoes back a `TraitError` (`... expected any of ['XYZ', ...], not the str
-  'xyz'`), and the mesh never visibly rotates. Confirmed at the pixel level: the canvas is byte-identical before
-  and after a `rotation` change, while the trait value itself does advance. Animate `quaternion` instead (see
-  [Push live animation from Python](#push-live-animation-from-python)).
-- **`Scene.background` defaults to white, and `Renderer(background=...)` has no effect.** A fresh `Renderer` with
-  no explicit background renders a white viewport regardless of `Renderer(background="black")` -- confirmed by
-  comparing the two side by side. Set `pythreejs.Scene(background=...)` instead; it applies immediately.
-- **`DirectionalLight`/`SpotLight` with default `target`/`shadow` log a harmless console error per re-render.**
-  Their `target` and `shadow` traits are `Uninitialized` by default, so pythreejs's JS creates them *in the
-  browser* rather than in Python. Browser-created widgets used to have no Python counterpart to close on
-  re-render and leaked a few models every time; that's fixed (a browser-created model now closes with whatever
-  named it, once nothing live still references it -- re-verified here: model count stays flat across re-renders
-  of a light-bearing scene whether or not `target`/`shadow` are set explicitly). What's left, only when you don't
-  set them explicitly, is one benign `Error setting state: e.on is not a function` logged to the browser console
-  per re-render (closing a light's browser-created shadow trips an upstream pythreejs bug; shinywidgets treats it
-  as expected teardown noise, not a failure). Give every `DirectionalLight`/`SpotLight` an explicit `target`
-  (added to the scene) and `shadow` (with a camera), as the quick start does, to avoid the console noise -- it's a
-  few extra lines, and arguably the more legible scene graph anyway since every object is one you built.
-- **`OrbitControls(autoRotate=True)` (and damping momentum) are inert.** Nothing in the bundled three.js build
-  pumps `controls.update()` per frame for `OrbitControls` -- confirmed byte-identical canvas pixels over several
-  seconds with `autoRotate=True`. Drive a spin from Python instead (see
-  [Push live animation from Python](#push-live-animation-from-python)).
-- **`Picker.picked` never populates.** Use `distance`/`point`/`object` instead (see
-  [Beyond the accessor](#beyond-the-accessor-picker-via-reactive_read)); this is upstream naming, not a bug to
-  work around otherwise.
-- **`OrthographicCamera`'s frustum isn't managed by fill.** The canvas still resizes to its container, but
-  `left`/`right`/`top`/`bottom` stay fixed, so a non-square container visibly stretches the scene. Set the
-  frustum to match your container's aspect ratio if you need an undistorted orthographic view.
-- **No shadows are enabled by default.** The explicit `shadow`/`target` recipe above avoids the console noise but
-  doesn't turn on shadow rendering; that also needs `Renderer(shadowMap=p3.WebGLShadowMap())` and
-  `castShadow`/`receiveShadow` on the relevant meshes -- out of scope for this guide, see the
-  [pythreejs docs](https://pythreejs.readthedocs.io).
 
 ## More examples
 

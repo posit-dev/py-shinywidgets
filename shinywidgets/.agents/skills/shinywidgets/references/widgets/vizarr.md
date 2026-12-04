@@ -25,9 +25,8 @@ def viewer():
 
 `add_image()` accepts a remote URL string (the browser fetches it
 directly — prefer this for large images) or a local `zarr.Array`/`Group`/
-store/numpy array, whose chunks are served on demand over the widget comm,
-base64-encoded (~33% inflation, since Shiny has no binary message
-channel).
+store/numpy array, whose chunks are served on demand through the Shiny
+session (~33% more transit bytes, and the slower path for large images).
 
 ## Accessors
 

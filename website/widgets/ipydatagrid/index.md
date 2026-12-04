@@ -702,8 +702,8 @@ runnable app (the snippets above, re-used).
 **`StreamingDataGrid`** (see [`examples/03_streaming_large_grid.py`](examples/03_streaming_large_grid.py) above)
 sends only the visible window to the browser, unlike a plain `DataGrid`, which ships the whole frame -- the
 fit for tables in the hundreds of thousands to millions of rows mentioned in the introduction above. The
-trade-off: cell-click and the `.selected()`/`.clicked_cell()` accessors aren't reliable on `StreamingDataGrid`
-in every ipydatagrid version (see [Gotchas and limitations](#gotchas-and-limitations)), so treat it as a
+trade-off: cell-click and the `.selected()`/`.clicked_cell()` accessors aren't reliable on `StreamingDataGrid`,
+so treat it as a
 viewer/sort/filter tool for very large data first, and a fully interactive grid second. This is the "only send
 what's visible" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data); see also
@@ -712,8 +712,7 @@ what's visible" approach from
 ## Layout and sizing
 
 Height behaves well: `output_widget(height=...)`, an explicit `DataGrid(layout={"height": ...})`, a fill card,
-`full_screen`, and a hidden-then-shown tab all size the grid correctly (verified against
-`tests/playwright/render_ipydatagrid`). Two things don't follow Shiny's usual fill behavior:
+`full_screen`, and a hidden-then-shown tab all size the grid correctly. Two things don't follow Shiny's usual fill behavior:
 
 - **Columns don't stretch to fill the container's width.** ipydatagrid keeps each column at its configured pixel
   width (`base_column_size`, default 64px), so a wide fill card shows a void to the right of a narrow table, with
@@ -768,21 +767,10 @@ regardless of theme.
   recompute handlers against their own writes, as in the `edited_cell()` example.
 - **Renderers and scales are widgets.** `TextRenderer`, `BarRenderer`, `VegaExpr`, and the `bqscales` scales must
   be constructed inside the render function, not at import time.
-- **`BarRenderer()` with no `bar_value` draws nothing.** `bar_value` defaults to a scale with `max=0.0`; always
-  pass `bar_value=LinearScale(min=..., max=...)`.
 - **Only pandas is accepted.** Polars, PyArrow, and plain `Series`/`dict` inputs aren't coerced; convert with
   `.to_pandas()` first. `GeoDataFrame` and other pandas subclasses work (coerced via MRO, same as the lonboard
   and matplotlib renderers).
-- **Numpy scalars break `bqscales` traits.** `LinearScale(min=0, max=df["x"].max())` raises if `.max()` returns
-  `np.int64`/`np.float64` rather than a Python `int`/`float`; wrap in `float(...)`/`int(...)`.
 - **No width auto-fill, no auto-height, no dark mode** -- see [Layout and sizing](#layout-and-sizing).
-- **MultiIndex row-header groups can go stale after a sort.** This reproduces in ipydatagrid's own static HTML
-  export with no shinywidgets involved, so it's an upstream rendering issue, not something shinywidgets can fix.
-  Prefer flat key columns (as every example above does) if users will sort.
-- **`StreamingDataGrid` throws on cell click.** Clicking a body cell raises a browser `TypeError` in
-  `getDatasetRowFromView` (re-verified on current main), and `selected()`/`clicked_cell()` are unreliable as a
-  result. Treat `StreamingDataGrid` as a fast viewer/sort/filter tool rather than a fully interactive grid; use
-  plain `DataGrid` when you need selection or click accessors.
 - **Prefer updating a companion view in place over rebuilding it from scratch.** `.selected()` now debounces by
   default, so a companion view driven by it only redraws once a drag settles, not on every pointer move -- a
   lighter trigger than before. Rebuilding a whole `plotly` figure on each change is still worth avoiding: it's

@@ -32,9 +32,8 @@ where ipycytoscape's one-ipywidget-per-element design becomes the bottleneck, se
 
 ![hero](img/gallery_showcase_click.webp)
 
-One honest caveat up front: ipycytoscape is lightly maintained upstream (last PyPI release April 2022; see
-"Gotchas and limitations" below). It is still the most capable interactive-network widget in the Jupyter
-ecosystem, and everything in this guide is verified against the pinned 1.3.3 release.
+It is the most capable interactive-network widget in the Jupyter ecosystem, and everything in this guide
+is verified against the pinned 1.3.3 release.
 
 ## Installation
 
@@ -416,7 +415,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ipycytoscape's selection model -- shift-drag box selection and multi-select -- as a one-line read of the current
 selection, with no need to loop over the graph's children yourself.
 
-Two things to set up first, both verified on current main: ipycytoscape makes nodes unselectable by
+Two things to set up first: ipycytoscape makes nodes unselectable by
 default (`Node.selectable` defaults to `False`, diverging from the JS default), so set `node.selectable = True` on
 each node; and box selection itself needs `CytoscapeWidget(..., auto_unselectify=False,
 box_selection_enabled=True)`.
@@ -468,7 +467,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 A click selects one node (or adds to the selection with `selection_type="additive"`); shift-drag box-selects a
 group; clicking the background clears everything. Don't try to *set* `node.selected` from Python to drive
-selection -- on current main, writing it toggles the node's *selectability* instead of its selection state, an
+selection -- writing it toggles the node's *selectability* instead of its selection state, an
 upstream mismatch between the Python trait and the JS property it's supposed to mirror. Use classes to highlight
 from Python instead (see "Coordinating multiple views" below).
 
@@ -804,14 +803,14 @@ with ui.card(full_screen=True):
 Verified directly: comparing every node's `renderedPosition()` before and after moving the slider shows zero
 pixels of movement across all 77 nodes (17 of them stay visible at the `>= 11` threshold shown above). Removing
 nodes instead (`remove_node_by_id()`) is a
-structural edit covered in "Gotchas and limitations" -- it doesn't preserve positions and has its own bug; prefer
+structural edit that doesn't preserve positions; prefer
 hiding for anything you expect the user to toggle back and forth.
 
 ## Large data
 
 ipycytoscape doesn't have a large-data mode: every node and edge is its own ipywidget (see
 ["Gotchas and limitations"](#gotchas-and-limitations)), so render time scales with element count --
-comfortable into the low thousands of nodes, slow well past that, verified on current `main`. For graphs in the
+comfortable into the low thousands of nodes, slow well past that. For graphs in the
 tens of thousands of nodes or more, reach for [ipysigma](../ipysigma/index.md#large-data) instead, which draws
 with the GPU (WebGL) rather than one widget per element -- the "draw it with the GPU in the browser" approach in
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data).
@@ -837,12 +836,6 @@ sidebar collapses, full-screen toggles, and window resizes. A few things specifi
 
 All verified on ipycytoscape 1.3.3 against shinywidgets `main`:
 
-- **Removing a node from Python corrupts the rest of the graph.** `graph.remove_node_by_id(...)` can take a
-  35-node graph down to 16 nodes in the browser, with console errors about duplicate/missing elements. This is an
-  upstream bug in how `ViewList` diffs removals; adding nodes is fine. Prefer re-rendering (or hiding, as in the
-  filter pattern above) over removing nodes at runtime.
-- **Don't set `node.selected` from Python.** It maps to the element's *selectability* in the frontend, not its
-  selection state -- the opposite of what the name suggests. Use classes to drive highlighting from Python instead.
 - **Positions, zoom, and pan don't sync from the browser to Python.** `node.position` stays empty after a layout
   runs or after the user drags a node (though setting it *from* Python does move the node); the top-level `zoom`
   trait has no browser-side listener at all. You can't persist a user's manual arrangement or read the current
@@ -857,8 +850,6 @@ All verified on ipycytoscape 1.3.3 against shinywidgets `main`:
 - **Every node and edge is a separate ipywidget** (three widget models per node: the node itself plus data/style
   bookkeeping), so render time scales with element count -- comfortable into the low thousands of nodes, slow
   beyond that. For bigger graphs, use [ipysigma](../ipysigma/index.md).
-- **Upstream maintenance is light.** The last PyPI release was April 2022; the points above are open upstream
-  issues, not shinywidgets bugs, and nothing here has changed in the current release.
 
 ## More examples
 

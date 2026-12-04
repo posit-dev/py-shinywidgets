@@ -26,9 +26,8 @@ serialization error), and treats a `height=` you set on `Reactable(...)` as an e
 Shiny's fill layout.
 
 The headline addition in this release is a set of reactive accessors -- `.selected()`, `.page()`,
-`.sorted()`, `.filtered()`, and `.search()` -- that read the table's live state back into Python, bridged from
-the same state API R's reactable uses for `Shiny.onInputChange`. Nothing is sent to the server until you call
-one of them.
+`.sorted()`, `.filtered()`, and `.search()` -- that read the table's live state back into Python. Nothing is
+sent to the server until you call one of them.
 
 Reach for reactable when you want a fast, good-looking, feature-complete table with the least code: grouping and
 aggregation, expandable rows, and themeable styling are first-class here in a way they aren't in
@@ -344,10 +343,8 @@ group-row-only and hits the same numeric-type gotcha noted above.)
 
 ## Reacting to user interaction
 
-reactable-py's own JavaScript never calls `model.send()`, but its bundle includes R reactable's full state API
-(`getState`/`onStateChange`), which shinywidgets subscribes to internally the first time you read an accessor.
-Nothing is sent to the server, and nothing is computed client-side beyond what the table already tracks, until
-then.
+Reading an accessor is free until you do it: nothing is sent to the server, and nothing is computed
+client-side beyond what the table already tracks, until the first time you read one.
 
 ### Accessor reference
 
@@ -792,26 +789,13 @@ package.
 
 ## Gotchas and limitations
 
-- **`aggregate="mean"`/`"sum"`/`"median"` silently produce blank cells with a pandas DataFrame** (verified on
-  current main, reactable 0.1.6). reactable-py's pandas column-type detection (`_tbl_data.py`, the `PdSeries`
-  branch of `col_type()`) always returns `"UNKNOWN"` instead of inspecting the dtype -- unlike its polars branch,
-  which correctly detects `"numeric"`. The three gated aggregators (`mean`, `sum`, `median`) only run when a
+- **`aggregate="mean"`/`"sum"`/`"median"` silently produce blank cells with a pandas DataFrame** (reactable 0.1.6). reactable-py's pandas column-type detection always returns `"UNKNOWN"`
+  instead of inspecting the dtype (its polars detection is correct). The three gated aggregators (`mean`, `sum`,
+  `median`) only run when a
   column's type is `"numeric"`; the type-agnostic ones (`count`, `max`, `min`, `unique`, `frequency`) work
   regardless. A JS aggregate function (`aggregate=JS("values => values.reduce((a,b)=>a+b,0)/values.length")`)
   sidesteps it entirely, shown in [What you can build](#what-you-can-build) above. Switching to a polars
   DataFrame also fixes it, since polars columns are typed correctly.
-- **A details column needs `html=True` of its own.** `Reactable(df, details=my_fn)` (a bare function) renders
-  the returned markup as escaped literal text, not HTML. Wrap it: `details=Column(details=my_fn, html=True)`.
-- **`default_sorted={"col": "desc"}` ignores the direction** (long-standing upstream limitation, unrelated to
-  shinywidgets): the dict form of `default_sorted` always sorts ascending. Use `default_sorted=["col"]` together
-  with the table-wide `default_sort_order="desc"` instead.
-- **`reactable.data` `SimpleFrame` objects don't support boolean-mask indexing** (`df[mask, :]` silently returns
-  all rows; long-standing upstream quirk). Convert to pandas or polars first (`cars_93.to_pandas()`), or use
-  positional indices.
-- **A module-level docstring in a Shiny Express app renders as visible page text** (not reactable-specific --
-  this is general Express behavior, documented here because it's easy to hit while adapting these examples:
-  Express treats every top-level bare expression, including a plain string, as something to display). Use `#`
-  comments for a file's metadata header instead.
 - **Row clicks aren't reported state.** No accessor sees a plain click; use the `on_click=JS(...)` +
   `Shiny.setInputValue()` pattern shown above.
 - **Changing `dataKey` remounts the table.** Useful, not a footgun: it's the clean way to reset

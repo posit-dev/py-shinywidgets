@@ -597,7 +597,7 @@ view unchanged**):
 ![after update in place: target changed, zoom preserved](img/update_in_place_after.webp)
 
 And after "Re-render" instead (field of view reset to the constructor's `fov=1`, snapped to 0.918 by
-ipyaladin's own zoom steps -- see [Gotchas](#gotchas-and-limitations)):
+ipyaladin's own zoom steps):
 
 ![after re-render: view reset](img/rerender_after.webp)
 
@@ -762,7 +762,6 @@ layout quirk to call out beyond the general shinywidgets fill behavior.
 
 ## Gotchas and limitations
 
-Verified on current `main` (shinywidgets, ipyaladin 0.8.1, astropy 8.0.2):
 
 - **`target`'s setter rejects a plain float tuple.** The constructor happily takes `Aladin(target=(83.63,
   22.01))`, but the equivalent in-place assignment `w.target = (83.63, 22.01)` raises `AttributeError:
@@ -771,10 +770,7 @@ Verified on current `main` (shinywidgets, ipyaladin 0.8.1, astropy 8.0.2):
   22.01"`, parsed locally) or a `SkyCoord` instead; every example in this guide that sets `.widget.target`
   in place does exactly that.
 - **`_ready` is never set anywhere in current ipyaladin** (not in Python, not in the bundled JS). Gate
-  in-place effects on `reactive_read(w, "_is_loaded")` instead, as this guide does throughout. One
-  consequence: resolving an unresolvable object name can raise the misleading `WidgetNotReadyError`
-  ("you need to wait for the widget to be fully loaded") even when the widget is fully loaded and the real
-  problem is that the name doesn't exist.
+  in-place effects on `reactive_read(w, "_is_loaded")` instead, as this guide does throughout.
 - **Name resolution (`target="some name"`) is a blocking HTTP call to CDS's Sesame service**, including at
   *construction* time -- `Aladin(target="M31")` blocks the render function on that request. If CDS is slow
   or unreachable, this raises `WidgetNotReadyError`/`NameResolveError` and the render fails outright (verified:
@@ -782,21 +778,12 @@ Verified on current `main` (shinywidgets, ipyaladin 0.8.1, astropy 8.0.2):
   to a coordinate string). Prefer coordinates (or a pre-resolved lookup table, as in every example above) for anything set
   programmatically, and reserve name strings for a user-driven search box where the occasional network
   round trip is expected.
-- **Constructor `fov` is approximate.** Aladin Lite applies it before the container reaches its final
-  pixel size, then snaps to its own internal zoom steps once it does -- a constructor `fov=1` rendered at
-  0.918 deg and a constructor `fov=3` rendered at 2.754 deg. An in-place
-  `w.fov = x` assignment after load is exact. If you need a precise initial framing, set `.widget.fov` in an
-  `_is_loaded`-gated effect rather than relying on the constructor argument.
 - **`set_listener()` is not session-safe.** `Aladin.listener_callback` is a class-level dict shared by every
   `Aladin` instance in the process, so in a multi-session Shiny app the last session to call
   `set_listener("object_clicked", cb)` wins for *everyone* -- session A's click can fire session B's
   callback. This is why `clicked_object()` (message-backed, correctly scoped per widget) and
   `selected()`/`target()`/`fov()` (trait-backed, also per-widget) are the accessors
   to reach for; avoid `set_listener()` in anything a second user might open concurrently.
-- **A plain click on the sky also moves `target`.** ipyaladin's "SIMBAD pointer" behavior is on by default,
-  so a non-drag click recenters the view on the clicked point in addition to anything catalog-click
-  handling does. If your app reads `target()` for a "what's in view" computation, expect it to change on
-  plain sky clicks too, not just drags.
 - **The viewer needs live network access.** Its JavaScript loads from a CDN (esm.sh) and imagery streams
   from CDS tile servers at render time; there's no offline or bundled-tile mode. If CDS's servers are
   slow or unreachable, the viewer's UI, markers, and overlays still render, but the imagery sits at

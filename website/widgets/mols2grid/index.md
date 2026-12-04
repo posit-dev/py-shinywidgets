@@ -17,15 +17,12 @@ Point it at a DataFrame with a SMILES column (or a column of RDKit molecules) an
 substructure (SMARTS) search, column-based sorting, and a checkbox selection -- all without writing any JavaScript.
 It already ships integrations for Jupyter, Colab, Streamlit, and marimo; `@render_mols2grid` is the Shiny one.
 
-The integration is more involved than most renderers in this roster because a mols2grid grid isn't really one
-widget. The part that bridges to Python (`MolGridWidget`) is an invisible, zero-size element whose only job is to
-carry two traits back and forth; the part you actually see is a self-contained HTML document (its own copy of
-jQuery, Bootstrap, list.js, and the RDKit WebAssembly build) that mols2grid renders into an `<iframe>`.
-`@render_mols2grid` stacks the two for you, so you just return a DataFrame or a `mols2grid.MolGrid`. It also
-generates a collision-free grid name per output (mols2grid's own selection state is a process-global registry
-keyed by name, which is exactly the kind of thing that silently leaks between users in a multi-session Shiny app if
-you don't handle it), splits your keyword arguments between the grid's constructor and its rendering the same way
-mols2grid's own `display()` does, and exposes two accessors: `.selected()` for the checkbox set and `.clicked()`
+What you actually see is a self-contained HTML document (its own copy of
+jQuery, Bootstrap, list.js, and the RDKit WebAssembly build) that mols2grid renders into an `<iframe>`, which
+shapes a few behaviors covered below (CDN access, sizing). You just return a DataFrame or a `mols2grid.MolGrid`.
+Each output gets its own isolated selection state, so nothing leaks between users in a multi-session app.
+Keyword arguments are split between the grid's constructor and its rendering the same way mols2grid's own
+`display()` does, and there are two accessors: `.selected()` for the checkbox set and `.clicked()`
 for a click on a structure's image.
 
 Reach for mols2grid when the data *is* chemical structures and a picture is worth a thousand SMILES strings --
@@ -300,7 +297,7 @@ browser-to-Python surface.
 
 ### Rate limiting
 
-Neither accessor declares a default rate policy, and verified on current main, `rate_policy`/`rate_delay` on
+Neither accessor declares a default rate policy, and `rate_policy`/`rate_delay` on
 `render_mols2grid()` don't actually change their behavior: a per-accessor limiter only exists if the accessor
 itself opts into one (neither does here, since each already fires at most once per discrete user gesture -- a
 checkbox toggle or a click -- so there's nothing to smooth). The two parameters do still rate-limit
@@ -626,9 +623,8 @@ molecule's data is inlined into the grid's iframe up front, regardless of pagina
 rows client-side, it doesn't limit what's sent. Per the renderer's own docstring, that's roughly 0.5-1 KB per
 molecule depending on how many columns are shown, so a grid of tens of thousands of molecules is tens of
 megabytes pushed to the browser in one widget-state message. **`shiny run --ws-max-size` does not help here**:
-it raises the limit on messages the server *receives* from the browser (uvicorn/`websockets`' `max_size`,
-the same setting behind [#459](https://github.com/posit-dev/py-shinywidgets/issues/459)'s oversized
-selection-event disconnects) -- it has no effect on how much the server can *send*. `prerender=True` (see
+it raises the limit on messages the server *receives* from the browser -- it has no effect on how much the
+server can *send*. `prerender=True` (see
 ["Server-side depictions with `prerender=True`"](#server-side-depictions-with-prerendertrue) above) moves
 *drawing* cost to the server; it doesn't reduce bytes sent either. For grids beyond a few thousand rows,
 filter server-side in Python before constructing the grid rather than relying on the client to page through
@@ -716,9 +712,6 @@ card rather than one with dead space below the grid.
   worth reading.
 - **`iframe_height` alone doesn't make a card compact** -- pair it with `fill=False`, or the surrounding output
   div still stretches to its container (see Layout and sizing).
-- **`MolGrid()` logs its own `repr()` to the server console on every construction** -- a leftover
-  `IPython.display.display()` call in mols2grid's constructor, harmless but noisy; you'll see one
-  `<mols2grid.widget.MolGridWidget object at 0x...>` line per render in your server logs.
 - **shinywidgets supports mols2grid 2.x only**; 3.x changes several of the internals this integration depends
   on.
 

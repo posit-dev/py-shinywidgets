@@ -713,32 +713,17 @@ mode, or the surrounding card/sidebar) instead. `KeplerGl(height=400)` is indist
 library's own default and so still fills; pass a different height to opt out, or size the output
 explicitly.
 
-Fill, cards, `full_screen`, hidden tabs, and explicit pixel/vh/% heights are all covered by
-`tests/playwright/render_keplergl/test_render_keplergl.py` and pass on current `main`.
+Fill, cards, `full_screen`, hidden tabs, and explicit pixel/vh/% heights all size the map correctly.
 
 ## Gotchas and limitations
 
-Verified on current `main`:
 
 - **No CRS reprojection.** kepler.gl assumes EPSG:4326 (WGS84 lon/lat) and does not reproject; a
   GeoDataFrame in a projected CRS (e.g. EPSG:3857) renders silently in the wrong place. Reproject with
   `.to_crs(4326)` first.
 - **The dataset name is `"data"`.** A returned DataFrame/GeoDataFrame becomes a dataset named
   `"data"`; use that as the `dataId` in any hand-written `config`.
-- **Auto-layers need recognizable column names.** `lat`/`latitude` plus `lon`/`lng`/`longitude` gets a
-  layer; `x`/`y` does not. A column literally named `n` picks up an extra icon layer.
-  (keplergl-side behavior, not shinywidgets.)
-- **Time columns need a real datetime dtype.** A date *string* column (even an ISO one) is detected as
-  a plain `string` field, with no time filter available; convert with `pd.to_datetime()` first so it's
-  sent as an Arrow timestamp column.
-- **Setting `.widget.config` after render, with a brand-new layer, used to duplicate the
-  auto-created layer.** This is the one bug the previous (pre-0.4, release-candidate) evaluation of
-  this renderer flagged as a blocker. It does **not** reproduce on keplergl 0.4.0 final for
-  auto-created layers: repeatedly re-assigning `.widget.config` settles at the correct layer count
-  every time in this pass's testing. Still prefer passing `config` at construction
-  (`KeplerGl(data=..., config=CONFIG)`) when you can -- it avoids the question entirely and is one
-  fewer round trip.
-- **...but a config-set containing an explicit `layers` entry does break on keplergl 0.4.0** (an
+- **A config-set containing an explicit `layers` entry breaks on keplergl 0.4.0** (an
   upstream keplergl-widget bug, not shinywidgets): the layer stops rendering, and with a fully
   materialized (synced-back) config it is also duplicated in kepler's layer panel. And because
   keplergl's config-set path hardcodes kepler.gl's `keepExistingConfig` merge, incoming `value`s
@@ -749,17 +734,6 @@ Verified on current `main`:
   ~12.9 MB JavaScript bundle (anywidget inlines `_esm` in the comm payload; Jupyter pays the same
   cost per widget). This is why [Updating the widget from Python](#updating-the-widget-from-python)
   matters more here than for most widgets.
-- **Console noise from kepler.gl itself**, harmless: a "Timeout waiting for instance registration"
-  warning on every mount (an uncleared `setTimeout`), `[keplergl-data]` debug logging, and a "Mapbox
-  Token not valid" warning even when using a token-free basemap (CARTO dark-matter/positron/voyager,
-  no_map). Mapbox-hosted styles do need `mapbox_token=`.
-
-What's *not* a bug, verified this pass: a DataFrame with missing values renders and does not crash the
-session (`use_arrow=True` is NaN-safe); a `pd.Series` or other non-DataFrame pandas object is rejected
-with a clear `TypeError` rather than silently misbehaving; and the formerly-documented echo-replay
-issue (stale browser-originated updates being re-applied, which previously caused blank maps and
-runaway layer duplication during playback) is fixed on `main` -- `_comm.py` and `comm.ts` now tag
-every message with a `msg_id`/`parent_header` pair.
 
 ## More examples
 

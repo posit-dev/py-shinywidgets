@@ -58,9 +58,6 @@ def _update_line():
 
 ## Gotchas
 
-- Create figures with a non-interactive backend (`agg`, the default with
-  no display) — a figure created under a GUI backend (Qt, Tk, macOS) can
-  still render but is supported best-effort only, and warns at render time.
 - A figure created through pyplot is closed (like `plt.close()`) once
   rendered — don't keep a reference expecting to reuse it.
 - With a filling layout the figure resizes to its container; with an
