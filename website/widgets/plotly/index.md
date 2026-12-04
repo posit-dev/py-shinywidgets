@@ -9,6 +9,16 @@ tagline: Turn any plotly figure into a two-way input -- clicks, hovers, lassos, 
 accessors: [clicked, hover, selected, selecting, brushed, brushing, relayout, double_clicked, legend_clicked, visible_traces, selected_rows]
 description: "Turn any plotly figure into a two-way input -- clicks, hovers, lassos, zooms, legend toggles, and Python-driven animation, with no JavaScript."
 image: "img/hero.webp"
+listing:
+  id: gallery-apps
+  contents: "../../gallery/*/*/index.md"
+  include:
+    widgets: plotly
+  type: grid
+  grid-columns: 3
+  fields: [image, title]
+  sort: false
+  image-height: 160px
 ---
 
 [Plotly](https://plotly.com/python/) is the chart library most Shiny users reach for first: polished,
@@ -17,7 +27,7 @@ your app.
 
 ![hero](img/hero.webp)
 
-*Lasso countries on the left to trace their full history on the right.*
+*Lasso countries on the left to trace their full history on the right. [Try the app](gallery/showcase_gapminder_explorer.py).*
 
 ## Installation
 
@@ -153,6 +163,9 @@ sends selections to Python when the renderer asks for them with `listen_to=["sel
 raises an error that names what to add. The same goes for `selected()`, `selecting()`, `brushing()`, and
 `hover()`; everything else works with no setup.
 
+For an app that combines both -- lasso to filter a table, click for details -- start from the
+[lasso explorer template](../../gallery/templates/plotly-lasso-explorer/index.md).
+
 ## Updating the widget from Python
 
 When an input changes, the simplest thing is to let the render function re-run. That rebuilds the figure from
@@ -197,7 +210,7 @@ Moving the slider resizes the markers without touching the zoom:
 
 `with plot.widget.batch_update():` sends many property changes as one update. Its sibling,
 `plot.widget.batch_animate(duration=..., easing=...)`, tweens the changes smoothly -- the
-[gapminder showcase](#more-examples) animates a bubble chart this way, with no plotly frames.
+[gapminder app](gallery/showcase_gapminder_explorer.py) above animates its bubble chart this way, with no plotly frames.
 
 ## Coordinating multiple views
 
@@ -1002,27 +1015,12 @@ with ui.card():
   updates. Prefer the accessors above; otherwise register callbacks before returning the figure, or turn native
   events on app-wide with `shinywidgets.config(native_events=True)`.
 
-## More examples
+## In the gallery
 
-### [`template_lasso_explorer.py`](gallery/template_lasso_explorer.py)
+Complete apps in the [gallery](../../gallery/index.qmd) that use plotly:
 
-A small, adaptable starting point (template): lasso points in a scatter plot to filter a searchable
-table and a one-line summary, with a click-through detail card for a single point. Swap in your own data frame
-and column names.
-
-![gallery template](img/gallery_lasso_explorer_after.webp)
-
-A polished version of this app is also in the gallery: [Lasso explorer](../../gallery/templates/plotly-lasso-explorer/index.md).
-
-### [`showcase_gapminder_explorer.py`](gallery/showcase_gapminder_explorer.py)
-
-A fuller demo (showcase) built from the patterns above: a year slider plays a bubble-chart animation
-via `batch_animate` (no plotly "frames"), a click shows a detail card, lassoing bubbles highlights their full
-1952-2007 history in a 142-country trend chart via in-place `batch_update`, and a dark-mode toggle swaps
-templates on both figures while preserving the compact margins.
-
-![Light](img/gallery_gapminder_after.webp)
-![Dark](img/gallery_gapminder_dark.webp)
+::: {#gallery-apps}
+:::
 
 ## Learn more
 
