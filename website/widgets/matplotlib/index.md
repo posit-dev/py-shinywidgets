@@ -856,8 +856,6 @@ Everything below was verified on current `main`.
 - **`.read()`/`reactive_read()` have nothing useful to read on the `Canvas`.** Its synced traits are all chrome
   (`header_visible`, `toolbar_position`, `pan_zoom_throttle`, ...) or private. Use the three accessors, or connect
   matplotlib's own callbacks (`fig.canvas.mpl_connect(...)`, `ax.callbacks.connect(...)`) for anything else.
-  Scroll-to-zoom is off by default; set `canvas.capture_scroll = True` to enable it.
-  Keyboard events need the figure focused (click it first).
 - **An explicit `height` without `fillable=True` doesn't constrain the figure.** It renders at its default (or
   specified) `figsize` and simply doesn't fit the requested box -- see [Layout and sizing](#layout-and-sizing).
 - **Pyplot figures are closed automatically when rendered**, the same way `@render.plot` closes its figure --
@@ -865,10 +863,6 @@ Everything below was verified on current `main`.
   implicit current-figure idioms (`plt.plot()`, `plt.gca()`, a seaborn call without `ax=`) anyway: those are
   shared process-wide state, and a second concurrent session's call can still interact with the first session's
   figure before it's closed.
-- **A figure built under a GUI backend (Qt, Tk, the macOS backend) is supported, but warns.** Its window is
-  destroyed and ipympl's canvas replaces it -- a path that depends on platform-specific behavior the maintainers
-  can't test in CI. Build figures with `Figure()`, or select the `agg` backend before creating them
-  (`matplotlib.use("agg")`), to avoid the warning entirely.
 - **A draw-time error (e.g. invalid mathtext) shows as a normal output error**, not a session crash -- this
   includes both the first render and later in-place `draw_idle()` calls triggered from an effect.
 - **No default layout engine.** Without `layout="constrained"` (or a tight-layout call), labels can get clipped
