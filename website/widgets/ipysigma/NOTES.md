@@ -2,9 +2,10 @@
 
 Not published. Context for whoever next edits or re-checks this page.
 
-- No accessor methods exist (`accessors: []`); every interaction goes through `graph.read("<trait>")`. Kept the
-  canonical "Accessor reference"/"Tuning accessors" headings anyway, for consistency with the rest of the roster,
-  rather than renaming them to "Traits reference".
+- No accessor methods exist (`accessors: []`); every interaction goes through `graph.read("<trait>")`. "Accessor
+  reference" and "Tuning accessors" were retitled "Reading widget state" (with "Rate limiting" folded in as its
+  last subsection) rather than kept as the roster's canonical headings, since there's no accessor here for either
+  heading to refer to.
 - Rate limiting's "why it rarely matters" explanation originally described ipysigma's camera-sync coalescing in
   more mechanical detail (how many raw `camera_state` changes a continuous drag produces on the model,
   regardless of intermediate mouse positions). Trimmed to the outcome per the widget-guide voice rules; the full

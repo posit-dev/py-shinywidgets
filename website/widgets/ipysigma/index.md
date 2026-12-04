@@ -91,7 +91,7 @@ is in [ipysigma's README](https://github.com/medialab/ipysigma).
 `render_ipysigma` declares no reactive accessor methods -- there's no `graph.selected()`. Every interaction
 instead goes through `graph.read("<trait>")`, the same way `reactive_read(graph.widget, "<trait>")` would (see
 the [reacting to widgets article](../../guide/reacting-to-widgets/index.md#beyond-the-accessors-read-and-reactive_read)
-for why). The full trait list is in [Accessor reference](#accessor-reference).
+for why). The full trait list is in [Reading widget state](#reading-widget-state).
 
 ### Click for details
 
@@ -110,8 +110,8 @@ for why). The full trait list is in [Accessor reference](#accessor-reference).
             )
 ```
 
-![click detail before](img/12_click_detail_before.webp)
-![click detail after](img/12_click_detail_after.webp)
+![Nothing clicked yet](img/12_click_detail_before.webp)
+![Member 8 clicked](img/12_click_detail_after.webp)
 
 For an app that combines clicking, a sidebar picker kept in sync both ways, and recoloring around the focus, see
 the [stdlib import graph showcase](gallery/showcase_stdlib_imports.py).
@@ -155,8 +155,8 @@ an effect, then feeding it back into the next `Sigma(...)`:
 Switching color schemes rebuilds the graph entirely, but the zoomed-in view from before the switch is preserved
 exactly:
 
-![carry state before](img/11_carry_state_before.webp)
-![carry state after](img/11_carry_state_after.webp)
+![Colored by club](img/11_carry_state_before.webp)
+![Colored by friend count, same zoom](img/11_carry_state_after.webp)
 
 Don't read `graph.widget` inside `graph()` itself without `reactive.isolate()` -- before the first render, that
 raises `req(False)` and cancels the output silently. Mirroring into a `reactive.value` via a separate effect (as
@@ -178,8 +178,8 @@ instead of prose.
             return members[members["member"].isin(neighbors)].reset_index(drop=True)
 ```
 
-![click table before](img/13_click_table_before.webp)
-![click table after](img/13_click_table_after.webp)
+![Nothing clicked yet](img/13_click_table_before.webp)
+![Member 33's friends listed](img/13_click_table_after.webp)
 
 ### Two synced views
 
@@ -214,8 +214,8 @@ with ui.layout_columns(col_widths=[6, 6]):
 
 Clicking node 33 in the left graph selects it in both, including the right graph's detail panel:
 
-![linked views before](img/14_linked_views_before.webp)
-![linked views after](img/14_linked_views_after.webp)
+![Nothing selected](img/14_linked_views_before.webp)
+![Node 33 selected in both](img/14_linked_views_after.webp)
 
 ### Legend click filters a table
 
@@ -231,12 +231,12 @@ useful.
             return shown.reset_index(drop=True)
 ```
 
-![legend filter before](img/15_legend_filter_before.webp)
-![legend filter after](img/15_legend_filter_after.webp)
+![All members shown](img/15_legend_filter_before.webp)
+![Filtered to Officer faction](img/15_legend_filter_after.webp)
 
-## Accessor reference
+## Reading widget state
 
-| trait | returns | fires when | `None`/`[]` means | default rate policy |
+| Trait | returns | fires when | `None`/`[]` means | default rate policy |
 |---|---|---|---|---|
 | `selected_node` | `str \| None` | clicking a node, choosing one in the search box, or in-graph search | nothing selected (also clears when an edge or stage is clicked) | not rate-limited |
 | `selected_edge` | `(str, str) \| None` | clicking an edge (requires `clickable_edges=True`) | nothing selected (also clears when a node is clicked) | not rate-limited |
@@ -272,8 +272,8 @@ is independent of both and persists across node/edge clicks.
 Before any interaction, and after clicking a legend swatch (filtering to one community) and then an edge
 (which clears the node selection but keeps the filter):
 
-![selection before](img/07_selection_before.webp)
-![selection after](img/07_selection_after.webp)
+![Nothing selected](img/07_selection_before.webp)
+![Edge selected, filter kept](img/07_selection_after.webp)
 
 ### `camera_state` and `layout`
 
@@ -292,8 +292,8 @@ node and already match the coordinate space you'd pass back into a new `Sigma(..
 
 Before any interaction, and after panning, zooming, and letting `start_layout` finish:
 
-![camera and layout before](img/08_camera_layout_before.webp)
-![camera and layout after](img/08_camera_layout_after.webp)
+![Default camera, centered](img/08_camera_layout_before.webp)
+![Panned and zoomed in](img/08_camera_layout_after.webp)
 
 ### Snapshot
 
@@ -319,10 +319,8 @@ trait change.
 
 Before capturing, and after clicking "Capture PNG":
 
-![snapshot before](img/09_snapshot_before.webp)
-![snapshot after](img/09_snapshot_after.webp)
-
-## Tuning accessors
+![No snapshot yet](img/09_snapshot_before.webp)
+![PNG captured](img/09_snapshot_after.webp)
 
 ### Rate limiting
 
@@ -352,8 +350,8 @@ A quick drag produces many rapid, distinct `camera_state` changes mirrored to bo
 their cameras identical): the unthrottled counter keeps pace; the throttled one, capped to one read per 2
 seconds, falls behind during the burst and catches up once it settles:
 
-![rate limiting during burst](img/10_rate_limiting_during.webp)
-![rate limiting after settling](img/10_rate_limiting_after.webp)
+![Throttled counter behind](img/10_rate_limiting_during.webp)
+![Throttled counter caught up](img/10_rate_limiting_after.webp)
 
 ## Large data
 
