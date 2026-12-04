@@ -2,6 +2,9 @@
 title: ipywebrtc
 decorator: render_ipywebrtc
 extra: shinywidgets[ipywebrtc]
+# The widget-screenshot example renders a plotly chart from pandas data,
+# neither of which the ipywebrtc extra installs
+shinylive-requirements: ["shinywidgets[ipywebrtc]", plotly, pandas]
 category: Input & drawing
 upstream: https://github.com/maartenbreddels/ipywebrtc
 hero: img/02_record_video.webp
