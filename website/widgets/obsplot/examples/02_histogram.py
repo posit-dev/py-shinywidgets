@@ -9,8 +9,8 @@ from shinywidgets import render_obsplot
 ui.page_opts(title="binX + rectY: a histogram from raw rows", fillable=True)
 
 gapminder = px.data.gapminder()
-# Filtering a pandas DataFrame leaves a non-contiguous index; pyobsplot 0.5.4
-# chokes on that (see the Gotchas section), so reset it before plotting.
+# Filtering a pandas DataFrame leaves a non-contiguous index; pyobsplot
+# chokes on that (see Gotchas), so reset it before plotting.
 gapminder_2007 = gapminder[gapminder["year"] == 2007].reset_index(drop=True)
 
 with ui.card(full_screen=True):
