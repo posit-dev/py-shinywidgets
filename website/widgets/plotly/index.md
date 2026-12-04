@@ -11,7 +11,7 @@ description: "Turn any plotly figure into a two-way input -- clicks, hovers, las
 image: "img/hero.webp"
 ---
 
-[Plotly](https://plotly.com/python/) is the chart library most Shiny for Python users reach for first: polished,
+[Plotly](https://plotly.com/python/) is the chart library most Shiny users reach for first: polished,
 interactive charts from one line of `plotly.express`. With `@render_plotly`, those charts also talk back to
 your app.
 
@@ -55,7 +55,7 @@ Every `@render_plotly` output has methods, called *accessors*, that report what 
 `plot.selected_rows(df)`, and [more](#every-accessor). Call one from any reactive context, the same way you'd
 call `input.my_slider()`, and that context re-runs whenever the user does it again.
 
-### Click a point, show a detail card
+### Click for details
 
 ```{.python file="examples/17_click_detail_card.py"}
 import plotly.express as px
@@ -107,7 +107,7 @@ point back to a row of your data, give the figure `custom_data=[df.index]`: plot
 data back, wrapped in a list (one entry per column), so `pts["customdata"].iloc[0][0]` is the row's index
 label.
 
-### Lasso points, get your rows back
+### Lasso to select rows
 
 ```{.python file="examples/10_selected_rows_pandas.py"}
 import plotly.express as px
@@ -190,10 +190,10 @@ def _resize():
             trace.marker.size = input.marker_size()
 ```
 
-Zoomed in, then the marker-size slider moved to 20 -- the zoom range is untouched:
+Moving the slider resizes the markers without touching the zoom:
 
-![before resizing](img/update_in_place_before.webp)
-![after resizing, still zoomed](img/update_in_place_after.webp)
+![Zoomed in](img/update_in_place_before.webp)
+![Slider moved to 20](img/update_in_place_after.webp)
 
 `with plot.widget.batch_update():` sends many property changes as one update. Its sibling,
 `plot.widget.batch_animate(duration=..., easing=...)`, tweens the changes smoothly -- the
@@ -203,7 +203,7 @@ Zoomed in, then the marker-size slider moved to 20 -- the zoom range is untouche
 
 Put the two ideas together and one plot can drive another.
 
-### Selection in one plot highlights another, in place
+### Highlight across plots
 
 Lasso countries in the scatter plot, and their bars light up in a second figure. The bar chart is restyled in
 place, so its own state survives every selection.
@@ -254,7 +254,7 @@ def _highlight():
 
 ![linked highlight](img/linked_highlight_after.webp)
 
-### Zoom one plot to filter a second view
+### Zoom to filter
 
 `relayout()` reports the axis ranges after a zoom or pan -- here, the bar chart recomputes its averages for just
 the countries in view. This one re-renders on purpose: the aggregate decides which bars exist, so there's no
@@ -291,10 +291,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.bar(means, x="continent", y="gdpPercap")
 ```
 
-Full range, then zoomed to a high-life-expectancy band:
-
-![relayout filter before](img/relayout_filter_before.webp)
-![relayout filter after](img/relayout_filter_after.webp)
+![Full range](img/relayout_filter_before.webp)
+![Zoomed to high life expectancy](img/relayout_filter_after.webp)
 
 ## What you can build
 
@@ -412,7 +410,7 @@ when the figure has them. `selected()`/`selecting()` frames have only `trace_ind
 `customdata` -- recover coordinates from your own data. `point_index` is a position within a trace, not a row
 of your data: with `color=`, each color group is its own trace, so match rows through `customdata`.
 
-### Hover: `hover()`
+### `hover()`
 
 Same columns as `clicked()`, reported as the mouse moves over points and cleared to `None` when it leaves them.
 It updates once the mouse settles, not on every pixel. A detail card that previews a point without a click:
@@ -458,12 +456,10 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-Before hovering, and hovering Afghanistan:
+![Before hovering](img/hover_before.webp)
+![Hovering Afghanistan](img/hover_after.webp)
 
-![hover before](img/hover_before.webp)
-![hover after](img/hover_after.webp)
-
-### Zoom and pan: `relayout()`
+### `relayout()`
 
 Reports the axis ranges after a zoom, pan, or autoscale, and nothing else -- it stays quiet through renders,
 modebar clicks, and selections.
@@ -507,7 +503,7 @@ as "back to the full extent". **On a log axis, ranges are log10 of the data** (`
 630), so apply `10 ** value` before filtering data with them. Each report holds only the keys the gesture
 changed; for the figure's complete current ranges, read `plot.widget.layout`.
 
-### Legend toggles: `legend_clicked()` and `visible_traces()`
+### `legend_clicked()` and `visible_traces()`
 
 `legend_clicked()` reports the trace(s) the last legend click affected: the clicked trace first, then its
 `legendgroup` mates if the whole group toggled. `visible_traces()` reports what's on screen right now -- every
@@ -557,10 +553,10 @@ with ui.layout_columns(col_widths=[8, 4]):
 Click "Africa" in the legend to hide it: `legend_clicked()` reports `2,Africa` (its trace index and name) and
 the summary table drops that row:
 
-![visible traces before](img/visible_traces_before.webp)
-![visible traces after](img/visible_traces_after.webp)
+![All continents](img/visible_traces_before.webp)
+![Africa hidden](img/visible_traces_after.webp)
 
-### Selections as they happen: `selected()` and `selecting()`
+### `selected()` and `selecting()`
 
 `selected()` reports the selected points once, when the drag ends; `selecting()` streams them while the user is
 still dragging. Both are opt-in:
@@ -611,12 +607,12 @@ with ui.layout_columns(col_widths=[7, 5]):
             return rows[["country", "lifeExp", "gdpPercap"]].round(1).to_string(index=False)
 ```
 
-Mid-drag (`selecting()` already has points; `selected()` hasn't fired yet), and after release:
+Mid-drag, `selecting()` already has points but `selected()` hasn't fired yet:
 
-![selecting mid-drag](img/selecting_mid.webp)
-![selected after release](img/selected_after.webp)
+![Mid-drag](img/selecting_mid.webp)
+![After release](img/selected_after.webp)
 
-### The selection's shape: `brushed()` and `brushing()`
+### `brushed()` and `brushing()`
 
 Where `selected()` reports *points*, `brushed()` reports the *region* the user drew -- a box as
 `{"range": {"x": [...], "y": [...]}}`, a lasso as `{"lassoPoints": {"x": [...], "y": [...]}}` -- in data units,
@@ -663,7 +659,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 ![brushed after a lasso](img/brushed_after.webp)
 
-### Resetting: `double_clicked()`
+### `double_clicked()`
 
 A pulse rather than a value: `None` until the first double-click, then `True`, re-firing its readers on every
 later double-click. Use it when a *different* widget needs to react to "the user reset the view":
@@ -730,8 +726,8 @@ def _reset_bars():
 
 Click a bubble to highlight its bar, then double-click the background to reset it:
 
-![double-click before](img/double_clicked_before.webp)
-![double-click after](img/double_clicked_after.webp)
+![Bubble clicked](img/double_clicked_before.webp)
+![After double-click](img/double_clicked_after.webp)
 
 It fires on cartesian, map (`scattermap`/mapbox), and ternary charts, but not on 3D scenes, where plotly
 doesn't report a double-click at all.
@@ -744,7 +740,7 @@ How double-clicks and clicks interact with the other accessors:
 - In select or lasso drag mode, a plain click also counts as an (empty) selection, so it clears `selected()`
   and `brushed()`. Clicking and lassoing on the same figure interact.
 
-### Polars, and matching on a key column: `selected_rows(df, key=...)`
+### Polars and `key=`
 
 Without `key`, `selected_rows()` matches `custom_data=[df.index]` against `df.index`, so it's safe even if `df`
 was filtered or sorted after the figure was built. With any data frame -- including polars, which has no index
@@ -849,10 +845,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-Lassoed before the button is ever clicked, and after clicking Export:
-
-![read on demand, lassoed](img/read_on_demand_lassoed.webp)
-![read on demand, exported](img/read_on_demand_exported.webp)
+![Lassoed, not yet read](img/read_on_demand_lassoed.webp)
+![After clicking Export](img/read_on_demand_exported.webp)
 
 ### Rate limiting
 
@@ -918,7 +912,7 @@ The same slow drag, debounced vs. with `rate_delay=0`:
 
 ![rate limiting comparison](img/rate_limiting.webp)
 
-### Beyond the accessors: `.read()`
+### `.read()`
 
 `plot.read("selected")` reads an accessor by name, the same value as `plot.selected()`; it's meant for code
 that handles outputs generically. For plotly, the accessors are the whole interaction surface -- there are no
@@ -1027,8 +1021,8 @@ via `batch_animate` (no plotly "frames"), a click shows a detail card, lassoing 
 1952-2007 history in a 142-country trend chart via in-place `batch_update`, and a dark-mode toggle swaps
 templates on both figures while preserving the compact margins.
 
-![gallery showcase, light](img/gallery_gapminder_after.webp)
-![gallery showcase, dark](img/gallery_gapminder_dark.webp)
+![Light](img/gallery_gapminder_after.webp)
+![Dark](img/gallery_gapminder_dark.webp)
 
 ## Learn more
 
