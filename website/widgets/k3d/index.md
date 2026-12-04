@@ -9,45 +9,34 @@ tagline: A GPU 3D scene in a Shiny output -- millions of points, real terrain, v
 accessors: [camera]
 description: "A GPU 3D scene in a Shiny output -- millions of points, real terrain, volumes, and meshes, orbited by the user and driven from Python."
 image: "img/hero.webp"
+listing:
+  id: gallery-apps
+  contents: "../../gallery/*/*/index.md"
+  include:
+    widgets: k3d
+  type: grid
+  grid-columns: 3
+  fields: [image, title]
+  sort: false
+  image-height: 160px
 ---
 
-[K3D Jupyter](https://k3d-jupyter.org) is a 3D plotting library built on WebGL and three.js, maintained by the K3D-tools
-project. It is the only widget in this roster built specifically for *scientific* 3D: point clouds, triangle meshes,
-volumetric data, isosurfaces, vector fields, and voxel grids all share one `Plot` scene, one camera, and one GPU
-renderer. Where [plotly](../plotly/index.md)'s `scatter_3d` or [pythreejs](../pythreejs/index.md)'s low-level scene
-graph cover part of this space, K3D is built around a small set of high-level drawable factories
-(`k3d.points`, `k3d.surface`, `k3d.volume`, `k3d.marching_cubes`, ...) that render fast at real data sizes -- a
-million-point cloud orbits smoothly in the browser.
-
-`@render_k3d` accepts a `k3d.Plot` (what `k3d.plot()` returns) or a bare drawable such as `k3d.points(...)`, which
-it places on a new plot for you (mirroring what K3D's own Jupyter display does). It fills its container by default;
-pass `height=` to `k3d.plot()` for a fixed pixel size instead. The one accessor, `camera()`, turns the user's
-orbit/pan/zoom into a value you can read like an input -- feed it to another view, a caption, or a "what's visible"
-computation. K3D has no click/select accessor (see "Beyond the accessors" below) -- you wire picking yourself with
-K3D's own `click_callback`, which this guide also covers because it is how most interactive K3D apps actually work.
-
-Choose K3D when the point is a real 3D scene -- spatial data, simulation output, a surface or a volume -- that users
-should be able to fly through and inspect. For a quick 3D scatter next to 2D charts, plotly's `scatter_3d` is lighter
-weight. For geographic point clouds and vector layers, see [lonboard](../lonboard/index.md); for medical imaging
-volumes specifically, see [niivue](../niivue/index.md). For a lower-level three.js scene graph (custom geometries,
-non-K3D materials), see [pythreejs](../pythreejs/index.md).
+[K3D Jupyter](https://k3d-jupyter.org) is a 3D plotting library for scientific data -- point clouds, triangle
+meshes, volumetric data, isosurfaces, vector fields, and voxel grids all share one `Plot` scene, one camera, and
+one GPU renderer. `@render_k3d` renders a `k3d.Plot`, or a bare drawable like `k3d.points(...)` placed on a new
+plot for you, filling its container by default, with one accessor -- `camera()` -- that turns the user's orbit
+into a value you can read like an input.
 
 ![hero](img/hero.webp)
 
 *A real DEM (Jacksboro Fault, Texas), clicked to read elevation, flown to its highest point -- in place, no
-re-render. From `gallery/showcase_terrain_explorer.py`.*
-
-A polished version of this app is also in the gallery: [Terrain explorer](../../gallery/showcases/terrain-explorer/index.md).
+re-render. [Try the app](gallery/showcase_terrain_explorer.py).*
 
 ## Installation
 
 ```
 pip install 'shinywidgets[k3d]'
 ```
-
-This installs `k3d` (this guide targets 3.2.0, the anywidget-based release). `shinywidgets` imports `k3d.plot.Plot` and
-`k3d.factory.plot`, paths specific to K3D 3.x -- the older, ipywidgets-comm-based 2.x releases are not what this
-guide (or the renderer) targets.
 
 ## Quick start
 
@@ -82,14 +71,36 @@ def plot():
 also works to combine two drawables). The plot fills its output with no extra sizing code, and the orbit/zoom/pan
 you see is free -- K3D's own trackball camera, not something shinywidgets adds.
 
-## What you can build
+## Overview
+
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
+
+::: {.sw-tour}
+[![](img/gallery_showcase_terrain_peak.webp) Fly to a terrain's highest point](gallery/showcase_terrain_explorer.py)
+[![](img/gallery_template_point_cloud_after.webp) A reusable point-cloud template, in 3D iris](gallery/template_point_cloud_explorer.py)
+[![](img/03_terrain_surface.webp) A real DEM, colored by elevation](examples/03_terrain_surface.py)
+[![](img/04_mesh_isosurface.webp) An isosurface from a scalar field](examples/04_mesh_isosurface.py)
+[![](img/05_volume.webp) Volumetric rendering of a density field](examples/05_volume.py)
+[![](img/02_point_cloud_scale.webp) A million points, still orbitable](examples/02_point_cloud_scale.py)
+[![](img/06_lines_vectors.webp) A chaotic trajectory, with vectors](examples/06_lines_vectors.py)
+[![](img/07_animation.webp) Time-keyed, Python-driven animation](examples/07_animation.py)
+[![](img/09_picking_after.webp) Click a point for details](examples/09_picking_callback.py)
+[![](img/11_update_in_place_after.webp) Resize points without rebuilding the scene](examples/11_update_in_place.py)
+[![](img/13_sync_cameras_after.webp) Orbit one view, follow it in another](examples/13_sync_cameras.py)
+[![](img/14_click_to_table_after.webp) Click a point, select its row](examples/14_click_to_table.py)
+[![](img/15_table_to_fly_to_after.webp) Select a row, fly the camera there](examples/15_table_to_fly_to.py)
+:::
+
+## Drawable types
 
 K3D's drawable factories (`k3d.points`, `k3d.surface`, `k3d.volume`, `k3d.marching_cubes`, `k3d.line`,
 `k3d.vectors`, `k3d.text`) cover most of what a 3D scientific scene needs. Combine several in one `Plot` freely --
 each is independently addressable afterward via `plot.objects[i]`.
 
-**A million points, still orbitable.** `shader="flat"` (billboard sprites, no per-point lighting) is the fast path
-at this scale; `attribute=`/`color_map=` map a value to color, same idea as a `c=`/`cmap=` scatter:
+### Point clouds at scale
+
+`shader="flat"` (billboard sprites, no per-point lighting) is the fast path at this scale; `attribute=`/`color_map=`
+map a value to color, same idea as a `c=`/`cmap=` scatter:
 
 ```{.python file="examples/02_point_cloud_scale.py"}
 from __future__ import annotations
@@ -130,8 +141,10 @@ A million points render and stay orbitable at interactive frame rates, even with
 acceleration. `camera_auto_fit`'s default framing leaves generous margin around the
 data (`camera_reset(factor=1.5)`'s default); setting `plot.camera` explicitly, as above, composes a tighter shot.
 
-**A real terrain surface, colored by elevation.** `k3d.surface` turns a 2D height array into a 3D surface;
-`bounds=[xmin, xmax, ymin, ymax]` sets its footprint (the default is a unit square centered on the origin):
+### Terrain surfaces
+
+`k3d.surface` turns a 2D height array into a 3D surface; `bounds=[xmin, xmax, ymin, ymax]` sets its footprint (the
+default is a unit square centered on the origin):
 
 ```{.python file="examples/03_terrain_surface.py"}
 # Uses a real DEM (elevation grid) that ships inside matplotlib's sample data.
@@ -186,8 +199,10 @@ def terrain():
 *color* mapped to the true elevation in meters, independent of that scaling -- a common pattern when the natural
 x/y/z units would otherwise make the terrain look nearly flat.
 
-**An isosurface from a scalar field.** `k3d.marching_cubes` extracts the surface where a 3D scalar field crosses
-`level` -- here, the implicit equation of a torus:
+### Isosurfaces
+
+`k3d.marching_cubes` extracts the surface where a 3D scalar field crosses `level` -- here, the implicit equation of a
+torus:
 
 ```{.python file="examples/04_mesh_isosurface.py"}
 from __future__ import annotations
@@ -221,8 +236,10 @@ def torus():
 the origin (use `spacings_x`/`_y`/`_z` or a `model_matrix` to rescale it). A plain triangle mesh you already have
 (e.g. loaded from an STL) works the same way through `k3d.mesh(vertices, indices)`.
 
-**Volumetric rendering.** `k3d.volume` ray-marches a 3D scalar field directly -- no surface extraction, so it shows
-density gradients an isosurface would hide:
+### Volumetric rendering
+
+`k3d.volume` ray-marches a 3D scalar field directly -- no surface extraction, so it shows density gradients an
+isosurface would hide:
 
 ```{.python file="examples/05_volume.py"}
 from __future__ import annotations
@@ -260,8 +277,10 @@ def nebula():
 `alpha_coef` controls overall opacity (higher = more opaque, so thin wisps vanish before dense cores do); raise
 `samples` (default 512) for a less noisy render at a frame-rate cost.
 
-**Lines and vector fields.** `k3d.line` draws a polyline; `k3d.vectors` draws arrows from `origins` along `vectors`
--- here, a classic chaotic trajectory with local velocity vectors sampled along it:
+### Lines and vector fields
+
+`k3d.line` draws a polyline; `k3d.vectors` draws arrows from `origins` along `vectors` -- here, a classic chaotic
+trajectory with local velocity vectors sampled along it:
 
 ```{.python file="examples/06_lines_vectors.py"}
 from __future__ import annotations
@@ -301,9 +320,11 @@ def attractor():
 
 ![lines and vectors](img/06_lines_vectors.webp)
 
-**Time-keyed animation.** Any synced trait accepts a `{time: value}` dict instead of a plain value; K3D
-interpolates between keyframes as `plot.time` advances. `start_auto_play()`/`stop_auto_play()` drive `time`
-automatically at `plot.fps` (default 25/s):
+### Time-keyed animation
+
+Any synced trait accepts a `{time: value}` dict instead of a plain value; K3D interpolates between keyframes as
+`plot.time` advances. `start_auto_play()`/`stop_auto_play()` drive `time` automatically at `plot.fps` (default
+25/s):
 
 ```{.python file="examples/07_animation.py"}
 from __future__ import annotations
@@ -364,84 +385,19 @@ def time():
 
 ![animation playing](img/07_animation.webp)
 
-The comment above matters in practice: k3d only listens for server-initiated calls once its view has
-connected, so a `scene.start_auto_play()` call made inside the render function (before
-returning) arrives too early and is dropped silently -- playback never starts. The render function (and a bare
-startup effect) is always that early. Once the view is up, any call works -- no user gesture needed; an effect
-delayed a few seconds with `reactive.invalidate_later()` starts playback fine. Buttons are simply the most robust
-form of "later". See Gotchas.
+A call to `start_auto_play()` made too early -- directly in the render function, or in a bare startup effect --
+can be dropped silently, and playback never starts. Wire `start_auto_play()`/`stop_auto_play()` to buttons
+instead, as above: a click always lands safely.
 
-## Reacting to user interaction
+## Reacting to interaction
 
-### Accessor reference
+Every `@render_k3d` output has one accessor, `camera()` -- call it from any reactive context and that context
+re-runs whenever the user orbits, the same way `input.x()` does ([more](#accessor-reference)). Clicking a point is
+different: K3D only reports it through `plot.mode = "callback"` plus a `click_callback` you wire yourself -- a
+user-visible change to the plot's interaction mode that shinywidgets won't make on your behalf. It's still how
+most interactive K3D apps work, so it's the first stop here.
 
-| Accessor | Returns | Before any interaction | Across re-render | Default rate policy |
-|---|---|---|---|---|
-| `camera()` | `list[float]` of 9 (eye, target, up) | cancels until the browser's auto-fit reports | re-seeded from the new plot | none (K3D already throttles to ~200ms upstream) |
-
-Call it from any reactive context (a `@render.*` function, `@reactive.calc`, or `@reactive.effect`); it invalidates
-that context whenever the camera changes, the same way `input.x()` does. It can also be read by name --
-`scene.read("camera")` -- which is equivalent but useful when reading accessors generically (e.g., logging every
-accessor on an output).
-
-### `camera()`
-
-```{.python file="examples/08_camera_accessor.py"}
-from __future__ import annotations
-
-import k3d
-import numpy as np
-from shiny.express import render, ui
-from shinywidgets import render_k3d
-
-rng = np.random.default_rng(0)
-xyz = (rng.normal(size=(4000, 3))).astype(np.float32)
-
-ui.page_opts(title="camera() follows every orbit", fillable=True)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-        ui.card_header("Drag to orbit, scroll to zoom")
-
-        @render_k3d
-        def scene():
-            plot = k3d.plot()
-            plot += k3d.points(xyz, point_size=0.08, color=0x4C78A8, shader="3d")
-            return plot
-
-    with ui.card():
-        ui.card_header("scene.camera()")
-
-        @render.code
-        def camera_out():
-            return "\n".join(f"{v:.2f}" for v in scene.camera())
-```
-
-Before orbiting, and after a drag:
-
-![camera before orbit](img/08_camera_accessor_before.webp)
-![camera after orbit](img/08_camera_accessor_after.webp)
-
-`camera()` never returns `None`. Before the browser's auto-fit reports (which, with
-the default `camera_auto_fit=True`, happens within the same render pass the user sees), reading it cancels the
-calling context, the same way `req(False)` does; downstream outputs just wait, with no error. With
-`camera_auto_fit=False` and no explicit `plot.camera` assigned, it cancels forever -- seed `plot.camera` yourself
-(as every example above does once auto-fit isn't wanted). Reading the raw trait instead (`plot.read("camera")`,
-or `reactive_read(plot.widget, "camera")`) shows the same thing as the sentinel: an empty list, `[]`, until
-fitted.
-
-**Across a re-render, `camera()` re-seeds from the new plot** rather than keeping the old orbit -- orbiting,
-then re-rendering with wider data, reports the new plot's auto-fit framing, not the previous camera. It's inherent
-widget state -- like a map's zoom or bounds -- not a one-off interaction to preserve across a scene that no longer
-exists. If you want the *old* camera to carry over to a rebuilt scene, read it before the re-render and assign it
-back explicitly (`new_plot.camera = old_camera`), as `examples/12_fly_to.py`'s "Home" button and
-`examples/13_sync_cameras.py` both do.
-
-### Beyond the accessors: picking, and `.read()`
-
-**There is deliberately no `clicked()`.** K3D only reports clicks through `plot.mode = "callback"` plus a
-`click_callback` on the clickable object -- a user-visible change to the plot's interaction mode (cursor behavior
-changes for everyone), which this design's accessor model won't make on your behalf. Wire it yourself:
+### Click for details
 
 ```{.python file="examples/09_picking_callback.py"}
 # k3d has no clicked() accessor (picking needs mode="callback", a user-visible
@@ -499,27 +455,366 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"index: {info['index']}\nposition: {position}"
 ```
 
-Before and after clicking a point:
-
-![picking before](img/09_picking_before.webp)
-![picking after](img/09_picking_after.webp)
+![No point picked yet](img/09_picking_before.webp)
+![Point clicked, highlighted red](img/09_picking_after.webp)
 
 `click_callback` receives a dict: `points` give you `index`/`position`/`distance`/`K3DIdentifier`; `surface`/`mesh`
-give you `position`/`normal`/`face_index`/`face`/`uv` instead (no `index` -- see the terrain showcase below for
-reading a surface pick). `hover_callback` has the same payload shape and fires continuously while the cursor
-moves, without a click. Picking needs a solid pixel: a click on a fully drawn `shader="3d"` ball lands reliably; a
-`shader="flat"`/`"dot"` sprite's antialiased edge can miss (use bigger points, or `"3d"`, for click targets).
+give you `position`/`normal`/`face_index`/`face`/`uv` instead (no `index`): the
+[terrain explorer showcase](gallery/showcase_terrain_explorer.py) resolves a surface pick to an elevation reading
+by matching `position` to its nearest DEM grid cell. `hover_callback` has the same payload shape and fires
+continuously while the cursor moves, without a click. Picking needs a solid pixel: a click on a fully drawn
+`shader="3d"` ball lands reliably; a `shader="flat"`/`"dot"` sprite's antialiased edge can miss (use bigger points,
+or `"3d"`, for click targets).
 
-Beyond picking, a few traits are worth reading with `plot.read("trait")` directly rather than an accessor --
-it's the same widget `camera()` reads from, just by name, with no post-processing:
+### Click drives a table
 
-- **`time`** -- during `start_auto_play()`, `plot.read("time")` updates continuously (K3D ticks it at
-  `plot.fps`, default 25/s). See Rate limiting below for taming that.
-- **`screenshot`** -- call `plot.widget.fetch_screenshot()`, then `plot.read("screenshot")` returns a base64
-  PNG once the browser responds, sized by `screenshot_scale` (2x by default). There's no accessor for this
-  because it's one-shot, not a stream.
-- **Menu-panel edits** -- toggling `gridVisible`/`cameraAutoFit`/etc. in K3D's own on-canvas panel syncs back:
-  `plot.read("grid_visible")` changes when a user toggles it there.
+Picking a point calls K3D's own `click_callback`, which sets the row selection on a core Shiny `render.data_frame`:
+
+```{.python file="examples/14_click_to_table.py"}
+# Pairs with: itables, reactable (swap render.data_frame for either).
+from __future__ import annotations
+
+import k3d
+import numpy as np
+import pandas as pd
+from shiny import reactive
+from shiny.express import render, ui
+from shinywidgets import render_k3d
+
+rng = np.random.default_rng(1)
+xyz = (rng.normal(size=(20, 3))).astype(np.float32)
+df = pd.DataFrame(xyz.astype(np.float64), columns=["x", "y", "z"]).round(2)
+
+clicked_index = reactive.value(None)
+
+ui.page_opts(title="Click a point, select its row", fillable=True)
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+        ui.card_header("plot.mode = 'callback'")
+
+        @render_k3d
+        def scene():
+            plot = k3d.plot(mode="callback")
+            plot += k3d.points(
+                xyz,
+                point_size=0.12,
+                color=0x4C78A8,
+                click_callback=lambda info: clicked_index.set(info["index"]),
+            )
+            return plot
+
+    with ui.card(full_screen=True):
+        ui.card_header("Matching row, selected")
+
+        @render.data_frame
+        def table():
+            return render.DataGrid(df, selection_mode="row")
+
+
+# A DataGrid's row selection is driven from the server with
+# update_cell_selection() (async, so this effect must be too).
+@reactive.effect
+async def _select():
+    idx = clicked_index()
+    if idx is not None:
+        await table.update_cell_selection({"type": "row", "rows": (idx,)})
+```
+
+![Clicked point's row selected](img/14_click_to_table_after.webp)
+
+## Updating in place
+
+Re-rendering rebuilds the scene from scratch: the camera resets to its auto-fit default (or whatever you set in the
+render function), and every object is recreated. Prefer it when the shape of the scene genuinely changes (a
+different object count or type).
+
+For everything else -- resizing points, recoloring, moving things -- read inputs under `reactive.isolate()` in the
+render function and mutate `.widget.objects[i].<trait>` from a `@reactive.effect`. This preserves the camera and
+never re-sends K3D's JS bundle:
+
+```{.python file="examples/11_update_in_place.py"}
+from __future__ import annotations
+
+import k3d
+import numpy as np
+from shiny import reactive
+from shiny.express import input, ui
+from shinywidgets import render_k3d
+
+rng = np.random.default_rng(0)
+xyz = (rng.normal(size=(20_000, 3))).astype(np.float32)
+
+ui.page_opts(title="Resize points without rebuilding the scene", fillable=True)
+ui.input_slider("point_size", "Point size", min=0.02, max=0.3, value=0.08)
+
+
+@render_k3d
+def scene():
+    # The render function never reads point_size, so this never re-runs:
+    # orbit/zoom survive every slider move.
+    plot = k3d.plot()
+    plot += k3d.points(xyz, point_size=0.08, color=0x4C78A8, shader="3d")
+    return plot
+
+
+@reactive.effect
+def _resize():
+    scene.widget.objects[0].point_size = input.point_size()
+```
+
+![Small points, orbited](img/11_update_in_place_before.webp)
+![Points resized, camera untouched](img/11_update_in_place_after.webp)
+
+The camera is itself just a trait, so the same pattern flies the view to a new target without resetting anything
+else -- set `plot.widget.camera = [eye_xyz, target_xyz, up_xyz]` (9 floats) from an effect:
+
+```{.python file="examples/12_fly_to.py"}
+# Needs scikit-learn for the iris dataset:
+#   uv run --with scikit-learn shiny run website/widgets/k3d/examples/12_fly_to.py
+from __future__ import annotations
+
+import k3d
+import numpy as np
+from shiny import reactive
+from shiny.express import input, ui
+from sklearn.datasets import load_iris
+from shinywidgets import render_k3d
+
+iris = load_iris(as_frame=True).frame
+xyz = iris[["sepal length (cm)", "sepal width (cm)", "petal length (cm)"]].to_numpy(np.float32)
+species_color = np.choose(iris["target"].to_numpy(), [0xE41A1C, 0x377EB8, 0x4DAF4A]).astype(np.uint32)
+species_names = ["setosa", "versicolor", "virginica"]
+centroids = {name: xyz[iris["target"] == i].mean(axis=0) for i, name in enumerate(species_names)}
+HOME = [10, -6, 6, 5.8, 3.0, 3.8, 0, 0, 1]
+
+ui.page_opts(title="Fly to a species", fillable=True)
+with ui.layout_columns():
+    ui.input_action_button("home", "Home")
+    for name in species_names:
+        ui.input_action_button(name, name.title())
+
+
+with ui.card(full_screen=True):
+
+    @render_k3d
+    def scene():
+        plot = k3d.plot(camera_auto_fit=False)
+        plot.camera = HOME
+        plot += k3d.points(xyz, colors=species_color, point_size=0.15, shader="3d")
+        return plot
+
+
+@reactive.effect
+@reactive.event(input.home)
+def _fly_home():
+    scene.widget.camera = HOME
+
+
+def make_fly_to(name: str):
+    @reactive.effect
+    @reactive.event(getattr(input, name))
+    def _fly():
+        cx, cy, cz = (float(v) for v in centroids[name])
+        scene.widget.camera = [cx + 2, cy - 2, cz + 2, cx, cy, cz, 0, 0, 1]
+
+    return _fly
+
+
+_fly_effects = [make_fly_to(name) for name in species_names]
+```
+
+![Home view](img/12_fly_to_before.webp)
+![Flown to the Setosa cluster](img/12_fly_to_after.webp)
+
+A plain Shiny table can drive the scene the same way: selecting a row in a `render.DataGrid` flies the camera to
+that landmark and highlights it. This direction needs no extra wiring, since a table row click already starts the
+reactive flow like any other input.
+
+```{.python file="examples/15_table_to_fly_to.py"}
+# Pairs with: itables, reactable (swap render.data_frame for either).
+from __future__ import annotations
+
+import k3d
+import numpy as np
+import pandas as pd
+from shiny import reactive
+from shiny.express import render, ui
+from shinywidgets import render_k3d
+
+landmarks = pd.DataFrame(
+    {
+        "name": ["Alpha", "Bravo", "Charlie", "Delta", "Echo"],
+        "x": [3.0, -4.0, 1.0, -2.0, 4.0],
+        "y": [2.0, 3.0, -4.0, -3.0, -1.0],
+        "z": [1.0, -1.0, 2.0, -2.0, 3.0],
+    }
+)
+xyz = landmarks[["x", "y", "z"]].to_numpy(np.float32)
+HOME = [12, -10, 8, 0, 0, 0, 0, 0, 1]
+
+ui.page_opts(title="Select a row, fly the camera there", fillable=True)
+
+with ui.layout_columns(col_widths=[5, 7]):
+    with ui.card():
+        ui.card_header("Pick a landmark")
+
+        @render.data_frame
+        def table():
+            return render.DataGrid(landmarks, selection_mode="row")
+
+    with ui.card(full_screen=True):
+        ui.card_header("Flies there, and highlights it")
+
+        @render_k3d
+        def scene():
+            plot = k3d.plot(camera_auto_fit=False)
+            plot.camera = HOME
+            plot += k3d.points(xyz, point_size=0.3, color=0x4C78A8, shader="3d")
+            plot += k3d.points(xyz[:1], point_size=0.45, color=0xE45756, visible=False)
+            return plot
+
+
+@reactive.effect
+def _fly_to_selection():
+    sel = table.cell_selection()["rows"]
+    if not sel:
+        return
+    idx = sel[0]
+    x, y, z = (float(v) for v in xyz[idx])
+    scene.widget.camera = [x + 3, y - 3, z + 2, x, y, z, 0, 0, 1]
+    highlight = scene.widget.objects[1]
+    highlight.positions = xyz[idx : idx + 1]
+    highlight.visible = True
+```
+
+![No row selected](img/15_table_to_fly_to_before.webp)
+![Charlie selected: camera flew there, point lit red](img/15_table_to_fly_to_after.webp)
+
+## Linking widgets
+
+Two plots, one viewpoint: orbiting either side moves both, because the left plot's `camera()` is copied straight
+into the right plot's `camera` trait.
+
+```{.python file="examples/13_sync_cameras.py"}
+# camera() isn't just for display -- it can drive a second view directly, so
+# two k3d plots stay in lockstep as you orbit either one. Try panning the
+# left plot and watch the right one (lit from the opposite side) follow.
+from __future__ import annotations
+
+import k3d
+import numpy as np
+from shiny import reactive
+from shiny.express import ui
+from shinywidgets import render_k3d
+
+rng = np.random.default_rng(0)
+xyz = (rng.normal(size=(4000, 3))).astype(np.float32)
+dist = np.linalg.norm(xyz, axis=1)
+# Give both plots the same starting camera explicitly, rather than relying on
+# auto-fit: camera() seeds its first value very early (before either plot's
+# comm has opened), so the very first copy from left to right can be dropped
+# (see Gotchas). Starting both plots alike means that dropped first copy is
+# never visible -- every copy after a real orbit lands normally.
+START = [10, -8, 6, 0, 0, 0, 0, 0, 1]
+
+ui.page_opts(title="Two views, one camera", fillable=True)
+
+with ui.layout_columns():
+    with ui.card(full_screen=True):
+        ui.card_header("Drag to orbit")
+
+        @render_k3d
+        def left():
+            plot = k3d.plot(camera_auto_fit=False)
+            plot.camera = START
+            plot += k3d.points(xyz, point_size=0.08, attribute=dist, color_map=k3d.matplotlib_color_maps.Viridis)
+            return plot
+
+    with ui.card(full_screen=True):
+        ui.card_header("Follows the left plot's camera")
+
+        @render_k3d
+        def right():
+            plot = k3d.plot(camera_auto_fit=False)
+            plot.camera = START
+            plot += k3d.points(xyz, point_size=0.08, attribute=dist, color_map=k3d.matplotlib_color_maps.Plasma)
+            return plot
+
+
+@reactive.effect
+def _sync():
+    camera = left.camera()
+    with reactive.isolate():
+        right.widget.camera = camera
+```
+
+![Starting view](img/13_sync_cameras_before.webp)
+![Both plots followed the left orbit](img/13_sync_cameras_after.webp)
+
+## Accessor reference
+
+| Accessor | Returns | Before any interaction | Across a re-render | Default rate policy |
+|---|---|---|---|---|
+| `camera()` | `list[float]` of 9 (eye, target, up) | cancels until the browser's auto-fit reports | re-seeded from the new plot | none (K3D already throttles to ~200ms upstream) |
+
+Call it from any reactive context (a `@render.*` function, `@reactive.calc`, or `@reactive.effect`); it invalidates
+that context whenever the camera changes, the same way `input.x()` does. It can also be read by name --
+`scene.read("camera")` -- which is equivalent but useful when reading accessors generically (e.g., logging every
+accessor on an output).
+
+### `camera()`
+
+```{.python file="examples/08_camera_accessor.py"}
+from __future__ import annotations
+
+import k3d
+import numpy as np
+from shiny.express import render, ui
+from shinywidgets import render_k3d
+
+rng = np.random.default_rng(0)
+xyz = (rng.normal(size=(4000, 3))).astype(np.float32)
+
+ui.page_opts(title="camera() follows every orbit", fillable=True)
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+        ui.card_header("Drag to orbit, scroll to zoom")
+
+        @render_k3d
+        def scene():
+            plot = k3d.plot()
+            plot += k3d.points(xyz, point_size=0.08, color=0x4C78A8, shader="3d")
+            return plot
+
+    with ui.card():
+        ui.card_header("scene.camera()")
+
+        @render.code
+        def camera_out():
+            return "\n".join(f"{v:.2f}" for v in scene.camera())
+```
+
+![Initial camera pose](img/08_camera_accessor_before.webp)
+![Orbited to a new pose](img/08_camera_accessor_after.webp)
+
+`camera()` never returns `None`. Before the browser's auto-fit reports (which, with
+the default `camera_auto_fit=True`, happens within the same render pass the user sees), reading it cancels the
+calling context, the same way `req(False)` does; downstream outputs just wait, with no error. With
+`camera_auto_fit=False` and no explicit `plot.camera` assigned, it cancels forever -- seed `plot.camera` yourself
+(as every example above does once auto-fit isn't wanted). Reading the raw trait instead (`plot.read("camera")`,
+or `reactive_read(plot.widget, "camera")`) shows the same thing as the sentinel: an empty list, `[]`, until
+fitted.
+
+**Across a re-render, `camera()` re-seeds from the new plot** rather than keeping the old orbit -- orbiting,
+then re-rendering with wider data, reports the new plot's auto-fit framing, not the previous camera. It's inherent
+widget state -- like a map's zoom or bounds -- not a one-off interaction to preserve across a scene that no longer
+exists. If you want the *old* camera to carry over to a rebuilt scene, read it before the re-render and assign it
+back explicitly (`new_plot.camera = old_camera`), as `examples/12_fly_to.py`'s "Home" button and
+`examples/13_sync_cameras.py` both do.
+
+## Tuning accessors
 
 ### Rate limiting
 
@@ -600,322 +895,34 @@ with ui.layout_columns():
             return f"read() fired {throttled_n()} times"
 ```
 
-Over the same autoplay window, `.read("time")` fires roughly an order of magnitude more often unthrottled
-than with `rate_delay=0.5` -- that gap, not the exact counts, is the point:
+Unthrottled, `.read("time")` fires far more often than with `rate_delay=0.5` set -- the gap, not the exact
+counts, is the point:
 
 ![rate limiting comparison](img/10_rate_limiting.webp)
 
-`rate_policy`/`rate_delay` on `@render_k3d` apply to *every* `.read()`/`reactive_read()` call on that widget (not
-just one trait), since they're keyed by the widget instance, not the trait name -- keep a fast-changing trait like
-`time` on its own widget if you need other traits read at full speed from the same scene.
-
-## Updating the widget from Python
-
-Re-rendering rebuilds the scene from scratch: the camera resets to its auto-fit default (or whatever you set in the
-render function), and every object is recreated. Prefer it when the shape of the scene genuinely changes (a
-different object count or type).
-
-For everything else -- resizing points, recoloring, moving things -- read inputs under `reactive.isolate()` in the
-render function and mutate `.widget.objects[i].<trait>` from a `@reactive.effect`. This preserves the camera and
-never re-sends K3D's JS bundle:
-
-```{.python file="examples/11_update_in_place.py"}
-from __future__ import annotations
-
-import k3d
-import numpy as np
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_k3d
-
-rng = np.random.default_rng(0)
-xyz = (rng.normal(size=(20_000, 3))).astype(np.float32)
-
-ui.page_opts(title="Resize points without rebuilding the scene", fillable=True)
-ui.input_slider("point_size", "Point size", min=0.02, max=0.3, value=0.08)
-
-
-@render_k3d
-def scene():
-    # The render function never reads point_size, so this never re-runs:
-    # orbit/zoom survive every slider move.
-    plot = k3d.plot()
-    plot += k3d.points(xyz, point_size=0.08, color=0x4C78A8, shader="3d")
-    return plot
-
-
-@reactive.effect
-def _resize():
-    scene.widget.objects[0].point_size = input.point_size()
-```
-
-Orbited, then the slider moved from 0.08 to 0.25 -- the camera is untouched:
-
-![before resize](img/11_update_in_place_before.webp)
-![after resize](img/11_update_in_place_after.webp)
-
-The camera is itself just a trait, so the same pattern flies the view to a new target without resetting anything
-else -- set `plot.widget.camera = [eye_xyz, target_xyz, up_xyz]` (9 floats) from an effect:
-
-```{.python file="examples/12_fly_to.py"}
-# Needs scikit-learn for the iris dataset:
-#   uv run --with scikit-learn shiny run website/widgets/k3d/examples/12_fly_to.py
-from __future__ import annotations
-
-import k3d
-import numpy as np
-from shiny import reactive
-from shiny.express import input, ui
-from sklearn.datasets import load_iris
-from shinywidgets import render_k3d
-
-iris = load_iris(as_frame=True).frame
-xyz = iris[["sepal length (cm)", "sepal width (cm)", "petal length (cm)"]].to_numpy(np.float32)
-species_color = np.choose(iris["target"].to_numpy(), [0xE41A1C, 0x377EB8, 0x4DAF4A]).astype(np.uint32)
-species_names = ["setosa", "versicolor", "virginica"]
-centroids = {name: xyz[iris["target"] == i].mean(axis=0) for i, name in enumerate(species_names)}
-HOME = [10, -6, 6, 5.8, 3.0, 3.8, 0, 0, 1]
-
-ui.page_opts(title="Fly to a species", fillable=True)
-with ui.layout_columns():
-    ui.input_action_button("home", "Home")
-    for name in species_names:
-        ui.input_action_button(name, name.title())
-
-
-with ui.card(full_screen=True):
-
-    @render_k3d
-    def scene():
-        plot = k3d.plot(camera_auto_fit=False)
-        plot.camera = HOME
-        plot += k3d.points(xyz, colors=species_color, point_size=0.15, shader="3d")
-        return plot
-
-
-@reactive.effect
-@reactive.event(input.home)
-def _fly_home():
-    scene.widget.camera = HOME
-
-
-def make_fly_to(name: str):
-    @reactive.effect
-    @reactive.event(getattr(input, name))
-    def _fly():
-        cx, cy, cz = (float(v) for v in centroids[name])
-        scene.widget.camera = [cx + 2, cy - 2, cz + 2, cx, cy, cz, 0, 0, 1]
-
-    return _fly
-
-
-_fly_effects = [make_fly_to(name) for name in species_names]
-```
-
-Home, then "Setosa" pressed -- the camera flies to that cluster's centroid (an instant cut here; see Gotchas for
-smooth easing):
-
-![fly to before](img/12_fly_to_before.webp)
-![fly to after](img/12_fly_to_after.webp)
-
-## Coordinating multiple views
-
-### `camera()` drives a second view's camera
-
-Two plots, one viewpoint: orbiting either side moves both, because the left plot's `camera()` is copied straight
-into the right plot's `camera` trait.
-
-```{.python file="examples/13_sync_cameras.py"}
-# camera() isn't just for display -- it can drive a second view directly, so
-# two k3d plots stay in lockstep as you orbit either one. Try panning the
-# left plot and watch the right one (lit from the opposite side) follow.
-from __future__ import annotations
-
-import k3d
-import numpy as np
-from shiny import reactive
-from shiny.express import ui
-from shinywidgets import render_k3d
-
-rng = np.random.default_rng(0)
-xyz = (rng.normal(size=(4000, 3))).astype(np.float32)
-dist = np.linalg.norm(xyz, axis=1)
-# Give both plots the same starting camera explicitly, rather than relying on
-# auto-fit: camera() seeds its first value very early (before either plot's
-# comm has opened), so the very first copy from left to right can be dropped
-# (see Gotchas). Starting both plots alike means that dropped first copy is
-# never visible -- every copy after a real orbit lands normally.
-START = [10, -8, 6, 0, 0, 0, 0, 0, 1]
-
-ui.page_opts(title="Two views, one camera", fillable=True)
-
-with ui.layout_columns():
-    with ui.card(full_screen=True):
-        ui.card_header("Drag to orbit")
-
-        @render_k3d
-        def left():
-            plot = k3d.plot(camera_auto_fit=False)
-            plot.camera = START
-            plot += k3d.points(xyz, point_size=0.08, attribute=dist, color_map=k3d.matplotlib_color_maps.Viridis)
-            return plot
-
-    with ui.card(full_screen=True):
-        ui.card_header("Follows the left plot's camera")
-
-        @render_k3d
-        def right():
-            plot = k3d.plot(camera_auto_fit=False)
-            plot.camera = START
-            plot += k3d.points(xyz, point_size=0.08, attribute=dist, color_map=k3d.matplotlib_color_maps.Plasma)
-            return plot
-
-
-@reactive.effect
-def _sync():
-    camera = left.camera()
-    with reactive.isolate():
-        right.widget.camera = camera
-```
-
-Before and after orbiting the left plot:
-
-![sync cameras before](img/13_sync_cameras_before.webp)
-![sync cameras after](img/13_sync_cameras_after.webp)
-
-### Click a point, select its row in a table
-
-Pairs with: itables, reactable (either renders the same `pd.DataFrame` directly). Picking a point calls K3D's own
-`click_callback`, which sets the row selection on a core Shiny `render.data_frame`:
-
-```{.python file="examples/14_click_to_table.py"}
-# Pairs with: itables, reactable (swap render.data_frame for either).
-from __future__ import annotations
-
-import k3d
-import numpy as np
-import pandas as pd
-from shiny import reactive
-from shiny.express import render, ui
-from shinywidgets import render_k3d
-
-rng = np.random.default_rng(1)
-xyz = (rng.normal(size=(20, 3))).astype(np.float32)
-df = pd.DataFrame(xyz.astype(np.float64), columns=["x", "y", "z"]).round(2)
-
-clicked_index = reactive.value(None)
-
-ui.page_opts(title="Click a point, select its row", fillable=True)
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-        ui.card_header("plot.mode = 'callback'")
-
-        @render_k3d
-        def scene():
-            plot = k3d.plot(mode="callback")
-            plot += k3d.points(
-                xyz,
-                point_size=0.12,
-                color=0x4C78A8,
-                click_callback=lambda info: clicked_index.set(info["index"]),
-            )
-            return plot
-
-    with ui.card(full_screen=True):
-        ui.card_header("Matching row, selected")
-
-        @render.data_frame
-        def table():
-            return render.DataGrid(df, selection_mode="row")
-
-
-# A DataGrid's row selection is driven from the server with
-# update_cell_selection() (async, so this effect must be too).
-@reactive.effect
-async def _select():
-    idx = clicked_index()
-    if idx is not None:
-        await table.update_cell_selection({"type": "row", "rows": (idx,)})
-```
-
-![click to table](img/14_click_to_table_after.webp)
-
-### A table drives the camera
-
-The reverse pairing: selecting a row in a plain `render.DataGrid` flies the camera to that landmark and highlights
-it -- this direction needs no workaround, because the browser's own row-click is what starts the reactive flow
-(the effect below runs no differently than any other input-driven effect in this guide).
-
-```{.python file="examples/15_table_to_fly_to.py"}
-# Pairs with: itables, reactable (swap render.data_frame for either).
-from __future__ import annotations
-
-import k3d
-import numpy as np
-import pandas as pd
-from shiny import reactive
-from shiny.express import render, ui
-from shinywidgets import render_k3d
-
-landmarks = pd.DataFrame(
-    {
-        "name": ["Alpha", "Bravo", "Charlie", "Delta", "Echo"],
-        "x": [3.0, -4.0, 1.0, -2.0, 4.0],
-        "y": [2.0, 3.0, -4.0, -3.0, -1.0],
-        "z": [1.0, -1.0, 2.0, -2.0, 3.0],
-    }
-)
-xyz = landmarks[["x", "y", "z"]].to_numpy(np.float32)
-HOME = [12, -10, 8, 0, 0, 0, 0, 0, 1]
-
-ui.page_opts(title="Select a row, fly the camera there", fillable=True)
-
-with ui.layout_columns(col_widths=[5, 7]):
-    with ui.card():
-        ui.card_header("Pick a landmark")
-
-        @render.data_frame
-        def table():
-            return render.DataGrid(landmarks, selection_mode="row")
-
-    with ui.card(full_screen=True):
-        ui.card_header("Flies there, and highlights it")
-
-        @render_k3d
-        def scene():
-            plot = k3d.plot(camera_auto_fit=False)
-            plot.camera = HOME
-            plot += k3d.points(xyz, point_size=0.3, color=0x4C78A8, shader="3d")
-            plot += k3d.points(xyz[:1], point_size=0.45, color=0xE45756, visible=False)
-            return plot
-
-
-@reactive.effect
-def _fly_to_selection():
-    sel = table.cell_selection()["rows"]
-    if not sel:
-        return
-    idx = sel[0]
-    x, y, z = (float(v) for v in xyz[idx])
-    scene.widget.camera = [x + 3, y - 3, z + 2, x, y, z, 0, 0, 1]
-    highlight = scene.widget.objects[1]
-    highlight.positions = xyz[idx : idx + 1]
-    highlight.visible = True
-```
-
-"Charlie" selected -- the camera flew to it and the point lit up red:
-
-![table to fly-to before](img/15_table_to_fly_to_before.webp)
-![table to fly-to after](img/15_table_to_fly_to_after.webp)
+`rate_policy`/`rate_delay` on `@render_k3d` apply to *every* `.read()`/`reactive_read()` call on that widget, not
+just one trait -- keep a fast-changing trait like `time` on its own widget if you need other traits read at full
+speed from the same scene.
+
+### `.read()`
+
+A few traits are worth reading with `plot.read("trait")` directly rather than an accessor -- it's the same widget
+`camera()` reads from, just by name:
+
+- **`time`** -- during `start_auto_play()`, `plot.read("time")` updates continuously (K3D ticks it at
+  `plot.fps`, default 25/s). See Rate limiting above for taming that.
+- **`screenshot`** -- call `plot.widget.fetch_screenshot()`, then `plot.read("screenshot")` returns a base64
+  PNG once the browser responds, sized by `screenshot_scale` (2x by default). There's no accessor for this
+  because it's one-shot, not a stream.
+- **Menu-panel edits** -- toggling `gridVisible`/`cameraAutoFit`/etc. in K3D's own on-canvas panel syncs back:
+  `plot.read("grid_visible")` changes when a user toggles it there.
 
 ## Large data
 
 K3D draws with the GPU (WebGL via three.js), so it's the "draw it with the GPU in the browser" entry in
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data).
-`shader="flat"` billboard sprites (see [`examples/02_point_cloud_scale.py`](examples/02_point_cloud_scale.py) in
-"What you can build" above) are the fast path at scale: a million points stay orbitable at interactive frame
-rates, even without GPU acceleration. K3D doesn't
+`shader="flat"` billboard sprites ([Point clouds at scale](#point-clouds-at-scale) above) are the fast path at
+scale: a million points stay orbitable at interactive frame rates, even without GPU acceleration. K3D doesn't
 decimate, chunk, or level-of-detail a cloud for you past that -- for tens of millions of points you'd thin the
 data in Python before handing it to `k3d.points()`.
 
@@ -976,49 +983,27 @@ with ui.layout_columns():
 The fill card's canvas tracks its card exactly; both fixed-height variants render at exactly 250px, with
 no clipped or overflowing content either way.
 
-## Gotchas and limitations
+## Gotchas
 
+- In a linked-cameras setup, the very first camera copy from one plot to another can be silently dropped, since
+  `camera()` seeds its value before the browser connection is ready. Give every linked plot the same starting
+  `camera` explicitly, as `examples/13_sync_cameras.py` does, so the dropped first copy is never visible.
 
-- **`start_auto_play()` called before the k3d view connects is dropped silently.** k3d only listens for
-  server-initiated calls once its view has connected, so a `scene.start_auto_play()` sent earlier (from the
-  render function, or a bare startup effect on a slow page) is lost for good: playback never starts, with no
-  error anywhere. Once the view is connected, server-initiated calls work with no user gesture needed. Even so,
-  wire `start_auto_play()`/`stop_auto_play()` to buttons,
-  as `examples/07_animation.py` does -- a click always lands after the view is up, however slow the page.
-- **There is no `clicked()` accessor, by design.** Picking requires `plot.mode = "callback"`, a visible change to
-  the plot's interaction mode, which this design's accessor model won't make silently. See "Beyond the accessors."
+## In the gallery
 
-## More examples
+Complete apps in the [gallery](../../gallery/index.qmd) that use k3d:
 
-### [`template_point_cloud_explorer.py`](gallery/template_point_cloud_explorer.py)
-
-A small, adaptable starting point (template): orbit, resize points live, click a point for details, and
-read the camera -- swap in your own `(n, 3)` array and labels. Uses the iris dataset in 3D, colored by species.
-
-![gallery template](img/gallery_template_point_cloud_after.webp)
-
-A polished version of this app is also in the gallery: [Point cloud explorer](../../gallery/templates/k3d-point-cloud-explorer/index.md).
-
-### [`showcase_terrain_explorer.py`](gallery/showcase_terrain_explorer.py)
-
-A fuller demo (showcase): the same real Jacksboro Fault DEM from above, now with `plot.mode = "callback"`
-picking (click anywhere to read elevation in meters, resolved from the nearest grid cell via the surface pick's
-`position`), "fly to highest/lowest point" buttons, a live camera readout, and a wireframe toggle that restyles the
-surface in place.
-
-![gallery showcase, initial](img/gallery_showcase_terrain_initial.webp)
-![gallery showcase, clicked](img/gallery_showcase_terrain_clicked.webp)
-![gallery showcase, flown to peak](img/gallery_showcase_terrain_peak.webp)
-![gallery showcase, wireframe](img/gallery_showcase_terrain_wireframe.webp)
+::: {#gallery-apps}
+:::
 
 ## Learn more
 
-- [K3D Jupyter documentation](https://k3d-jupyter.org) and its
-  [example gallery](https://github.com/K3D-tools/K3D-jupyter/tree/main/examples) (Jupyter notebooks; the API is
-  identical in Shiny)
-- [K3D factory function reference](https://k3d-jupyter.org/reference/index.html) (`k3d.points`, `k3d.surface`,
-  `k3d.volume`, `k3d.marching_cubes`, `k3d.vectors`, `k3d.text`, and more)
-- Related guides in this roster: [plotly](../plotly/index.md) (`scatter_3d`, lighter-weight 3D),
-  [pythreejs](../pythreejs/index.md) (lower-level three.js scene graph), [lonboard](../lonboard/index.md) and
-  [niivue](../niivue/index.md) (domain-specific 3D: geospatial, medical imaging), [itables](../itables/index.md) /
-  [reactable](../reactable/index.md) (used above for the linked table patterns)
+- [K3D Jupyter documentation](https://k3d-jupyter.org)
+- [K3D example gallery](https://github.com/K3D-tools/K3D-jupyter/tree/main/examples) (Jupyter notebooks; the API is identical in Shiny)
+- [K3D factory function reference](https://k3d-jupyter.org/reference/index.html)
+- [plotly](../plotly/index.md) for a lighter-weight 3D scatter
+- [pythreejs](../pythreejs/index.md) for a lower-level three.js scene graph
+- [lonboard](../lonboard/index.md) for geographic point clouds and vector layers
+- [niivue](../niivue/index.md) for medical imaging volumes
+- [itables](../itables/index.md) for the linked table pattern above
+- [reactable](../reactable/index.md) as an alternative table for the same pattern
