@@ -21,23 +21,10 @@ listing:
   image-height: 160px
 ---
 
-[ipycanvas](https://ipycanvas.readthedocs.io) is a Python binding to the browser's HTML5 Canvas 2D API, from the
-same maintainers as ipyleaflet and ipywidgets. Where most widgets in this roster wrap an existing visualization
-library, ipycanvas *is* the raw surface: rectangles, circles, paths, text, gradients, and pixel buffers, drawn
-with plain method calls on a `Canvas` object -- a fit for freehand sketch pads, pixel editors, cellular automata,
-and click-to-annotate tools that don't match an existing charting library. Draw commands batch over a binary
-comm channel, so even thousands of shapes or a full-resolution image land quickly.
-
-`@render_ipycanvas` renders a `Canvas`, `MultiCanvas`, `RoughCanvas`, or `MultiRoughCanvas`. The canvas's
-`width`/`height` are drawing-buffer pixels, not layout sizes: shinywidgets fills the output's container and
-centers the canvas within it, shrinking to fit (aspect preserved) rather than stretching the bitmap. The
-decorated function's `.widget` is a live handle to the rendered canvas -- draw on it from anywhere (a
-`reactive.effect`, a button handler, an `asyncio` task) and the browser updates in place, with no re-render.
-
-ipycanvas has no reactive accessors: there's no single selection or viewport to expose. Its interaction model is
-raw browser events instead -- `on_mouse_down`, `on_mouse_move`, `on_key_down`, and the rest -- each a plain
-Python callback. "Reacting to interaction" below teaches the one recipe that turns those callbacks into Shiny
-reactive values.
+[ipycanvas](https://ipycanvas.readthedocs.io) is a Python binding to the browser's HTML5 canvas: draw shapes,
+paths, text, gradients, and pixel data with plain method calls, a fit for sketch pads, pixel editors, cellular
+automata, and click-to-annotate tools. `@render_ipycanvas` renders a `Canvas`, `MultiCanvas`, `RoughCanvas`, or
+`MultiRoughCanvas`, and keeps `.widget` live so you can draw on it from any reactive context without re-rendering.
 
 ![hero](img/hero.webp)
 
@@ -111,7 +98,7 @@ drawing surface for anything a charting library won't do out of the box.
 
 ## Canvas features
 
-Two upstream APIs are worth knowing before the interaction patterns below.
+Two upstream APIs are worth knowing first.
 
 ### `MultiCanvas` layers
 
@@ -148,15 +135,13 @@ clearing the ink never touches the background:
             canvas[1].clear()  # only the ink layer is erased
 ```
 
-| Before | After clearing layer 1 |
-|---|---|
-| ![before](img/multicanvas_before.webp) | ![after](img/multicanvas_after.webp) |
+![Background and ink layers](img/multicanvas_before.webp)
+![Ink layer cleared, background intact](img/multicanvas_after.webp)
 
 ### Pushing pixels with `put_image_data`
 
 `put_image_data(array, x, y)` pushes an `(h, w, 4)` uint8 RGBA numpy array straight onto the canvas -- useful for
-anything you'd rather compute as pixels than as a sequence of shape calls (heatmaps, images, simulation frames).
-It's the basis for the animation loop and digit classifier below:
+anything you'd rather compute as pixels than as a sequence of shape calls (heatmaps, images, simulation frames):
 
 ```{.python file="examples/04_put_image_data.py"}
 c.put_image_data(corr_to_rgba(corr, CELL), 0, 0)
@@ -166,11 +151,8 @@ c.put_image_data(corr_to_rgba(corr, CELL), 0, 0)
 
 ### `hold_canvas()` is a no-op here
 
-Upstream, `ipycanvas.hold_canvas()` batches draw commands by toggling a *module-level* manager shared by every
-kernel. shinywidgets gives each rendered canvas its own per-session manager instead (so one session's drawing can
-never leak into another's browser), so `hold_canvas()` ends up toggling a manager nobody's canvas is using.
-Drawing inside the block still works, command by command, just not batched into one message -- safe to leave in
-code shared with Jupyter; it just won't batch under Shiny:
+`ipycanvas.hold_canvas()` has no effect under shinywidgets: the block still draws, one command at a time instead
+of batched into a single message. It's safe to leave in code shared with Jupyter -- it just won't batch here:
 
 ```{.python file="examples/07_hold_canvas_noop.py"}
 with hold_canvas(c):
@@ -185,8 +167,8 @@ with hold_canvas(c):
 
 ipycanvas declares no accessors: its events are lower-level than "a selection changed" -- raw browser events
 (`on_mouse_down`, `on_mouse_move`, `on_mouse_up`, `on_mouse_out`, `on_mouse_wheel`, `on_key_down`, touch
-start/end/move/cancel) that call a plain Python function with the event's data. The recipe below is the one
-thing to learn; every accessor elsewhere in this roster is this pattern pre-built for you.
+start/end/move/cancel) that call a plain Python function with the event's data. One recipe turns those callbacks
+into Shiny reactive values.
 
 ### Mouse events to reactive values
 
@@ -243,9 +225,8 @@ with ui.layout_columns(col_widths=(8, 4)):
 filling layout. Other outputs read `stroke_count()`/`last_point()` like any other reactive value (the `info()`
 output above).
 
-| Before | After a drag |
-|---|---|
-| ![before](img/mouse_events_before.webp) | ![after](img/mouse_events_after.webp) |
+![Before drawing](img/mouse_events_before.webp)
+![After a drag](img/mouse_events_after.webp)
 
 ### Keyboard events
 
@@ -263,9 +244,8 @@ def on_key(key, shift_key, ctrl_key, meta_key):
 c.on_key_down(on_key)
 ```
 
-| Before | After clicking the canvas and pressing arrow keys |
-|---|---|
-| ![before](img/keyboard_before.webp) | ![after](img/keyboard_after.webp) |
+![Before clicking the canvas](img/keyboard_before.webp)
+![After clicking and pressing arrow keys](img/keyboard_after.webp)
 
 ### Reading pixels with `.read()`
 
@@ -334,22 +314,20 @@ def _force_rerender():
     rerender_trigger.set(rerender_trigger() + 1)
 ```
 
-| Strokes drawn, then color changed in place | After forcing a re-render |
-|---|---|
-| ![color change](img/inplace_after_color.webp) | ![re-render](img/inplace_after_rerender.webp) |
+![Strokes drawn, then color changed in place](img/inplace_after_color.webp)
+![After forcing a re-render](img/inplace_after_rerender.webp)
 
 The hand-drawn stroke survives the in-place color change but disappears after the forced re-render, while the
-square's color is still correctly reapplied. Reading `.widget` inside an effect subscribes that effect to
-re-renders too, so in-place-update effects automatically re-run against a freshly rendered widget;
-`reactive.isolate()` isn't needed in either effect above since neither reads a value it also writes -- reach for
-it if you ever `.read()`/`reactive_read()` a trait inside the same effect that sets it, to avoid a feedback loop.
+square's color is still correctly reapplied. Neither effect above needs `reactive.isolate()`, since neither
+reads a value it also writes -- add it if you ever `.read()`/`reactive_read()` a trait inside the same effect
+that sets it, to avoid an infinite loop.
 
-### Animation loops: Conway's Game of Life
+### Animation loops
 
 Keep frequently-redrawn state (a grid, a particle list) as a plain mutable Python object rather than a
 `reactive.value`, and have every writer -- a click handler, a button effect, an `invalidate_later()` tick --
-redraw the widget directly afterwards. Because `.widget` stays live after render, the tick effect below can step
-a simulation and redraw every frame, entirely from Python, with no client-side loop:
+redraw the widget directly afterwards. Because `.widget` stays live after render, an effect can step a
+simulation and redraw every frame, entirely from Python, with no client-side loop:
 
 ```{.python file="examples/05_game_of_life.py"}
     @reactive.effect
@@ -364,12 +342,11 @@ a simulation and redraw every frame, entirely from Python, with no client-side l
             c.put_image_data(grid_to_rgba(grid), 0, 0)
 ```
 
-| Frame 1 | ~1s later |
-|---|---|
-| ![t0](img/game_of_life_t0.webp) | ![t1](img/game_of_life_t1.webp) |
+![First frame](img/game_of_life_t0.webp)
+![A later generation](img/game_of_life_t1.webp)
 
-`examples/05_game_of_life.py` and the Game of Life gallery template both use this shape -- see Gotchas below for
-why a `reactive.value` read and written inside the same loop causes trouble instead.
+`examples/05_game_of_life.py` and the Game of Life gallery template both use this shape, keeping the grid outside
+`reactive.value` to avoid a feedback loop.
 
 ## Linking widgets
 
@@ -419,9 +396,8 @@ def _draw_points():
         c.fill_circle(x, y, 6)
 ```
 
-| Before | After 4 clicks |
-|---|---|
-| ![before](img/click_to_table_before.webp) | ![after](img/click_to_table_after.webp) |
+![Before any clicks](img/click_to_table_before.webp)
+![Points plotted from several clicks](img/click_to_table_after.webp)
 
 ### Table selection highlights the canvas
 
@@ -435,15 +411,13 @@ def _highlight_selected():
     redraw(rows[0] if rows else None)
 ```
 
-| Before | After selecting "Mizar" |
-|---|---|
-| ![before](img/table_to_canvas_before.webp) | ![after](img/table_to_canvas_after.webp) |
+![Before selecting a row](img/table_to_canvas_before.webp)
+![After selecting "Mizar"](img/table_to_canvas_after.webp)
 
-### Draw a digit, classify it with a model
+### Classify a drawn digit
 
-The flagship pattern: `sync_image_data` + `.read()` turns ink into pixels Python can hand to any model. Here, a
-tiny scikit-learn SVM trained on `sklearn.datasets.load_digits()` (1797 handwritten 0-9's, 8x8 grayscale)
-classifies whatever you draw:
+`sync_image_data` plus `.read()` turns ink into pixels Python can hand to any model. Here, a scikit-learn SVM
+trained on handwritten digits classifies whatever you draw:
 
 ```{.python file="examples/14_coordinate_digit_classifier.py"}
         @render.text
@@ -457,18 +431,17 @@ classifies whatever you draw:
             return f"That looks like a {pred}"
 ```
 
-| Before | Drew a "1" | Drew a "0" |
-|---|---|---|
-| ![before](img/digit_classifier_before.webp) | ![one](img/digit_classifier_one.webp) | ![zero](img/digit_classifier_zero.webp) |
+![Before drawing](img/digit_classifier_before.webp)
+![Drew a "1"](img/digit_classifier_one.webp)
+![Drew a "0"](img/digit_classifier_zero.webp)
 
-The full version, with confidence bars and a running tally, is the digit sketchpad showcase in the gallery below.
+[The digit sketchpad showcase](gallery/showcase_digit_sketchpad.py) adds confidence bars and a running tally.
 
 ## Large data
 
-ipycanvas has no large-data mode of its own -- it's a drawing surface, not a data renderer, so there's no point
-count or row count to scale against; draw commands just land quickly because they're batched over a binary comm
-channel, not because of any GPU-accelerated data pipeline. If you need to interactively explore millions of
-actual data points rather than draw shapes, reach for [k3d](../k3d/index.md#large-data) instead.
+ipycanvas has no large-data mode of its own: it's a drawing surface, not a data renderer, so there's no point or
+row count to scale against. For exploring millions of actual data points rather than drawing shapes, use
+[k3d](../k3d/index.md) instead.
 
 ## Layout and sizing
 
@@ -484,27 +457,20 @@ def fixed_height():
     return draw(Canvas(width=300, height=200))
 ```
 
-All three paths shrink-and-center as expected: the default fills and centers at 300x200; `height="150px"`
-shrinks to 225x150 (aspect preserved) and centers; and even `widget.layout.height = "120px"` (discouraged)
-shrinks to 180x120 and centers correctly rather than stretching.
+All three paths shrink-and-center with the aspect ratio preserved, rather than stretching the bitmap.
 
 ![layout and sizing](img/layout_sizing.webp)
 
 ## Gotchas
 
-- **No accessors.** Use the `canvas.read("image_data")` recipe above for anything that needs to see pixels;
-  everything else goes through plain mouse/keyboard callbacks.
-- **Canvas content is stateless.** Draw commands aren't part of widget state, so a browser refresh (a new Shiny
-  session) starts blank, and there's no built-in undo. Keep your own list of what you've drawn if you need either.
-- **A reactive value read *and* written inside an `invalidate_later()` loop can starve input events.** The
-  classic animation-loop line `generation.set(generation() + 1)` makes the tick effect depend on the very value
-  it writes, so it re-invalidates itself continuously and button clicks stop registering. This is a plain core
-  Shiny effect-dependency issue, not specific to shinywidgets or ipycanvas. Two fixes: keep animation-loop state
-  in a plain mutable Python object and have each writer redraw the widget directly (see Updating in place
-  above), or keep the `reactive.value` but read it inside `with reactive.isolate():` so the tick effect doesn't
-  take a dependency on it.
-- **Size with the constructor, not `layout.height`.** See Layout and sizing above -- both now behave the same
-  (shrink, center, preserve aspect), but the constructor is the one place that also controls pixel resolution.
+- No accessors: use the `canvas.read("image_data")` recipe for anything that needs to see pixels; everything
+  else goes through plain mouse/keyboard callbacks.
+- Canvas content is stateless: a browser refresh starts a new session blank, with no built-in undo. Keep your
+  own list of what you've drawn if you need either.
+- A `reactive.value` that's both read and written inside an `invalidate_later()` tick keeps re-invalidating
+  itself, and button clicks stop registering. Keep animation-loop state in a plain mutable Python object and
+  redraw the widget directly from each writer (see Updating in place), or read the value inside
+  `with reactive.isolate():` so the tick doesn't depend on it.
 
 ## In the gallery
 
@@ -516,9 +482,7 @@ Complete apps in the [gallery](../../gallery/index.qmd) that use ipycanvas:
 ## Learn more
 
 - [ipycanvas documentation](https://ipycanvas.readthedocs.io)
-- [ipycanvas API reference](https://ipycanvas.readthedocs.io/en/latest/api_reference.html) -- the full drawing
-  method list, events, and `MultiCanvas`/`RoughCanvas` details this guide doesn't repeat
-- [drawdata guide](../drawdata/index.md) -- a different browser-drawing surface, producing labeled point/line data
-  instead of raw pixels
-- [matplotlib guide](../matplotlib/index.md) and [pythreejs guide](../pythreejs/index.md) -- for chart- and
-  3D-scene-shaped drawing instead of a raw 2D canvas
+- [ipycanvas API reference](https://ipycanvas.readthedocs.io/en/latest/api_reference.html) -- the full drawing and event API
+- [drawdata guide](../drawdata/index.md) -- labeled point/line data instead of raw pixels
+- [matplotlib guide](../matplotlib/index.md) -- static chart-shaped drawing
+- [pythreejs guide](../pythreejs/index.md) -- 3D-scene-shaped drawing
