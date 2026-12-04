@@ -169,10 +169,10 @@ def _restyle():
 ![restyle before](img/02_restyle_before.webp)
 ![restyle after](img/02_restyle_after.webp)
 
-**Measured: restyling never re-renders.** The sidebar counts calls to `map()`; switching band, colormap, and
-dragging both range handles all left it at 1 in a Playwright run that drove every control. Only the layer's
-`url` trait changes, so the browser swaps the visible tiles for the new style without the server rebuilding the
-map, re-sending the widget bundle, or losing pan/zoom. `client=True` is required on `get_tile_url()` here --
+**Restyling never re-renders.** The sidebar counts calls to `map()`; switching band, colormap, or dragging
+either range handle leaves that count at 1. Only the layer's `url` trait changes, so the browser swaps the
+visible tiles for the new style without the server rebuilding the map, re-sending the widget bundle, or
+losing pan/zoom. `client=True` is required on `get_tile_url()` here --
 `client=False` (the default) returns a server-side URL, meaningless for a browser-rendered layer.
 
 ### Click to sample a point
@@ -224,8 +224,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ![click before](img/03_click_before.webp)
 ![click after](img/03_click_after.webp)
 
-Verified with a real click in Chromium: the card reported 3661 m near Augusta Mountain (3824 m) and Cascade
-Mountain (3563 m), consistent with the surrounding terrain. `client.point()` returns a `PointData` object;
+`client.point()` returns a `PointData` object;
 `.array` is the per-band value at that coordinate (one entry per band -- index `[0]` for a single-band DEM, or
 keep the whole array for an RGB raster).
 
@@ -280,10 +279,9 @@ with ui.layout_columns(col_widths=[7, 5]):
 ![draw before](img/04_draw_before.webp)
 ![draw after](img/04_draw_after.webp)
 
-Verified by drawing a rectangle over the coastal transition with Playwright mouse events: the histogram
-populated with the expected bimodal shape (dark water near 0, bright sand and cloud near 255). The same pattern
-works for any `drawn_features()` shape (polygon, circle), not just rectangles -- `client.feature()` handles the
-geometry, not just its bounding box.
+Drawing a rectangle over a coastal transition produces the expected bimodal histogram (dark water near 0,
+bright sand and cloud near 255). The same pattern works for any `drawn_features()` shape (polygon, circle),
+not just rectangles -- `client.feature()` handles the geometry, not just its bounding box.
 
 ### Beyond clicks and drawing: `bounds()`, `zoom()`, `center()`
 
@@ -339,8 +337,8 @@ you want other sample rasters to try locally.
 
 localtileserver's large-data mode is the only one it has: raster data never leaves the server. `TileClient`
 serves `{z}/{x}/{y}` tiles on demand, so only the tiles the current viewport actually requests are read and
-sent, however large the source GeoTIFF/COG is -- "only send what's visible." The section above measures this
-qualitatively: `get_san_francisco()`'s COG streams over `/vsicurl/`, and only the viewed region's overviews are
+sent, however large the source GeoTIFF/COG is -- "only send what's visible." This mirrors the pattern above:
+`get_san_francisco()`'s COG streams over `/vsicurl/`, and only the viewed region's overviews are
 fetched, not the whole file. There's no practical pixel-count ceiling the way there is for point data; the
 limit is tile-generation latency per request (GDAL decode plus resample), and COG overviews keep that bounded
 even at country-scale rasters. See the
@@ -356,8 +354,8 @@ other two approaches, used by widgets that render discrete points or polygons ra
   Bahamas sample) and returns a degenerate ~1x1-pixel crop instead of raising an error. `client.feature()` does
   not have this problem -- it takes GeoJSON, which is always WGS84 by spec, and reprojects internally -- which is
   why the draw/zonal-stats example above uses `feature()` rather than `part()` with `drawn_features()`'s
-  geometry. Verified against localtileserver 1.0.0; the docstring is technically accurate about the default, it's
-  just an easy trap when the two methods' coordinate conventions differ by default.
+  geometry. This is still the behavior as of localtileserver 1.0.0; the docstring is technically accurate about
+  the default, it's just an easy trap when the two methods' coordinate conventions differ by default.
 - **Colormap names are rio-tiler's, lowercase** (`"terrain"`, `"magma"`, `"rdylbu"` -- not matplotlib's
   `"RdYlBu"`). An invalid name raises inside the restyling effect, which Shiny reports as an unhandled error and
   tears down the session. Validate any user-facing colormap choices against `rio_tiler.colormap.cmap.list()`.
