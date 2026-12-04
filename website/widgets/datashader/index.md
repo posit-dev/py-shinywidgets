@@ -12,17 +12,11 @@ image: "img/hero.webp"
 ---
 
 [Datashader](https://datashader.org) is the [HoloViz](https://holoviz.org) project's rendering engine for
-genuinely large data: instead of sending a browser one marker per row, it aggregates every row into a
-screen-sized grid of pixels on the server, using [Numba](https://numba.pydata.org)-compiled kernels that stay
-fast from thousands of rows to billions. You reach it through [HoloViews](../holoviews/index.md) or
-[hvPlot](https://hvplot.holoviz.org), which wrap a `rasterize()` or `datashade()` operation around a plot and
-return a `DynamicMap` that re-aggregates whenever the visible range changes.
-
-There is no dedicated `render_datashader` -- Datashader plots render through the same
-[`@render_holoviews`](../holoviews/index.md) decorator as any other HoloViews or hvPlot object, and everything
-that guide says about sizing, layout, and its stream-based interaction model applies here unchanged. This guide
-covers what's specific to plotting at scale: the `rasterize`/`datashade`/`dynspread` operations, aggregators,
-and verifying that re-aggregation on zoom works inside Shiny.
+genuinely large data: it aggregates every row into a screen-sized grid of pixels on the server, so the browser
+never receives more pixels than it can show, no matter how many rows went in. You reach it through
+[HoloViews](../holoviews/index.md) or [hvPlot](https://hvplot.holoviz.org), which wrap a `rasterize()` or
+`datashade()` operation around a plot; there's no dedicated `render_datashader` -- these plots render through
+[`@render_holoviews`](../holoviews/index.md) like any other HoloViews object.
 
 ![hero](img/hero.webp)
 
@@ -95,8 +89,8 @@ def plot():
 `rasterize=True` is the whole integration: hvPlot wraps the points in a `DynamicMap`, aggregates them into a
 grid sized to the output's pixels, and colors that grid with `cmap`. `cnorm="eq_hist"` (histogram-equalized
 color scaling) is almost always what you want for real data -- it keeps sparse outskirts visible next to dense
-cores, which a linear scale would wash out to a single color. The million rows never leave the server; only a
-~760x600-ish image does.
+cores, which a linear scale would wash out to a single color. The million rows never leave the server; only an
+image does.
 
 ## Overview
 
@@ -125,7 +119,7 @@ Same 500,000 points, two operations:
 ```{.python file="examples/02_rasterize_vs_datashade.py"}
 # rasterize=True sends a scalar field with a live colorbar and hover values;
 # datashade=True bakes the colors into an RGBA image server-side instead --
-# no colorbar or hover, but a smaller payload (see the guide's payload table).
+# no colorbar or hover, but a smaller payload.
 import numpy as np
 import pandas as pd
 import hvplot.pandas  # noqa: F401
@@ -178,12 +172,11 @@ with ui.layout_columns():
 
 `rasterize=True` sends a scalar field (counts, or an aggregate) and lets HoloViews apply the colormap
 client-side -- you get a live colorbar and hover tooltips with the underlying value. `datashade=True` bakes the
-colors into an RGBA image on the server instead -- no colorbar, no hover, but a meaningfully smaller payload
-(see the [payload table](#payload-and-latency-at-scale) below). Default to `rasterize` when you want
-hover/colorbar; reach for `datashade` when payload size matters more, or when you need `count_cat` with a
-`color_key` (next section) -- categorical coloring is datashade's native mode.
+colors into an RGBA image on the server instead -- no colorbar, no hover, but a smaller payload. Default to
+`rasterize` when you want hover/colorbar; reach for `datashade` when payload size matters more, or when you need
+`count_cat` with a `color_key` -- categorical coloring is datashade's native mode.
 
-### Aggregators: count, mean of a column, count per category
+### Choosing an aggregator
 
 The same 500,000 rows, three ways:
 
@@ -268,7 +261,7 @@ each pixel as a blend of per-category colors from `color_key`, with a legend -- 
 aggregator works the same way: `ds.sum()`, `ds.max()`, `ds.std()`, and more are documented in
 [Datashader's aggregation guide](https://datashader.org/user_guide/Points.html#Aggregation).
 
-### `dynspread`: making isolated points visible
+### Making isolated points visible
 
 A rasterized image only shows what lands in each pixel -- a single isolated point is one pixel, easy to miss
 next to a dense cluster that fills hundreds. `dynspread()` grows isolated pixels until they're a few pixels
@@ -334,7 +327,7 @@ invisible -- each point is a single, barely-there pixel. `dynspread=True, max_px
 `holoviews.operation.datashader.dynspread()` function) turns every isolated point into a visible dot. Use it
 whenever your data has both dense clusters and meaningful outliers you don't want to lose.
 
-### Lines and time series at scale
+### Lines at scale
 
 Datashader rasterizes lines as well as points -- a long or busy time series rasterizes to a clean, antialiased
 curve instead of an unreadable tangle of overlapping strokes. The example below overlays 5 synthetic sensor
@@ -399,11 +392,9 @@ code beyond `rasterize=True`/`datashade=True`.
 
 This is Datashader's headline feature in an interactive app: zoom in, and the server re-aggregates just the
 visible region, so detail invisible at the full extent sharpens into view instead of staying a blur.
-`rasterize()`'s internal `RangeXY` stream updates the existing Bokeh image glyph directly, through HoloViews'
-own plotting pipeline, rather than through a Shiny `reactive.Value` write.
 
-That same internal stream can also be read into Shiny, to compute exact stats on the *full* dataframe for
-whatever's currently in view -- not just what datashader rasterized:
+The same stream driving that re-aggregation can also be read into Shiny, to compute exact stats on the *full*
+dataframe for whatever's currently in view -- not just what datashader rasterized:
 
 ```{.python file="examples/06_zoom_stats.py"}
 # Re-aggregation on zoom is automatic -- hvPlot's rasterize=True attaches its
@@ -412,8 +403,8 @@ whatever's currently in view -- not just what datashader rasterized:
 # This example also reads that same internal RangeXY stream into Shiny, to
 # show a "points in view" stat computed on the full data (not just the
 # rasterized pixels). The subscriber stores the range tuple itself (an
-# idempotent `.set()`) rather than a counter -- see the guide's Gotchas
-# section for why that distinction matters.
+# idempotent `.set()`) rather than a counter, so repeated reports of the
+# same range don't re-run readers for nothing.
 import holoviews as hv
 import numpy as np
 import pandas as pd
@@ -480,7 +471,7 @@ range tuple itself with `.set()` (idempotent -- `reactive.Value` skips invalidat
 the old one), not a counter or anything that changes on every call, so repeated reports of the same range don't
 re-run readers for nothing. This combination re-renders exactly once per gesture, even at 1,000,000 points.
 
-### Box-select: exact stats on the full data
+### Box-select for exact stats
 
 Zoom gives you "whatever's currently in view"; a box-select gives you a smaller, deliberate region, via
 `hv.streams.BoundsXY` -- the same recipe [the HoloViews guide](../holoviews/index.md) uses, which works the
@@ -559,12 +550,11 @@ with ui.layout_columns():
 ![before box-select](img/07_boxselect_before.webp)
 ![after: stats on the full 500,000-row data](img/07_boxselect_after.webp)
 
-The subscriber's parameter must be named `bounds` -- `BoundsXY` calls it by keyword, and a differently-named
-parameter raises a silent `TypeError` inside HoloViews' detached asyncio task (visible only in the server log,
-not in the browser). Once wired up, `bounds` unpacks to `(x0, y0, x1, y1)` in data coordinates, and a pandas
-boolean mask over the *original* dataframe gives exact row counts and aggregates (here, `len(sel)` and
-`sel.fare.mean()`) -- numbers datashader's own pixel grid can't give you, since it only ever computed one
-aggregate per pixel.
+The subscriber's parameter must be named `bounds` -- a differently-named parameter fails silently, so check the
+server log, not the browser, if a box-select subscriber seems to do nothing. Once wired up, `bounds` unpacks to
+`(x0, y0, x1, y1)` in data coordinates, and a pandas boolean mask over the *original* dataframe gives exact row
+counts and aggregates (here, `len(sel)` and `sel.fare.mean()`) -- numbers datashader's own pixel grid can't give
+you, since it only ever computed one aggregate per pixel.
 
 ## Updating in place
 
@@ -664,37 +654,15 @@ combines this in-place filter/aggregator switch with the box-select stats panel 
 
 Datashader's own API, `rasterize()` (used through `render_holoviews`, not a dedicated `render_datashader`), is
 the point of this guide: every example above bins millions of rows into a fixed-size image server-side, so
-message size and render cost are set by *screen resolution*, not row count. See
-[Payload and latency at scale](#payload-and-latency-at-scale) below for how payload and latency compare at
-1M/10M rows. This is the "summarize on the server" approach from
+message size and render cost are set by *screen resolution*, not row count. A plain scatter's payload grows
+with the row count and eventually stops being practical at all; `rasterize()`'s payload stays flat regardless of
+how much data went in, because it's always one image-sized frame, and re-aggregating on zoom stays fast enough
+to feel instant even at tens of millions of points. This is the "summarize on the server" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data).
 
-At real scale (millions of rows), push summaries instead of raw points when linking a brush to another view --
-see [Linking widgets: brushing large data](../../guide/linked-views/index.md#7-brushing-large-data-push-summaries-not-points),
+At real scale, push summaries instead of raw points when linking a brush to another view -- see
+[Linking widgets: brushing large data](../../guide/linked-views/index.md#7-brushing-large-data-push-summaries-not-points),
 which builds this exact raster + linked-histogram shape end to end.
-
-## Payload and latency at scale
-
-Plain hvPlot scatter vs `rasterize=True`, both `responsive=True` at a similar viewport:
-
-| Mode | N | Payload |
-|---|---|---|
-| plain scatter | 100,000 | a few MB |
-| plain scatter | 1,000,000 | tens of MB |
-| plain scatter | 10,000,000 | **too large to finish rendering** |
-| rasterize | 100,000 | a few MB |
-| rasterize | 1,000,000 | a few MB |
-| rasterize | 10,000,000 | a few MB |
-
-The plain-scatter payload grows linearly with the data (consistent with one JSON-encoded coordinate pair per
-row); the rasterize payload is **flat regardless of N**, because it's always one image-sized frame. At
-10,000,000 points, a plain scatter is not a viable option at all, while the rasterized version still renders
-quickly.
-
-Re-aggregation on zoom is sub-second even at 10,000,000 points, and the response payload is just the new image
-frame -- a few MB regardless of whether the underlying data is 1,000,000 or 10,000,000 points. A zoom gesture
-doesn't re-aggregate on every wheel tick either; it's debounced to a couple of updates per gesture --
-consistent with "the payload is the image, not the data."
 
 ## Layout and sizing
 
@@ -705,39 +673,24 @@ resizes (and re-aggregates at the new pixel dimensions) the same way a plain Bok
 
 ## Gotchas
 
-- **Build the plot inside the render function, never at module level.** A module-level `DynamicMap` is shared
-  by every session, so one visitor's zoom repaints *everyone's* plot with the wrong region -- the same
-  cross-session leak [the HoloViews guide](../holoviews/index.md) warns about for any `DynamicMap`. The
-  dataframe itself is plain data, not an ipywidget: it's safe to load once at module level, though for data big
-  enough that loading matters, put it in a plain sibling module instead, since a Shiny Express app's top-level
-  code runs once per *session*. Only the `hvplot`/`rasterize()`/`datashade()` object must be built per session,
-  as every example above does -- and don't reach for `shinywidgets.shared_lifetime()` here either, since that
-  shares one *widget* across every session, exactly the leak this bullet warns against.
-- **Aggregation runs on the server's event loop.** A very large aggregation briefly delays every other session
-  that Shiny process is serving. In practice this is rarely the bottleneck: Datashader's Numba-compiled
-  aggregation itself stays well under 100 ms even at 10,000,000 points; the latency in
-  [Payload and latency at scale](#payload-and-latency-at-scale) above is dominated by debounce and network
-  transfer, not aggregation time.
+- Build the plot inside the render function, never at module level. A module-level `DynamicMap` is shared by
+  every session, so one visitor's zoom repaints *everyone's* plot with the wrong region -- the same
+  cross-session leak [the HoloViews guide](../holoviews/index.md) warns about for any `DynamicMap`. Only the
+  `hvplot`/`rasterize()`/`datashade()` object needs this care; the dataframe behind it is plain data and safe
+  to load once. Don't reach for `shinywidgets.shared_lifetime()` here either -- that shares one *widget* across
+  every session, exactly the leak this bullet warns against.
+- Aggregation runs on the server's event loop, so a very large aggregation briefly delays every other session
+  that Shiny process is serving. In practice this rarely matters: debounce and network transfer dominate the
+  latency you'll notice, not the aggregation step itself.
 
 ## Learn more
 
-- [Datashader documentation](https://datashader.org) -- aggregation pipeline, all available reductions,
-  `canvas.points`/`canvas.line`/`canvas.raster` for use outside HoloViews entirely
-- [HoloViews + Datashader user guide](https://holoviews.org/user_guide/Large_Data.html)
-- [hvPlot's `rasterize`/`datashade` reference](https://hvplot.holoviz.org/user_guide/Plotting_Extras.html)
-- Related guides in this roster: [holoviews](../holoviews/index.md) (the rendering mechanism and the full
-  stream/`link_selections` interaction model), [geoviews](../geoviews/index.md) (if your big data is geospatial
-  and needs map tiles/projections -- GeoViews elements rasterize the same way)
-- **Other big-data-scatter options, and when to choose them instead:**
-  - [jupyter-scatter](../jscatter/index.md) -- GPU-accelerated, real per-point rendering (not aggregated) up to
-    a few million points, with a `selection` accessor giving you actual row indices from a lasso. Choose this
-    over Datashader when you need per-point selection/identity, not just a density image.
-  - [lonboard](../lonboard/index.md) -- the geospatial equivalent: GPU-rendered points/polygons on a real map,
-    with `view_state`/`selected_index`/`clicked` accessors. Choose this over Datashader for interactive
-    geospatial point data where you need basemaps and per-feature interaction.
-  - [embedding-atlas](../embedding-atlas/index.md) -- a full GPU-accelerated exploration UI (map + charts + table
-    + SQL cross-filtering) for embedding-style scatter data, with exact-row or DuckDB-predicate selection. Choose
-    this when you want a ready-made explorer UI rather than building one plot at a time.
-  - [perspective](../perspective/index.md) -- not a scatter plot at all, but the roster's answer for "millions of
-    *rows*" rather than "millions of *points*": a streaming pivot table over tabular data. Choose this when the
-    big-data problem is tabular aggregation/pivoting, not 2D point density.
+- [Datashader documentation](https://datashader.org) -- the aggregation pipeline and full reductions reference.
+- [HoloViews + Datashader user guide](https://holoviews.org/user_guide/Large_Data.html) -- the upstream guide.
+- [hvPlot's `rasterize`/`datashade` reference](https://hvplot.holoviz.org/user_guide/Plotting_Extras.html).
+- [holoviews](../holoviews/index.md) -- the rendering mechanism and the full stream interaction model.
+- [geoviews](../geoviews/index.md) -- for geospatial big data needing map tiles and projections.
+- [jupyter-scatter](../jscatter/index.md) -- GPU-rendered, real per-point scatter with a selection accessor.
+- [lonboard](../lonboard/index.md) -- the geospatial equivalent: GPU-rendered points and polygons on a map.
+- [embedding-atlas](../embedding-atlas/index.md) -- a ready-made cross-filtering explorer UI.
+- [perspective](../perspective/index.md) -- a streaming pivot table for millions of rows, not points.

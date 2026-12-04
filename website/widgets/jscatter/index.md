@@ -21,10 +21,9 @@ listing:
   image-height: 160px
 ---
 
-[jupyter-scatter](https://jupyter-scatter.dev) (the `jscatter` package) is a WebGL scatter plot built on
-[regl-scatterplot](https://github.com/flekschas/regl-scatterplot): every point is drawn by the GPU instead of
-the DOM, so it stays interactive into the millions of points, with lasso selection, hover tooltips, and
-animated transitions built in, rather than leaving you to build those on top of a bare canvas.
+[jupyter-scatter](https://jupyter-scatter.dev) (the `jscatter` package) is a GPU-accelerated scatter plot: every
+point renders on the GPU instead of the DOM, so it stays interactive into the millions of points, with lasso
+selection, hover tooltips, and animated transitions built in.
 
 ![hero](img/quickstart.webp)
 
@@ -153,11 +152,10 @@ with ui.card(full_screen=True):
 ![color, size, opacity encodings](img/encodings.webp)
 
 `.color()`, `.size()`, and `.opacity()` all take `by=` (a column name or array) plus `map=` for the color/size
-scale. The legend (`.legend(True)`) reflects whatever is encoded. One constraint worth knowing before you reach
-for three encodings: jupyter-scatter packs point attributes into a fixed number of GPU buffer components, so
-**at most 2 distinct data columns** can drive color/size/opacity combined -- a third *distinct* column raises
-`AssertionError: Only 2 data encodings are supported`. Reusing one column across two channels (as above, `hp` for
-both size and opacity) doesn't count twice.
+scale. The legend (`.legend(True)`) reflects whatever is encoded. At most 2 distinct data columns can drive
+color/size/opacity combined -- a third distinct column raises `AssertionError: Only 2 data encodings are
+supported`. Reusing one column across two channels (as above, `hp` for both size and opacity) doesn't count
+twice.
 
 ### Tooltips with built-in histograms
 
@@ -274,8 +272,8 @@ Two ways to change an already-rendered plot, and when each is right:
   method on `plot.value` (the `Scatter` builder) or setting a trait directly on `plot.widget`, both wrapped in
   `reactive.isolate()` so reading the *current* state of the plot doesn't create a reactive dependency that would
   re-run the effect in a loop. This is almost always what you want for anything short of swapping the dataset:
-  the camera, zoom, and selection are preserved, and jupyter-scatter's ~2 MB JS bundle and the point data aren't
-  re-sent.
+  the camera, zoom, and selection are preserved, and neither the point data nor jupyter-scatter's own JS bundle
+  is re-sent.
 
 The example below shows the `.value` form, recoloring a plot from categorical to continuous on a button click
 without re-rendering or losing the current view:
@@ -373,7 +371,7 @@ colored the same throughout):
 ![before switching embeddings](img/animated_xy_before.webp)
 ![after switching embeddings](img/animated_xy_after.webp)
 
-### Programmatic selection and filtering from Python
+### Selecting and filtering from Python
 
 The example below drives both `selection` and `filter` straight from Python, by assigning the widget's traits
 directly (the form the class docstring recommends) rather than chaining `Scatter` methods:
@@ -446,7 +444,7 @@ you're already calling other builder methods in the same effect.
 
 ## Linking widgets
 
-### Linked brushing between two jscatter plots
+### Linked brushing between plots
 
 The example below mirrors each plot's lasso selection onto the other, so selecting the same underlying rows
 highlights consistently regardless of which plot the user dragged on:
@@ -511,7 +509,7 @@ plot, which has its own, uncorrelated noise):
 The `np.array_equal` guard is load-bearing: without it, each plot setting the other's `selection` would trigger
 the other effect right back, which (even though it converges) does unnecessary work on every gesture.
 
-### Lasso selection drives a table in another widget
+### Lasso selection drives a table
 
 The example below feeds `selected_rows()` into an [itables](../itables/index.md) table, re-rendered to show
 only the lassoed rows -- a different widget library entirely, linked with one line of Python:
@@ -557,7 +555,7 @@ for tables up to a few tens of thousands of rows. For a table that's expensive t
 `plot.selected_rows()` in an effect and call `.widget.update(...)` (see the
 [itables guide](../itables/index.md)) instead.
 
-### Table row selection highlights the plot
+### Table selection highlights the plot
 
 The same link, run the other way: the example below uses Shiny's own `@render.data_frame` row selection to
 highlight matching points in a jscatter plot.
@@ -743,7 +741,7 @@ Three widget traits are worth reading this way beyond the `selected()` accessor:
   (e.g., to draw the same region on a second, differently-scaled plot).
 
 `filter` is also a synced trait, but nothing in jupyter-scatter's UI writes to it; it's Python-to-browser only
-(see [Programmatic selection and filtering](#programmatic-selection-and-filtering-from-python)), so there's no
+(see [Selecting and filtering from Python](#selecting-and-filtering-from-python)), so there's no
 browser gesture to read it for.
 
 ## Large data
@@ -840,17 +838,13 @@ wins; choose the height at construction if you need a specific, unchanging size.
 
 ## Gotchas
 
-- **`height=240` is treated as "unspecified."** It's jupyter-scatter's own default, and shinywidgets can't tell
-  it apart from a user not setting a height at all, so a plot built with `height=240` still fills its container.
-  See [Layout and sizing](#layout-and-sizing).
-- **`selection` holds row positions, not index labels**, unless the `Scatter` was built with
-  `data_use_index=True`. Passing index labels from a non-default-indexed frame into `.widget.selection` selects
-  the wrong rows silently (no error) and can make `.zoom(to=...)` raise out-of-range errors.
-- **`jscatter.compose()` and `.link()` return a plain `ipywidgets.GridBox`**, not a `JupyterScatter`, so
-  `@render_jscatter` can't render their result directly (it isn't a `Scatter`/`JupyterScatter`). Use
-  `@render_widget` instead if you want `compose()`'s side-by-side layout (it won't get fill behavior or the
-  `selected()` accessor), or render the plots as separate `@render_jscatter` outputs and link them in Python, as
-  in [Linking widgets](#linking-widgets) -- which also composes more flexibly with the rest of a Shiny layout.
+- Passing index labels (instead of positions) into `.widget.selection` selects the wrong rows silently, with no
+  error, and can make `.zoom(to=...)` raise an out-of-range error instead. Pass positions, or build the `Scatter`
+  with `data_use_index=True` if you need to work in labels.
+- `jscatter.compose()` and `.link()` return a plain `ipywidgets.GridBox`, not a `JupyterScatter`, so
+  `@render_jscatter` can't render their result. Use `@render_widget` instead for `compose()`'s layout (no fill
+  behavior or `selected()` accessor), or render the plots as separate `@render_jscatter` outputs and link them
+  in Python (see [Linking widgets](#linking-widgets)).
 
 ## In the gallery
 
@@ -861,14 +855,13 @@ Complete apps in the [gallery](../../gallery/index.qmd) that use jupyter-scatter
 
 ## Learn more
 
-- [jupyter-scatter documentation](https://jupyter-scatter.dev) -- the full `Scatter` API, including connections
-  (`connect_by`), annotations, and label placement, none of which are covered above.
-- [regl-scatterplot](https://github.com/flekschas/regl-scatterplot), the WebGL renderer jupyter-scatter is built
-  on, for the mechanics of how it stays fast at scale.
-- [itables guide](../itables/index.md) and [ipydatagrid guide](../ipydatagrid/index.md), for the table side of the
-  linked-view patterns above.
-- Reach for jupyter-scatter when the point count is the thing standing between you and plotly or altair -- a few
-  hundred thousand points and up, or any time pan/zoom needs to stay smooth while the user explores. For moderate
-  data sizes where you also want axes, facets, or non-scatter marks, [plotly](../plotly/index.md)'s `Scattergl`
-  or [altair](../altair/index.md) are a better fit. For a SQL-backed cross-filtering explorer across many chart
-  types rather than a single scatter plot, see [embedding-atlas](../embedding-atlas/index.md).
+- [jupyter-scatter documentation](https://jupyter-scatter.dev) -- the full `Scatter` API: connections,
+  annotations, label placement.
+- [regl-scatterplot](https://github.com/flekschas/regl-scatterplot) -- the WebGL renderer jupyter-scatter is
+  built on.
+- [itables](../itables/index.md) and [ipydatagrid](../ipydatagrid/index.md) -- the table side of the linked-view
+  patterns above.
+- [plotly](../plotly/index.md) and [altair](../altair/index.md) -- for moderate data sizes where you also want
+  axes, facets, or non-scatter marks.
+- [embedding-atlas](../embedding-atlas/index.md) -- for a SQL-backed cross-filtering explorer across many
+  chart types.
