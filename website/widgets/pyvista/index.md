@@ -12,9 +12,8 @@ image: "img/scalar_coloring.webp"
 ---
 
 [PyVista](https://pyvista.org) is a Pythonic front end for VTK, the toolkit behind most of scientific and medical
-3D visualization. It's a NumFOCUS-affiliated project used across CFD post-processing, geoscience, and medical
-imaging for one reason: meshes, volumes, and point clouds that would take pages of raw VTK code become a few
-lines of `pv.Plotter()` calls.
+3D visualization: meshes, volumes, and point clouds that would take pages of raw VTK code become a few lines of
+`pv.Plotter()` calls.
 
 `@render_pyvista` takes the `pyvista.Plotter` your function builds and exports it through PyVista's
 `jupyter_backend="html"` path into a self-contained [vtk.js](https://kitware.github.io/vtk-js/) scene, embedded
@@ -31,6 +30,8 @@ guide spends most of its time on -- is drive the Plotter from ordinary Shiny inp
 colormap) and pair the re-rendered view with statistics computed from the same mesh in Python.
 
 ![hero](img/scalar_coloring.webp)
+
+*A synthetic rolling-hills terrain colored by its elevation field. [Try the app](examples/02_scalar_coloring.py).*
 
 ## Installation
 
@@ -66,215 +67,34 @@ def plot():
 Drag inside the view to rotate it, scroll to zoom. That's genuine WebGL interaction with zero server traffic --
 you could spin this sphere for an hour without a single message reaching Python.
 
-## What you can build
+## Overview
 
-**Color by any scalar field**, the way you would in any pyvista script. Here a synthetic rolling-hills terrain
-(bundled with pyvista, no download) is colored by its `Elevation` point array:
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
-```{.python file="examples/02_scalar_coloring.py"}
-import pyvista as pv
-from pyvista import examples
-from shiny.express import ui
-from shinywidgets import render_pyvista
+::: {.sw-tour}
+[![](img/gallery_showcase_after.webp) A terrain explorer with live stats](gallery/showcase_terrain_explorer.py)
+[![](img/isosurface_contour.webp) Extract a bone surface from a CT scan](examples/03_isosurface_contour.py)
+[![](img/streamlines.webp) Trace airflow with streamlines](examples/04_glyphs_streamlines.py)
+[![](img/scalar_coloring.webp) Color terrain by its elevation field](examples/02_scalar_coloring.py)
+[![](img/glyphs.webp) A vortex field as arrow glyphs](examples/05_glyphs.py)
+[![](img/multiblock.webp) A multi-block assembly, each part addressable](examples/06_multiblock.py)
+[![](img/coordinate_threshold_after.webp) A threshold slider drives an isosurface and its stats](examples/07_coordinate_threshold_stats.py)
+[![](img/coordinate_clip_after.webp) Clip a terrain, read stats for the visible slab](examples/08_coordinate_clip_stats.py)
+[![](img/coordinate_scalar_after.webp) Switch the colored field and its summary](examples/09_coordinate_scalar_choice.py)
+[![](img/camera_rotated.webp) Jump to a camera preset](examples/10_camera_presets.py)
+[![](img/gallery_template.webp) A starting template for your own isosurface](gallery/template_isosurface_explorer.py)
+:::
 
-pv.OFF_SCREEN = True
+Every pyvista `Plotter` works the same way: build it with `add_mesh()`/`add_volume()` calls like any pyvista
+script, then return it instead of calling `.show()`.
 
-ui.page_opts(fillable=True)
+## Driving the view from Shiny inputs
 
-# A synthetic rolling-hills terrain, bundled with pyvista -- no download
-hills = examples.load_random_hills()
-
-
-@render_pyvista
-def plot():
-    pl = pv.Plotter()
-    pl.add_mesh(hills, scalars="Elevation", cmap="terrain", show_scalar_bar=True)
-    pl.view_isometric()
-    return pl
-```
-
-![scalar coloring](img/scalar_coloring.webp)
-
-**Extract isosurfaces from volumetric data** -- the same `contour()` filter that works on a simulation's scalar
-field works on a real CT scan. This downloads and downsamples a public-domain knee CT (`pyvista.examples`), then
-extracts the surface at a bone-density threshold
-([`examples/03_isosurface_contour.py`](examples/03_isosurface_contour.py)):
-
-```{.python file="examples/03_isosurface_contour.py"}
-import pyvista as pv
-from pyvista import examples
-from shiny.express import ui
-from shinywidgets import render_pyvista
-
-pv.OFF_SCREEN = True
-
-ui.page_opts(fillable=True)
-
-# A real CT scan (a knee), downsampled 3x per axis to keep the extracted
-# surface (and the exported scene) a reasonable size
-volume = examples.download_knee_full()
-volume = volume.extract_subset(
-    (0, volume.dimensions[0] - 1, 0, volume.dimensions[1] - 1, 0, volume.dimensions[2] - 1),
-    (3, 3, 3),
-)
-
-
-@render_pyvista
-def plot():
-    pl = pv.Plotter()
-    bone = volume.contour([80])  # marching cubes at a bone-density threshold
-    pl.add_mesh(bone, color="ivory", smooth_shading=True)
-    pl.view_isometric()
-    return pl
-```
-
-![isosurface contour](img/isosurface_contour.webp)
-
-**Vector fields as arrow glyphs**, scaled and colored by magnitude -- here a synthetic vortex field:
-
-```{.python file="examples/05_glyphs.py"}
-import numpy as np
-import pyvista as pv
-from shiny.express import ui
-from shinywidgets import render_pyvista
-
-pv.OFF_SCREEN = True
-
-ui.page_opts(fillable=True)
-
-# A synthetic vortex field: direction and speed, sampled on a coarse grid
-x, y = np.mgrid[-5:5:21j, -5:5:21j]
-z = np.zeros_like(x)
-points = pv.PolyData(np.c_[x.ravel(), y.ravel(), z.ravel()])
-r = np.sqrt(x.ravel() ** 2 + y.ravel() ** 2)
-r_safe = np.clip(r, 0.6, None)  # avoid a singularity at the core
-speed = 3 / (r_safe + 1)  # fastest near the core, decaying outward
-vectors = speed[:, None] * np.c_[-y.ravel() / r_safe, x.ravel() / r_safe, np.zeros_like(r)]
-points["vectors"] = vectors
-points["speed"] = speed
-
-
-@render_pyvista
-def plot():
-    pl = pv.Plotter()
-    arrows = points.glyph(orient="vectors", scale="speed", factor=1.0)
-    pl.add_mesh(arrows, scalars="speed", cmap="viridis", show_scalar_bar=False)
-    pl.view_isometric()
-    return pl
-```
-
-![glyphs](img/glyphs.webp)
-
-**Streamlines trace a flow field**, with the surrounding geometry rendered translucent for context -- a classic
-CFD case (airflow in a kitchen), both the flow data and the room's geometry downloaded via `pyvista.examples`:
-
-```{.python file="examples/04_glyphs_streamlines.py"}
-import pyvista as pv
-from pyvista import examples
-from shiny.express import ui
-from shinywidgets import render_pyvista
-
-pv.OFF_SCREEN = True
-
-ui.page_opts(fillable=True)
-
-# A classic CFD dataset: airflow in a kitchen, plus the room's geometry
-# (walls, cabinets, a door) as a separate multi-block for context
-flow = examples.download_kitchen()
-flow.set_active_vectors("velocity")
-room = examples.download_kitchen(split=True).combine()
-
-streamlines = flow.streamlines(
-    "velocity", source_center=(0.08, 3, 0.7), source_radius=0.75, n_points=15, max_length=200.0
-)
-
-
-@render_pyvista
-def plot():
-    pl = pv.Plotter()
-    pl.add_mesh(room, color="lightgray", opacity=0.25, show_edges=True, edge_color="gray")
-    pl.add_mesh(
-        streamlines.tube(radius=0.03), scalars="velocity", cmap="plasma", show_scalar_bar=False
-    )
-    pl.camera_position = [(13, -8, 9), (3.5, 2.5, 1), (0, 0, 1)]
-    return pl
-```
-
-![streamlines](img/streamlines.webp)
-
-**Multi-block assemblies** keep each part separately addressable -- useful for mechanical parts, anatomical
-structures, or any scene built from named pieces that need their own color or visibility:
-
-```{.python file="examples/06_multiblock.py"}
-import pyvista as pv
-from shiny.express import ui
-from shinywidgets import render_pyvista
-
-pv.OFF_SCREEN = True
-
-ui.page_opts(fillable=True)
-
-# A MultiBlock keeps each part addressable by name -- useful for assemblies
-# (mechanical parts, anatomical structures, ...) where each piece needs its
-# own color, opacity, or visibility
-assembly = pv.MultiBlock(
-    {
-        "base": pv.Cylinder(center=(0, 0, -0.6), direction=(0, 0, 1), radius=1.2, height=0.4),
-        "column": pv.Cylinder(center=(0, 0, 0.3), direction=(0, 0, 1), radius=0.3, height=1.8),
-        "head": pv.Sphere(center=(0, 0, 1.5), radius=0.6),
-    }
-)
-colors = {"base": "tab:blue", "column": "tab:gray", "head": "tab:orange"}
-
-
-@render_pyvista
-def plot():
-    pl = pv.Plotter()
-    for name in assembly.keys():
-        pl.add_mesh(assembly[name], color=colors[name], smooth_shading=True)
-    pl.view_isometric()
-    return pl
-```
-
-![multiblock](img/multiblock.webp)
-
-## Reacting to user interaction: there isn't any
-
-Every other *3D* renderer in this roster (k3d, ipyvolume, pythreejs) ships at least one accessor, or a trait
-worth `reactive_read()`-ing.
-`render_pyvista` has neither, by design: the exported widget is a static HTML blob with no synced state -- its
-only trait is the raw HTML string itself. Camera moves, clicks, and
-hovers happen entirely inside the iframe's own JavaScript and never reach the ipywidgets comm.
-
-What that leaves you with is the other direction: **Shiny inputs drive a re-render**, and anything you want to
-show about the result -- a count, a summary statistic, a second chart -- you compute yourself in Python from the
-same mesh object the 3D view is built from. That's the pattern the rest of this guide shows: a slider or select
-input changes what `add_mesh()` is called with, and a plain `@render.code`/`@render.plot` output reads the
-identical mesh for its numbers. If you need picking, streaming updates, or server-side rendering instead, that's
-pyvista's `jupyter_backend="trame"` with its own websocket server embedded via `ui.tags.iframe` -- outside what
-this renderer does (see Gotchas).
-
-### Performance: cache the mesh, gate expensive re-renders
-
-Two things to get right before building the patterns below:
-
-- **Cache anything expensive in `@reactive.calc`.** A dataset load or download (`pyvista.examples.download_*`,
-  reading a file) should happen once, not on every input change. Each example below separates "build/load the
-  base mesh" (cached) from "apply this render's filter" (cheap, re-run per input).
-- **Decimate or downsample heavy volumes before contouring/exporting.** The CT scan in the isosurface example
-  above is downsampled 3x per axis (`extract_subset`) before `contour()` -- the full-resolution volume produces
-  an isosurface with ~20x more triangles for a visually similar result.
-- **Every re-render re-exports the scene.** A trivial unchanged mesh costs on the order of 10 KB to re-send (the
-  scene data is small, and the vtk.js runtime itself is sent once per browser session, not per render), while a
-  mesh with tens of thousands of triangles can cost closer to a megabyte per change -- cost scales roughly with
-  mesh size. There's no rate limiting of its own (unlike the accessors on other renderers), so a free-running
-  slider ships one export per tick; gate heavy meshes behind `ui.input_action_button("update", ...)` instead of a
-  continuous slider.
-
-## Coordinating multiple views
-
-With no browser-to-Python channel, "coordinating views" here means: one Shiny input drives both the 3D view and
-a second, Python-computed output, from the same data.
+With no channel back to Python, "reacting to interaction" here means something different than it does for the
+other renderers: a Shiny input drives both the 3D view and a second, Python-computed output, reading the same
+mesh object the render function used. Cache any expensive load or download in a `@reactive.calc` so it runs
+once, not on every input change -- both examples below separate "build the base mesh" (cached) from "apply this
+render's filter" (cheap, re-run per input).
 
 ### A threshold slider re-renders an isosurface and its stats
 
@@ -386,64 +206,17 @@ with ui.layout_columns(col_widths=(8, 4)):
 |---|---|
 | ![clip before](img/coordinate_clip_before.webp) | ![clip after](img/coordinate_clip_after.webp) |
 
-### A field selector recolors the mesh and updates a summary
+The same pattern reads any Shiny input: the "Switch the colored field" app in the Overview above recolors the
+mesh and updates a summary from a plain `ui.input_select()`, by switching which array `add_mesh(scalars=...)`
+points at.
 
-```{.python file="examples/09_coordinate_scalar_choice.py"}
-import pyvista as pv
-from pyvista import examples
-from shiny import reactive
-from shiny.express import input, render, ui
-from shinywidgets import render_pyvista
+## Re-rendering is the only update
 
-pv.OFF_SCREEN = True
-
-ui.page_opts(fillable=True)
-ui.input_select("field", "Color by", {"Elevation": "Elevation", "Curvature": "Mean curvature"})
-
-CMAPS = {"Elevation": "terrain", "Curvature": "coolwarm"}
-
-
-@reactive.calc
-def hills():
-    mesh = examples.load_random_hills()
-    mesh["Curvature"] = mesh.curvature("mean")
-    return mesh
-
-
-with ui.layout_columns(col_widths=(8, 4)):
-    with ui.card(full_screen=True):
-
-        @render_pyvista
-        def plot():
-            pl = pv.Plotter()
-            field = input.field()
-            pl.add_mesh(hills(), scalars=field, cmap=CMAPS[field], show_scalar_bar=True)
-            pl.view_isometric()
-            return pl
-
-    with ui.card():
-        ui.card_header("Active field summary")
-
-        @render.code
-        def stats():
-            values = hills()[input.field()]
-            return f"min {values.min():.2f}\nmean {values.mean():.2f}\nmax {values.max():.2f}"
-```
-
-| Elevation | Mean curvature |
-|---|---|
-| ![scalar before](img/coordinate_scalar_before.webp) | ![scalar after](img/coordinate_scalar_after.webp) |
-
-These three patterns compose: the [gallery showcase](#more-examples) below combines clipping, a field
-selector, and a `@render.plot` histogram on one dataset.
-
-## Updating the widget from Python
-
-There's only one option here: **re-render.** Every other `render_*` with no accessors (and most with) exposes a
-`.widget` you can mutate in place via an effect, trading a cheaper update for losing the fresh-render guarantee.
-pyvista's exported widget has nothing to mutate -- `.widget` exists (read-only, like every renderer) but it's a
-dead HTML snapshot with no live connection, so the only way to change what's on screen is to have the render
-function build a new `Plotter` and return it.
+Every other `render_*` with no accessors (and most with) exposes a `.widget` you can mutate in place via an
+effect, trading a cheaper update for losing the fresh-render guarantee. pyvista's exported widget has nothing to
+mutate -- `.widget` exists (read-only, like every renderer) but it's a dead HTML snapshot with no live
+connection, so the only way to change what's on screen is to have the render function build a new `Plotter` and
+return it.
 
 One consequence worth designing around: **the camera resets on every re-render**, to whatever `view_isometric()`
 / `camera_position` the render function sets (or pyvista's default framing if it sets none) -- never to wherever
@@ -505,14 +278,20 @@ ordinary Shiny semantics, but easy to misread as "the reset button is broken" wh
 
 ## Large data
 
-There's no GPU-in-the-browser option here -- see "Reacting to user interaction" above for why -- so pyvista's
-large-data story is "summarize on the server," the same bucket as datashader and VegaFusion in
+There's no GPU-in-the-browser option here -- see "Re-rendering is the only update" above for why -- so
+pyvista's large-data story is "summarize on the server," the same bucket as datashader and VegaFusion in
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data):
-decimate or downsample the mesh in Python *before* it's exported, since every re-render re-sends the whole
-scene -- see
-["Performance: cache the mesh, gate expensive re-renders"](#performance-cache-the-mesh-gate-expensive-re-renders)
-above for how that cost scales with mesh size. If you need picking or genuinely streamed updates at scale
-instead, that's outside what this renderer does (see Gotchas).
+decimate or downsample the mesh in Python *before* it's exported (the CT scan in the Overview's isosurface
+example is downsampled 3x per axis with `extract_subset()` before `contour()`; the full-resolution volume
+produces an isosurface with roughly 20x more triangles for a visually similar result).
+
+Every re-render re-exports the whole scene: a trivial unchanged mesh costs on the order of 10 KB to re-send,
+while a mesh with tens of thousands of triangles can cost closer to a megabyte per change -- cost scales
+roughly with mesh size. There's no rate limiting of its own (unlike the accessors on other renderers), so a
+free-running slider ships one export per tick; gate heavy meshes behind `ui.input_action_button("update", ...)`
+instead of a continuous slider. If you need picking or genuinely streamed updates at scale, that's pyvista's
+`jupyter_backend="trame"` with its own websocket server embedded via `ui.tags.iframe` -- outside what this
+renderer does.
 
 ## Layout and sizing
 
@@ -562,8 +341,7 @@ with ui.layout_columns():
 - Frame the camera yourself (`pl.view_isometric()`, or an explicit `camera_position`). Pyvista's default framing
   leaves wide margins around the mesh; every example above calls `view_isometric()` for exactly this reason.
 
-## Gotchas and limitations
-
+## Gotchas
 
 - **`pl.show()` returns `None` outside Jupyter -- the #1 copy-paste trap.** Every pyvista tutorial ends with
   `pl.show(jupyter_backend=...)`. Outside Jupyter, `show()` ignores the backend argument entirely and returns
@@ -573,36 +351,6 @@ with ui.layout_columns():
   `auto_close`), so caching and reusing one across renders fails with a `ValueError` naming the problem
   explicitly (shinywidgets pre-checks `plotter._closed` and points at constructing a fresh `Plotter` per render,
   rather than surfacing trame-pyvista's more cryptic underlying error).
-- **No in-place updates, ever.** Unlike every other 3D renderer here, `.widget` is a dead snapshot -- there's
-  nothing to mutate. Re-render is the only lever (see "Updating the widget from Python").
-- **The camera never survives a re-render.** Any re-render snaps back to whatever the render function sets (or
-  pyvista's loose default framing if it sets nothing) -- the user's last drag/zoom is always discarded.
-- **No debounce of its own.** A continuous slider ships one full scene export per tick; wrap heavy meshes behind
-  an `ui.input_action_button` instead of a free-running slider (see the performance note above for what "heavy"
-  costs).
-- **`pv.OFF_SCREEN = True` is required on a headless server** (every example above sets it); on a machine with a
-  display it isn't strictly necessary but doesn't hurt.
-
-## More examples
-
-**Template** -- [`gallery/template_isosurface_explorer.py`](gallery/template_isosurface_explorer.py): a small,
-adaptable starting point. A threshold slider re-renders an isosurface extracted from a scalar volume
-(`pyvista.examples.download_knee_full()`, a public-domain CT scan), paired with stats computed from the same
-mesh. Swap `load_volume()` for your own `ImageData`/`RectilinearGrid` and keep the rest.
-
-![gallery template](img/gallery_template.webp)
-
-**Showcase** -- [`gallery/showcase_terrain_explorer.py`](gallery/showcase_terrain_explorer.py): a Mount St. Helens
-terrain explorer (real USGS DEM) combining all three coordination patterns above on one dataset -- a clip slider
-exposes a cross-section, a field selector switches between elevation and a computed slope field, a vertical-
-exaggeration slider restyles relief, and a `@render.plot` histogram (matplotlib, computed server-side) tracks the
-currently visible terrain's elevation distribution alongside a text stats panel.
-
-![gallery showcase](img/gallery_showcase.webp)
-
-Clipped to 40% and recolored by slope:
-
-![gallery showcase after](img/gallery_showcase_after.webp)
 
 ## Learn more
 
