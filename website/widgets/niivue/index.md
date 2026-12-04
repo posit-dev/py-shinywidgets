@@ -9,6 +9,16 @@ tagline: A clinical-grade WebGL2 neuroimaging viewer -- volumes, overlays, and m
 accessors: [location]
 description: "A clinical-grade WebGL2 neuroimaging viewer -- volumes, overlays, and meshes -- as a reactive Shiny output."
 image: "img/02_slice_types_render.webp"
+listing:
+  id: gallery-apps
+  contents: "../../gallery/*/*/index.md"
+  include:
+    widgets: niivue
+  type: grid
+  grid-columns: 3
+  fields: [image, title]
+  sort: false
+  image-height: 160px
 ---
 
 [NiiVue](https://niivue.com) is a WebGL2 viewer for medical and neuroimaging data, built and maintained by Chris
@@ -25,11 +35,10 @@ reactive accessor that reports the crosshair's position -- voxel indices, millim
 intensity under the cursor -- every time the user clicks or drags, so you can drive a readout, a linked plot, or
 a table from wherever someone is looking in the scan.
 
-Reach for NiiVue when your data is volumetric (NIfTI, DICOM, or a mesh) and you want slice/3D viewing with
-real anatomical coordinates. For 3D scenes built from arbitrary geometry (points, meshes you construct yourself),
-see [k3d](../k3d/index.md), [ipyvolume](../ipyvolume/index.md), or [pythreejs](../pythreejs/index.md) instead.
-
 ![hero](img/02_slice_types_render.webp)
+
+*A 3D volume render of an MNI152 template scan -- one of five slice-view layouts NiiVue switches between live.
+[Try the app](examples/02_slice_types.py).*
 
 ## Installation
 
@@ -66,98 +75,25 @@ def brain():
 With no explicit height, NiiVue's default multiplanar layout picks axial/coronal/sagittal panes (or adds a 3D
 render pane too, if the container is roomy enough) and adapts to the container's aspect ratio automatically.
 
-## What you can build
+## Overview
 
-### Every slice type, switched live
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
-`set_slice_type` changes the view -- 2D axial/coronal/sagittal, a multiplanar grid, or a ray-cast 3D render --
-without re-sending the volume.
+::: {.sw-tour}
+[![](img/gallery_showcase_atlas_explorer_jumped.webp) Atlas region lookup with a landmark dropdown](gallery/showcase_atlas_explorer.py)
+[![](img/04_mesh.webp) A cortical surface mesh with a functional overlay](examples/04_mesh.py)
+[![](img/03_stat_overlay_highthresh.webp) Threshold a statistical overlay live](examples/03_stat_overlay.py)
+[![](img/10_timeseries_after.webp) Crosshair driving a 4D time-series plot](examples/10_timeseries_4d.py)
+[![](img/09_atlas_label_after.webp) Click a region to identify it](examples/09_atlas_label.py)
+[![](img/02_slice_types_render.webp) Every slice type, switched live](examples/02_slice_types.py)
+[![](img/06_frame4d_8.webp) Scrub through a 4D scan](examples/06_frame4d.py)
+[![](img/05_numpy_volume.webp) Your own numpy array as a volume](examples/05_numpy_volume.py)
+[![](img/11_jump_after.webp) Jump the crosshair to a named landmark](examples/11_jump_crosshair.py)
+[![](img/07_location_after.webp) The crosshair as a reactive input](examples/07_location_accessor.py)
+[![](img/gallery_template_mri_viewer.webp) A starting template for your own viewer](gallery/template_mri_viewer.py)
+:::
 
-```{.python file="examples/02_slice_types.py"}
-from ipyniivue import NiiVue, SliceType, Volume
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_niivue
-
-SLICES = {
-    "Axial": SliceType.AXIAL,
-    "Coronal": SliceType.CORONAL,
-    "Sagittal": SliceType.SAGITTAL,
-    "Multiplanar": SliceType.MULTIPLANAR,
-    "3D render": SliceType.RENDER,
-}
-
-ui.page_opts(title="Slice types", fillable=True)
-ui.input_radio_buttons("view", "View", list(SLICES), selected="Multiplanar", inline=True)
-
-
-@render_niivue
-def brain():
-    nv = NiiVue()
-    nv.load_volumes([Volume(url="https://niivue.com/demos/images/mni152.nii.gz")])
-    return nv
-
-
-@reactive.effect
-def _():
-    brain.widget.set_slice_type(SLICES[input.view()])
-```
-
-| Multiplanar | 3D render |
-|---|---|
-| ![multiplanar](img/02_slice_types_multiplanar.webp) | ![3D render](img/02_slice_types_render.webp) |
-
-### Statistical overlays with live thresholds
-
-A second `Volume` layered on top of the structural scan becomes a statistical overlay. `cal_min`/`cal_max` are the
-display thresholds (the classic "only show `|z| > 2.3`" slider); setting them on the `Volume` object re-maps the
-color scale instantly, with no re-render. The data here is an unthresholded group-level z-map from the
-[NARPS](https://www.narps.info/) reproducibility study.
-
-```{.python file="examples/03_stat_overlay.py"}
-from ipyniivue import NiiVue, Volume
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_niivue
-
-ui.page_opts(title="Statistical overlay", fillable=True)
-with ui.sidebar():
-    ui.input_select("cmap", "Colormap", ["warm", "redyell", "winter", "actc"])
-    ui.input_slider("thresh", "Threshold |z|", 0.0, 6.0, value=2.3, step=0.1)
-    ui.input_slider("opacity", "Opacity", 0.0, 1.0, value=0.8, step=0.05)
-
-
-@render_niivue
-def brain():
-    nv = NiiVue()
-    nv.load_volumes(
-        [
-            Volume(url="https://niivue.com/demos/images/mni152.nii.gz"),
-            Volume(
-                url="https://niivue.com/demos/images/narps-4735_50GV-hypo1_unthresh.nii.gz",
-                colormap="warm",
-                cal_min=2.3,
-                cal_max=6.0,
-                opacity=0.8,
-            ),
-        ]
-    )
-    return nv
-
-
-@reactive.effect
-def _():
-    overlay = brain.widget.volumes[1]
-    brain.widget.set_colormap(overlay.id, input.cmap())
-    overlay.cal_min = input.thresh()
-    brain.widget.set_opacity(1, input.opacity())
-```
-
-| Threshold \|z\| = 2.3 | Threshold \|z\| = 4.0 |
-|---|---|
-| ![threshold 2.3](img/03_stat_overlay_default.webp) | ![threshold 4.0](img/03_stat_overlay_highthresh.webp) |
-
-### Cortical surface meshes with a functional overlay
+### A cortical surface mesh with a functional overlay
 
 Meshes (`.mz3`, `.gii`, `.obj`, and more) render alongside or instead of volumes. A `MeshLayer` drapes a scalar
 map (here, a motor-task activation map) on top of the surface.
@@ -233,56 +169,13 @@ def brain():
 
 ![numpy volume](img/05_numpy_volume.webp)
 
-### 4D volumes
+## Reacting to interaction
 
-A 4D NIfTI (here, a perfusion MRI time series) carries a `frame_4d` trait on its `Volume`: set it to scrub through
-frames in place.
+Every `@render_niivue` output has one accessor, `brain.location()`, that reports where the crosshair is. Call it
+from any reactive context, the same way you'd call `input.my_slider()`, and that context re-runs whenever the
+user clicks or drags.
 
-```{.python file="examples/06_frame4d.py"}
-from ipyniivue import NiiVue, Volume
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_niivue
-
-ui.page_opts(title="4D volume frames", fillable=True)
-ui.input_slider("frame", "Frame", 0, 9, value=0)
-
-
-@render_niivue
-def brain():
-    nv = NiiVue()
-    nv.load_volumes([Volume(url="https://niivue.com/demos/images/pcasl.nii.gz")])
-    return nv
-
-
-@reactive.effect
-def _():
-    brain.widget.volumes[0].frame_4d = input.frame()
-```
-
-| Frame 0 | Frame 8 |
-|---|---|
-| ![frame 0](img/06_frame4d_0.webp) | ![frame 8](img/06_frame4d_8.webp) |
-
-This particular scan (arterial spin labeling perfusion) has subtle frame-to-frame differences by design; the
-pattern is the point, not the drama of this dataset.
-
-## Reacting to user interaction
-
-### Accessor reference
-
-| accessor | returns | before any interaction | across re-render | default rate policy |
-|---|---|---|---|---|
-| `location()` | `dict` (`ax_cor_sag`, `frac`, `mm`, `vox`, `values`, `string`, `xy`) | seeded value: `{"frac": [0.5, 0.5, 0.5], "seeded": True}` (the volume center) | re-seeded from the new viewer | debounce, 250 ms |
-
-### `location()`: the crosshair as an input
-
-`location()` reads like a Shiny input: call it inside a reactive function and that function re-runs on every
-crosshair move. It never returns `None` -- it's seeded at render with the volume center (`{"frac": [0.5, 0.5,
-0.5], "seeded": True}`), before the user has clicked anything, and a click or drag replaces it with the full
-payload. Check `loc.get("seeded")` to tell "showing the center, nothing clicked yet" from a real crosshair
-report; a re-render builds a new viewer and re-seeds back to the center, so a dashboard reset or a tab switch
-that re-renders the output clears any prior click the same way.
+### Click to inspect a voxel
 
 ```{.python file="examples/07_location_accessor.py"}
 from ipyniivue import NiiVue, Volume
@@ -309,39 +202,47 @@ def readout():
     return f"mm: ({mm[0]:.1f}, {mm[1]:.1f}, {mm[2]:.1f})\nintensity: {value:.1f}"
 ```
 
-| Before | After clicking |
-|---|---|
-| ![before click](img/07_location_before.webp) | ![after click](img/07_location_after.webp) |
+![Seeded at the volume center](img/07_location_before.webp)
+![Clicked a voxel](img/07_location_after.webp)
 
-The payload:
+`location()` is never `None`: it's seeded with the volume center until the first click or drag, then holds the
+full payload described next in [Accessor reference](#accessor-reference).
 
-- **`mm`**: a 4-vector `[x, y, z, 1]` (the trailing `1` is a homogeneous-coordinate artifact; slice to `[:3]`).
-- **`vox`**: integer voxel indices `[i, j, k]` into the *first* loaded volume's array.
-- **`frac`**: the first volume's voxel position as a fraction of its dimensions (`0.0`-`1.0` per axis) -- this is
-  the coordinate space `scene.crosshair_pos` uses (see "Jumping the crosshair" below).
-- **`values`**: a list with one entry **per loaded volume**, in load order -- `{"name", "value", "id", "mm",
-  "vox"}` -- each with its own `vox`/`mm`, since different volumes can have different voxel grids. `values[i]`
-  does *not* round or format `value`; it's a raw float.
-- **`string`**: NiiVue's own formatted summary (`"-46×-17×11×0 = 34.844   "`), handy for a quick label.
-- **`ax_cor_sag`**: which of the three 2D views the event came from (`0` axial, `1` coronal, `2` sagittal).
+## Updating in place
 
-### Reading on demand: bookmark the crosshair
+Every `set_*` method on `.widget` (`set_colormap`, `set_opacity`, `set_gamma`, `set_slice_type`, and so on) and
+every writable trait (`volumes[i].cal_min`, `volumes[i].frame_4d`, `scene.crosshair_pos`) applies live, in the
+browser, without re-rendering the output. This matters more for NiiVue than most widgets: a re-render resends the
+viewer's ~5 MB JavaScript bundle plus every volume, and the browser sends the decoded voxels back to Python
+afterward -- expensive on every re-render, free for an in-place update. Each example below follows this pattern:
+a `@reactive.effect` reading an input and calling a `set_*` method or assigning a trait on `brain.widget`.
 
-Because `location()` is live from the moment the viewer renders and keeps reporting whether or not anything has
-read it yet, it's safe to read from a button handler that doesn't run until well after the user clicked --
-no warm-up read needed first. This button appends the crosshair's current position to a running list of
-bookmarks each time it's pressed.
+One wrinkle this widget *doesn't* have: most in-place-update patterns need `reactive.isolate()` to avoid a loop
+when the effect also depends on the widget's own reported state. NiiVue never needs it, because programmatic
+writes (like setting `scene.crosshair_pos`) don't echo back through `location()` -- only genuine browser clicks
+and drags do. An effect that sets the crosshair from an input can't re-trigger itself.
 
-```{.python file="examples/12_save_location.py"}
-from ipyniivue import NiiVue, Volume
+### Switching slice types
+
+`set_slice_type` changes the view -- 2D axial/coronal/sagittal, a multiplanar grid, or a ray-cast 3D render --
+without re-sending the volume.
+
+```{.python file="examples/02_slice_types.py"}
+from ipyniivue import NiiVue, SliceType, Volume
 from shiny import reactive
-from shiny.express import input, render, ui
+from shiny.express import input, ui
 from shinywidgets import render_niivue
 
-ui.page_opts(title="Bookmark the crosshair", fillable=True)
-ui.input_action_button("bookmark", "Bookmark this spot")
+SLICES = {
+    "Axial": SliceType.AXIAL,
+    "Coronal": SliceType.CORONAL,
+    "Sagittal": SliceType.SAGITTAL,
+    "Multiplanar": SliceType.MULTIPLANAR,
+    "3D render": SliceType.RENDER,
+}
 
-bookmarks = reactive.Value([])
+ui.page_opts(title="Slice types", fillable=True)
+ui.input_radio_buttons("view", "View", list(SLICES), selected="Multiplanar", inline=True)
 
 
 @render_niivue
@@ -352,25 +253,232 @@ def brain():
 
 
 @reactive.effect
-@reactive.event(input.bookmark)
 def _():
-    loc = brain.location()
-    if loc.get("seeded"):
-        return  # nothing clicked yet -- don't bookmark the volume center
-    mm = loc["mm"][:3]
-    bookmarks.set([*bookmarks(), f"({mm[0]:.0f}, {mm[1]:.0f}, {mm[2]:.0f}) mm"])
-
-
-@render.ui
-def saved():
-    if not bookmarks():
-        return ui.p("No bookmarks yet.")
-    return ui.tags.ul(*[ui.tags.li(b) for b in bookmarks()])
+    brain.widget.set_slice_type(SLICES[input.view()])
 ```
 
-![bookmark](img/12_save_location_after.webp)
+![Multiplanar view](img/02_slice_types_multiplanar.webp)
+![3D render view](img/02_slice_types_render.webp)
 
-### Voxel value to atlas label (click -> detail card)
+### Live statistical thresholds
+
+A second `Volume` layered on top of the structural scan becomes a statistical overlay. `cal_min`/`cal_max` are the
+display thresholds (the classic "only show `|z| > 2.3`" slider); setting them on the `Volume` object re-maps the
+color scale instantly, with no re-render. The data here is an unthresholded group-level z-map from the
+[NARPS](https://www.narps.info/) reproducibility study.
+
+```{.python file="examples/03_stat_overlay.py"}
+from ipyniivue import NiiVue, Volume
+from shiny import reactive
+from shiny.express import input, ui
+from shinywidgets import render_niivue
+
+ui.page_opts(title="Statistical overlay", fillable=True)
+with ui.sidebar():
+    ui.input_select("cmap", "Colormap", ["warm", "redyell", "winter", "actc"])
+    ui.input_slider("thresh", "Threshold |z|", 0.0, 6.0, value=2.3, step=0.1)
+    ui.input_slider("opacity", "Opacity", 0.0, 1.0, value=0.8, step=0.05)
+
+
+@render_niivue
+def brain():
+    nv = NiiVue()
+    nv.load_volumes(
+        [
+            Volume(url="https://niivue.com/demos/images/mni152.nii.gz"),
+            Volume(
+                url="https://niivue.com/demos/images/narps-4735_50GV-hypo1_unthresh.nii.gz",
+                colormap="warm",
+                cal_min=2.3,
+                cal_max=6.0,
+                opacity=0.8,
+            ),
+        ]
+    )
+    return nv
+
+
+@reactive.effect
+def _():
+    overlay = brain.widget.volumes[1]
+    brain.widget.set_colormap(overlay.id, input.cmap())
+    overlay.cal_min = input.thresh()
+    brain.widget.set_opacity(1, input.opacity())
+```
+
+![Threshold |z| = 2.3](img/03_stat_overlay_default.webp)
+![Threshold |z| = 4.0](img/03_stat_overlay_highthresh.webp)
+
+### Scrubbing 4D frames
+
+A 4D NIfTI (here, a perfusion MRI time series) carries a `frame_4d` trait on its `Volume`: set it to scrub through
+frames in place.
+
+```{.python file="examples/06_frame4d.py"}
+from ipyniivue import NiiVue, Volume
+from shiny import reactive
+from shiny.express import input, ui
+from shinywidgets import render_niivue
+
+ui.page_opts(title="4D volume frames", fillable=True)
+ui.input_slider("frame", "Frame", 0, 9, value=0)
+
+
+@render_niivue
+def brain():
+    nv = NiiVue()
+    nv.load_volumes([Volume(url="https://niivue.com/demos/images/pcasl.nii.gz")])
+    return nv
+
+
+@reactive.effect
+def _():
+    brain.widget.volumes[0].frame_4d = input.frame()
+```
+
+![Frame 0](img/06_frame4d_0.webp)
+![Frame 8](img/06_frame4d_8.webp)
+
+This particular scan (arterial spin labeling perfusion) has subtle frame-to-frame differences by design; the
+pattern is the point, not the drama of this dataset.
+
+### Jumping to a landmark
+
+`nv.frac2mm()`/`nv.mm2frac()` don't work server-side: calling `frac2mm` after loading a volume raises
+`RuntimeError: Volume coordinate transformation matrices are not available` -- those matrices exist only in the
+browser. To jump to a known millimeter coordinate, load the same file with `nibabel` locally and use its affine
+to compute a voxel index, then divide by the volume's shape to get the `[0, 1]` fraction `scene.crosshair_pos`
+expects.
+
+```{.python file="examples/11_jump_crosshair.py"}
+from pathlib import Path
+
+import nibabel as nib
+import numpy as np
+from ipyniivue import NiiVue, Volume, download_dataset
+from shiny import reactive
+from shiny.express import input, ui
+from shinywidgets import render_niivue
+
+ui.page_opts(title="Jump to a landmark", fillable=True)
+
+LANDMARKS_MM = {
+    "Left amygdala": (-23, -5, -18),
+    "Right amygdala": (23, -5, -18),
+    "Anterior cingulate": (0, 30, 20),
+    "Left motor cortex (hand knob)": (-38, -22, 52),
+}
+ui.input_select("landmark", "Jump to", list(LANDMARKS_MM))
+
+CACHE = Path.home() / ".cache" / "niivue-guide"
+if not (CACHE / "mni152.nii.gz").exists():
+    download_dataset(dest_folder=CACHE, files=["mni152.nii.gz"])
+MNI = nib.load(CACHE / "mni152.nii.gz")
+TO_VOX = np.linalg.inv(MNI.affine)
+
+
+@render_niivue
+def brain():
+    nv = NiiVue()
+    nv.load_volumes([Volume(path=CACHE / "mni152.nii.gz")])
+    return nv
+
+
+@reactive.effect
+def _():
+    mm = LANDMARKS_MM[input.landmark()]
+    vox = (TO_VOX @ np.array([*mm, 1.0]))[:3]
+    brain.widget.scene.crosshair_pos = list(vox / np.array(MNI.shape))
+```
+
+[`examples/11_jump_crosshair.py`](examples/11_jump_crosshair.py) (needs `nibabel`)
+
+![Left amygdala](img/11_jump_before.webp)
+![Left motor cortex (hand knob)](img/11_jump_after.webp)
+
+Setting `scene.crosshair_pos` moves the crosshair in the browser immediately; it does **not** trigger
+`location()` or `on_location_change` (those only fire for events the browser itself originates), so a jump like
+this won't show up in a `location()`-driven readout until the user clicks again.
+
+## Linking widgets
+
+### Crosshair to a 4D time series
+
+`location()` reports the voxel under the crosshair, but only its intensity in whatever frame is currently
+displayed. For the full time course, index into the same 4D array locally with `nibabel`, using `location()["vox"]`
+to pick the voxel -- both the viewer and the local array come from the same file, so the indices line up.
+
+```{.python file="examples/10_timeseries_4d.py"}
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import nibabel as nib
+from ipyniivue import NiiVue, Volume, download_dataset
+from shiny.express import render, ui
+from shinywidgets import render_niivue
+
+ui.page_opts(title="4D intensity profile", fillable=True)
+
+CACHE = Path.home() / ".cache" / "niivue-guide"
+if not (CACHE / "pcasl.nii.gz").exists():
+    download_dataset(dest_folder=CACHE, files=["pcasl.nii.gz"])
+TIMESERIES = nib.load(CACHE / "pcasl.nii.gz").get_fdata()  # shape: (x, y, z, time)
+
+
+@render_niivue
+def brain():
+    nv = NiiVue()
+    nv.load_volumes([Volume(path=CACHE / "pcasl.nii.gz")])
+    return nv
+
+
+@render.plot
+def profile():
+    loc = brain.location()
+    fig, ax = plt.subplots()
+    if loc.get("seeded"):
+        ax.set_title("Click the scan to plot a voxel's time course")
+        return fig
+    i, j, k = loc["vox"]
+    ax.plot(TIMESERIES[i, j, k, :], marker="o")
+    ax.set(xlabel="frame", ylabel="signal", title=f"Voxel {(i, j, k)}")
+    return fig
+```
+
+[`examples/10_timeseries_4d.py`](examples/10_timeseries_4d.py) (needs `nibabel`; downloads the ~0.6 MB demo scan
+on first run)
+
+![No voxel clicked yet](img/10_timeseries_before.webp)
+![Time course after a click](img/10_timeseries_after.webp)
+
+The atlas explorer in the gallery below combines this pattern with the atlas-label lookup and the landmark
+dropdown into one app.
+
+## Accessor reference
+
+| Accessor | Returns | Before any interaction | Across a re-render | Default rate policy |
+|---|---|---|---|---|
+| `location()` | `dict` (`ax_cor_sag`, `frac`, `mm`, `vox`, `values`, `string`, `xy`) | seeded value: `{"frac": [0.5, 0.5, 0.5], "seeded": True}` (the volume center) | re-seeded from the new viewer | debounce, 250 ms |
+
+### `location()`
+
+`location()` never returns `None` -- it's seeded at render with the volume center (`{"frac": [0.5, 0.5, 0.5],
+"seeded": True}`), before the user has clicked anything, and a click or drag replaces it with the full payload.
+Check `loc.get("seeded")` to tell "showing the center, nothing clicked yet" from a real crosshair report; a
+re-render builds a new viewer and re-seeds back to the center, so a dashboard reset or a tab switch that
+re-renders the output clears any prior click the same way.
+
+The payload:
+
+- **`mm`**: a 4-vector `[x, y, z, 1]` (the trailing `1` is a homogeneous-coordinate artifact; slice to `[:3]`).
+- **`vox`**: integer voxel indices `[i, j, k]` into the *first* loaded volume's array.
+- **`frac`**: the first volume's voxel position as a fraction of its dimensions (`0.0`-`1.0` per axis) -- this is
+  the coordinate space `scene.crosshair_pos` uses (see [Jumping to a landmark](#jumping-to-a-landmark)).
+- **`values`**: a list with one entry **per loaded volume**, in load order -- `{"name", "value", "id", "mm",
+  "vox"}` -- each with its own `vox`/`mm`, since different volumes can have different voxel grids. `values[i]`
+  does *not* round or format `value`; it's a raw float.
+- **`string`**: NiiVue's own formatted summary (`"-46×-17×11×0 = 34.844   "`), handy for a quick label.
+- **`ax_cor_sag`**: which of the three 2D views the event came from (`0` axial, `1` coronal, `2` sagittal).
 
 Loading a label atlas (here, [AAL](https://www.gin.cnrs.fr/en/tools/aal/)) as a second volume turns
 `location()["values"][1]["value"]` into a region index -- no coordinate math needed, since NiiVue already looked
@@ -431,56 +539,6 @@ Note the `shiny.ui.card`/`shiny.express.ui` split: inside a `@render.ui` functio
 so you need the core `shiny.ui` constructors (which take children as positional arguments); `shiny.express.ui`'s
 layout components like `card` are context managers for the page body, not value-returning functions.
 
-### Crosshair to a 4D time series (click -> plot)
-
-`location()` reports the voxel under the crosshair, but only its intensity in whatever frame is currently
-displayed. For the full time course, index into the same 4D array locally with `nibabel`, using `location()["vox"]`
-to pick the voxel -- both the viewer and the local array come from the same file, so the indices line up.
-
-```{.python file="examples/10_timeseries_4d.py"}
-from pathlib import Path
-
-import matplotlib.pyplot as plt
-import nibabel as nib
-from ipyniivue import NiiVue, Volume, download_dataset
-from shiny.express import render, ui
-from shinywidgets import render_niivue
-
-ui.page_opts(title="4D intensity profile", fillable=True)
-
-CACHE = Path.home() / ".cache" / "niivue-guide"
-if not (CACHE / "pcasl.nii.gz").exists():
-    download_dataset(dest_folder=CACHE, files=["pcasl.nii.gz"])
-TIMESERIES = nib.load(CACHE / "pcasl.nii.gz").get_fdata()  # shape: (x, y, z, time)
-
-
-@render_niivue
-def brain():
-    nv = NiiVue()
-    nv.load_volumes([Volume(path=CACHE / "pcasl.nii.gz")])
-    return nv
-
-
-@render.plot
-def profile():
-    loc = brain.location()
-    fig, ax = plt.subplots()
-    if loc.get("seeded"):
-        ax.set_title("Click the scan to plot a voxel's time course")
-        return fig
-    i, j, k = loc["vox"]
-    ax.plot(TIMESERIES[i, j, k, :], marker="o")
-    ax.set(xlabel="frame", ylabel="signal", title=f"Voxel {(i, j, k)}")
-    return fig
-```
-
-[`examples/10_timeseries_4d.py`](examples/10_timeseries_4d.py) (needs `nibabel`; downloads the ~0.6 MB demo scan
-on first run)
-
-| Before | After clicking |
-|---|---|
-| ![before](img/10_timeseries_before.webp) | ![after, with plot](img/10_timeseries_after.webp) |
-
 ### Beyond the accessor: `reactive_read`
 
 There's nothing to reach for here. The crosshair position lives on `nv.widget.scene.crosshair_pos`, and it looks
@@ -488,6 +546,53 @@ like an ordinary synced trait -- but it's write-only from Python: clicking and d
 crosshair in the browser never changes it server-side (`reactive_read(nv.widget.scene, "crosshair_pos")` keeps
 reporting its last Python-set value regardless of browser interaction). `location()`/`on_location_change` are the
 only paths from browser interaction to Python for this widget.
+
+## Tuning accessors
+
+### Reading on demand
+
+Because `location()` is live from the moment the viewer renders and keeps reporting whether or not anything has
+read it yet, it's safe to read from a button handler that doesn't run until well after the user clicked --
+no warm-up read needed first. This button appends the crosshair's current position to a running list of
+bookmarks each time it's pressed.
+
+```{.python file="examples/12_save_location.py"}
+from ipyniivue import NiiVue, Volume
+from shiny import reactive
+from shiny.express import input, render, ui
+from shinywidgets import render_niivue
+
+ui.page_opts(title="Bookmark the crosshair", fillable=True)
+ui.input_action_button("bookmark", "Bookmark this spot")
+
+bookmarks = reactive.Value([])
+
+
+@render_niivue
+def brain():
+    nv = NiiVue()
+    nv.load_volumes([Volume(url="https://niivue.com/demos/images/mni152.nii.gz")])
+    return nv
+
+
+@reactive.effect
+@reactive.event(input.bookmark)
+def _():
+    loc = brain.location()
+    if loc.get("seeded"):
+        return  # nothing clicked yet -- don't bookmark the volume center
+    mm = loc["mm"][:3]
+    bookmarks.set([*bookmarks(), f"({mm[0]:.0f}, {mm[1]:.0f}, {mm[2]:.0f}) mm"])
+
+
+@render.ui
+def saved():
+    if not bookmarks():
+        return ui.p("No bookmarks yet.")
+    return ui.tags.ul(*[ui.tags.li(b) for b in bookmarks()])
+```
+
+![bookmark](img/12_save_location_after.webp)
 
 ### Rate limiting
 
@@ -520,113 +625,15 @@ def readout():
 
 ![rate limiting](img/08_rate_limiting.webp)
 
-## Updating the widget from Python
-
-Every `set_*` method on `.widget` (`set_colormap`, `set_opacity`, `set_gamma`, `set_slice_type`, and so on) and
-every writable trait (`volumes[i].cal_min`, `volumes[i].frame_4d`, `scene.crosshair_pos`) applies live, in the
-browser, without re-rendering the output. This matters more for NiiVue than most widgets: a re-render resends the
-viewer's ~5 MB JavaScript bundle plus every volume, and the browser sends the decoded voxels back to Python
-afterward -- expensive on every re-render, free for an in-place update. The
-"Statistical overlay" and "Every slice type" examples above are both this pattern: a `@reactive.effect` reading an
-input and calling a `set_*` method or assigning a trait on `brain.widget`.
-
-One wrinkle this widget *doesn't* have: most in-place-update patterns need `reactive.isolate()` to avoid a loop
-when the effect also depends on the widget's own reported state. NiiVue never needs it, because programmatic
-writes (like setting `scene.crosshair_pos`) don't echo back through `location()` -- only genuine browser clicks
-and drags do. An effect that sets the crosshair from an input can't re-trigger itself.
-
-### Jumping the crosshair from Python
-
-`nv.frac2mm()`/`nv.mm2frac()` don't work server-side: calling `frac2mm` after loading a volume raises
-`RuntimeError: Volume coordinate transformation matrices are not available` -- those matrices exist only in the
-browser. To jump to a known millimeter coordinate, load the same file with `nibabel` locally and use its affine
-to compute a voxel index, then divide by the volume's shape to get the `[0, 1]` fraction `scene.crosshair_pos`
-expects.
-
-```{.python file="examples/11_jump_crosshair.py"}
-from pathlib import Path
-
-import nibabel as nib
-import numpy as np
-from ipyniivue import NiiVue, Volume, download_dataset
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_niivue
-
-ui.page_opts(title="Jump to a landmark", fillable=True)
-
-LANDMARKS_MM = {
-    "Left amygdala": (-23, -5, -18),
-    "Right amygdala": (23, -5, -18),
-    "Anterior cingulate": (0, 30, 20),
-    "Left motor cortex (hand knob)": (-38, -22, 52),
-}
-ui.input_select("landmark", "Jump to", list(LANDMARKS_MM))
-
-CACHE = Path.home() / ".cache" / "niivue-guide"
-if not (CACHE / "mni152.nii.gz").exists():
-    download_dataset(dest_folder=CACHE, files=["mni152.nii.gz"])
-MNI = nib.load(CACHE / "mni152.nii.gz")
-TO_VOX = np.linalg.inv(MNI.affine)
-
-
-@render_niivue
-def brain():
-    nv = NiiVue()
-    nv.load_volumes([Volume(path=CACHE / "mni152.nii.gz")])
-    return nv
-
-
-@reactive.effect
-def _():
-    mm = LANDMARKS_MM[input.landmark()]
-    vox = (TO_VOX @ np.array([*mm, 1.0]))[:3]
-    brain.widget.scene.crosshair_pos = list(vox / np.array(MNI.shape))
-```
-
-[`examples/11_jump_crosshair.py`](examples/11_jump_crosshair.py) (needs `nibabel`)
-
-| Left amygdala | Left motor cortex (hand knob) |
-|---|---|
-| ![before](img/11_jump_before.webp) | ![after](img/11_jump_after.webp) |
-
-Setting `scene.crosshair_pos` moves the crosshair in the browser immediately; it does **not** trigger
-`location()` or `on_location_change` (those only fire for events the browser itself originates), so a jump like
-this won't show up in a `location()`-driven readout until the user clicks again.
-
-## Coordinating multiple views
-
-Three complete patterns -- combine them as needed.
-
-**1. Click -> atlas label + MNI coordinate card.** Load a label atlas as a second volume; read its intensity
-directly out of `location()["values"][1]`, no coordinate math required. See "Voxel value to atlas label" above.
-
-**2. Click -> linked time-series plot.** For data richer than a single intensity (a 4D scan, or any per-voxel
-array you have in Python), use `location()["vox"]` to index into your own copy of the data and plot it with
-matplotlib, plotly, or any other renderer. See "Crosshair to a 4D time series" above.
-
-**3. Dropdown -> jump the crosshair (Python drives the widget).** A `@reactive.effect` reading a `ui.input_select`
-and writing `scene.crosshair_pos` turns any list of named coordinates -- anatomical landmarks, a table of
-previous findings, output from an analysis pipeline -- into a one-click navigation aid. See "Jumping the
-crosshair from Python" above.
-
-All three compose: the showcase gallery app below combines the atlas-label card with the landmark dropdown in one
-page.
-
-*Pairs with*: a table of coordinates (`render.data_frame`) could drive pattern 3 directly from row selection
-instead of a dropdown -- see the [itables](../itables/index.md) or [reactable](../reactable/index.md) guides for
-the `selected_rows()`-style accessor on the table side.
-
 ## Large data
 
 NiiVue draws volumes with WebGL2 (the "draw it with the GPU in the browser" approach -- see
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data)),
-but every *re-render* resends the ~5 MB JavaScript bundle plus every loaded volume, and the browser
-uploads the decoded voxels back to Python afterward -- see
-["Re-renders are expensive for large volumes"](#gotchas-and-limitations) in Gotchas. Two
-things keep that cheap: `Volume(url=...)` for remote data, which the browser fetches directly (the closest thing
-here to "only send what's visible"), and in-place `.widget` updates -- like the [4D volumes](#4d-volumes) and
-crosshair examples above -- send only the changed trait instead of re-exporting the whole scene.
+but every *re-render* resends the ~5 MB JavaScript bundle plus every loaded volume, and the browser uploads the
+decoded voxels back to Python afterward. Two things keep that cheap: `Volume(url=...)` for remote data, which the
+browser fetches directly (the closest thing here to "only send what's visible"), and in-place `.widget` updates --
+like [Scrubbing 4D frames](#scrubbing-4d-frames) and the crosshair examples above -- which send only the changed
+trait instead of re-exporting the whole scene.
 
 ## Layout and sizing
 
@@ -640,38 +647,12 @@ crosshair examples above -- send only the changed trait instead of re-exporting 
   -- a wide, short container gets three panes side by side; a more square one can fit a fourth (3D render) pane
   too. This is automatic and not something you need to configure for ordinary layouts.
 
-## Gotchas and limitations
+## In the gallery
 
+Complete apps in the [gallery](../../gallery/index.qmd) that use NiiVue:
 
-- **The crosshair position is not a two-way trait.** `scene.crosshair_pos` syncs Python-to-browser only;
-  `reactive_read()` on it never reflects a browser-originated click or drag. Use `location()` (or
-  `@nv.on_location_change` plus a session-scoped `reactive.Value`, if you need every event un-debounced and don't
-  want to use the `rate_delay=0` kwarg).
-- **`frac2mm()`/`mm2frac()` don't work in Shiny.** The coordinate transformation matrices are built in the
-  browser and never sync back; calling them from Python raises `RuntimeError` once a volume is loaded (and
-  silently returns a meaningless identity-based answer before any volume loads -- don't rely on either). Load the
-  same file with `nibabel` and use its affine instead.
-- **Re-renders are expensive for large volumes.** Every render resends the ~5 MB JavaScript bundle plus every
-  volume; the browser also uploads the decoded voxels back to Python afterward. Prefer
-  `Volume(url=...)` for remote data (fetched browser-side) and prefer in-place `.widget` updates over
-  re-rendering whenever the data itself hasn't changed.
-
-## More examples
-
-**[`gallery/template_mri_viewer.py`](gallery/template_mri_viewer.py)** (template) -- a clean starting
-point: slice-type, colormap, and gamma controls plus a `location()`-driven crosshair readout.
-
-![template](img/gallery_template_mri_viewer.webp)
-
-**[`gallery/showcase_atlas_explorer.py`](gallery/showcase_atlas_explorer.py)** (showcase) -- combines all three
-linked-view patterns above: an AAL atlas overlay with adjustable colormap/opacity, a crosshair-driven region-ID
-card, and a landmark dropdown that jumps the crosshair via `scene.crosshair_pos`.
-
-| Left amygdala | Left motor cortex (hand knob) |
-|---|---|
-| ![showcase before](img/gallery_showcase_atlas_explorer.webp) | ![showcase after jump](img/gallery_showcase_atlas_explorer_jumped.webp) |
-
-A polished version of this app is also in the gallery: [Brain atlas explorer](../../gallery/showcases/brain-atlas-explorer/index.md).
+::: {#gallery-apps}
+:::
 
 ## Learn more
 
