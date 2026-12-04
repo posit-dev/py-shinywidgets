@@ -32,8 +32,7 @@ where ipycytoscape's one-ipywidget-per-element design becomes the bottleneck, se
 
 ![hero](img/gallery_showcase_click.webp)
 
-It is the most capable interactive-network widget in the Jupyter ecosystem, and everything in this guide
-is verified against the pinned 1.3.3 release.
+It is the most capable interactive-network widget in the Jupyter ecosystem.
 
 ## Installation
 
@@ -300,7 +299,7 @@ Wrap a dependent read in `req(...)` when you want to wait for the first click; t
 
 All four are **eager**: shinywidgets registers their handlers (`CytoscapeWidget.on()` for clicks,
 `Node`/`Edge.observe()` for selection) while the widget is being constructed, before the view reaches the browser.
-This matters because of an upstream quirk (verified on ipycytoscape 1.3.3): the frontend only wires up *new* event
+This matters because of an upstream quirk in ipycytoscape 1.3.3: the frontend only wires up *new* event
 types the first time it sees them per element type, so a handler registered later -- for example, from inside a
 `@reactive.effect` instead of at render time -- can be silently dropped. If you register your own `widget.on(...)`
 callbacks for other event types (`mouseover`, `tap`, etc.), do it inside the render function before returning the
@@ -601,9 +600,6 @@ After "re-render from scratch" (camera reset to the default fit, highlight lost)
 
 ![after re-render](img/inplace_after_rerender.webp)
 
-Verified directly: reading `cytoscape_obj.zoom()` through the browser's live widget manager held at exactly `2.2`
-across the in-place highlight, then reset to the layout's default fit (`~0.7`) after the re-render button.
-
 Use in-place updates for anything the user is actively exploring (styling, classes, layout tweaks, selection
 handling); reserve re-rendering for when the underlying data actually changes shape (different graph, different
 node set).
@@ -800,9 +796,9 @@ with ui.card(full_screen=True):
 |---|---|
 | ![filter before](img/filter_before.webp) | ![filter after](img/filter_after.webp) |
 
-Verified directly: comparing every node's `renderedPosition()` before and after moving the slider shows zero
-pixels of movement across all 77 nodes (17 of them stay visible at the `>= 11` threshold shown above). Removing
-nodes instead (`remove_node_by_id()`) is a
+Hiding (rather than removing) elements keeps every node exactly where it was: comparing each node's
+`renderedPosition()` before and after moving the slider shows zero movement across all 77 nodes (17 of them stay
+visible at the `>= 11` threshold shown above). Removing nodes instead (`remove_node_by_id()`) is a
 structural edit that doesn't preserve positions; prefer
 hiding for anything you expect the user to toggle back and forth.
 
@@ -834,7 +830,7 @@ sidebar collapses, full-screen toggles, and window resizes. A few things specifi
 
 ## Gotchas and limitations
 
-All verified on ipycytoscape 1.3.3 against shinywidgets `main`:
+These apply to ipycytoscape 1.3.3:
 
 - **Positions, zoom, and pan don't sync from the browser to Python.** `node.position` stays empty after a layout
   runs or after the user drags a node (though setting it *from* Python does move the node); the top-level `zoom`
