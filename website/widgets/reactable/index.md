@@ -12,30 +12,20 @@ image: "img/05_custom_cells.webp"
 ---
 
 [reactable](https://machow.github.io/reactable-py/) (reactable-py) is the Python port of R's
-[reactable](https://glin.github.io/reactable/) package, maintained by Michael Chow. It wraps a mature,
-widely-used React table component (via [ipyreact](https://github.com/widgetti/ipyreact)) with a declarative
-Python API: you describe columns, formatting, grouping, and styling as plain dataclasses, and the table handles
-sorting, per-column and global filtering, searching, pagination, row selection, grouping with aggregation,
-expandable detail rows, column groups, footers, and themes -- all client-side, so interacting with the table never
-round-trips to the server.
+[reactable](https://glin.github.io/reactable/) package: a polished React table with sorting, per-column and
+global filtering, searching, pagination, row selection, grouping with aggregation, expandable detail rows,
+column groups, footers, and themes -- all client-side, so interacting with the table never round-trips to the
+server.
 
-`render_reactable` accepts either a `reactable.Reactable` (a props dataclass; the usual choice) or the
-`reactable.widgets.ReactableWidget` it builds. The decorator ships the reactable stylesheet automatically (the
-table is unstyled without it), sanitizes NaN/inf values in your data to nulls (reactable-py otherwise hits a hard
-serialization error), and treats a `height=` you set on `Reactable(...)` as an explicit height that opts out of
-Shiny's fill layout.
-
-The headline addition in this release is a set of reactive accessors -- `.selected()`, `.page()`,
-`.sorted()`, `.filtered()`, and `.search()` -- that read the table's live state back into Python. Nothing is
-sent to the server until you call one of them.
-
-Reach for reactable when you want a fast, good-looking, feature-complete table with the least code: grouping and
-aggregation, expandable rows, and themeable styling are first-class here in a way they aren't in
-[itables](../itables/index.md). If you need spreadsheet-style cell-block selection, in-cell bars with no custom
-JS, or editable cells, see [ipydatagrid](../ipydatagrid/index.md) instead; for aggregation-first exploration of
-large (hundreds of thousands of rows) datasets, see [perspective](../perspective/index.md).
+`render_reactable` accepts a `reactable.Reactable` (a props dataclass; the usual choice) or the
+`reactable.widgets.ReactableWidget` it builds, ships the reactable stylesheet automatically, and sanitizes
+NaN/inf values in your data to nulls (reactable-py otherwise hits a hard serialization error). Five accessors --
+`.selected()`, `.page()`, `.sorted()`, `.filtered()`, and `.search()` -- read the table's live state back into
+Python, with nothing sent to the server until you call one.
 
 ![hero](img/05_custom_cells.webp)
+
+*An in-cell bar chart, built from one JS cell renderer. [Try the app](examples/05_custom_cells.py).*
 
 ## Installation
 
@@ -44,8 +34,6 @@ pip install 'shinywidgets[reactable]'
 ```
 
 ## Quick start
-
-A searchable, filterable table in a handful of lines. [`01_quickstart.py`](examples/01_quickstart.py):
 
 ```{.python file="examples/01_quickstart.py"}
 from reactable import ColFormat, Column, Reactable
@@ -76,13 +64,34 @@ with ui.card(full_screen=True):
 `reactable.data.cars_93` ships with the package (a copy of R's `MASS::Cars93`); any pandas or polars DataFrame
 works the same way.
 
-## What you can build
+## Overview
+
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
+
+::: {.sw-tour}
+[![](img/gallery_showcase_cars_dashboard_flat.webp) A dashboard: filter, group, select, search](gallery/showcase_cars_dashboard.py)
+[![](img/05_custom_cells.webp) An in-cell bar chart, no extra library](examples/05_custom_cells.py)
+[![](img/03_grouping.webp) Group and aggregate by manufacturer](examples/03_grouping.py)
+[![](img/14_selection_to_detail_after.webp) Click a row for its detail](examples/14_selection_to_detail.py)
+[![](img/15_search_to_chart_after.webp) Search drives a bar chart](examples/15_search_to_chart.py)
+[![](img/04_expandable_details.webp) Expand a row for more detail](examples/04_expandable_details.py)
+[![](img/07_column_groups_footers.webp) Column groups with a footer summary](examples/07_column_groups_footers.py)
+[![](img/06_theming.webp) Theme colors, borders, and header style](examples/06_theming.py)
+[![](img/17_export_selected_after.webp) Download just the selected rows](examples/17_export_selected.py)
+[![](img/gallery_template_filterable_table_after.webp) A filterable table with a selection summary](gallery/template_filterable_table.py)
+[![](img/02_formatting_styling.webp) Currency formatting and conditional color](examples/02_formatting_styling.py)
+[![](img/13_update_data_after.webp) Update values without resetting the sort](examples/13_update_data.py)
+:::
+
+## Table features
+
+Each of the following is a plain reactable option -- nothing Shiny-specific yet.
 
 ### Formatting and conditional styling
 
 `ColFormat` handles currency, percent, dates, and digit rounding declaratively. A `Column(style=...)` callback
 gets a `CellInfo(value, row_index, column_name)` per cell and returns a CSS dict, which is the usual way to
-highlight values without writing a custom cell renderer. [`02_formatting_styling.py`](examples/02_formatting_styling.py):
+highlight values without writing a custom cell renderer.
 
 ```{.python file="examples/02_formatting_styling.py"}
 from reactable import CellInfo, ColFormat, Column, Reactable
@@ -121,8 +130,8 @@ with ui.card(full_screen=True):
 
 ### Grouping and aggregation
 
-Set `group_by` on the table and `aggregate=` on each column you want summarized; groups collapse to one row with
-an expander. This is R reactable's hallmark feature. [`03_grouping.py`](examples/03_grouping.py):
+Set `group_by` on the table and `aggregate=` on each column you want summarized; groups collapse to one row
+with an expander. This is R reactable's hallmark feature.
 
 ```{.python file="examples/03_grouping.py"}
 from reactable import JS, ColFormat, Column, Reactable
@@ -162,13 +171,13 @@ with ui.card(full_screen=True):
 
 ![grouping and aggregation, expanded](img/03_grouping.webp)
 
-See [Gotchas and limitations](#gotchas-and-limitations) for why `mean`/`sum`/`median` need the `JS()` form with
-pandas data, and when the plain string works.
+See [Gotchas](#gotchas) for why `mean`/`sum`/`median` need the `JS()` form with pandas data, and when the plain
+string works.
 
 ### Expandable row details
 
 A `details=Column(details=fn, html=True)` adds an expander column; `fn` receives a `RowInfo` and returns an HTML
-string rendered into the expanded panel. [`04_expandable_details.py`](examples/04_expandable_details.py):
+string rendered into the expanded panel.
 
 ```{.python file="examples/04_expandable_details.py"}
 from reactable import Column, Reactable, RowInfo
@@ -208,13 +217,12 @@ with ui.card(full_screen=True):
 
 ![expandable row details](img/04_expandable_details.webp)
 
-Without `html=True` on the details column, the markup renders as literal escaped text (see
-[Gotchas and limitations](#gotchas-and-limitations)).
+Without `html=True` on the details column, the markup renders as literal escaped text.
 
 ### Custom cell renderers
 
 A `JS()` cell function gets a `cellInfo` with `.value`, `.row_index`, and `.column_name`, and returns an HTML
-string -- enough for an in-cell bar chart with no extra library. [`05_custom_cells.py`](examples/05_custom_cells.py):
+string -- enough for an in-cell bar chart with no extra library.
 
 ```{.python file="examples/05_custom_cells.py"}
 from reactable import JS, Column, Reactable
@@ -256,8 +264,8 @@ once server-side when the table renders -- useful when the logic needs data that
 
 ### Theming
 
-`Theme(...)` sets colors, borders, and per-part CSS (header, striping, pagination) without touching a stylesheet.
-[`06_theming.py`](examples/06_theming.py):
+`Theme(...)` sets colors, borders, and per-part CSS (header, striping, pagination) without touching a
+stylesheet.
 
 ```{.python file="examples/06_theming.py"}
 from reactable import ColFormat, Column, Reactable, Theme
@@ -296,8 +304,8 @@ with ui.card(full_screen=True):
 
 ### Column groups and footers
 
-`column_groups=[ColGroup(...)]` spans a header over several columns; `Column(footer=...)` computes a summary row
-from a `ColInfo(values, name)`. [`07_column_groups_footers.py`](examples/07_column_groups_footers.py):
+`column_groups=[ColGroup(...)]` spans a header over several columns; `Column(footer=...)` computes a summary
+row from a `ColInfo(values, name)`.
 
 ```{.python file="examples/07_column_groups_footers.py"}
 from reactable import ColFormat, ColGroup, Column, Reactable
@@ -341,334 +349,18 @@ with ui.card(full_screen=True):
 (`avg_footer` uses `info.values` -- the column's full, unfiltered data -- rather than `aggregate=`, which is
 group-row-only and hits the same numeric-type gotcha noted above.)
 
-## Reacting to user interaction
+## Reacting to interaction
 
-Reading an accessor is free until you do it: nothing is sent to the server, and nothing is computed
-client-side beyond what the table already tracks, until the first time you read one.
+Every `@render_reactable` output has methods, called *accessors*, that report what the user did:
+`tbl.selected()`, `tbl.search()`, and [more](#accessor-reference). Call one from any reactive context, the same
+way you'd call `input.my_slider()`, and that context re-runs whenever the user does it again. Reading an
+accessor is free until you do it: nothing is sent to the server, and nothing is computed client-side beyond
+what the table already tracks, until the first time you read one.
 
-### Accessor reference
+### Click a row for detail
 
-| Accessor | Returns | Before any interaction | Across re-render | Default rate policy |
-|---|---|---|---|---|
-| `selected()` | `list[int]` (0-based, data-space positions, like `df.iloc`) | cancels until the browser's first state report | re-seeded from the new table (starts `[]`) | none |
-| `page()` | `int` (0-based) | cancels until the browser's first state report | re-seeded from the new table (starts `0`) | none |
-| `sorted()` | `list[{"id": str, "desc": bool}]` | cancels until the browser's first state report | re-seeded from the new table (starts `[]`) | none |
-| `filtered()` | `list[{"id": str, "value": str}]` | cancels until the browser's first state report | re-seeded from the new table (starts `[]`) | debounce, 250ms |
-| `search()` | `str` | cancels until the browser's first state report | re-seeded from the new table (starts `""`) | debounce, 250ms |
-
-Every accessor silently cancels (like `req(False)`) until the browser reports the table's state, which happens
-once, shortly after the table first renders -- read them with `req()` semantics in mind, or let a dependent
-output simply not render until then. All five describe the table's *own* state (not a record of a past click),
-so a re-render re-seeds every one of them from the new table rather than carrying over the old table's values.
-Sort/page/selection are click-driven and unthrottled; filter/search are per-keystroke streams and debounced by
-default. Positions from `selected()` stay in data coordinates: sorting or paging the table doesn't change
-them.
-
-### Selection: `selected()`
-
-Requires `selection="multiple"` (or `"single"`) on the table. Position indices are stable across sort and page.
-[`08_selected_rows.py`](examples/08_selected_rows.py):
-
-```{.python file="examples/08_selected_rows.py"}
-from reactable import Reactable
-from reactable.data import cars_93
-from shiny.express import render, ui
-from shinywidgets import render_reactable
-
-ui.page_opts(title="selected()", fillable=True)
-
-cars = cars_93.to_pandas()[["manufacturer", "model", "price"]].head(8)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_reactable
-        def tbl():
-            return Reactable(cars, selection="multiple", default_page_size=8)
-
-    with ui.card():
-        ui.card_header("tbl.selected()")
-
-        @render.code
-        def selected():
-            return str(tbl.selected())
-```
-
-Before selecting any rows, after checking the 1st and 3rd:
-
-![selected before](img/08_selected_rows_before.webp)
-![selected after](img/08_selected_rows_after.webp)
-
-### Where the user is: `page()` and `sorted()`
-
-```{.python file="examples/09_page_sorted.py"}
-from reactable import Reactable
-from reactable.data import cars_93
-from shiny.express import render, ui
-from shinywidgets import render_reactable
-
-ui.page_opts(title="page() and sorted()", fillable=True)
-
-cars = cars_93.to_pandas()[["manufacturer", "model", "price", "mpg_city"]]
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_reactable
-        def tbl():
-            return Reactable(cars, sortable=True, default_page_size=10)
-
-    with ui.card():
-        ui.card_header("Where the user is")
-
-        @render.code
-        def state():
-            page_1based = tbl.page() + 1
-            return f"page {page_1based}\nsorted {tbl.sorted()}"
-```
-
-![page and sorted](img/09_page_sorted.webp)
-
-### What's visible: `filtered()` and `search()`
-
-Both report the *query*, not the matching rows -- see [Coordinating multiple views](#coordinating-multiple-views)
-for turning a search string into an actual filtered dataset. [`10_filter_search.py`](examples/10_filter_search.py):
-
-```{.python file="examples/10_filter_search.py"}
-from reactable import Reactable
-from reactable.data import cars_93
-from shiny.express import render, ui
-from shinywidgets import render_reactable
-
-ui.page_opts(title="filtered() and search()", fillable=True)
-
-cars = cars_93.to_pandas()[["manufacturer", "model", "type", "price"]]
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_reactable
-        def tbl():
-            return Reactable(cars, filterable=True, searchable=True, default_page_size=8)
-
-    with ui.card():
-        ui.card_header("What's visible (debounced 250ms)")
-
-        @render.code
-        def state():
-            return f"filtered {tbl.filtered()}\nsearch {tbl.search()!r}"
-```
-
-Filtering the `manufacturer` column to "acur" and searching "midsize":
-
-![filtered and search](img/10_filter_search.webp)
-
-### Read on demand: export selected rows
-
-Because an accessor is live from the moment the table renders, you can read it the instant you need the
-value -- in a download handler, a button click, a chat tool call -- with no reader warming it up beforehand.
-[`17_export_selected.py`](examples/17_export_selected.py):
-
-```{.python file="examples/17_export_selected.py"}
-import io
-
-from reactable import ColFormat, Column, Reactable
-from reactable.data import cars_93
-from shiny.express import render, ui
-from shinywidgets import render_reactable
-
-ui.page_opts(title="Read on demand: export selected rows", fillable=True)
-
-cars = cars_93.to_pandas()[["manufacturer", "model", "price", "mpg_city"]]
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_reactable
-        def tbl():
-            return Reactable(
-                cars,
-                selection="multiple",
-                columns={"price": Column(format=ColFormat(prefix="$", digits=1))},
-                default_page_size=8,
-            )
-
-    with ui.card():
-        ui.card_header("Export")
-        ui.p("Check some rows, then download -- no need to read selected() anywhere else first.")
-
-        # selected() is live from the moment the table renders, whether
-        # or not anything has read it yet, so this handler can read it cold,
-        # the instant the user clicks download: no warm-up reader required.
-        @render.download_button(filename="selected_cars.csv", label="Download selected as CSV")
-        def download_csv():
-            rows = tbl.selected()
-            buf = io.StringIO()
-            cars.iloc[rows].to_csv(buf, index=False)
-            yield buf.getvalue()
-```
-
-Checking two rows, then downloading -- the exported CSV contains exactly those two rows, read cold at click
-time:
-
-![read on demand before](img/17_export_selected_before.webp)
-![read on demand after](img/17_export_selected_after.webp)
-
-### Row clicks: the `on_click` escape hatch
-
-Clicks aren't part of reactable's reported state, so no accessor sees them. reactable's own `on_click=JS(...)`
-prop can forward a click as an ordinary Shiny input instead. [`16_row_click.py`](examples/16_row_click.py):
-
-```{.python file="examples/16_row_click.py"}
-from reactable import JS, Reactable
-from reactable.data import cars_93
-from shiny import req
-from shiny.express import input, render, ui
-from shinywidgets import render_reactable
-
-ui.page_opts(title="Row clicks via on_click", fillable=True)
-
-cars = cars_93.to_pandas()[["manufacturer", "model", "price"]]
-
-# Clicks aren't part of reactable's reported state, so no accessor sees them.
-# reactable's own `on_click=JS(...)` prop can forward a click as an ordinary
-# Shiny input instead.
-on_click = JS(
-    "function(rowInfo, colInfo) {"
-    "  Shiny.setInputValue('row_clicked', "
-    "    {row: rowInfo.index, col: colInfo.id}, {priority: 'event'});"
-    "}"
-)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_reactable
-        def tbl():
-            return Reactable(cars, on_click=on_click, default_page_size=8)
-
-    with ui.card():
-        ui.card_header("input.row_clicked()")
-
-        @render.code
-        def clicked():
-            req(input.row_clicked())
-            return str(input.row_clicked())
-```
-
-![row click via on_click](img/16_row_click.webp)
-
-### Beyond the accessors: reactive_read
-
-There isn't much to add here: `ReactableWidget` has exactly one meaningful ipywidgets trait, `.props` (the whole
-table configuration as one dict), and it changes on every prop update -- including ones you make yourself (see
-[Updating the widget from Python](#updating-the-widget-from-python)). `reactive_read(tbl.widget, "props")` would
-fire on your own writes as well as the user's, so it isn't a useful substitute for the accessors above. The
-accessors already cover reactable's entire user-facing state surface.
-
-### Rate limiting
-
-`filtered()` and `search()` debounce at 250ms by default, since both stream on every keystroke; `selected()`,
-`page()`, and `sorted()` are click-driven and unthrottled. Override with `rate_policy`/`rate_delay` on the
-decorator -- this changes the policy only for accessors that already debounce (it doesn't add a limit to
-click-driven ones). [`11_rate_limiting.py`](examples/11_rate_limiting.py):
-
-```{.python file="examples/11_rate_limiting.py"}
-from reactable import Reactable
-from reactable.data import cars_93
-from shiny.express import render, ui
-from shinywidgets import render_reactable
-
-ui.page_opts(title="Rate limiting", fillable=True)
-
-cars = cars_93.to_pandas()[["manufacturer", "model", "type", "price"]]
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-        # A longer debounce (1s) than the 250ms default: useful if reading
-        # search()/filtered() triggers expensive downstream work (a database
-        # query, a heavy re-plot) you don't want firing on every keystroke.
-        @render_reactable(rate_policy="debounce", rate_delay=1.0)
-        def tbl():
-            return Reactable(cars, searchable=True, default_page_size=8)
-
-    with ui.card():
-        ui.card_header("search() (1s debounce)")
-
-        @render.code
-        def state():
-            return repr(tbl.search())
-```
-
-![rate limiting](img/11_rate_limiting.webp)
-
-## Updating the widget from Python
-
-Two ways to change a rendered table: **re-render** (have the render function depend on a reactive and return a
-new `Reactable`) or **update `.widget.props` in place** inside a `@reactive.effect`. Re-rendering is simplest and
-always correct -- it creates a fresh widget, so the user's sort, filter, page, and selection reset to the
-table's defaults, matching ordinary Shiny semantics.
-
-Updating `.widget.props` in place is cheaper (no new widget, no re-sent dependencies) and, for non-data props
-like `defaultPageSize`, is the documented pattern:
-
-```{.python file="examples/12_inplace_props.py"}
-@reactive.effect
-def _():
-    # A non-data prop updates the mounted widget directly: no re-render,
-    # no re-sent JS bundle, and any sort/filter/selection stays intact.
-    w = tbl.widget
-    if w is not None:
-        w.props = {**w.props, "defaultPageSize": input.page_size()}
-```
-
-[`12_inplace_props.py`](examples/12_inplace_props.py) -- before and after dragging the slider to 15:
-
-![in-place props before](img/12_inplace_props_before.webp)
-![in-place props after](img/12_inplace_props_after.webp)
-
-The same pattern updates the table's **data**, not just its non-data props. Reassign `.widget.props` with a new
-`"data"` entry (mutating `.widget.props["data"]` in place without reassigning the dict never syncs, since `props`
-is a traitlets trait) and the table refreshes while the user's current sort, filter, page, and selection stay put,
-because it's still the same widget instance:
-
-```{.python file="examples/13_update_data.py"}
-@reactive.effect
-@reactive.event(input.inplace)
-def _():
-    w = tbl.widget
-    if w is None:
-        return
-    prices = [round(p, 1) for p in cars["price"] * random.uniform(0.8, 1.2)]
-    # Reassigning `props["data"]` (not mutating the dict in place)
-    # refreshes the table and keeps the current sort, filters, page, and
-    # selection as the user left them.
-    w.props = {**w.props, "data": {**w.props["data"], "price": prices}}
-```
-
-[`13_update_data.py`](examples/13_update_data.py) -- sorted by price ascending, then updated in place (values
-change, order is preserved) vs. re-rendered (order resets):
-
-![updating data: sorted before update](img/13_update_data_before.webp)
-![updating data: in-place update preserves the sort](img/13_update_data_after.webp)
-
-Use re-render when the data genuinely changes shape (different columns, a totally different query) or when you
-want the clean-slate reset. Use the in-place form when you're refreshing values the user is already looking at
-and want to preserve their sort/filter/page/selection -- a live-updating price column, for example.
-
-There's also a middle ground: the `dataKey` prop. The browser uses it as the table's React key, so *changing*
-it forces a full remount -- sort, filters, page, selection, and expanded rows all reset to defaults -- while
-every other prop stays as it was. That's the clean way to reset table state after an in-place data swap,
-without paying for a re-render: put a counter or a hash of the dataset in `dataKey` and bump it when the new
-data should be treated as a different table.
-
-## Coordinating multiple views
-
-### Selection drives a detail card
-
-`selected()` gives positions in the currently-rendered data, so `df.iloc[rows]` gets you the selected
-records. `on_click="select"` lets a row click toggle selection (in addition to the checkbox).
-[`14_selection_to_detail.py`](examples/14_selection_to_detail.py):
+`selected()` gives positions in the currently-rendered data, so `df.iloc[rows]` gets you the selected records.
+`on_click="select"` lets a row click toggle selection (in addition to the checkbox).
 
 ```{.python file="examples/14_selection_to_detail.py"}
 from reactable import ColFormat, Column, Reactable
@@ -713,11 +405,11 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 ![selection to detail: clicking a row](img/14_selection_to_detail_after.webp)
 
-### Search drives a chart of what's visible
+### Search drives a chart
 
 `search()` and `filtered()` report the *query*, not the result set, so showing "what's visible" elsewhere means
 reproducing reactable's matching (case-insensitive substring, across every column's stringified value) in
-pandas. [`15_search_to_chart.py`](examples/15_search_to_chart.py):
+pandas.
 
 ```{.python file="examples/15_search_to_chart.py"}
 import matplotlib.pyplot as plt
@@ -766,6 +458,321 @@ Before searching, and after searching "chevrolet":
 ![search to chart before](img/15_search_to_chart_before.webp)
 ![search to chart after](img/15_search_to_chart_after.webp)
 
+## Updating in place
+
+Two ways to change a rendered table: **re-render** (have the render function depend on a reactive and return a
+new `Reactable`) or **update `.widget.props` in place** inside a `@reactive.effect`. Re-rendering is simplest
+and always correct -- it creates a fresh widget, so the user's sort, filter, page, and selection reset to the
+table's defaults, matching ordinary Shiny semantics.
+
+Updating `.widget.props` in place is cheaper (no new widget, no re-sent dependencies) and, for non-data props
+like `defaultPageSize`, is the documented pattern:
+
+```{.python file="examples/12_inplace_props.py"}
+@reactive.effect
+def _():
+    # A non-data prop updates the mounted widget directly: no re-render,
+    # no re-sent JS bundle, and any sort/filter/selection stays intact.
+    w = tbl.widget
+    if w is not None:
+        w.props = {**w.props, "defaultPageSize": input.page_size()}
+```
+
+Before and after dragging the slider to 15:
+
+![in-place props before](img/12_inplace_props_before.webp)
+![in-place props after](img/12_inplace_props_after.webp)
+
+The same pattern updates the table's **data**, not just its non-data props. Reassign `.widget.props` with a new
+`"data"` entry (mutating `.widget.props["data"]` in place without reassigning the dict never syncs, since
+`props` is a traitlets trait) and the table refreshes while the user's current sort, filter, page, and
+selection stay put, because it's still the same widget instance:
+
+```{.python file="examples/13_update_data.py"}
+@reactive.effect
+@reactive.event(input.inplace)
+def _():
+    w = tbl.widget
+    if w is None:
+        return
+    prices = [round(p, 1) for p in cars["price"] * random.uniform(0.8, 1.2)]
+    # Reassigning `props["data"]` (not mutating the dict in place)
+    # refreshes the table and keeps the current sort, filters, page, and
+    # selection as the user left them.
+    w.props = {**w.props, "data": {**w.props["data"], "price": prices}}
+```
+
+Sorted by price ascending, then updated in place (values change, order is preserved) vs. re-rendered (order
+resets):
+
+![updating data: sorted before update](img/13_update_data_before.webp)
+![updating data: in-place update preserves the sort](img/13_update_data_after.webp)
+
+Use re-render when the data genuinely changes shape (different columns, a totally different query) or when you
+want the clean-slate reset. Use the in-place form when you're refreshing values the user is already looking at
+and want to preserve their sort/filter/page/selection -- a live-updating price column, for example.
+
+There's also a middle ground: the `dataKey` prop. The browser uses it as the table's React key, so *changing*
+it forces a full remount -- sort, filters, page, selection, and expanded rows all reset to defaults -- while
+every other prop stays as it was. That's the clean way to reset table state after an in-place data swap,
+without paying for a re-render: put a counter or a hash of the dataset in `dataKey` and bump it when the new
+data should be treated as a different table.
+
+## Accessor reference
+
+| Accessor | Returns | Before any interaction | Across re-render | Default rate policy |
+|---|---|---|---|---|
+| `selected()` | `list[int]` (0-based, data-space positions, like `df.iloc`) | cancels until the browser's first state report | re-seeded from the new table (starts `[]`) | none |
+| `page()` | `int` (0-based) | cancels until the browser's first state report | re-seeded from the new table (starts `0`) | none |
+| `sorted()` | `list[{"id": str, "desc": bool}]` | cancels until the browser's first state report | re-seeded from the new table (starts `[]`) | none |
+| `filtered()` | `list[{"id": str, "value": str}]` | cancels until the browser's first state report | re-seeded from the new table (starts `[]`) | debounce, 250ms |
+| `search()` | `str` | cancels until the browser's first state report | re-seeded from the new table (starts `""`) | debounce, 250ms |
+
+Every accessor silently cancels (like `req(False)`) until the browser reports the table's state, which happens
+once, shortly after the table first renders -- read them with `req()` semantics in mind, or let a dependent
+output simply not render until then. All five describe the table's *own* state (not a record of a past click),
+so a re-render re-seeds every one of them from the new table rather than carrying over the old table's values.
+Sort/page/selection are click-driven and unthrottled; filter/search are per-keystroke streams and debounced by
+default. Positions from `selected()` stay in data coordinates: sorting or paging the table doesn't change them.
+
+### `selected()`
+
+Requires `selection="multiple"` (or `"single"`) on the table. Position indices are stable across sort and page.
+
+```{.python file="examples/08_selected_rows.py"}
+from reactable import Reactable
+from reactable.data import cars_93
+from shiny.express import render, ui
+from shinywidgets import render_reactable
+
+ui.page_opts(title="selected()", fillable=True)
+
+cars = cars_93.to_pandas()[["manufacturer", "model", "price"]].head(8)
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+
+        @render_reactable
+        def tbl():
+            return Reactable(cars, selection="multiple", default_page_size=8)
+
+    with ui.card():
+        ui.card_header("tbl.selected()")
+
+        @render.code
+        def selected():
+            return str(tbl.selected())
+```
+
+Before selecting any rows, after checking the 1st and 3rd:
+
+![selected before](img/08_selected_rows_before.webp)
+![selected after](img/08_selected_rows_after.webp)
+
+### `page()` and `sorted()`
+
+```{.python file="examples/09_page_sorted.py"}
+from reactable import Reactable
+from reactable.data import cars_93
+from shiny.express import render, ui
+from shinywidgets import render_reactable
+
+ui.page_opts(title="page() and sorted()", fillable=True)
+
+cars = cars_93.to_pandas()[["manufacturer", "model", "price", "mpg_city"]]
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+
+        @render_reactable
+        def tbl():
+            return Reactable(cars, sortable=True, default_page_size=10)
+
+    with ui.card():
+        ui.card_header("Where the user is")
+
+        @render.code
+        def state():
+            page_1based = tbl.page() + 1
+            return f"page {page_1based}\nsorted {tbl.sorted()}"
+```
+
+![page and sorted](img/09_page_sorted.webp)
+
+### `filtered()` and `search()`
+
+`filtered()` is a list of `{"id", "value"}` dicts, one per column with an active per-column filter; `search()`
+is the global search box's text. Both debounce by default (250ms).
+
+```{.python file="examples/10_filter_search.py"}
+from reactable import Reactable
+from reactable.data import cars_93
+from shiny.express import render, ui
+from shinywidgets import render_reactable
+
+ui.page_opts(title="filtered() and search()", fillable=True)
+
+cars = cars_93.to_pandas()[["manufacturer", "model", "type", "price"]]
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+
+        @render_reactable
+        def tbl():
+            return Reactable(cars, filterable=True, searchable=True, default_page_size=8)
+
+    with ui.card():
+        ui.card_header("What's visible (debounced 250ms)")
+
+        @render.code
+        def state():
+            return f"filtered {tbl.filtered()}\nsearch {tbl.search()!r}"
+```
+
+Filtering the `manufacturer` column to "acur" and searching "midsize":
+
+![filtered and search](img/10_filter_search.webp)
+
+### Row clicks: the `on_click` escape hatch
+
+Clicks aren't part of reactable's reported state, so no accessor sees them. reactable's own `on_click=JS(...)`
+prop can forward a click as an ordinary Shiny input instead.
+
+```{.python file="examples/16_row_click.py"}
+from reactable import JS, Reactable
+from reactable.data import cars_93
+from shiny import req
+from shiny.express import input, render, ui
+from shinywidgets import render_reactable
+
+ui.page_opts(title="Row clicks via on_click", fillable=True)
+
+cars = cars_93.to_pandas()[["manufacturer", "model", "price"]]
+
+# Clicks aren't part of reactable's reported state, so no accessor sees them.
+# reactable's own `on_click=JS(...)` prop can forward a click as an ordinary
+# Shiny input instead.
+on_click = JS(
+    "function(rowInfo, colInfo) {"
+    "  Shiny.setInputValue('row_clicked', "
+    "    {row: rowInfo.index, col: colInfo.id}, {priority: 'event'});"
+    "}"
+)
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+
+        @render_reactable
+        def tbl():
+            return Reactable(cars, on_click=on_click, default_page_size=8)
+
+    with ui.card():
+        ui.card_header("input.row_clicked()")
+
+        @render.code
+        def clicked():
+            req(input.row_clicked())
+            return str(input.row_clicked())
+```
+
+![row click via on_click](img/16_row_click.webp)
+
+## Tuning accessors
+
+### Reading on demand
+
+Because an accessor is live from the moment the table renders, you can read it the instant you need the
+value -- in a download handler, a button click, a chat tool call -- with no reader warming it up beforehand.
+
+```{.python file="examples/17_export_selected.py"}
+import io
+
+from reactable import ColFormat, Column, Reactable
+from reactable.data import cars_93
+from shiny.express import render, ui
+from shinywidgets import render_reactable
+
+ui.page_opts(title="Read on demand: export selected rows", fillable=True)
+
+cars = cars_93.to_pandas()[["manufacturer", "model", "price", "mpg_city"]]
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+
+        @render_reactable
+        def tbl():
+            return Reactable(
+                cars,
+                selection="multiple",
+                columns={"price": Column(format=ColFormat(prefix="$", digits=1))},
+                default_page_size=8,
+            )
+
+    with ui.card():
+        ui.card_header("Export")
+        ui.p("Check some rows, then download -- no need to read selected() anywhere else first.")
+
+        # selected() is live from the moment the table renders, whether
+        # or not anything has read it yet, so this handler can read it cold,
+        # the instant the user clicks download: no warm-up reader required.
+        @render.download_button(filename="selected_cars.csv", label="Download selected as CSV")
+        def download_csv():
+            rows = tbl.selected()
+            buf = io.StringIO()
+            cars.iloc[rows].to_csv(buf, index=False)
+            yield buf.getvalue()
+```
+
+Checking two rows, then downloading -- the exported CSV contains exactly those two rows, read cold at click
+time:
+
+![read on demand before](img/17_export_selected_before.webp)
+![read on demand after](img/17_export_selected_after.webp)
+
+### Rate limiting
+
+`filtered()` and `search()` debounce at 250ms by default, since both stream on every keystroke; `selected()`,
+`page()`, and `sorted()` are click-driven and unthrottled. Override with `rate_policy`/`rate_delay` on the
+decorator -- this changes the policy only for accessors that already debounce (it doesn't add a limit to
+click-driven ones).
+
+```{.python file="examples/11_rate_limiting.py"}
+from reactable import Reactable
+from reactable.data import cars_93
+from shiny.express import render, ui
+from shinywidgets import render_reactable
+
+ui.page_opts(title="Rate limiting", fillable=True)
+
+cars = cars_93.to_pandas()[["manufacturer", "model", "type", "price"]]
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+        # A longer debounce (1s) than the 250ms default: useful if reading
+        # search()/filtered() triggers expensive downstream work (a database
+        # query, a heavy re-plot) you don't want firing on every keystroke.
+        @render_reactable(rate_policy="debounce", rate_delay=1.0)
+        def tbl():
+            return Reactable(cars, searchable=True, default_page_size=8)
+
+    with ui.card():
+        ui.card_header("search() (1s debounce)")
+
+        @render.code
+        def state():
+            return repr(tbl.search())
+```
+
+![rate limiting](img/11_rate_limiting.webp)
+
+### Beyond the accessors
+
+There isn't much to add here: `ReactableWidget` has exactly one meaningful ipywidgets trait, `.props` (the
+whole table configuration as one dict), and it changes on every prop update -- including ones you make yourself
+(see [Updating in place](#updating-in-place)). `reactive_read(tbl.widget, "props")` would fire on your own
+writes as well as the user's, so it isn't a useful substitute for the accessors above. The accessors already
+cover reactable's entire user-facing state surface.
+
 ## Large data
 
 reactable is client-side, like itables: the whole data frame is serialized to the browser up front, and
@@ -782,50 +789,27 @@ compare.
 
 In a filling layout (`ui.page_opts(fillable=True)`, `ui.card(full_screen=True)`), the table grows to fill its
 container and pagination stays pinned at the bottom. Setting reactable's own `height=` prop (e.g.
-`Reactable(df, height=250)`) opts out of filling -- it's treated like an explicit ipywidgets `Layout(height=...)`,
-matching how other shinywidgets renderers handle a widget-level height. There's nothing else reactable-specific
-to configure: `width`/`height`/`fill`/`fillable` on `@render_reactable` behave like every other renderer in the
-package.
+`Reactable(df, height=250)`) opts out of filling -- it's treated like an explicit ipywidgets
+`Layout(height=...)`, matching how other shinywidgets renderers handle a widget-level height. There's nothing
+else reactable-specific to configure: `width`/`height`/`fill`/`fillable` on `@render_reactable` behave like
+every other renderer in the package.
 
-## Gotchas and limitations
+## Gotchas
 
-- **`aggregate="mean"`/`"sum"`/`"median"` silently produce blank cells with a pandas DataFrame** (reactable 0.1.6). reactable-py's pandas column-type detection always returns `"UNKNOWN"`
-  instead of inspecting the dtype (its polars detection is correct). The three gated aggregators (`mean`, `sum`,
-  `median`) only run when a
+- **`aggregate="mean"`/`"sum"`/`"median"` silently produce blank cells with a pandas DataFrame** (reactable
+  0.1.6). reactable-py's pandas column-type detection always returns `"UNKNOWN"` instead of inspecting the
+  dtype (its polars detection is correct). The three gated aggregators (`mean`, `sum`, `median`) only run when a
   column's type is `"numeric"`; the type-agnostic ones (`count`, `max`, `min`, `unique`, `frequency`) work
   regardless. A JS aggregate function (`aggregate=JS("values => values.reduce((a,b)=>a+b,0)/values.length")`)
-  sidesteps it entirely, shown in [What you can build](#what-you-can-build) above. Switching to a polars
-  DataFrame also fixes it, since polars columns are typed correctly.
-- **Row clicks aren't reported state.** No accessor sees a plain click; use the `on_click=JS(...)` +
-  `Shiny.setInputValue()` pattern shown above.
-- **Changing `dataKey` remounts the table.** Useful, not a footgun: it's the clean way to reset
-  sort/filter/selection/expanded state after an in-place data swap -- see [Updating the widget from
-  Python](#updating-the-widget-from-python).
-
-## More examples
-
-### Filterable table with a selection summary (template)
-
-A searchable, filterable table whose selection drives a small summary card -- a clean ~60-line starting point for
-"pick some rows, see a number" dashboards. [`gallery/template_filterable_table.py`](gallery/template_filterable_table.py)
-
-![gallery template](img/gallery_template_filterable_table_after.webp)
-
-### Cars '93 dashboard (showcase)
-
-A fuller dashboard: a vehicle-type filter and a grouping toggle re-render the table; page size updates in place;
-row selection drives a comparison card; the search box drives a chart of what's currently visible. Exercises
-`selected()`, `search()`, an in-place prop update, grouping/aggregation (with the `mean` workaround above), a
-JS cell renderer, and theming together. [`gallery/showcase_cars_dashboard.py`](gallery/showcase_cars_dashboard.py)
-
-![gallery showcase, flat view](img/gallery_showcase_cars_dashboard_flat.webp)
-![gallery showcase, grouped view](img/gallery_showcase_cars_dashboard_grouped.webp)
+  sidesteps it entirely, shown in [Table features](#table-features) above. Switching to a polars DataFrame also
+  fixes it, since polars columns are typed correctly.
 
 ## Learn more
 
 - [reactable-py documentation](https://machow.github.io/reactable-py/)
 - [R reactable documentation](https://glin.github.io/reactable/) (the state API shinywidgets bridges from; most
   R reactable recipes for formatting, themes, and custom renderers translate directly)
-- Related guides in this roster: [itables](../itables/index.md) (zero-config DataTables.net tables),
-  [ipydatagrid](../ipydatagrid/index.md) (canvas grid, cell-block selection, in-cell bars/heatmaps, editing),
-  [perspective](../perspective/index.md) (aggregation-first exploration of very large tables)
+- Related guides in this roster: [itables](../itables/index.md) for a zero-config, DataTables.net-based table;
+  [ipydatagrid](../ipydatagrid/index.md) for spreadsheet-style cell-block selection, in-cell bars/heatmaps with
+  no custom JS, or editable cells; [perspective](../perspective/index.md) for aggregation-first exploration of
+  large (hundreds of thousands of rows) datasets.
