@@ -8,9 +8,9 @@
 # Unlike the add-a-layer case, the camera can't be reliably carried across
 # this kind of re-render: vizarr's deck.gl view always re-fits itself to the
 # whole image on mount and reports that back to Python a moment later,
-# racing (and often beating) any `view_state` you restore. See "Gotchas and
-# limitations" for details -- a contrast/channel control like this one is
-# simplest to accept as a full reset of the camera.
+# racing (and often beating) any `view_state` you restore -- so a
+# contrast/channel control like this one is simplest to accept as a full
+# reset of the camera.
 import tempfile
 
 import numpy as np

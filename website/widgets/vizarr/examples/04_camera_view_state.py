@@ -1,4 +1,4 @@
-# vizarr has no accessors (see "Reacting to user interaction" below), but its
+# vizarr has no accessors, but its
 # `view_state` trait -- the pan/zoom camera, as {"target": [x, y], "zoom": z}
 # -- syncs from the browser whenever you pan or zoom, debounced ~200ms.
 # `viewer.read("view_state")` turns that into a reactive input (it falls
