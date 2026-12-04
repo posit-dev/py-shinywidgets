@@ -653,22 +653,9 @@ Verified on current main:
   anywhere. Not rerun-specific (any widget's periodic-update effect can hit this), but worth calling out because
   the failure mode looks exactly like a broken render, not a hot loop. Use a plain Python counter (closure
   variable or module-level list) when the effect's state doesn't need to be reactive to anything but the timer.
-- **Canvas-drawn UI can't be hit-tested reliably by Playwright.** Every pixel of the viewer -- 3D/2D viewport,
-  stream tree, blueprint tree, timeline track -- is egui drawn into one canvas, not DOM. Coordinate-based clicks
-  on a specific entity landed on the wrong target or the view background in testing (matching an already-skipped
-  test in shinywidgets' own suite for this reason); dragging the timeline's playhead by its approximate pixel
-  position did work, but required several calibration attempts. Prefer `set_time_ctrl()`/`update_panels()` from
-  Python, or the widget-model-message simulation shown in "Reacting to user interaction", over automating viewer
-  clicks.
-- **An empty `rerun_notebook.Viewer` shows rerun's default welcome screen** ("The data layer for physical AI"),
-  even though the front end sets `hide_welcome_screen: true`. Harmless -- no one ships a viewer with nothing
-  logged.
 - **Sizing traits accept only `"auto"` or an integer pixel count.** Any other string (`"100%"`, `"50vh"`) silently
   falls back to the 640x480 default. Not something shinywidgets' layout defaults can work around at the trait
   level; use `"auto"` for filling, an int for fixed.
-- **The top bar's warning badge (e.g. "Software rasterizer" in a GPU-less headless browser) can overlap its own
-  icons in a narrow container** (observed under ~650px). Cosmetic, upstream rerun chrome; wider containers aren't
-  affected.
 
 ## More examples
 
