@@ -12,16 +12,10 @@ image: "img/hero.webp"
 ---
 
 [Panel](https://panel.holoviz.org) is HoloViz's component library, built on [Bokeh](https://bokeh.org).
-`@render_panel` renders any of its pieces -- a themed `Tabulator` table, `pn.chat.ChatInterface`, an
-indicator, a custom `pn.custom.JSComponent` -- as one Shiny output. Panel's own Python callbacks (`pn.bind()`,
-`.param.watch()`, `on_click()`, even periodic callbacks) run for real inside the Shiny server, with no Panel
-server to stand up.
-
-The decorated function can return anything `pn.panel()` accepts: a widget, a pane, a layout, a string, a
-DataFrame, a figure, or your own `pn.viewable.Viewer`/`pn.custom.JSComponent` subclass. `render_panel` has one
-accessor, `param(name)`, which reads any parameter of the rendered object reactively --
-`table.param("selection")`, `chat.param("objects")`, whatever `param.Parameterized` attribute it has -- the
-same way `input.my_slider()` reads an ordinary Shiny input.
+`@render_panel` renders any of its pieces -- a themed table, a chat interface, an indicator, a custom
+component -- as one Shiny output, with its Python callbacks running inside the Shiny server and no Panel
+server to stand up. It has one accessor, `param(name)`, which reads any parameter of the rendered object the
+way `input.my_slider()` reads a Shiny input.
 
 ![hero](img/hero.webp)
 
@@ -70,10 +64,8 @@ with ui.card(full_screen=True):
 
 ![quickstart](img/01_quickstart.webp)
 
-`pn.extension("tabulator")` loads Tabulator's JavaScript up front -- see [Gotchas](#gotchas) for what happens
-if a component's extension isn't declared before it first appears. `disabled=True` matters too: Tabulator's
-cells are editable by default, so without it, clicking a cell starts editing instead of selecting the row.
-`sizing_mode="stretch_both"` is what fills the card -- see [Layout and sizing](#layout-and-sizing).
+`pn.extension("tabulator")` loads Tabulator's JavaScript up front. `disabled=True` keeps cells from entering
+edit mode on click; `sizing_mode="stretch_both"` fills the card.
 
 ## Overview
 
@@ -206,8 +198,8 @@ with ui.layout_columns(col_widths=[3, 3, 3, 3]):
 `Dial`, `Number`, and `Progress` all stretch to fill their card with
 `sizing_mode="stretch_both"`/`"stretch_width"`. `Gauge` is ECharts-backed, so it needs
 `pn.extension("echarts")` up front; without it the gauge renders blank with only a console error. A few other
-indicators (`LinearGauge`, `Trend`, `BooleanStatus`) are SVG-based and don't size responsively -- give them
-explicit `width=`/`height=` instead (see [Layout and sizing](#layout-and-sizing)).
+indicators (`LinearGauge`, `Trend`, `BooleanStatus`) don't size responsively -- give them explicit
+`width=`/`height=` instead.
 
 ### A chat interface, no LLM
 
@@ -242,8 +234,8 @@ with ui.card(full_screen=True):
         )
 ```
 
-![Before a message](img/04_chat_before.webp)
-![After sending one](img/04_chat_after.webp)
+![Empty chat window](img/04_chat_before.webp)
+![A reply from the chat callback](img/04_chat_after.webp)
 
 Typing a message and pressing send runs `canned_reply` inside the Shiny server and streams the reply back.
 
@@ -284,8 +276,8 @@ with ui.card():
         return Counter()
 ```
 
-![Before clicking](img/05_jscomponent_before.webp)
-![After two clicks](img/05_jscomponent_after.webp)
+![Counter at zero](img/05_jscomponent_before.webp)
+![Counter at two](img/05_jscomponent_after.webp)
 
 ### Compose your own reusable component
 
@@ -320,12 +312,12 @@ with ui.card():
         return TemperatureConverter()
 ```
 
-![Before dragging](img/06_viewer_before.webp)
-![Dragged to 120 C](img/06_viewer_after.webp)
+![Celsius at 20](img/06_viewer_before.webp)
+![Celsius at 120, Fahrenheit updated](img/06_viewer_after.webp)
 
-Dragging the slider to 120 C updates the Fahrenheit readout entirely through Panel's own `pn.bind()` -- no
-Shiny code involved. `render_panel.value` is the live `TemperatureConverter` instance, so Shiny can still
-reach into it reactively with `converter.param("celsius")` (see below).
+Dragging the slider updates the Fahrenheit readout entirely through Panel's own `pn.bind()` -- no Shiny code
+involved. `render_panel.value` is the live `TemperatureConverter` instance, so Shiny can still reach into it
+reactively with `converter.param("celsius")`.
 
 ## Reacting to interaction
 
@@ -366,11 +358,11 @@ def _():
     slider.value.value += 2
 ```
 
-![Before](img/07_param_accessor_before.webp)
-![After two clicks and a drag](img/07_param_accessor_after.webp)
+![Quantity at 5](img/07_param_accessor_before.webp)
+![Quantity at 9](img/07_param_accessor_after.webp)
 
-Two arrow-key steps in the browser moved the readout from 5 to 7; one click of "+2 from Python" moved it from
-7 to 9 -- the same accessor, the same readout, no branching code for which side changed.
+Dragging the slider and clicking the button both update the same readout -- the same accessor, no branching
+code for which side changed.
 
 ### A nested widget
 
@@ -412,12 +404,12 @@ with ui.layout_columns(col_widths=[6, 6]):
             return f"quantity = {quantity()}"
 ```
 
-![Before](img/08_param_watch_nested_before.webp)
-![After dragging and resetting](img/08_param_watch_nested_after.webp)
+![Quantity at 10](img/08_param_watch_nested_before.webp)
+![Quantity back at 10, via the watcher](img/08_param_watch_nested_after.webp)
 
-Dragging the slider to 42, then clicking "Reset to 10", both came through the watcher into `quantity`. This
-is the one place a plain Panel watcher feeding a `reactive.value` is still the right tool -- the state you
-want lives one level below the object `render_panel` tracks.
+Dragging the slider, then clicking reset, both come through the watcher into `quantity`. This is the one
+place a plain Panel watcher feeding a `reactive.value` is still the right tool -- the state you want lives
+one level below the object `render_panel` tracks.
 
 ## Updating in place
 
@@ -469,14 +461,11 @@ def _():
     tab.selection = [i for i, c in enumerate(df["country"]) if c in kept]
 ```
 
-Sorted ascending by life expectancy, with Afghanistan and Gambia selected at 1952:
+Moving the year slider keeps the same sort order and the same selected countries, at new row positions since
+their relative rank changed:
 
-![1952, sorted, two selected](img/09_update_before.webp)
-
-After moving the year slider to 1972: the sort order is still ascending by life expectancy, and the same two
-countries are still selected -- at new row positions, since their relative rank changed:
-
-![1972, same sort and selection](img/09_update_after.webp)
+![1952: sorted by life expectancy](img/09_update_before.webp)
+![1972: same sort and selection, new positions](img/09_update_after.webp)
 
 `Tabulator.selection` holds row **positions** in the current `.value`, not stable row identifiers --
 replacing `.value` without re-pointing `.selection` leaves the old positions pointing at whatever rows happen
@@ -525,13 +514,12 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.line(df, x="year", y="lifeExp", color="country", markers=True)
 ```
 
-![Before selecting](img/10_selection_before.webp)
+![No countries selected](img/10_selection_before.webp)
 ![China, US, and Brazil selected](img/10_selection_after.webp)
 
-Cmd-clicking China, the United States, and Brazil populates the trend chart with exactly those three
-countries' life-expectancy history. `table.value` (outside `table`'s own render function, where it's fine)
-turns the selected positions back into rows -- `param("selection")` gives you the indices, `.value` gives you
-the frame they index into.
+Cmd-clicking several rows populates the trend chart with their life-expectancy history. `table.value`
+(outside `table`'s own render function, where it's fine) turns the selected positions back into rows --
+`param("selection")` gives you the indices, `.value` gives you the frame they index into.
 
 ### Click a row for detail
 
@@ -639,9 +627,7 @@ def _():
 ```
 
 ![No messages yet](img/12_chat_indicator_before.webp)
-![After four messages](img/12_chat_indicator_after.webp)
-
-Two round trips (four messages total) moved the counter from 0 to 4.
+![Four messages sent](img/12_chat_indicator_after.webp)
 
 ## Accessor reference
 
@@ -661,8 +647,7 @@ Two round trips (four messages total) moved the counter from 0 to 4.
 - Can't be read inside this output's own render function, the same restriction as every accessor: the render
   function builds a new object each time it runs, so there's nothing stable to watch yet.
 - In-place mutation of a mutable parameter (e.g., appending to a `param.List`) needs an explicit
-  `obj.param.trigger(name)` afterwards -- `param`'s own change detection only catches reassignment, not
-  mutation.
+  `obj.param.trigger(name)` afterwards to be seen.
 
 ## Tuning accessors
 
@@ -695,46 +680,35 @@ underlying approaches compare.
 
 ## Layout and sizing
 
-- **`sizing_mode="stretch_both"` (or `"stretch_width"`/`"scale_both"`/`"scale_height"`) is what lets a Panel
-  object fill its card.** A plain `pn.widgets.Tabulator(df)` with no `sizing_mode` keeps its own intrinsic
-  width (on the order of 1000px, depending on the columns) even inside a `full_screen=True` card, while the
-  same table with `sizing_mode="stretch_both"` fills exactly the available space.
-- **Not every indicator sizes responsively.** `Dial`, `Number`, and `Progress` accept `sizing_mode`.
-  `LinearGauge`, `Trend`, and `BooleanStatus` render blank with `sizing_mode="stretch_both"` and no explicit
-  size in a plain `ui.card()`; give them explicit `width=`/`height=` instead. This is a Panel sizing quirk
-  specific to those SVG-based indicators, not a shinywidgets bug.
-- **Stacking more than one `ui.layout_columns()` under `ui.page_opts(fillable=True)`** needs the same care as
-  any Shiny fill layout: give exactly one block room to grow, and pass `fill=False` (or an explicit
-  `height=`) to the others, or they compete for the same vertical space and overlap. The
+- `sizing_mode="stretch_both"` (or `"stretch_width"`/`"scale_both"`/`"scale_height"`) is what lets a Panel
+  object fill its card. A plain `pn.widgets.Tabulator(df)` with no `sizing_mode` keeps its own intrinsic
+  width even inside a `full_screen=True` card.
+- Stacking more than one `ui.layout_columns()` under `ui.page_opts(fillable=True)` needs the same care as any
+  Shiny fill layout: give exactly one block room to grow, and pass `fill=False` (or an explicit `height=`) to
+  the others, or they compete for the same vertical space and overlap. The
   [fleet dashboard](gallery/showcase_fleet_dashboard.py) gallery app does this with a fixed-height indicator
   row above a filling table-and-chat row.
 
 ## Gotchas
 
-- **Panel templates aren't supported, with a cryptic error.** `pn.template.FastListTemplate(...)` (or any
-  `BaseTemplate` subclass) raises `AttributeError: 'FastListTemplate' object has no attribute 'get_root'`.
-  Use Shiny's own page layouts instead.
-- **Call `pn.extension(...)` for components that might first appear after the initial render** (e.g., inside
-  a `pn.bind()`-driven conditional). shinywidgets computes a render's extension bundle once per comm-open
-  based on what's referenced at that point; a component introduced later, without having been declared via
-  `pn.extension`, can render blank with only a browser console error to go on. Declaring
-  `pn.extension("tabulator", "plotly", ...)` for everything you might use, at import time, avoids this.
-- **Build Panel objects inside your render function (or `server()`), not at the top level of a Shiny Core
-  app.** A module-level widget is constructed once and shared by every visitor under Shiny Core (Shiny
-  Express already re-runs top-level code per session, so this is automatic there).
-- **`render_panel.widget` is an internal `jupyter_bokeh.BokehModel`; don't use it.** Use `.value`, the Panel
-  object exactly as you returned it, for everything: reading state, mutating it in place, and passing it to
-  `.param.watch()`.
+- Panel templates aren't supported: `pn.template.FastListTemplate(...)` (or any `BaseTemplate` subclass)
+  raises `AttributeError: 'FastListTemplate' object has no attribute 'get_root'`. Use Shiny's own page
+  layouts instead.
+- A component that first appears after the initial render (e.g., inside a `pn.bind()`-driven conditional)
+  can render blank with only a browser console error, if its `pn.extension(...)` wasn't declared up front.
+  Declare every extension you might use, at import time, to avoid this.
+- Build Panel objects inside your render function (or `server()`), not at the top level of a Shiny Core app.
+  A module-level widget is constructed once and shared by every visitor under Shiny Core (Shiny Express
+  already re-runs top-level code per session, so this is automatic there).
+- `render_panel.widget` isn't useful for a Panel component. Use `.value`, the Panel object exactly as you
+  returned it, for everything: reading state, mutating it in place, and passing it to `.param.watch()`.
 
 ## Learn more
 
-- [Panel documentation](https://panel.holoviz.org) and the
-  [component gallery](https://panel.holoviz.org/reference/index.html)
-- [`pn.chat`](https://panel.holoviz.org/reference/chat/ChatInterface.html),
-  [`pn.indicators`](https://panel.holoviz.org/reference/indicators/Dial.html), and
-  [`pn.custom.JSComponent`](https://panel.holoviz.org/how_to/custom_components/esm/custom_layout.html)
-  reference pages
-- Related guides: [bokeh](../bokeh/index.md), which renders through `jupyter_bokeh` too;
-  [holoviews](../holoviews/index.md), which also renders through Panel; [plotly](../plotly/index.md),
-  [altair](../altair/index.md), [itables](../itables/index.md), and [reactable](../reactable/index.md) for
-  Shiny-native alternatives to Panel's charting panes and Tabulator.
+- [Panel documentation](https://panel.holoviz.org)
+- [Component gallery](https://panel.holoviz.org/reference/index.html)
+- [`pn.chat`](https://panel.holoviz.org/reference/chat/ChatInterface.html) reference
+- [`pn.indicators`](https://panel.holoviz.org/reference/indicators/Dial.html) reference
+- [`pn.custom.JSComponent`](https://panel.holoviz.org/how_to/custom_components/esm/custom_layout.html) guide
+- Related guides: [bokeh](../bokeh/index.md), [holoviews](../holoviews/index.md), [plotly](../plotly/index.md),
+  [altair](../altair/index.md), [itables](../itables/index.md), [reactable](../reactable/index.md)

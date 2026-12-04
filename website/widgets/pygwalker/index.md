@@ -104,8 +104,8 @@ def explorer():
 ![Empty shelves](img/build_chart_before.webp)
 ![Aggregated, colored scatter](img/build_chart_after.webp)
 
-The saved chart spec (`Ctrl/Cmd+S`, read back in Python -- see [Reacting to interaction](#reacting-to-interaction))
-matches what's on screen: the shelves hold `columns: [total_bill]`, `rows: [tip]`, `color: [smoker]`.
+The saved chart spec (`Ctrl/Cmd+S`, read back in Python) matches what's on screen: the shelves hold
+`columns: [total_bill]`, `rows: [tip]`, `color: [smoker]`.
 
 Every explorer also has a **Data** tab next to **Visualization** -- a searchable, paginated table over the
 same data, with a per-column histogram or category breakdown in the header. Rows are fetched from Python on
@@ -157,20 +157,19 @@ def explorer():
 ![a stacked bar chart over 1M rows, same cost as 244](img/scale_1M.webp)
 
 Opening the explorer and running the first chart query costs about the same regardless of row count: the
-initial render ships PyGWalker's ~10 MB JavaScript bundle and schema once, and each aggregated chart query
+initial render ships PyGWalker's JavaScript bundle and schema once, and each aggregated chart query
 afterward sends back only a small query result, not the underlying rows.
 
 PyGWalker's own `walk()` is pinned to `kernel_computation=True` inside `pygwalker.api.anywidget.walk()` --
 passing `kernel_computation=False` yourself raises `TypeError: ... got multiple values for keyword argument
-'kernel_computation'`. There's no client-side mode through this renderer; it's simply how the anywidget
-integration always works, which is exactly what makes the scale-invariance above possible.
+'kernel_computation'`. There's no client-side mode through this renderer.
 
 ## Reacting to interaction
 
-There are no accessors on `render_pygwalker`, and nothing worth reading with `reactive_read()` either: the
-widget's only data-carrying trait is `props`, a one-way JSON blob sent once at construction. What *is*
-available: the widget accepts a `.on_msg()` handler, and every action the browser takes (building a chart,
-saving, exporting, switching tabs) arrives there as a `pyg_request` message. Two are useful to applications:
+There are no accessors on `render_pygwalker`, and nothing on the widget tracks the explorer's live state, so
+`reactive_read()` has nothing to watch either. What *is* available: the widget accepts a `.on_msg()` handler,
+and every action the browser takes (building a chart, saving, exporting, switching tabs) arrives there as a
+`pyg_request` message. Two are useful to applications:
 
 | Message action | Fires when | Payload |
 |---|---|---|
@@ -244,8 +243,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return render.DataGrid(df)
 ```
 
-Register the `on_msg` handler in a separate `@reactive.effect`, not inside `explorer()`'s own body -- see
-[Gotchas](#gotchas) for why.
+Register the `on_msg` handler in a separate `@reactive.effect`, not inside `explorer()`'s own body.
 
 Saving a chart (left) immediately shows its parsed shelves in Python (right); clicking export fills a real
 `render.data_frame` with the chart's own computed rows -- not the raw table, the aggregated rows behind the
@@ -263,10 +261,10 @@ readable from Python at all, and there's nothing to react to continuously as a u
 ## Updating in place
 
 PyGWalker's widget has no synced state trait, so there's no in-place update path -- every change means a
-re-render, which re-sends the ~10 MB JavaScript bundle. Keep that in mind when a render function depends on
+re-render, which re-sends PyGWalker's JavaScript bundle. Keep that in mind when a render function depends on
 something that changes often.
 
-The one piece of explorer state you can carry across a re-render is a **saved chart spec**: capture it via
+The one piece of explorer state you can carry across a re-render is a saved chart spec: capture it via
 `update_spec` (above), then pass it back as `walk(df, spec=...)` next time. PyGWalker's own `get_spec_json`
 accepts the raw captured `visSpec` list as a JSON string directly:
 
@@ -318,7 +316,7 @@ only react to `day`.) Build a chart, save it, then switch the day filter: the ex
 filtered data, but the same chart (same shelves, same color) reopens on it, now showing smaller totals:
 
 ![Total_bill x tip, colored by smoker](img/filter_persist_before.webp)
-![After switching to Sat: Saturday-only totals](img/filter_persist_after.webp)
+![Saturday-only totals, same chart replayed](img/filter_persist_after.webp)
 
 This is also the answer to "ship a pre-built exploration": call `walk(df, spec=...)` with a spec captured
 once (e.g., written to a JSON file from a throwaway session) and every user opens on that chart, still free
@@ -326,66 +324,55 @@ to change it from there.
 
 ## Linking widgets
 
-PyGWalker has no live accessors to wire into other widgets, so every pattern goes through the save/export
-round trip:
+PyGWalker has no live accessors to wire into other widgets, so linking goes through the export round trip:
+this captures `export_dataframe_by_sql`, then feeds the exported rows into a `render_plotly` bar chart.
 
-- **Filter drives the explorer; the user's chart survives the filter.** Shown above
-  ([`05_filter_and_persist_spec.py`](examples/05_filter_and_persist_spec.py)): a Shiny input re-renders
-  PyGWalker against different data, and a captured `update_spec` keeps the chart itself stable across that
-  re-render.
-- **Export drives a second widget.** This captures `export_dataframe_by_sql` the same way, then feeds the
-  exported rows into a `render_plotly` bar chart:
+```{.python file="examples/06_linked_export_to_plotly.py"}
+import pandas as pd
+import plotly.express as px
+import pygwalker
+from shiny import reactive
+from shiny.express import ui
+from shinywidgets import render_plotly, render_pygwalker
 
-  ```{.python file="examples/06_linked_export_to_plotly.py"}
-  import pandas as pd
-  import plotly.express as px
-  import pygwalker
-  from shiny import reactive
-  from shiny.express import ui
-  from shinywidgets import render_plotly, render_pygwalker
+ui.page_opts(fillable=True)
 
-  ui.page_opts(fillable=True)
+tips = px.data.tips()
+exported = reactive.value(None)
 
-  tips = px.data.tips()
-  exported = reactive.value(None)
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+        ui.card_header("Build a chart, then click the export icon")
 
-  with ui.layout_columns(col_widths=[7, 5]):
-      with ui.card(full_screen=True):
-          ui.card_header("Build a chart, then click the export icon")
+        @render_pygwalker
+        def explorer():
+            return tips
 
-          @render_pygwalker
-          def explorer():
-              return tips
+        @reactive.effect
+        def _capture_export():
+            def on_msg(widget, content, buffers):
+                if content.get("type") != "pyg_request":
+                    return
+                if content["msg"]["action"].startswith("export_dataframe"):
+                    exported.set(pygwalker.GlobalVarManager.last_exported_dataframe)
 
-          @reactive.effect
-          def _capture_export():
-              def on_msg(widget, content, buffers):
-                  if content.get("type") != "pyg_request":
-                      return
-                  if content["msg"]["action"].startswith("export_dataframe"):
-                      exported.set(pygwalker.GlobalVarManager.last_exported_dataframe)
+            explorer.widget.on_msg(on_msg)
 
-              explorer.widget.on_msg(on_msg)
+    with ui.card(full_screen=True):
+        ui.card_header("The same computed rows, as a plotly bar chart")
 
-      with ui.card(full_screen=True):
-          ui.card_header("The same computed rows, as a plotly bar chart")
+        @render_plotly
+        def bar():
+            df = exported.get()
+            if df is None:
+                return px.bar(title="Export a chart to see it here")
+            num_col = next(c for c in df.columns if pd.api.types.is_numeric_dtype(df[c]))
+            cat_col = next(c for c in df.columns if c != num_col)
+            return px.bar(df, x=cat_col, y=num_col, title=f"{num_col} by {cat_col}")
+```
 
-          @render_plotly
-          def bar():
-              df = exported.get()
-              if df is None:
-                  return px.bar(title="Export a chart to see it here")
-              num_col = next(c for c in df.columns if pd.api.types.is_numeric_dtype(df[c]))
-              cat_col = next(c for c in df.columns if c != num_col)
-              return px.bar(df, x=cat_col, y=num_col, title=f"{num_col} by {cat_col}")
-  ```
-
-  ![Ready to export](img/linked_plotly_before.webp)
-  ![Export fills a plotly bar chart with the same aggregated rows](img/linked_plotly_after.webp)
-
-- **Save a spec, show it as a shareable artifact.** A one-line variant of the first pattern: write the
-  captured `visSpec` to a file or database row from your `update_spec` handler, and you have a durable
-  "this user's saved view" to reopen for them next session, email as a link, or audit.
+![Ready to export](img/linked_plotly_before.webp)
+![A plotly bar chart from the same aggregated rows](img/linked_plotly_after.webp)
 
 ## Large data
 
@@ -399,10 +386,10 @@ PyGWalker's DuckDB connections don't spill to disk, though, so a very large aggr
 ## Layout and sizing
 
 In a filling layout (`fillable=True`, or a `full_screen=True` card), the explorer fills its container --
-PyGWalker's own UI is tall (~750-800px) and scrolls internally if the container is shorter. Outside a filling
-layout, the default height is a plain ipywidget default (400px), which is almost always too short; give it an
-explicit height (`@render_pygwalker(height="420px")` or `output_widget("id", height="420px")` in Core) sized
-to fit, and expect it to scroll:
+PyGWalker's own UI is tall and scrolls internally if the container is shorter. Outside a filling layout, the
+default height is a plain ipywidget default (400px), which is almost always too short; give it an explicit
+height (`@render_pygwalker(height="420px")` or `output_widget("id", height="420px")` in Core) sized to fit,
+and expect it to scroll:
 
 ```{.python file="examples/07_layout_sizing.py"}
 import plotly.express as px
@@ -441,25 +428,23 @@ suited to trusted or internal users.
 
 ### Other gotchas
 
-- **"Open in desktop" and uploading charts to Kanaries with a visitor's own token are disabled** (both would
-  reach outside the app), so they fail with a generic "Internal server error".
-- **Export toasts point at a Jupyter-only variable.** `walker.last_exported_dataframe` doesn't exist in a
-  Shiny app -- read `pygwalker.GlobalVarManager.last_exported_dataframe` instead (as this guide's examples
-  do).
-- **A polars DataFrame needs a recent pygwalker**; older releases don't support polars' dtype API, and
-  `render_pygwalker` raises a clear `TypeError` telling you to pass `df.to_pandas()` instead.
-- **Never use the top-level `pygwalker.walk()` (or `import pygwalker as pyg; pyg.walk(df)`)** inside a Shiny
-  render function. Outside Jupyter it starts a blocking HTTP server instead of returning a widget; use
-  `pygwalker.api.anywidget.walk()` instead (which you should call directly when you need `spec=`,
-  `theme_key=`, etc.).
-- **Reading `.widget` inside a renderer's own render function returns the *previous* render's widget**, with
-  no error (true of every `render_*` output, not specific to PyGWalker). Register `on_msg` handlers in a
-  separate `@reactive.effect`, as this guide's examples do.
+- "Open in desktop" and uploading charts to Kanaries with a visitor's own token are disabled, and fail with a
+  generic "Internal server error".
+- Export toasts point at a Jupyter-only variable: `walker.last_exported_dataframe` doesn't exist in a Shiny
+  app. Read `pygwalker.GlobalVarManager.last_exported_dataframe` instead.
+- A polars DataFrame needs a recent pygwalker, or `render_pygwalker` raises a `TypeError` telling you to pass
+  `df.to_pandas()` instead.
+- Never use the top-level `pygwalker.walk()` (or `import pygwalker as pyg; pyg.walk(df)`) inside a Shiny
+  render function: outside Jupyter it starts a blocking HTTP server instead of returning a widget. Use
+  `pygwalker.api.anywidget.walk()` instead, which you should call directly when you need `spec=`,
+  `theme_key=`, etc.
+- Reading `.widget` inside a renderer's own render function returns the *previous* render's widget, with no
+  error (true of every `render_*` output, not specific to PyGWalker). Register `on_msg` handlers in a
+  separate `@reactive.effect` instead.
 
 ## Learn more
 
 - [PyGWalker documentation](https://docs.kanaries.net/pygwalker)
 - [PyGWalker on GitHub](https://github.com/Kanaries/pygwalker)
 - `help(shinywidgets.render_pygwalker)` for the full parameter and security reference
-- Related guides: [perspective](../perspective/index.md), [quak](../quak/index.md), and
-  [mosaic](../mosaic/index.md) -- the closest siblings in the "Tables & data exploration" category
+- Related guides: [perspective](../perspective/index.md), [quak](../quak/index.md), [mosaic](../mosaic/index.md)

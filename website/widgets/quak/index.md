@@ -11,22 +11,12 @@ description: "Show millions of rows with per-column histograms, and read back ex
 image: "img/gallery_showcase_after.webp"
 ---
 
-[quak](https://github.com/manzt/quak) is a data table widget by Trevor Manz (also the author of
-[anywidget](https://anywidget.dev)), built on [DuckDB](https://duckdb.org) and the
-[Mosaic](https://idl.uw.edu/mosaic/) visualization framework. Point it at a DataFrame and it renders a
-scrollable, sortable table where every column header carries a small histogram -- a numeric column gets a
-distribution, a categorical column gets a bar per category. Drag across a histogram, or click a category bar,
-and quak crossfilters: every other column's histogram redraws to show the selection, and the table's rows
-narrow to match.
-
-Your DataFrame never leaves the Python process -- quak registers it in a DuckDB connection and queries it
-there, sending only the rows on screen and the histogram bin counts to the browser, so a table of 5 million
-rows renders about as fast, and costs about as much browser memory, as a table of 5 thousand. `@render_quak`
-accepts a pandas or polars `DataFrame`, a pyarrow `Table`, a DuckDB relation, a DuckDB connection, or a
-`quak.Widget` you built yourself, and fills its container by default. It also locks down the widget's DuckDB
-connection before display, so a visitor's browser can query the data but can't reach the server's files --
-see [Gotchas](#gotchas). Two accessors, `table.sql()` and `table.data()`, read back the query behind the
-user's current sort and filter as a string and as a lazy DuckDB relation.
+[quak](https://github.com/manzt/quak) is a data table built on [DuckDB](https://duckdb.org) and
+[Mosaic](https://idl.uw.edu/mosaic/): every column header carries a histogram, and dragging across one
+crossfilters the whole table. Your DataFrame never leaves Python, so a table of 5 million rows renders about
+as fast as one of 5 thousand. `@render_quak` accepts a pandas or polars `DataFrame`, a pyarrow `Table`, a
+DuckDB relation or connection, or a `quak.Widget` you built yourself, and two accessors, `table.sql()` and
+`table.data()`, read back the current sort and filter.
 
 ![hero](img/gallery_showcase_after.webp)
 
@@ -91,8 +81,8 @@ filters the table to the matching rows -- every other column's histogram redraws
 pale bars are the full data; the dark overlay is the current selection), and a **Reset** link appears in the
 status bar. This is the same app as the quick start; the behavior is built into quak itself.
 
-![Before brushing](img/crossfilter_before.webp)
-![After brushing lifeExp](img/crossfilter_after.webp)
+![No filter active](img/crossfilter_before.webp)
+![lifeExp range brushed](img/crossfilter_after.webp)
 
 Sorting is also free: hover a column header and three sort states cycle through its sort button (ascending,
 descending, unsorted).
@@ -135,8 +125,7 @@ with ui.card(full_screen=True):
 ![duckdb relation](img/duckdb_relation.webp)
 
 If you pass a bare `duckdb.DuckDBPyConnection` instead of a relation, quak queries a table named `df` on it
-by default -- construct `quak.Widget(con, table="your_table")` yourself if your table has a different name
-(see [Gotchas](#gotchas)).
+by default -- construct `quak.Widget(con, table="your_table")` yourself if your table has a different name.
 
 ### Roughly constant cost at scale
 
@@ -224,8 +213,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 Sorting by life expectancy, then brushing a range of the `lifeExp` histogram, updates the published query
 with an `ORDER BY` and a `WHERE ... BETWEEN ...`:
 
-![Before](img/sql_before.webp)
-![After sorting and brushing](img/sql_after.webp)
+![Empty query, unsorted](img/sql_before.webp)
+![Sorted and filtered query](img/sql_after.webp)
 
 ### Live summary stats
 
@@ -268,13 +257,12 @@ with ui.layout_columns(col_widths=[8, 4]):
                 return f"{value:.1f} years"
 ```
 
-![Before](img/data_summary_before.webp)
-![After a brush](img/data_summary_after.webp)
+![Full dataset selected](img/data_summary_before.webp)
+![Filtered subset selected](img/data_summary_after.webp)
 
-Notice the value box reads **667** selected rows after the same brush that made quak's own status bar say
-**688 of 1,704**. That's not a bug in this example -- it's quak's status-bar count disagreeing with the exact
-row count of its own published query (see [Gotchas](#gotchas)). Treat `table.data()`, not the status bar
-text, as the source of truth.
+Notice the value box can read a different selected-row count than quak's own status bar reports for the same
+brush. That's not a bug in this example -- quak's status-bar count can disagree with the exact row count of
+its own published query. Treat `table.data()`, not the status bar text, as the source of truth.
 
 ## Updating in place
 
@@ -329,11 +317,11 @@ def _():
     table.widget.layout.height = "650px" if current != "650px" else "250px"
 ```
 
-Brush a filter, then click "Grow the table": the table grows from 250px to 650px and the filter (visible in
-the query text and the "688 of 1,704" count) is untouched.
+Brush a filter, then click "Grow the table": the table grows from 250px to 650px and the filter, visible in
+the query text, is untouched.
 
-![Before growing](img/update_inplace_before.webp)
-![After growing, filter untouched](img/update_inplace_after.webp)
+![Table at 250px](img/update_inplace_before.webp)
+![Table at 650px, filter kept](img/update_inplace_after.webp)
 
 One sizing note this example relies on: when an output *fills* its container (the default, and what every
 other example in this guide uses), that fill behavior wins over a manually-set `layout.height` -- the table
@@ -341,9 +329,6 @@ stretches to the container regardless. Give the output an explicit, roomy `heigh
 `layout.height` itself to be the thing that visibly changes.
 
 ## Linking widgets
-
-These two patterns both read `table.data()` once and drive something else from it. Share one
-`@reactive.calc` if more than one output needs it, since each `.data()` call re-runs its query.
 
 ### Filtered rows drive a chart
 
@@ -383,17 +368,39 @@ with ui.layout_columns(col_widths=[7, 5]):
 Clicking the "Europe" bar in the `continent` column filters the table to European country-years, and the
 box plot redraws from exactly those rows:
 
-![Before](img/linked_plot_before.webp)
-![After clicking Europe](img/linked_plot_after.webp)
+![All continents shown](img/linked_plot_before.webp)
+![Europe selected, chart filtered](img/linked_plot_after.webp)
 
-(Pairs with: [plotly](../plotly/index.md).)
+## Accessor reference
 
-### Filtered rows drive a download
+| Accessor | Returns | Before any interaction | Across a re-render | Default rate policy |
+|---|---|---|---|---|
+| `sql()` | `str` | cancels (like an unrendered output) during the brief window before the table's first report | re-seeded from the new table | debounce, 250 ms |
+| `data()` | `duckdb.DuckDBPyRelation` (lazy) | cancels alongside `sql()` | re-seeded, following `sql()` | inherits `sql()`'s |
 
-`table.data()` powers an export just as easily as a chart -- the download always matches what's on screen,
-not the full dataset. The accessor is live from the moment the table renders, so the download handler below
-can read `table.data()` the instant the user clicks Download, with no earlier read required to arm it (see
-[Reading on demand](#reading-on-demand)):
+Both describe the table's current state, not a memory of past interaction: a re-render always starts them
+over from the new table's own query, so there's no stale value to worry about carrying across renders.
+Neither can be read inside the `@render_quak` function itself, which builds a brand-new table on every call.
+
+### `sql()`
+
+The exact `SELECT` behind the table's current sort and filter -- see [Read the query behind the
+view](#read-the-query-behind-the-view) above.
+
+### `data()`
+
+A lazy `duckdb.DuckDBPyRelation` for the same rows, re-run whenever `sql()` changes -- see [Live summary
+stats](#live-summary-stats) and [Linking widgets](#linking-widgets) above.
+
+## Tuning accessors
+
+### Reading on demand
+
+An accessor records from the moment the table renders, whether or not anything has read it yet -- see
+[Reacting to widgets: Read on demand](../../guide/reacting-to-widgets/index.md#read-on-demand) for the
+general pattern. `table.data()` powers an export just as easily as a chart: the download handler below reads
+it only when the user clicks Download, with nothing lost from an earlier filter, and the result always
+matches what's on screen, not the full dataset:
 
 ```{.python file="examples/08_linked_download.py"}
 from __future__ import annotations
@@ -426,58 +433,23 @@ with ui.layout_columns(col_widths=[9, 3]):
             yield table.data().df().to_csv(index=False)
 ```
 
-![Download](img/linked_download.webp)
-
-With the same `lifeExp` filter as above, the downloaded CSV has exactly 667 data rows -- matching
-`table.data()`'s count, not quak's own "688" status-bar text.
-
-## Accessor reference
-
-| Accessor | Returns | Before any interaction | Across a re-render | Default rate policy |
-|---|---|---|---|---|
-| `sql()` | `str` | cancels (like an unrendered output) during the brief window before the table's first report | re-seeded from the new table | debounce, 250 ms |
-| `data()` | `duckdb.DuckDBPyRelation` (lazy) | cancels alongside `sql()` | re-seeded, following `sql()` | inherits `sql()`'s |
-
-Both describe the table's current state, not a memory of past interaction: a re-render always starts them
-over from the new table's own query, so there's no stale value to worry about carrying across renders.
-Neither can be read inside the `@render_quak` function itself, which builds a brand-new table on every call.
-
-### `sql()`
-
-The exact `SELECT` behind the table's current sort and filter -- see [Read the query behind the
-view](#read-the-query-behind-the-view) above.
-
-### `data()`
-
-A lazy `duckdb.DuckDBPyRelation` for the same rows, re-run whenever `sql()` changes -- see [Live summary
-stats](#live-summary-stats) and [Linking widgets](#linking-widgets) above.
-
-## Tuning accessors
-
-### Reading on demand
-
-An accessor records from the moment the table renders, whether or not anything has read it yet -- see
-[Reacting to widgets: Read on demand](../../guide/reacting-to-widgets/index.md#read-on-demand) for the
-general pattern. The [CSV download](#filtered-rows-drive-a-download) example above is a direct application:
-the button's handler reads `table.data()` only when clicked, with nothing lost from the filter made earlier.
+![Download button, ready to export the filtered rows](img/linked_download.webp)
 
 ### Rate limiting
 
-A brush drag can fire quak's `sql` trait around 20 times before the mouse comes up, and each change to
+A brush drag can fire quak's `sql` trait many times before the mouse comes up, and each change to
 `table.sql()` potentially re-runs a DuckDB query in `table.data()`. The accessors debounce at 250 ms by
-default to collapse that into one update per settled gesture -- enough for almost every use; the value-box
-and chart examples above both got away with no DuckDB work beyond the final filter. Pass
+default to collapse that into one update per settled gesture, enough for almost every use. Pass
 `rate_policy="throttle"` to `render_quak` (and/or a smaller `rate_delay`) if you need periodic snapshots
 while the user is still dragging, for example to drive a progress indicator; pass `rate_delay=0` to disable
-rate limiting entirely and see every raw update -- useful for debugging, not production, since several of
-those raw updates carry the no-filter query quak syncs mid-gesture (see [Gotchas](#gotchas)).
+rate limiting entirely and see every raw update, useful for debugging but not production, since some raw
+updates carry an incomplete query mid-gesture.
 
 ### `.read()`
 
-quak's only other traits are internal (`_table_name`, `_columns`) and not meant to be read from outside the
-widget -- `sql()` and `data()` already cover the table's entire interactive surface. If a future quak release
-adds a public trait worth watching, `table.read("that_trait")` reads it reactively (falling through to
-`reactive_read()` on the rendered widget), preferred over calling `reactive_read(table.widget, "trait")`
+quak's only other traits aren't meant to be read from outside the widget -- `sql()` and `data()` already
+cover the table's entire interactive surface. If a future quak release adds a public trait worth watching,
+`table.read("that_trait")` reads it reactively, preferred over calling `reactive_read(table.widget, "trait")`
 directly.
 
 ## Large data
@@ -529,9 +501,9 @@ Scrolling to load more rows works at any height, however tall the filling contai
 
 ### Security
 
-quak's browser code sends raw SQL strings to the server over the widget's comm, and the server runs them
-against the connection's `.query()`. Without restrictions, that lets any visitor send a query like
-`select * from read_csv('/etc/hosts')` and read arbitrary files the server process can reach. `render_quak`
+quak runs the SQL a visitor's browser sends, directly in your Python process. Without restrictions, that
+lets any visitor send a query like `select * from read_csv('/etc/hosts')` and read arbitrary files the
+server process can reach. `render_quak`
 locks the widget's connection down before display (`SET enable_external_access = false`; `SET
 lock_configuration = true`), blocking exactly that query while leaving normal `SELECT`s against the
 registered data untouched -- so, by default, nothing in this guide's examples needs to change to be safe to
@@ -576,25 +548,20 @@ run -- there's no statement timeout.
 
 ### Other gotchas
 
-- **`sql` is read-only and briefly empty at startup.** Setting `table.widget.sql = ...` from Python has no
-  effect; use the accessor to read, and change what's displayed by re-rendering. The accessor cancels (no
-  `req()` needed) during the brief window before the browser's first report.
-- **Several column types crash or render oddly, upstream.** A `timedelta`/duration column throws `Unsupported
-  type: INTERVAL` and blanks the whole table; an `int64` column with values above 2^53 throws `BigInt exceeds
-  integer number representation` and also blanks the table. Cast durations to seconds and oversized integers
-  to strings or floats before rendering.
-- **A bare `duckdb.DuckDBPyConnection` queries a table named `df` by default.** Passing a connection whose
-  data lives under a different table name renders a blank table with a DuckDB `Catalog Error` on the Python
-  side (no error surfaces in the UI). Construct `quak.Widget(con, table="your_table_name")` yourself instead
-  of returning the bare connection.
-- **A manually-set `layout.height` is overridden while the output is filling its container.** See [Updating
-  in place](#updating-in-place) above -- give the output a fixed `height=` if you want to resize the widget
-  itself from Python.
+- `sql` is read-only and briefly empty at startup. Setting `table.widget.sql = ...` from Python has no
+  effect; use the accessor to read, and change what's displayed by re-rendering.
+- A `timedelta`/duration column or a very large `int64` column can crash the table, upstream. Cast durations
+  to seconds and oversized integers to strings or floats before rendering.
+- A bare `duckdb.DuckDBPyConnection` queries a table named `df` by default. Passing a connection whose data
+  lives under a different table name renders a blank table instead; construct `quak.Widget(con,
+  table="your_table_name")` yourself if your table has a different name.
+- A manually-set `layout.height` is overridden while the output is filling its container -- see [Updating in
+  place](#updating-in-place) above; give the output a fixed `height=` if you want to resize the widget itself
+  from Python.
 
 ## Learn more
 
-- [quak on GitHub](https://github.com/manzt/quak) -- source, and the README's own demos
-- [Mosaic](https://idl.uw.edu/mosaic/) -- the linked-views framework quak's crossfiltering is built on
+- [quak on GitHub](https://github.com/manzt/quak)
+- [Mosaic](https://idl.uw.edu/mosaic/)
 - Related guides: [mosaic](../mosaic/index.md), [perspective](../perspective/index.md),
-  [itables](../itables/index.md), [reactable](../reactable/index.md), and
-  [ipydatagrid](../ipydatagrid/index.md)
+  [itables](../itables/index.md), [reactable](../reactable/index.md), [ipydatagrid](../ipydatagrid/index.md)
