@@ -113,7 +113,7 @@ demand, not shipped up front:
 
 ![the Data tab, 244 rows, per-column distributions](img/data_tab.webp)
 
-### Any size dataset, because DuckDB computes it
+### Any size dataset
 
 The browser never holds your data -- it sends SQL, and DuckDB runs it in your Python process, so only the
 *query result* crosses the wire. This explores 1,000,000 synthetic taxi-fare rows and builds an aggregated
@@ -389,7 +389,7 @@ round trip:
 
 ## Large data
 
-See [Any size dataset, because DuckDB computes it](#any-size-dataset-because-duckdb-computes-it) above --
+See [Any size dataset](#any-size-dataset) above --
 PyGWalker's whole large-data story is that DuckDB runs the query in your Python process, so only the
 aggregated *result* crosses the wire: the initial render costs the same regardless of row count, and
 building one aggregated chart sends back only a small query result. This is the "summarize on the server"

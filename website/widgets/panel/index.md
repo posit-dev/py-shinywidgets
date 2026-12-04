@@ -209,7 +209,7 @@ with ui.layout_columns(col_widths=[3, 3, 3, 3]):
 indicators (`LinearGauge`, `Trend`, `BooleanStatus`) are SVG-based and don't size responsively -- give them
 explicit `width=`/`height=` instead (see [Layout and sizing](#layout-and-sizing)).
 
-### A chat interface, no LLM required
+### A chat interface, no LLM
 
 `pn.chat.ChatInterface` is a full chat UI -- message history, avatars, timestamps -- driven by a plain Python
 callback. It doesn't need a language model to be useful: the callback can be anything, including a rules
@@ -329,7 +329,7 @@ reach into it reactively with `converter.param("celsius")` (see below).
 
 ## Reacting to interaction
 
-### Read any parameter like an input
+### Read any parameter
 
 Call `param(name)` in a reactive function and it re-runs whenever that parameter changes -- from a browser
 gesture or a plain Python assignment, both handled the same way. [`examples/07_param_accessor.py`](examples/07_param_accessor.py)
@@ -533,7 +533,7 @@ countries' life-expectancy history. `table.value` (outside `table`'s own render 
 turns the selected positions back into rows -- `param("selection")` gives you the indices, `.value` gives you
 the frame they index into.
 
-### Click a row, update a detail card in place
+### Click a row for detail
 
 A single-row click can drive a focused detail view -- here a `pn.indicators.Number` in a separate card,
 mutated in place rather than re-rendered, so it never flickers:
@@ -593,7 +593,7 @@ def _():
 `selectable=1` (an integer, not `True`) caps the Tabulator at a single selected row -- useful whenever "click
 one row for detail" is the interaction you want, rather than multi-select.
 
-### A different widget family drives an indicator
+### A chat drives an indicator
 
 `param(name)` works the same way regardless of which Panel component produces the state. Here, the number of
 messages in a `pn.chat.ChatInterface` (its `objects` parameter) drives a `pn.indicators.Number` in a sibling
