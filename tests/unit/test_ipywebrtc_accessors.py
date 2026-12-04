@@ -56,6 +56,34 @@ def test_data_attach_seeds_none_and_emits_bytes(widget_session: Session) -> None
     assert emitted == [None, PNG]
 
 
+def test_data_follows_a_replaced_child(widget_session: Session) -> None:
+    from ipywebrtc import ImageRecorder
+    from ipywidgets import Image
+
+    rec = make(widget_session, ImageRecorder)
+    old_child = rec.image
+    emitted: List[object] = []
+    detach = si.DATA.attach(rec, emitted.append)
+    rec.image.value = memoryview(PNG)
+    assert emitted == [None, PNG]
+
+    # The child trait is settable post-construction, and ipywebrtc delivers
+    # new captures to the current child (rebinding its own autosave observer
+    # on swap), so the accessor follows the replacement: the new (empty)
+    # child seeds None and the old child's updates stop firing
+    rec.image = make(widget_session, Image)
+    assert emitted == [None, PNG, None]
+    old_child.value = memoryview(WEBM)
+    assert emitted == [None, PNG, None]
+    rec.image.value = memoryview(WEBM)
+    assert emitted == [None, PNG, None, WEBM]
+
+    detach()
+    rec.image.value = memoryview(PNG)
+    rec.image = make(widget_session, Image)
+    assert emitted == [None, PNG, None, WEBM]
+
+
 def test_data_seed_reflects_a_recording_made_before_attach(
     widget_session: Session,
 ) -> None:
