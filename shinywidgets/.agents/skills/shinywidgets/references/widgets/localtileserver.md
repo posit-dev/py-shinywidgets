@@ -63,11 +63,10 @@ def _restyle():
 
 ## Gotchas
 
-- **Deployment is handled automatically — no API to call.** shinywidgets
-  detects any ipyleaflet layer built from a `TileClient`, mounts a guarded
-  reverse proxy at `/proxy/{port}/`, and rewrites the layer's tile URLs
-  behind an unguessable per-client token, so it works unchanged on Posit
-  Connect/shinyapps.io (where the browser's loopback isn't the server's).
+- **Deployment is handled automatically — no API to call.** A
+  localtileserver layer works unchanged on Posit Connect/shinyapps.io
+  (where the browser's loopback isn't the server's), with the tile server
+  guarded so it only serves rasters your app actually rendered.
   `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` is the only opt-out.
 - **`client.part(bbox)`'s `bounds_crs` defaults to the raster's native
   CRS, not WGS84** — passing lon/lat bounds without `bounds_crs="EPSG:4326"`

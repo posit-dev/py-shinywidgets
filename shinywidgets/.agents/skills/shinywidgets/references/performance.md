@@ -33,9 +33,8 @@ cost should be a function of what it ships, not what it's computed from.**
 Three GPU scatter renderers (plotly `Scattergl`, jscatter, lonboard) pay a
 **fixed one-time bundle cost** (jscatter ~2.3 MB, lonboard ~4.8–5.1 MB,
 plotly ~5.4 MB) plus ~20–21 bytes/point afterward — the per-point rate is
-essentially identical across all three (the binary-buffer-plus-base64
-comm channel every traitlets-synced numpy array gets, not a plotly-specific
-inefficiency). For a few hundred thousand points, jscatter's lighter bundle
+essentially identical across all three (packed binary either way, not a
+plotly-specific inefficiency). For a few hundred thousand points, jscatter's lighter bundle
 wins on cold-start bytes even though its marginal rate is no better; plotly
 also took ~2x as long to render 1M points client-side (8.8s vs. 3.1–3.7s)
 because plotly.js's setup is slower per point.

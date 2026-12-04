@@ -87,9 +87,9 @@ area) — see that widget's reference.
 ## Dark mode and theming
 
 `ui.input_dark_mode()` flips `data-bs-theme` on `<html>`, cascading
-Bootstrap's CSS variables to anything that reads them. shinywidgets patches
-exactly bqplot and itables's own CSS variables onto those Bootstrap
-variables, plus the chrome (not the tile imagery) of ipyleaflet maps. Every
+Bootstrap's CSS variables to anything that reads them. Only a few widgets
+follow it out of the box: bqplot, itables, and the chrome (not the tile
+imagery) of ipyleaflet maps. Every
 other widget draws its own colors with no connection to the page theme —
 plotly, altair, bokeh, matplotlib, maplibre, lonboard, and reactable do
 **not** follow `input_dark_mode()` automatically (reactable is actually
