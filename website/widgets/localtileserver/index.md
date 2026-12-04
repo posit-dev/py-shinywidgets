@@ -24,7 +24,7 @@ What shinywidgets adds is the part that doesn't show up in the demo: localtilese
 Jupyter, broken the moment the app is deployed. The tile server's API also takes an unauthenticated `filename`
 (or `url`, for remote rasters) query parameter, which is a problem the instant anything makes that port
 reachable. shinywidgets handles both problems for you: render a localtileserver layer and its tiles work in a
-deployed app, with the tile server guarded so it only ever serves rasters your app actually uses. None of this
+deployed app, with requests guarded so they only ever reach rasters your app actually uses. None of this
 is API you call: it happens the moment you render a localtileserver layer.
 
 Reach for localtileserver when you have raster data -- elevation, imagery, a scientific grid -- sitting in a file
@@ -313,9 +313,10 @@ shinywidgets handles both problems automatically, with no API to call. The momen
 the app is served, including under a sub-path of the public URL the way Posit Connect and shinyapps.io serve
 apps. URLs your own restyling code produces with `client.get_tile_url()` get the same treatment.
 
-The tile server is guarded deny-by-default: it serves only the rasters your app actually rendered, and only the
-tile route the feature uses -- a request for an unregistered file, an arbitrary path like `/etc/passwd`, or a
-remote `url=` is refused outright. `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` is the only knob, for the rare case
+Requests through the app are guarded deny-by-default: they reach only the rasters your app actually rendered,
+and only the tile route the feature uses -- a request for an unregistered file, an arbitrary path like `/etc/passwd`, or a
+remote `url=` is refused outright. The guard sits in the app, not the tile server, so keep the tile server's own port
+private (it listens only on `127.0.0.1` by default). `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` is the only knob, for the rare case
 you want to opt out entirely.
 
 ## Using real data

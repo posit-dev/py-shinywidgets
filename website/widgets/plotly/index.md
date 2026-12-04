@@ -1154,7 +1154,7 @@ def big_scatter():
 
 ![large data, no modebar](img/large_data.webp)
 
-200k points render in well under a second. Numeric arrays travel to the browser as packed binary, so a
+200k points render in well under a second. Numeric arrays travel to the browser as binary arrays, so a
 `float32` array (`x.astype("float32")`) roughly halves that payload for very large traces.
 
 At real scale (millions of rows), a raw-point lasso selection is an anti-pattern -- its

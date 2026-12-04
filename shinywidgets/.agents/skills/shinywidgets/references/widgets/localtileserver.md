@@ -65,8 +65,9 @@ def _restyle():
 
 - **Deployment is handled automatically — no API to call.** A
   localtileserver layer works unchanged on Posit Connect/shinyapps.io
-  (where the browser's loopback isn't the server's), with the tile server
-  guarded so it only serves rasters your app actually rendered.
+  (where the browser's loopback isn't the server's), with requests through
+  the app guarded so they only reach rasters your app actually rendered
+  (keep the tile server's own `127.0.0.1` port private).
   `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` is the only opt-out.
 - **`client.part(bbox)`'s `bounds_crs` defaults to the raster's native
   CRS, not WGS84** — passing lon/lat bounds without `bounds_crs="EPSG:4326"`
