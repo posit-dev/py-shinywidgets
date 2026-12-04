@@ -131,8 +131,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![clicked_node before](img/node_clicked_before.webp)
-![clicked_node after](img/node_clicked_after.webp)
+![Nothing clicked yet](img/node_clicked_before.webp)
+![Member 33 clicked](img/node_clicked_after.webp)
 
 `clicked_node()` is `None` until the first click, then a dict with the clicked node's cytoscape data. It attaches
 the moment the graph renders, so a click is never lost to timing, and it's kept across a re-render until the user
@@ -181,14 +181,82 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![selection before](img/selection_before.webp)
-![selection after](img/selection_after.webp)
+![Nothing selected](img/selection_before.webp)
+![A group box-selected](img/selection_after.webp)
 
 A click selects one node; shift-drag box-selects a group; clicking the background clears everything.
 `selected_nodes()` reports `[]` until something is selected, and re-seeds (rather than carries over) on every
 re-render, since it describes the graph's current selection state. Box selection needs
 `CytoscapeWidget(..., auto_unselectify=False, box_selection_enabled=True)`, and ipycytoscape defaults nodes to
 unselectable, so set `node.selectable = True` on each one, as above.
+
+### Highlight a neighborhood
+
+Combining `clicked_node()` with a restyle effect gives you a "focus" interaction: fade everything except the
+clicked node and its neighbors, without ever re-running the layout.
+
+```{.python file="examples/10_click_neighborhood_highlight.py"}
+import networkx as nx
+from ipycytoscape import CytoscapeWidget
+from shiny import reactive
+from shiny.express import render, ui
+from shinywidgets import render_ipycytoscape
+
+G = nx.les_miserables_graph()
+STYLE = [
+    {"selector": "node", "style": {"background-color": "#447099"}},
+    {"selector": "node[degree >= 15]", "style": {"label": "data(id)"}},
+    {"selector": ".faded", "style": {"opacity": 0.1, "text-opacity": 0}},
+    {"selector": "node.focus", "style": {"border-width": 3, "border-color": "#212529"}},
+]
+for n in G.nodes:
+    G.nodes[n]["degree"] = G.degree(n)
+
+ui.page_opts(title="Click to highlight a neighborhood", fillable=True)
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+
+        @render_ipycytoscape
+        def network():
+            widget = CytoscapeWidget(G)
+            widget.set_style(STYLE)
+            widget.set_layout(name="concentric")
+            return widget
+
+    with ui.card():
+        ui.card_header("Selected character")
+
+        @render.ui
+        def detail():
+            clicked = network.clicked_node()
+            if clicked is None:
+                return ui.p("Click a character to see their circle.")
+            name = clicked["data"]["id"]
+            return ui.p(f"{name} and {G.degree(name)} co-characters are highlighted.")
+
+    @reactive.effect
+    def _():
+        # Restyle in place by toggling classes: the layout never reruns and
+        # the user's pan/zoom is kept
+        clicked = network.clicked_node()
+        center = clicked["data"]["id"] if clicked else None
+        focus = {center, *G[center]} if center else set()
+        for node in network.widget.graph.nodes:
+            name = node.data["id"]
+            if not focus:
+                node.classes = ""
+            else:
+                node.classes = (
+                    "focus" if name == center else "" if name in focus else "faded"
+                )
+        for edge in network.widget.graph.edges:
+            s, t = edge.data["source"], edge.data["target"]
+            edge.classes = "" if not focus or center in (s, t) else "faded"
+```
+
+![Nothing focused](img/neighborhood_before.webp)
+![Valjean's circle focused, rest faded](img/neighborhood_after.webp)
 
 For an app that combines clicking, selecting, and a shortest-path picker, start from the
 [network explorer template](../../gallery/templates/ipycytoscape-network-explorer/index.md).
@@ -286,76 +354,6 @@ with ui.card(full_screen=True):
 arrangement and re-runs on the *whole* graph -- there's no incremental layout, which is fine at the graph sizes
 this widget is meant for.
 
-## Linking widgets
-
-### Highlight a neighborhood
-
-Combining `clicked_node()` with a restyle effect gives you a "focus" interaction: fade everything except the
-clicked node and its neighbors, without ever re-running the layout.
-
-```{.python file="examples/10_click_neighborhood_highlight.py"}
-import networkx as nx
-from ipycytoscape import CytoscapeWidget
-from shiny import reactive
-from shiny.express import render, ui
-from shinywidgets import render_ipycytoscape
-
-G = nx.les_miserables_graph()
-STYLE = [
-    {"selector": "node", "style": {"background-color": "#447099"}},
-    {"selector": "node[degree >= 15]", "style": {"label": "data(id)"}},
-    {"selector": ".faded", "style": {"opacity": 0.1, "text-opacity": 0}},
-    {"selector": "node.focus", "style": {"border-width": 3, "border-color": "#212529"}},
-]
-for n in G.nodes:
-    G.nodes[n]["degree"] = G.degree(n)
-
-ui.page_opts(title="Click to highlight a neighborhood", fillable=True)
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_ipycytoscape
-        def network():
-            widget = CytoscapeWidget(G)
-            widget.set_style(STYLE)
-            widget.set_layout(name="concentric")
-            return widget
-
-    with ui.card():
-        ui.card_header("Selected character")
-
-        @render.ui
-        def detail():
-            clicked = network.clicked_node()
-            if clicked is None:
-                return ui.p("Click a character to see their circle.")
-            name = clicked["data"]["id"]
-            return ui.p(f"{name} and {G.degree(name)} co-characters are highlighted.")
-
-    @reactive.effect
-    def _():
-        # Restyle in place by toggling classes: the layout never reruns and
-        # the user's pan/zoom is kept
-        clicked = network.clicked_node()
-        center = clicked["data"]["id"] if clicked else None
-        focus = {center, *G[center]} if center else set()
-        for node in network.widget.graph.nodes:
-            name = node.data["id"]
-            if not focus:
-                node.classes = ""
-            else:
-                node.classes = (
-                    "focus" if name == center else "" if name in focus else "faded"
-                )
-        for edge in network.widget.graph.edges:
-            s, t = edge.data["source"], edge.data["target"]
-            edge.classes = "" if not focus or center in (s, t) else "faded"
-```
-
-![neighborhood before](img/neighborhood_before.webp)
-![neighborhood after](img/neighborhood_after.webp)
-
 ### Shortest path between two picks
 
 A pair of `input_selectize()` values feeds `nx.shortest_path()`; the result is drawn by toggling a `path` class,
@@ -424,8 +422,8 @@ def _():
         edge.classes = "path" if key in on_path_edges else ""
 ```
 
-![path before](img/path_before.webp)
-![path after](img/path_after.webp)
+![Nothing picked yet](img/path_before.webp)
+![Shortest path drawn](img/path_after.webp)
 
 ### Filter, keep the layout
 
@@ -472,12 +470,11 @@ with ui.card(full_screen=True):
             edge.classes = "" if s in shown and t in shown else "hidden"
 ```
 
-![filter before](img/filter_before.webp)
-![filter after](img/filter_after.webp)
+![All 77 characters shown](img/filter_before.webp)
+![Filtered to high-degree characters](img/filter_after.webp)
 
-Hiding (rather than removing) elements keeps every node exactly where it was. Removing nodes instead
-(`remove_node_by_id()`) is a structural edit that doesn't preserve positions; prefer hiding for anything you
-expect the user to toggle back and forth.
+Removing nodes instead (`remove_node_by_id()`) is a structural edit that doesn't preserve positions; prefer
+hiding for anything you expect the user to toggle back and forth.
 
 ## Accessor reference
 
@@ -554,8 +551,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return ui.p(f"{d['source']} and {d['target']} share {d['weight']} scenes.")
 ```
 
-![clicked_edge before](img/edge_clicked_before.webp)
-![clicked_edge after](img/edge_clicked_after.webp)
+![Nothing clicked yet](img/edge_clicked_before.webp)
+![Valjean-Cosette tie clicked](img/edge_clicked_after.webp)
 
 ### `selected_nodes()` and `selected_edges()`
 
@@ -564,7 +561,7 @@ these cover the rest of ipycytoscape's selection model -- shift-drag box selecti
 one-line read of the current selection, with no need to loop over the graph's children yourself.
 
 Don't try to *set* `node.selected` from Python to drive selection -- it toggles the node's selectability instead.
-Use classes to highlight from Python instead, as in [Linking widgets](#linking-widgets) above.
+Use classes to highlight from Python instead, as in [Reacting to interaction](#reacting-to-interaction) above.
 
 ## Tuning accessors
 
@@ -617,8 +614,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield io.BytesIO("\n".join(rows).encode()).getvalue()
 ```
 
-![read on demand before](img/read_on_demand_before.webp)
-![read on demand download](img/read_on_demand_download.webp)
+![Group selected, nothing read yet](img/read_on_demand_before.webp)
+![Downloaded CSV of the selection](img/read_on_demand_download.webp)
 
 ### Other traits worth reading
 

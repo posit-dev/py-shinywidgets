@@ -6,11 +6,14 @@ Not published. Context for whoever next edits or re-checks this page.
   collapsing to 0px) was a real shinywidgets regression in an earlier development branch; fixed on current main
   and covered by a Playwright test (`tests/playwright/render_ipycytoscape_fill`). Re-check that test if this
   page's sizing claim ever looks wrong again.
-- "Updating in place" and "Linking widgets" both restyle the *same* single `CytoscapeWidget` in place -- there's
-  no example here where one widget's interaction drives a second, separately rendered widget (the detail cards
-  are plain `render.ui`, not widgets). `Linking widgets` is kept as the heading anyway, matching
-  `website/guide/linked-views/index.md`'s roster link and the itables/plotly convention, even though its content
-  is single-widget self-coordination rather than cross-widget.
+- No "Linking widgets" section: every example here restyles the *same* single `CytoscapeWidget` (the detail
+  cards are plain `render.ui`, not a second widget), so a heading named "Linking widgets" would misdescribe the
+  content. "Highlight a neighborhood" (a click reaction) moved into "Reacting to interaction"; "Shortest path
+  between two picks" and "Filter, keep the layout" (both restyle in place from other inputs) moved into
+  "Updating in place". `website/guide/linked-views/index.md`'s roster list still points its ipycytoscape link at
+  `#coordinating-multiple-views` (never updated to `#linking-widgets` either) -- it now has no matching section
+  to point to at all; a maintainer sweeping that page should drop ipycytoscape from the list, or point it
+  elsewhere, rather than re-adding a section just to satisfy the link.
 - `data_driven_style`, `pandas_edgelist`, and `tooltips` examples dropped their inline walkthroughs and live only
   as Overview-grid thumbnails now (plain upstream Cytoscape.js/stylesheet API, per the widget-guide principles).
   The one fact worth keeping from `pandas_edgelist` (the renderer only auto-coerces networkx graphs) moved into
