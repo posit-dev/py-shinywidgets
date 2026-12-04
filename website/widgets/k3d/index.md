@@ -45,7 +45,7 @@ A polished version of this app is also in the gallery: [Terrain explorer](../../
 pip install 'shinywidgets[k3d]'
 ```
 
-This installs `k3d` (tested against 3.2.0, the anywidget-based release). `shinywidgets` imports `k3d.plot.Plot` and
+This installs `k3d` (this guide targets 3.2.0, the anywidget-based release). `shinywidgets` imports `k3d.plot.Plot` and
 `k3d.factory.plot`, paths specific to K3D 3.x -- the older, ipywidgets-comm-based 2.x releases are not what this
 guide (or the renderer) targets.
 
@@ -126,8 +126,8 @@ def cloud():
 
 ![a million points](img/02_point_cloud_scale.webp)
 
-A million points render and stay orbitable at interactive frame rates (SwiftShader
-software rendering, no GPU). `camera_auto_fit`'s default framing leaves generous margin around the
+A million points render and stay orbitable at interactive frame rates, even without GPU
+acceleration. `camera_auto_fit`'s default framing leaves generous margin around the
 data (`camera_reset(factor=1.5)`'s default); setting `plot.camera` explicitly, as above, composes a tighter shot.
 
 **A real terrain surface, colored by elevation.** `k3d.surface` turns a 2D height array into a 3D surface;
@@ -430,8 +430,8 @@ calling context, the same way `req(False)` does; downstream outputs just wait, w
 or `reactive_read(plot.widget, "camera")`) shows the same thing as the sentinel: an empty list, `[]`, until
 fitted.
 
-**Across a re-render, `camera()` re-seeds from the new plot** rather than keeping the old orbit (verified: orbiting,
-then re-rendering with wider data, reports the new plot's auto-fit framing, not the previous camera). It's inherent
+**Across a re-render, `camera()` re-seeds from the new plot** rather than keeping the old orbit -- orbiting,
+then re-rendering with wider data, reports the new plot's auto-fit framing, not the previous camera. It's inherent
 widget state -- like a map's zoom or bounds -- not a one-off interaction to preserve across a scene that no longer
 exists. If you want the *old* camera to carry over to a rebuilt scene, read it before the re-render and assign it
 back explicitly (`new_plot.camera = old_camera`), as `examples/12_fly_to.py`'s "Home" button and
@@ -516,8 +516,8 @@ it's the same widget `camera()` reads from, just by name, with no post-processin
 - **`time`** -- during `start_auto_play()`, `plot.read("time")` updates continuously (K3D ticks it at
   `plot.fps`, default 25/s). See Rate limiting below for taming that.
 - **`screenshot`** -- call `plot.widget.fetch_screenshot()`, then `plot.read("screenshot")` returns a base64
-  PNG once the browser responds (verified: ~400KB for a simple scene, 2x `screenshot_scale` by default).
-  There's no accessor for this because it's one-shot, not a stream.
+  PNG once the browser responds, sized by `screenshot_scale` (2x by default). There's no accessor for this
+  because it's one-shot, not a stream.
 - **Menu-panel edits** -- toggling `gridVisible`/`cameraAutoFit`/etc. in K3D's own on-canvas panel syncs back:
   `plot.read("grid_visible")` changes when a user toggles it there.
 
@@ -600,9 +600,8 @@ with ui.layout_columns():
             return f"read() fired {throttled_n()} times"
 ```
 
-The same 5 seconds of autoplay fires `.read("time")` about 200 times unthrottled vs. 11 times with
-`rate_delay=0.5` (the exact counts vary run to run with system load, but the
-~18x gap between unthrottled and throttled is the point):
+Over the same autoplay window, `.read("time")` fires roughly an order of magnitude more often unthrottled
+than with `rate_delay=0.5` -- that gap, not the exact counts, is the point:
 
 ![rate limiting comparison](img/10_rate_limiting.webp)
 
@@ -915,8 +914,8 @@ def _fly_to_selection():
 K3D draws with the GPU (WebGL via three.js), so it's the "draw it with the GPU in the browser" entry in
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data).
 `shader="flat"` billboard sprites (see [`examples/02_point_cloud_scale.py`](examples/02_point_cloud_scale.py) in
-"What you can build" above) are the fast path at scale: a million points stayed orbitable at interactive frame
-rates, even under SwiftShader software rendering with no real GPU. K3D doesn't
+"What you can build" above) are the fast path at scale: a million points stay orbitable at interactive frame
+rates, even without GPU acceleration. K3D doesn't
 decimate, chunk, or level-of-detail a cloud for you past that -- for tens of millions of points you'd thin the
 data in Python before handing it to `k3d.points()`.
 
@@ -974,7 +973,7 @@ with ui.layout_columns():
 
 ![layout and sizing](img/16_layout_sizing.webp)
 
-Measured: the fill card's canvas tracks its card exactly; both fixed-height variants render at exactly 250px, with
+The fill card's canvas tracks its card exactly; both fixed-height variants render at exactly 250px, with
 no clipped or overflowing content either way.
 
 ## Gotchas and limitations
