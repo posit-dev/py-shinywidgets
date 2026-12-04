@@ -21,11 +21,10 @@ listing:
   image-height: 160px
 ---
 
-[ipyfilechooser](https://github.com/crahan/ipyfilechooser) browses files that already live on the Shiny
-server's filesystem -- unlike [`ui.input_file()`](https://shiny.posit.co/py/api/core/ui.input_file.html), which
-uploads a file from the visitor's device, nothing here ever leaves the server. The decorated function returns an
-`ipyfilechooser.FileChooser`; shinywidgets renders it at its natural, unfilled size and round-trips a confirmed
-selection back to Python.
+[ipyfilechooser](https://github.com/crahan/ipyfilechooser) lets a Shiny app browse and pick files that already
+live on the server's filesystem. The decorated function returns an `ipyfilechooser.FileChooser`;
+`@render_ipyfilechooser` renders it at its natural, unfilled size and round-trips a confirmed selection back to
+Python.
 
 ![hero](img/hero.webp)
 
@@ -226,10 +225,9 @@ with ui.layout_columns(col_widths=(6, 6)):
 ```
 
 `filter_pattern=["*.csv"]` keeps `README.txt` out of the listing entirely -- opening the dialog shows only
-`gapminder_2007.csv` and `tips.csv`. Before any pick, both panels are empty (an `req()`-gated calc with no value
-yet is a normal state, not an error):
+`gapminder_2007.csv` and `tips.csv`. A `req()`-gated calc with no value yet is a normal state, not an error.
 
-![Before any pick](img/data_preview_before.webp)
+![Nothing picked yet](img/data_preview_before.webp)
 ![`gapminder_2007.csv` picked](img/data_preview_after.webp)
 
 What to know about the callback itself:
@@ -330,9 +328,6 @@ def _set_filter():
     chooser.widget.filter_pattern = None if f == "none" else [f"*.{f}"]
 ```
 
-With the dialog open, hidden files on, and the filter set to `*.csv` (so only `data/` and `src/` show -- no
-`.env`, no `notes.md`):
-
 ![Hidden files on, filtered to `*.csv`](img/python_controlled_before.webp)
 ![Jumped to `data/`, still filtered](img/python_controlled_after.webp)
 
@@ -341,10 +336,10 @@ state, on every sidebar change. Driving `.widget`'s setters from a `@reactive.ef
 place in the directory tree untouched. See [Updating in place](../../guide/updating-in-place/index.md) for the
 general pattern.
 
-A startup-ordering trap, if you combine `select_default=True` with a Python-driven `reset()`: an effect that
-calls `.reset(path=...)` in response to an input also runs once at startup, immediately reapplying
-`select_default`'s pick before the user ever touches the input. Gate the effect with
-`@reactive.event(input.jump, ignore_init=True)` so it only fires on an actual change.
+If you combine `select_default=True` with a Python-driven `reset()`, an effect that calls `.reset(path=...)` in
+response to an input also runs once at startup, immediately reapplying `select_default`'s pick before the user
+ever touches the input. Gate the effect with `@reactive.event(input.jump, ignore_init=True)` so it only fires
+on an actual change.
 
 ## Linking widgets
 
@@ -353,7 +348,8 @@ calls `.reset(path=...)` in response to an input also runs once at startup, imme
 Set `show_only_dirs=True` and the listing shows only subdirectories; a single click on a row navigates into it
 -- there's no separate "open" gesture -- and confirming with Select/Change applies the *current* directory as
 `selected_path`. Once mirrored into a `reactive.value` by `register_callback()`, that path is an ordinary Python
-value, here feeding a plain data frame built from `os.scandir()`:
+value, here feeding a plain data frame built from `os.scandir()`. The reactive value starts seeded with the
+project root, so the listing shows immediately:
 
 ```{.python file="examples/03_directory_listing.py"}
 import os
@@ -416,8 +412,6 @@ with ui.card():
         return pd.DataFrame(entries).sort_values(["kind", "name"])
 ```
 
-Initial state (the reactive value is seeded with the project root, so the listing shows immediately):
-
 ![Initial listing, at the project root](img/dir_listing_before.webp)
 ![Navigated into `data/`, confirmed](img/dir_listing_after.webp)
 
@@ -428,7 +422,7 @@ and you get [showcase_file_inspector.py](gallery/showcase_file_inspector.py).
 ## Layout and sizing
 
 `FileChooser` renders at its natural size and doesn't stretch to fill a fillable container, the same as a
-slider or checkbox would -- a default chooser keeps its own 500px width even in a 600px-tall card.
+slider or checkbox would -- its width stays the same no matter how tall the surrounding card is.
 
 * To change the width, set it on the chooser itself: `FileChooser(layout=Layout(width="700px"))`. A
   user-supplied `layout` always wins over the default, and a bare `FileChooser()` with no `layout` is safe to
