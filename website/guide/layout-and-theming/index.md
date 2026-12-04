@@ -179,9 +179,9 @@ section.
 ## Dark mode and theming
 
 `ui.input_dark_mode()` is a plain Shiny input: it flips `data-bs-theme` on `<html>` and lets Bootstrap's CSS
-variables (`--bs-body-bg`, `--bs-body-color`, ...) cascade to anything that reads them. shinywidgets patches
-exactly two widgets' own CSS variables onto those Bootstrap variables -- bqplot and itables -- plus the
-chrome (not the imagery) of ipyleaflet maps. Every other widget draws its own colors (an SVG/canvas figure, a
+variables (`--bs-body-bg`, `--bs-body-color`, ...) cascade to anything that reads them. Only a few widgets
+follow it out of the box: bqplot, itables, and the chrome (not the imagery) of ipyleaflet maps. Every other
+widget draws its own colors (an SVG/canvas figure, a
 WebGL map style, a React/DataTables theme prop) with no connection to the page's theme at all, and only
 follows dark mode if your app code explicitly re-themes it.
 
@@ -305,11 +305,8 @@ Click the real `ui.input_dark_mode()` toggle and compare:
 | maplibre | No | Basemap style and colors are unchanged. |
 | lonboard | No | Shown on its own page below; scatter layer and basemap are unchanged. |
 
-itables follows because shinywidgets ships a CSS rule mapping `:root[data-bs-theme=dark] .itables_anywidget`
-onto DataTables' own dark-palette variables (DataTables only switches itself on a `.dark`/`data-theme` marker
-class, not Bootstrap's `data-bs-theme`). bqplot (not pictured above, but in the same position) follows the same
-way, through a similar CSS variable patch. Both are a `shinywidgets`-side fix, not something the library does
-on its own.
+itables and bqplot (not pictured above, but in the same position) follow with no app code at all -- a
+`shinywidgets`-side fix, not something the libraries do on their own.
 
 **If you want a widget that doesn't follow automatically to match the toggle anyway**, read `input.<id>()` in a
 `@reactive.effect` and re-theme the figure in place (update `.widget` rather than re-rendering, so you don't

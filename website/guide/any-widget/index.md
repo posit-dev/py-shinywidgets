@@ -377,8 +377,7 @@ with a different shape, with no re-render and no new JS bundle sent:
 ![new data drawn in place](img/03_trait_sync_after_new_data.webp)
 
 This is the whole anywidget trait-sync contract: `model.get("values")`/`model.on("change:values", ...)` on the
-JS side, and plain attribute assignment (`spark.widget.values = ...`) on the Python side -- the same mechanism
-every widget shinywidgets ships a renderer for uses internally.
+JS side, and plain attribute assignment (`spark.widget.values = ...`) on the Python side.
 
 #### JS -> Python: model.set() + save_changes()
 
@@ -464,8 +463,8 @@ to the widget through a queued call rather than a plain trait assignment, like m
 
 #### Binary traits for bigger data
 
-A `traitlets.Bytes()` trait is transmitted as a raw binary buffer (base64-encoded for the trip over Shiny's
-text-only websocket, decoded back into a JS `DataView` on arrival) instead of a JSON array -- worth it once a
+A `traitlets.Bytes()` trait is transmitted as a raw binary buffer (base64-encoded in transit, decoded back
+into a JS `DataView` on arrival) instead of a JSON array -- worth it once a
 plain `List(Float())` trait starts measuring in the hundreds of kilobytes.
 
 ```{.python file="examples/05_anywidget_binary_trait.py" files="sparkline_widget.py"}
@@ -822,9 +821,8 @@ needed on your part.
 
 **ipyreact's process-global registry, handled for you.** `ipyreact.define_module()`/`define_import_map()` (used
 internally by reactable-py, and available for your own reusable JS modules) register process-wide dependency
-widgets that every ipyreact consumer waits on by name. shinywidgets detects these and mirrors them into every
-session automatically, the same way it handles `shared_lifetime()` widgets -- you don't need to do anything
-differently to use them in Shiny.
+widgets that every ipyreact consumer waits on by name. These work across Shiny sessions with nothing extra to
+do -- you don't need to do anything differently to use them in Shiny.
 
 ## Reacting to user interaction
 

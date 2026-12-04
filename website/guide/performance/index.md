@@ -335,12 +335,12 @@ At 10,000 / 100,000 / 1,000,000 synthetic points, six renderers' **initial** pay
 
 | Renderer | Transport | 10K bytes | 10K time | 100K bytes | 100K time | 1M bytes | 1M time |
 |---|---|---:|---:|---:|---:|---:|---:|
-| plotly (`Scattergl`) | binary buffer, base64 | 5.58 MB | 3.6 s | 7.50 MB | 4.5 s | 26.7 MB | 8.8 s |
-| jscatter | binary buffer, base64 | 2.53 MB | 1.5 s | 4.45 MB | 1.5 s | 23.6 MB | 3.7 s |
-| lonboard | GeoArrow binary, base64 | 5.03 MB | 1.8 s | 7.07 MB | 2.0 s | 25.2 MB | 3.1 s |
+| plotly (`Scattergl`) | binary buffer | 5.58 MB | 3.6 s | 7.50 MB | 4.5 s | 26.7 MB | 8.8 s |
+| jscatter | binary buffer | 2.53 MB | 1.5 s | 4.45 MB | 1.5 s | 23.6 MB | 3.7 s |
+| lonboard | GeoArrow binary | 5.03 MB | 1.8 s | 7.07 MB | 2.0 s | 25.2 MB | 3.1 s |
 | perspective | virtualized (server-side table) | 6.48 MB | 2.3 s | 6.48 MB | 2.1 s | not run* |
 | datashader (`rasterize`, via holoviews) | server-rasterized image, binary buffer | 2.19 MB | 2.7 s | 2.26 MB | 2.7 s | 2.36 MB | 2.7 s |
-| embedding-atlas | binary buffer (positions + text), base64 | 6.13 MB | 1.7 s | 7.05 MB | 1.9 s | 16.2 MB | 2.3 s |
+| embedding-atlas | binary buffer (positions + text) | 6.13 MB | 1.7 s | 7.05 MB | 1.9 s | 16.2 MB | 2.3 s |
 
 \* perspective's payload is flat from 10K to 100K rows (see below), so a 1M-row run would repeat that result
 for the same architectural reason.
@@ -403,10 +403,9 @@ embedding-atlas's GPU map plus its auto-generated table:
 ### The real story isn't "JSON vs. binary" -- it's bundle size and client-side cost
 
 It's tempting to assume plotly sends inefficient JSON text while jscatter and lonboard send efficient binary
-buffers, and that's why plotly is bigger. It isn't: **plotly's `Scattergl` trace data travels through the exact
-same binary-buffer-plus-base64 channel as jscatter and lonboard**, because shinywidgets' comm layer gives every
-traitlets-synced numpy array this treatment, not just plotly's. The marginal cost per point is essentially the
-same rate, about 20-21 bytes/point (two float64 coordinates, inflated 33% by base64), for all three libraries.
+buffers, and that's why plotly is bigger. It isn't: **plotly's `Scattergl` trace data travels as packed
+binary just like jscatter's and lonboard's**. The marginal cost per point is essentially the
+same rate, about 20-21 bytes/point on the wire (two float64 coordinates), for all three libraries.
 The story is a **fixed one-time bundle cost, not a per-point transport difference**:
 
 | Renderer | Extrapolated bundle (N->0) | Marginal cost/point |

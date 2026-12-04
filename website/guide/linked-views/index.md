@@ -914,7 +914,7 @@ runs itself on every brush step. Vega-Lite's `transform_filter(selection)` has n
 trip: the filter runs in the browser. Mosaic's `filterBy` looks the same from the spec,
 but for `render_mosaic_widget` built from a `pandas.DataFrame` (how every Mosaic example
 here builds one), the DuckDB connection lives in **Python**, so each brush step still
-round-trips over the websocket as an Arrow buffer -- about 3 MB per query at the scale
+round-trips as an Arrow buffer -- about 3 MB per query at the scale
 in [pattern 7](#7-brushing-large-data-push-summaries-not-points). Shiny's own accessors
 add a second tier on top of either case: read the selection in Python and do something
 the spec can't -- arbitrary pandas/DuckDB, a call to a model, a different kind of
@@ -1454,7 +1454,7 @@ its total cost scales with the selection -- the failure mode this pattern warns 
 20 is the heaviest number in the table despite running entirely through Mosaic's own
 crossfilter grammar: `render_mosaic_widget`'s DuckDB connection lives in **Python**, not
 browser-side WASM, so every query the browser's `vgplot` layer issues still round-trips
-over the websocket as a roughly 3 MB Arrow buffer. It's still an aggregate (a density
+as a roughly 3 MB Arrow buffer. It's still an aggregate (a density
 grid, not one row per star), so it doesn't grow with row count the way 19's does, but
 "in the widget" doesn't always mean "off the network" -- see
 [Crossfilter](#6-crossfilter-in-widget-vs-through-shiny) above.
