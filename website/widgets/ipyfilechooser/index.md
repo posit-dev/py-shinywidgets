@@ -97,9 +97,9 @@ A look at what you can build. Click any of them to open the app, with its code, 
 [![](img/gallery_data_explorer.webp) A starting template for your own data directory](gallery/template_data_explorer.py)
 :::
 
-## Whose files are these?
+## Server files, not uploads
 
-Before reaching for this widget, be clear about which filesystem you're exposing:
+This widget browses the server's filesystem, not the visitor's:
 
 | | `ui.input_file()` | `@render_ipyfilechooser` |
 |---|---|---|
@@ -112,7 +112,7 @@ If your app is multi-tenant or public-facing, wall the user into a directory wit
 scratch folder, a shared read-only data drop), and pair it with `filter_pattern` to keep them on relevant files.
 `show_only_dirs=True` and the default `show_hidden=False` further narrow what a sandboxed browser can surface.
 
-### Does `sandbox_path` actually hold?
+### Sandboxing
 
 Yes, for the normal UI-driven paths: the path dropdown and the file/directory listing are built from the
 filesystem under `sandbox_path` and never offer an entry outside it, and navigating a listed subdirectory can't

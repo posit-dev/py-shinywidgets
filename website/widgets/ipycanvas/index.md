@@ -149,7 +149,7 @@ c.put_image_data(corr_to_rgba(corr, CELL), 0, 0)
 
 ![put_image_data](img/put_image_data.webp)
 
-### `hold_canvas()` is a no-op here
+### `hold_canvas()`
 
 `ipycanvas.hold_canvas()` has no effect under shinywidgets -- the drawing looks the same either way. It's safe
 to leave in code shared with Jupyter; it just doesn't do anything extra here:
@@ -463,8 +463,6 @@ All three paths shrink-and-center with the aspect ratio preserved, rather than s
 
 ## Gotchas
 
-- No accessors: use the `canvas.read("image_data")` recipe for anything that needs to see pixels; everything
-  else goes through plain mouse/keyboard callbacks.
 - Canvas content is stateless: a browser refresh starts a new session blank, with no built-in undo. Keep your
   own list of what you've drawn if you need either.
 - A `reactive.value` that's both read and written inside an `invalidate_later()` tick keeps re-invalidating
