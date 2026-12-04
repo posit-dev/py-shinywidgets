@@ -446,8 +446,6 @@ once and never react to anything.
   pattern](../maplibre/index.md#click---detail-card) do. lonboard's `selected()` accessor, by
   contrast, *does* give you the picked row index directly -- one more reason to prefer it if per-feature
   picking matters more than deck.gl's aggregation layers.
-- **`deck.to_html()` with no filename returns `None`, not a string.** Easy to copy from pydeck's own
-  docs and get a blank output; you need `as_string=True`.
 - **Every `set_deck_layers()` call re-sends the layer's data as JSON.** Fine at the 2,520-row scale in
   this guide's examples; keep an eye on payload size as your pydeck migration's row count grows, or
   switch to lonboard.
