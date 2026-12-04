@@ -21,23 +21,11 @@ listing:
   image-height: 160px
 ---
 
-[lonboard](https://developmentseed.org/lonboard/) is a GPU-accelerated map widget from
-[Development Seed](https://developmentseed.org/), built on [deck.gl](https://deck.gl) and
-[GeoArrow](https://geoarrow.org/). Where most Python map widgets serialize GeoJSON and render on the
-CPU, lonboard moves Arrow-columnar geometry straight to the browser and draws it with WebGL -- so a
-scatterplot of a few hundred thousand points pans and zooms as smoothly as a few hundred. It speaks
-GeoPandas, GeoArrow tables, and raw Arrow arrays natively, and ships a small set of purpose-built
-layers (scatter, path, polygon, arc, column, heatmap, point cloud, trips, H3, and a WebGL globe)
-rather than a general-purpose rendering pipeline.
-
-`@render_lonboard` accepts a `lonboard.Map`, a layer (or list of layers), or anything
-`lonboard.viz()` understands -- most commonly a GeoPandas `GeoDataFrame` or a GeoArrow-compatible
-Arrow table. It applies shinywidgets' usual layout defaults (the map fills its container unless you
-give it an explicit pixel height) and gives every rendered map five reactive accessors --
-`view_state()`, `selected()`, `selected_rows()`, `selected_bounds()`, and `clicked()` -- that turn
-pan, pick, box select, and click into values you read like `input.x()`. Those accessors are what make lonboard a
-genuine *input*, not just an output: a map can drive a chart, a table, or another map, the same way a
-slider drives a plot.
+[lonboard](https://developmentseed.org/lonboard/) renders GeoPandas, GeoArrow, and Arrow-native data
+as map layers that stay smooth from a few hundred points to a few hundred thousand. `@render_lonboard`
+accepts a `lonboard.Map`, a layer, or anything `lonboard.viz()` understands, and gives every map five
+reactive accessors -- `view_state()`, `selected()`, `selected_rows()`, `selected_bounds()`,
+`clicked()` -- so pan, pick, box-select, and click can drive a chart, a table, or another map.
 
 ![hero](img/gallery_showcase_world_dashboard_detail.webp)
 
@@ -50,9 +38,8 @@ dashboard. [Try the app](gallery/showcase_world_dashboard.py).*
 pip install 'shinywidgets[lonboard]'
 ```
 
-This installs `lonboard` itself. GeoDataFrame input additionally needs `geopandas` and `pyarrow`
-(lonboard converts via `geopandas_to_geoarrow`); the examples below also use `matplotlib` for color
-ramps.
+This installs `lonboard` itself. GeoDataFrame input additionally needs `geopandas` and `pyarrow`;
+the examples below also use `matplotlib` for color ramps.
 
 ## Quick start
 
@@ -283,9 +270,8 @@ def map():
 
 ![globe](img/06_globe.webp)
 
-Note: `GlobeView` is importable only from the private `lonboard._map` module today; there's no
-public top-level export. See [Gotchas](#gotchas) for a real limitation this view has
-with the accessors below.
+`GlobeView` is importable only from `lonboard._map`, with no public top-level export yet. It also
+breaks `view_state()` -- see [Gotchas](#gotchas).
 
 ## Reacting to interaction
 
@@ -348,27 +334,15 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"clicked()\n  {map.clicked()}"
 ```
 
-Before any interaction, `view_state()` is already populated (computed from the layer's bounds);
-the other three are `None`:
-
-![accessors before](img/07_accessors_before.webp)
-
-After panning, clicking Paris, and drawing a box over Western Europe, all four report their values
--- note `clicked()` and `selected_bounds()` are in `(lng, lat)` order, the opposite of ipyleaflet's
-`[lat, lng]`:
-
-![accessors after](img/07_accessors_after.webp)
-
-See [Accessor reference](#accessor-reference) below for what each one returns and how it behaves
-across a re-render.
+![accessors, before any interaction](img/07_accessors_before.webp)
+![accessors, after pan, click, and box-select](img/07_accessors_after.webp)
 
 ## Updating in place
 
 Two different Python-side actions look similar but do very different things to the browser:
 
 - **`map.widget.fly_to(...)`** animates the camera. Nothing about the data changes, so nothing is
-  re-sent -- selection state, styling, and the 243-point (or 243,000-point) buffer already in the
-  browser are untouched.
+  re-sent -- selection state, styling, and the points already drawn in the browser are untouched.
 - **`layer.trait = ...` under `reactive.isolate()`** restyles in place: only the changed trait (a
   color array, a radius) crosses the wire, not the geometry.
 
@@ -446,7 +420,7 @@ def _update_color():
 ### Flying the camera
 
 `Map.fly_to(longitude=, latitude=, zoom=, duration=)` animates the camera from Python -- a search
-box, a "reset view" button, or (below) a table row selection:
+box or a "reset view" button, for example:
 
 ```{.python file="examples/10_fly_to.py"}
 import geopandas as gpd
@@ -493,11 +467,10 @@ def _fly_to_city():
 
 ## Linking widgets
 
-These four patterns are the most useful thing in this guide: the map drives a chart, a card, and a
-table, and a table drives the map back. Every one of them is driven entirely by the accessors above
--- no polling, no manual event wiring.
+The map can drive a chart, a card, or a table, and a table can drive the map back -- all through the
+accessors used above, with no polling or manual event wiring.
 
-### Viewport as a filter: map pans a chart
+### Viewport filters a chart
 
 lonboard's `view_state` has no bounds field (only center + zoom), so computing an exact lng/lat
 viewport box takes one more ingredient: the output's on-screen pixel size, reported once (and on
@@ -579,19 +552,14 @@ def view_bounds(
     return (lon - half_w, inv_merc(m - half_h), lon + half_w, inv_merc(m + half_h))
 ```
 
-Pan and zoom, and the chart recomputes: 221 cities worldwide on load, down to 39 (and a different
-top-12) once the view is centered on North America.
+Panning and zooming recomputes the chart to match what's currently on screen.
 
-![viewport to chart before](img/11_viewport_to_chart_before.webp)
-![viewport to chart after](img/11_viewport_to_chart_after.webp)
+![viewport to chart, world view](img/11_viewport_to_chart_before.webp)
+![viewport to chart, zoomed to North America](img/11_viewport_to_chart_after.webp)
 
-*pairs with: [plotly](../plotly/index.md)*
+### Click for a detail card
 
-### Click a city, see a detail card
-
-`selected_rows()` plus `req()` is the whole pattern: wait for the picked row, then show it. With
-no `df` argument the row comes from the layer's own data, so the card doesn't even re-read the
-file.
+`selected_rows()` plus `req()` is the whole pattern: wait for the picked row, then show it.
 
 ```{.python file="examples/12_click_to_detail_card.py"}
 import geopandas as gpd
@@ -643,7 +611,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ![click to detail before](img/12_click_to_detail_card_before.webp)
 ![click to detail after](img/12_click_to_detail_card_after.webp)
 
-### Box-select, see a filtered table
+### Box-select into a table
 
 The same `req()` pattern, with `selected_bounds()` instead -- and an
 [itables](../itables/index.md) output instead of a card.
@@ -688,9 +656,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ![bbox to table before](img/13_bbox_to_table_before.webp)
 ![bbox to table after](img/13_bbox_to_table_after.webp)
 
-*pairs with: [itables](../itables/index.md)*
-
-### The other direction: a table row flies the map
+### Table row flies the map
 
 Interaction isn't one-way. An `itables` row selection (`table.selected_rows()`) drives
 `map.widget.fly_to(...)` -- the map is the one being updated here, in place, with its existing
@@ -744,8 +710,6 @@ def _fly_to_selected():
 ![table to fly to before](img/14_table_to_fly_to_before.webp)
 ![table to fly to after](img/14_table_to_fly_to_after.webp)
 
-*pairs with: [itables](../itables/index.md)*
-
 ## Accessor reference
 
 | Accessor | Returns | Before any interaction | Across re-render | Default rate policy |
@@ -778,14 +742,14 @@ computed view state -- `view_state()` is never `None` once rendered.
 
 The positional index of the most recently picked row, across
 **all** pickable layers on the map -- it can't tell you which layer fired. When what you want is
-the picked *row* rather than its position, that's [`selected_rows()`](#selected_rows) below.
+the picked *row* rather than its position, that's [`selected_rows()`](#selected_rows).
 Picking the same row of
 the same layer twice in a row doesn't re-fire, and clicking empty space doesn't clear it. A layer
 only reports picks when `pickable=True` (the default). Re-seeded on every re-render: a freshly
 built map starts with no pick, so `selected()` goes back to `None` until the new map reports
 one (the exception is a map that outlives its render, e.g. a `shared_lifetime()` map, which can
 carry a retained pick forward). With several pickable layers, read each layer's own
-`selected_index` trait directly instead -- see [Tuning accessors](#tuning-accessors) below.
+`selected_index` trait directly instead -- see [Tuning accessors](#tuning-accessors).
 
 ### `selected_rows()`
 
@@ -823,7 +787,8 @@ selection that way.
 
 ### `clicked()`
 
-The `(lng, lat)` of the most recent click anywhere on the map -- including open ocean, unlike
+The `(lng, lat)` of the most recent click anywhere on the map, in that order (ipyleaflet uses
+`[lat, lng]`) -- including open ocean, unlike
 `selected()`, which only fires on a pickable feature. `clicked()` attaches the moment the map
 renders, whether or not anything has read it yet, so a click that happens before the first read
 still shows up in it. Clicking the same spot twice doesn't re-fire. Unlike the other three
@@ -907,16 +872,14 @@ Picking a point from each layer updates its own readout independently:
 ### Rate limiting
 
 `view_state()` is the only accessor with a default rate policy -- debounced 250 ms
-(see [`view_state()`](#view_state) above). `render_lonboard`'s `rate_policy`/`rate_delay` kwargs
+(see [`view_state()`](#view_state)). `render_lonboard`'s `rate_policy`/`rate_delay` kwargs
 adjust that default (and rate-limit `reactive_read()`/`.read()` on the map's other traits); they
 have no effect on `selected()`, `selected_bounds()`, or `clicked()` (or `selected_rows()`, which
 follows `selected()`), since none of those declares a default policy of its own.
 
-Pass `rate_delay=0` to remove shinywidgets' debounce -- but don't expect a visible change for real
-gestures. lonboard's own bundled JS already debounces its browser-to-Python `view_state` sync at
-~300 ms (`debounce(t => t.save_changes(), 300)` in the installed `lonboard/static/index.js`), upstream of
-anything shinywidgets can see, so a pan/zoom gesture usually arrives in Python already collapsed to one
-message and the kwarg is a practical no-op either way -- see the side-by-side comparison in
+Pass `rate_delay=0` to remove shinywidgets' debounce -- but expect little visible change: lonboard
+already debounces its own browser-to-Python sync upstream, so a pan/zoom gesture typically arrives
+in Python already collapsed to about one message. See the side-by-side comparison in
 [Large data & performance](../../guide/performance/index.md#4-rate-limiting). `map.read("view_state")` and
 `map.view_state()` are the same read either way: `"view_state"` is a declared accessor name, so `read()`
 just calls the accessor.
@@ -961,8 +924,8 @@ lonboard's large-data mode is the renderer itself: GeoArrow-columnar data crosse
 draws it with WebGL, so pan, zoom, and restyle stay smooth regardless of point count -- the GPU-in-browser
 approach. The
 [Large data & performance article](../../guide/performance/index.md#2-big-data-choosing-the-right-widget)
-compares lonboard's own initial payload and render time at 10K/100K/1M points against plotly and jscatter;
-lonboard is the fastest of the three at 1M points. lonboard doesn't publish a
+compares lonboard's own initial payload and render time against plotly and jscatter at increasing
+point counts; lonboard is the fastest of the three at the largest size tested. lonboard doesn't publish a
 hard ceiling beyond that; a few million points is where client-side GeoArrow decode and bundle cost are worth
 profiling on your own data rather than assuming it will stay smooth. See
 [the three approaches](../../guide/performance/index.md#three-approaches-to-large-data) for how this compares
@@ -970,9 +933,8 @@ to summarizing on the server or sending only what's visible.
 
 ## Layout and sizing
 
-lonboard has the best-in-class fill behavior in the shinywidgets roster: in a filling layout (the
-default), the map tracks its container's size, including through window resizes and `full_screen`
-card enter/exit. The flip side is a trap worth knowing about:
+In a filling layout (the default), the map tracks its container's size, including through window
+resizes and `full_screen` card enter/exit. The flip side is a trap worth knowing about:
 
 - **Percentage heights silently produce a blank map.** `Map(height="50%")` renders a `0`-height
   canvas -- lonboard's CSS gives the root element `min-height: 100%`, which is meaningless once the
@@ -986,30 +948,22 @@ card enter/exit. The flip side is a trap worth knowing about:
 
 ## Gotchas
 
-- **`GlobeView` breaks `view_state()`.** The browser's view-state sync message always includes
-  `pitch`/`bearing` (the same payload shape used for the regular Mercator view), but
-  `GlobeViewState` has no `pitch` or `bearing` fields. The very first sync after a `GlobeView` map
-  renders raises `TypeError: GlobeViewState.__init__() got an unexpected keyword argument 'pitch'`
-  inside ipywidgets' message handler -- caught and logged, not fatal, but `view_state()` silently
-  stops updating for globe maps from then on. This is an upstream lonboard bug, not something
-  shinywidgets can paper over.
-- **Percentage heights silently collapse the map** -- see [Layout and sizing](#layout-and-sizing).
-- **`selected()` can't tell you which layer fired.** With several pickable layers, read each
+- `GlobeView` maps stop updating `view_state()` after the first gesture. This is an upstream
+  lonboard bug with no workaround today.
+- A percentage height produces a blank map; see [Layout and sizing](#layout-and-sizing) for a
+  pixel-height workaround.
+- `selected()` can't tell you which layer fired when a map has several pickable layers. Read each
   layer's own `selected_index` trait via `reactive_read()` instead (see [Tuning
-  accessors](#tuning-accessors)). For the same reason, `selected_rows()`'s
-  `df` default raises on such a map -- pass `df=` for the layer you mean.
-- **`view_state()` can lag during an active zoom transition.** The browser reports a new value on
-  every frame of a wheel-zoom or double-click-zoom animation, and each one re-arms the 250 ms
-  debounce, so `view_state()` doesn't settle until the animation stops producing frames -- longer
-  for a multi-frame zoom transition than for a simple drag-pan.
-- **Per-point color traits want a numpy `uint8` array, not a list of RGB tuples.**
-  `get_fill_color=[(255, 0, 0), (0, 255, 0)]` raises `TraitError: ... expected 3 or 4 values if passed a
-  tuple or list` -- lonboard reads a plain list as *one* color, and the per-point intent never reaches the
-  error message. Pass `np.array([[255, 0, 0], [0, 255, 0]], dtype="uint8")` (a float or int64 array fails
-  too, with `Color array must be uint8 type`), or use
+  accessors](#tuning-accessors)); for the same reason, `selected_rows()`'s `df` default raises on
+  such a map, so pass `df=` for the layer you mean.
+- `view_state()` can lag during an active zoom transition: the debounce re-arms on every frame of
+  a wheel-zoom or double-click-zoom animation, so it doesn't settle until the animation stops.
+- A list of RGB tuples for a per-point color trait (`get_fill_color=[(255, 0, 0), (0, 255, 0)]`) is
+  read as a single color, not one row per point, and the error raised doesn't say so. Pass a numpy
+  `uint8` array instead (`np.array([[255, 0, 0], [0, 255, 0]], dtype="uint8")`), or use
   [`apply_continuous_cmap`](https://developmentseed.org/lonboard/api/colormap/) as in
-  [Choropleths with `apply_continuous_cmap`](#choropleths-with-apply_continuous_cmap), which returns exactly
-  that shape.
+  [Choropleths with `apply_continuous_cmap`](#choropleths-with-apply_continuous_cmap), which already
+  returns that shape.
 
 ## In the gallery
 
@@ -1020,16 +974,10 @@ Complete apps in the [gallery](../../gallery/index.qmd) that use lonboard:
 
 ## Learn more
 
-Reach for lonboard when the story is **scale** (tens of thousands of points or more) or **GPU-native
-styling** (data-driven color/radius via `apply_continuous_cmap`, extrusion, a WebGL globe). For
-tile-based basemaps with a more traditional Leaflet-style API and drawing tools, see
-[ipyleaflet](../ipyleaflet/index.md) or [leafmap](../leafmap/index.md); for vector-tile styling with a
-Mapbox GL / MapLibre style spec, see [maplibre](../maplibre/index.md); for one-line "point in,
-clustered dashboard out" exploration, see [keplergl](../keplergl/index.md).
-
-- [lonboard documentation](https://developmentseed.org/lonboard/) -- full layer API reference,
-  colormap gallery, and examples
-- [GeoArrow](https://geoarrow.org/) -- the Arrow-native geometry format lonboard is built on
-- [deck.gl](https://deck.gl) -- the WebGL rendering engine underneath
-- Related guides in this roster: [plotly](../plotly/index.md), [itables](../itables/index.md) --
-  used above for linked charts and tables.
+- [lonboard documentation](https://developmentseed.org/lonboard/)
+- [GeoArrow](https://geoarrow.org/)
+- [deck.gl](https://deck.gl)
+- An end-to-end authoring UI instead of code-driven styling: [keplergl](../keplergl/index.md)
+- A tile-based basemap with a Leaflet-style API and drawing tools: [ipyleaflet](../ipyleaflet/index.md), [leafmap](../leafmap/index.md)
+- Vector-tile styling with a MapLibre/Mapbox GL style spec: [maplibre](../maplibre/index.md)
+- Linked charts and tables, as used above: [plotly](../plotly/index.md), [itables](../itables/index.md)
