@@ -11,33 +11,16 @@ description: "Cartopy-projected, tile-backed Bokeh maps from HoloViews/hvPlot el
 image: "img/07_inplace_before.webp"
 ---
 
-[GeoViews](https://geoviews.org) is the geographic member of the [HoloViz](https://holoviz.org) family (alongside
-HoloViews, hvPlot, Panel, and Datashader). It adds a `crs` (coordinate reference system) to HoloViews elements --
-`gv.Points`, `gv.Polygons`, `gv.Path`, `gv.Image`, `gv.FilledContours`, `gv.WMTS` tile layers, and
-[Cartopy](https://scitools.org.uk/cartopy/) `Feature`s such as coastlines and borders -- and reprojects them
-correctly when you overlay a web-map tile source or pick a real cartographic projection. It is maintained by the
-HoloViz team and is the natural choice when your data already lives in GeoPandas or xarray and you want the same
-declarative `*`/`+` composition and crossfilter story as plain HoloViews, just with geography done properly.
-
-GeoViews maps render through the exact same `@render_holoviews` decorator as
-[HoloViews/hvPlot](../holoviews/index.md) -- shinywidgets dispatches on the object's module path, and `geoviews.*`
-classes route to the same Panel-to-Bokeh pipeline as `holoviews.*` ones. That means everything in the HoloViews
-guide carries over unchanged: layout and sizing (`responsive=True`, the fixed-height `fillable=True` trap), **no
-reactive accessors** (there's no `map.selected()` to call), and the **stream-subscriber recipe** for turning
-clicks, box-selects, and viewport changes into Shiny reactive values. **This guide assumes you've read
-[the HoloViews guide](../holoviews/index.md) and only covers what's geographic**: tile sources and projections,
-GeoPandas choropleths, hvPlot's `geo=True` shortcut, and the specific coordinate-space behavior of each stream on a
-projected map.
-
-Choose GeoViews when you want Bokeh-quality interactivity (pan, zoom, hover, linked streams) on a real map with a
-tile basemap or a non-Mercator projection, especially if you're already using HoloViews/hvPlot elsewhere in the
-app or your data is a GeoDataFrame. For a point cloud in the tens or hundreds of thousands, prefer
-[lonboard](../lonboard/index.md) (WebGL/deck.gl) or GeoViews' own [Datashader](../datashader/index.md)
-rasterization (both covered below). For a Leaflet-style API with drawing tools and a more conventional "the map is
-the input" feel, see [ipyleaflet](../ipyleaflet/index.md) or [leafmap](../leafmap/index.md). For vector-tile
-styling with a Mapbox GL / MapLibre style spec, see [maplibre](../maplibre/index.md).
+[GeoViews](https://geoviews.org) adds a coordinate reference system to HoloViews elements -- points,
+polygons, paths, and tile layers -- so they reproject correctly on a web-map tile source or a real
+cartographic projection. It renders through the same `@render_holoviews` decorator as
+[HoloViews](../holoviews/index.md): no reactive accessors, the same stream-subscriber recipe for
+clicks and pan/zoom, and the same layout rules. This guide covers only what's geographic -- read
+[the HoloViews guide](../holoviews/index.md) first for everything else.
 
 ![hero](img/07_inplace_before.webp)
+
+*A dark-basemap earthquake map, zoomed into Japan. [Try the app](examples/07_inplace_filter.py).*
 
 ## Installation
 
@@ -87,19 +70,35 @@ def map():
 ![quick start](img/01_quickstart.webp)
 
 `gv.tile_sources.OSM * points` is the whole recipe: a tile layer overlaid (`*`) with a projected element. GeoViews
-ships 30+ built-in tile sources under `gv.tile_sources` -- OSM, several Esri basemaps
+ships many built-in tile sources under `gv.tile_sources` -- OSM, several Esri basemaps
 (`EsriImagery`, `EsriWorldDarkGrayBase`, `EsriWorldShadedRelief`, ...), CartoDB, and more. **Avoid `CartoLight` and
 `CartoDark`**: they now return an "API key required" watermark tile with no key configured; Esri and OSM work
 without one. `kdims` are the point's coordinate columns (lon, lat by default -- GeoViews assumes
 `PlateCarree`, i.e. plain lon/lat, unless you pass `crs=`), and `vdims` are extra columns available to `color=`,
 `size=`, and hover tooltips.
 
-## What you can build
+## Overview
 
-### Polygons and choropleths from a real GeoDataFrame
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
+
+::: {.sw-tour}
+[![](img/08_rasterize_scale.webp) 200,000 points, rasterized for density](examples/08_rasterize_scale.py)
+[![](img/03_projections.webp) Web Mercator vs. a real projection](examples/03_projections.py)
+[![](img/02_choropleth.webp) A world population choropleth](examples/02_choropleth.py)
+[![](img/04_tap_after.webp) Click a station for its detail](examples/04_tap_detail.py)
+[![](img/05_boxselect_after.webp) Box-select stations into a table](examples/05_boundsxy_table.py)
+[![](img/06_rangexy_after.webp) Viewport drives value boxes](examples/06_rangexy_viewport.py)
+[![](img/07_inplace_after.webp) Filter earthquakes without losing zoom](examples/07_inplace_filter.py)
+[![](img/gallery_showcase_initial.webp) A Ring of Fire quake explorer](gallery/showcase_quake_explorer.py)
+[![](img/gallery_template_after.webp) A clean starting template](gallery/template_city_map.py)
+:::
+
+## Map features
+
+### Polygons from a GeoDataFrame
 
 [`examples/02_choropleth.py`](examples/02_choropleth.py) -- a world population choropleth from Natural Earth's
-110m country polygons, built two ways: explicit `gv.Polygons`, and hvPlot's one-line `geo=True` shortcut (downloads
+country polygons, built two ways: explicit `gv.Polygons`, and hvPlot's one-line `geo=True` shortcut (downloads
 a small, public shapefile on first run):
 
 ```{.python file="examples/02_choropleth.py"}
@@ -159,12 +158,12 @@ with ui.layout_columns():
 Both render identically. `gv.Polygons(gdf, vdims=[...])` reads the GeoDataFrame's geometry column directly --
 no manual lon/lat extraction -- and `gdf.hvplot(geo=True, ...)` is the hvPlot equivalent for anyone who'd rather
 stay in the `.hvplot` accessor style from the [HoloViews guide](../holoviews/index.md). `logz=True` is doing a lot
-of work here: population is extremely right-skewed, and a linear color scale would make everything but China and
-India look identical.
+of work here: population is extremely right-skewed, and a linear color scale would make everything but the
+largest countries look identical.
 
-### Projections: Web Mercator vs. the real thing
+### Real cartographic projections
 
-[`examples/03_projections.py`](examples/03_projections.py) -- the same 300 scattered points, once with a Web
+[`examples/03_projections.py`](examples/03_projections.py) -- the same scattered points, once with a Web
 Mercator tile basemap (the default whenever tiles are involved), once with `projection=ccrs.Robinson()` and no
 tiles:
 
@@ -218,8 +217,8 @@ with ui.layout_columns():
 ![Web Mercator vs. Robinson](img/03_projections.webp)
 
 What actually changes: the axes go from lon/lat degrees to the projection's own linear units, every point and
-coastline is reprojected (look at how much Alaska and Antarctica's apparent shape changes), and **the tile
-basemap disappears** -- tiles are pre-rendered raster images that only exist in Web Mercator, so a non-Mercator
+coastline is reprojected (look at how much Alaska and Antarctica's apparent shape changes), and the tile
+basemap disappears -- tiles are pre-rendered raster images that only exist in Web Mercator, so a non-Mercator
 `projection=` has nothing to overlay them onto. `global_extent=True` tells GeoViews to frame the whole globe
 instead of auto-ranging to just the data's bounding box, which matters once there's no tile layer providing an
 implicit extent. `gf.coastline`, `gf.borders`, `gf.ocean`, `gf.land`, and `gf.lakes` are Cartopy Natural Earth
@@ -234,7 +233,7 @@ beyond what `gv.Points`/`gv.Polygons` already show; see the
 
 ### Scaling up: rasterizing points
 
-[`examples/08_rasterize_scale.py`](examples/08_rasterize_scale.py) -- the same 200,000 points sent two ways: raw
+[`examples/08_rasterize_scale.py`](examples/08_rasterize_scale.py) -- 200,000 points sent two ways: raw
 coordinates, and pre-aggregated into a fixed-size image with hvPlot's `rasterize=True`:
 
 ```{.python file="examples/08_rasterize_scale.py"}
@@ -292,36 +291,32 @@ same fixed set of circles, and the overplotted blob tells you nothing about dens
 number of pixels server-side and sends a single image, so the payload size doesn't grow with the point count and
 you get an actual density field (the color ramp) instead of a solid blob. `dynspread=True` widens isolated pixels
 by a point or two so sparse areas stay visible. This is the same mechanism as `rasterize()`/`datashade()` in plain
-HoloViews -- see the [HoloViews guide](../holoviews/index.md#datashader-and-geoviews) and the
+HoloViews -- see the [HoloViews guide](../holoviews/index.md) and the
 [Datashader guide](../datashader/index.md) for the full picture (rate of re-aggregation, `dynspread` vs. `spread`,
 categorical aggregation, etc.).
 
-**When to hand off:** a few thousand points render fine as plain `gv.Points` (the earthquake examples later in
-this guide use ~6,000). Tens of thousands to millions of points is GeoViews' and Datashader's
-sweet spot *if* you want server-side aggregation (heatmap-style density, no picking of individual points). If you
-need every point to stay pickable/selectable at that scale with GPU-smooth pan and zoom, prefer
-[lonboard](../lonboard/index.md) (deck.gl/WebGL) instead -- its accessors (`selected()`, `clicked()`) also
-give you per-point interactivity that a rasterized image can't. For local raster files (GeoTIFF/COG) rather than
+A few thousand points render fine as plain `gv.Points`. Tens of thousands to millions of points is GeoViews' and
+Datashader's sweet spot *if* you want server-side aggregation (heatmap-style density, no picking of individual
+points). If you need every point to stay pickable/selectable at that scale with GPU-smooth pan and zoom, prefer
+[lonboard](../lonboard/index.md) (deck.gl/WebGL) instead. For local raster files (GeoTIFF/COG) rather than
 point clouds, see [localtileserver](../localtileserver/index.md).
 
-## Reacting to user interaction
+## Reacting to interaction
 
-Same story as plain HoloViews: **`render_holoviews` has no reactive accessors.** GeoViews elements use HoloViews'
-own **streams** (`hv.streams.Tap`, `BoundsXY`, `RangeXY`, ...), and the recipe is identical --
+Same story as plain HoloViews: `render_holoviews` has no reactive accessors. GeoViews elements use HoloViews'
+own streams (`hv.streams.Tap`, `BoundsXY`, `RangeXY`, ...), and the recipe is identical --
 subscribe to the stream inside the render function and set a `reactive.Value` from the callback. Read
-[the HoloViews guide's recipe](../holoviews/index.md#the-recipe-stream-subscriber---reactivevalue) first; this
+[the HoloViews guide's recipe](../holoviews/index.md) first; this
 section only covers what's different about coordinates on a projected map.
 
-**The coordinate-space rule that matters here:** streams attached to a GeoViews element report their
-values **in that element's own coordinates** -- lon/lat by default -- regardless of what CRS the plot actually
-draws in underneath a tile basemap (Web Mercator). This is true for `Tap`, `BoundsXY`, *and* `RangeXY`: GeoViews
-reprojects the browser's reported pixel range back to the source element's `crs` before your subscriber ever sees
-it -- the *rendered Bokeh model's* raw `x_range`/`y_range` is in Web Mercator meters, but the same pan/zoom
-reported through `hv.streams.RangeXY(source=points)` arrives in plain lon/lat. You never need
+Streams attached to a GeoViews element report their values **in that element's own coordinates** -- lon/lat by
+default -- regardless of what CRS the plot actually draws in underneath a tile basemap (Web Mercator). This is
+true for `Tap`, `BoundsXY`, *and* `RangeXY`: GeoViews reprojects the browser's reported pixel range back to the
+source element's `crs` before your subscriber ever sees it. You never need
 `holoviews.util.transform.easting_northing_to_lon_lat` for reading stream values back -- only if you set a static
 `xlim=`/`ylim=` option on a tiled plot (see Gotchas).
 
-### Pattern: click a feature for details
+### Click a feature for details
 
 [`examples/04_tap_detail.py`](examples/04_tap_detail.py) -- `hv.streams.Tap` on a `gv.Points` layer, same as the
 HoloViews guide's Tap example:
@@ -377,13 +372,13 @@ with ui.layout_columns():
             )
 ```
 
-![before click](img/04_tap_before.webp)
-![after click: nearest station's detail card](img/04_tap_after.webp)
+![No station clicked yet](img/04_tap_before.webp)
+![Nearest station's detail shown](img/04_tap_after.webp)
 
 `Tap` reports the click location regardless of whether it landed exactly on a point glyph, so "nearest row by
 squared distance" (same pattern as the HoloViews guide) is the right lookup on the Shiny side.
 
-### Pattern: box-select to filter a table
+### Box-select to filter a table
 
 [`examples/05_boundsxy_table.py`](examples/05_boundsxy_table.py) -- `hv.streams.BoundsXY` reports the dragged
 rectangle, already in lon/lat, so it tests directly against a plain pandas DataFrame with no reprojection:
@@ -441,13 +436,13 @@ with ui.card():
         return render.DataGrid(sel.round(2), height="220px")
 ```
 
-![before box-select](img/05_boxselect_before.webp)
-![after box-select: 46 of 249 stations](img/05_boxselect_after.webp)
+![No box drawn yet](img/05_boxselect_before.webp)
+![Stations inside the drawn box](img/05_boxselect_after.webp)
 
 Note this example keeps the map output **full width** (not in a `ui.layout_columns()` column next to the table)
 as a layout preference -- box-select itself works fine in a narrower column too.
 
-### Pattern: viewport drives summary stats
+### Viewport drives summary stats
 
 `hv.streams.RangeXY` reports the current pan/zoom extent continuously (on every frame of a drag or
 scroll-zoom, not just once per gesture like `BoundsXY`/`Tap`). Store the stream's own range tuple, never a
@@ -524,10 +519,10 @@ def visible():
     ]
 ```
 
-![before zoom: 249 stations](img/06_rangexy_before.webp)
-![after scroll-zoom: 177 stations, different average](img/06_rangexy_after.webp)
+![World-scale view](img/06_rangexy_before.webp)
+![Zoomed to one region](img/06_rangexy_after.webp)
 
-### Beyond streams: `reactive_read`
+### `reactive_read()`
 
 Same as the HoloViews guide: `reactive_read()` doesn't apply to streams or GeoViews elements themselves (they're
 `param.Parameterized` objects, not ipywidgets traits). `reactive_read(x.widget, "trait")` (or the equivalent
@@ -542,13 +537,13 @@ traits don't reflect anything map-specific.
 repeatedly (every frame of a drag-pan or scroll-zoom) -- store its own value idempotently (as in the example
 above) rather than rate-limiting it, so repeated frames with the same range are a no-op instead of extra traffic.
 
-## Updating the widget from Python
+## Updating in place
 
-Identical mechanism to the [HoloViews guide](../holoviews/index.md#updating-the-widget-from-python): driving a
+Identical mechanism to the [HoloViews guide](../holoviews/index.md): driving a
 `hv.DynamicMap` with a `hv.streams.Pipe` updates the existing Bokeh model in place (same comm, same JS-side
 glyphs), which preserves the user's pan/zoom; re-rendering from a plain Shiny input read rebuilds the plot and
 resets the view. [`examples/07_inplace_filter.py`](examples/07_inplace_filter.py) shows the geographic case: a
-magnitude slider filters 6,000 synthetic earthquakes without losing the zoom.
+magnitude slider filters synthetic earthquakes without losing the zoom.
 
 ```{.python file="examples/07_inplace_filter.py"}
 # A magnitude slider filters 6,000 synthetic earthquakes without losing the
@@ -617,42 +612,21 @@ def _():
     pipe.send({"lon": lons[mask], "lat": lats[mask], "mag": mag[mask], "depth": depth[mask]})
 ```
 
-Zoomed into Japan, then the slider moved from 4.0 to 5.5:
+![Zoomed into Japan, magnitude 4](img/07_inplace_before.webp)
+![Same zoom, magnitude 5.5](img/07_inplace_after.webp)
 
-![zoomed in, before the slider moves](img/07_inplace_before.webp)
-![after: same zoom, fewer and larger (higher-magnitude) points](img/07_inplace_after.webp)
-
-The viewport (axis range) is identical in both screenshots; only the points changed. **Important:** attach
+The viewport (axis range) is identical in both screenshots; only the points changed. Attach
 `Tap`/`BoundsXY`/`RangeXY` to the `DynamicMap` object itself (`hv.streams.Tap(source=dmap)`), not to the element
-returned from inside its callback function. A fresh stream instance created on every callback invocation never
-gets wired to the live plot's JS callbacks -- only the very first invocation's streams do. This bit the
-showcase gallery app during development; see Gotchas.
-
-## Coordinating multiple views
-
-Three complete patterns -- building on the streams above:
-
-1. **Click → nearest feature → detail card** -- [`examples/04_tap_detail.py`](examples/04_tap_detail.py),
-   shown above under Reacting to user interaction.
-2. **Box-select → filtered table** -- [`examples/05_boundsxy_table.py`](examples/05_boundsxy_table.py), shown
-   above.
-3. **Viewport (pan/zoom) → summary stats** -- [`examples/06_rangexy_viewport.py`](examples/06_rangexy_viewport.py),
-   shown above, the same pattern as [the HoloViews guide's zoom-range example](../holoviews/index.md#continuous-streams-rangexy-needs-an-idempotent-subscriber).
-   Store the stream's own range tuple, not a counter or anything else that changes on every call -- good practice
-   regardless of the coordinate space, since `reactive.Value.set()` only re-runs readers when the range actually
-   changed.
-
-The gallery showcase (below) combines all three (slider → in-place filter, box-select → value boxes and a table,
-click → detail card) in one dashboard.
+returned from inside its callback function -- see Gotchas.
 
 ## Large data
 
 GeoViews' large-data mode is `rasterize=True` (via hvPlot or HoloViews' `rasterize()`), which runs
 [Datashader](../datashader/index.md) on the server and sends one fixed-size image instead of every point --
 summarize on the server. [Scaling up: rasterizing points](#scaling-up-rasterizing-points) above shows this
-directly: 200,000 raw `gv.Points` ship every coordinate and overplot into a solid blob, while the rasterized
+directly: raw `gv.Points` ship every coordinate and overplot into a solid blob, while the rasterized
 version sends a single image whose payload doesn't grow with point count. Plain (non-rasterized)
-`gv.Points`/`gv.Polygons` render fine into the low thousands (this guide's earthquake examples use ~6,000);
+`gv.Points`/`gv.Polygons` render fine into the low thousands;
 past that, rasterize, or switch to [lonboard](../lonboard/index.md#large-data) if individual points need to stay
 pickable. See the
 [Large data & performance article](../../guide/performance/index.md#three-approaches-to-large-data) for how
@@ -660,59 +634,40 @@ this compares to the other two approaches.
 
 ## Layout and sizing
 
-Nothing GeoViews-specific beyond the [HoloViews guide's section](../holoviews/index.md#layout-and-sizing):
+Nothing GeoViews-specific beyond the [HoloViews guide's section](../holoviews/index.md):
 `responsive=True` fills the container, a fixed `output_widget(..., height=)` needs `fillable=True` alongside it,
 and `full_screen=True` on the card works normally. One thing worth calling out here because maps make it obvious:
 a `colorbar=True` legend and a tile attribution string both live inside the same Bokeh figure, so they share
 whatever width/height the plot gets -- there's no separate layout slot for them.
 
-## Gotchas and limitations
+## Gotchas
 
 Everything in the
-[HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations) applies here too; this list covers
+[HoloViews guide's Gotchas](../holoviews/index.md) applies here too; this list covers
 what's additionally true for GeoViews.
 
-- **Attach streams to the `DynamicMap`, not to the element its callback returns.** `hv.streams.Tap(source=pts)`
+- Attach streams to the `DynamicMap`, not to the element its callback returns. `hv.streams.Tap(source=pts)`
   created *inside* a `DynamicMap` callback function creates a fresh, disconnected stream object on every call;
   only a stream attached to the `DynamicMap` itself (`hv.streams.Tap(source=dmap)`, built once per render) stays
   wired to the live plot. The broken form renders fine and shows no error, but the subscriber is simply
   never invoked.
-- **Store a `RangeXY` subscriber's value as the stream's own range tuple, not a counter** (as this guide's
+- Store a `RangeXY` subscriber's value as the stream's own range tuple, not a counter (as this guide's
   viewport example does): the tuple is idempotent once the user stops interacting, so `reactive.Value.set()`
   skips invalidating readers on repeats -- a counter is a pointless invalidation storm on every zoom/pan.
-- **`.opts()` on `gv.tile_sources.*` and `gv.feature.*` mutates the shared module-level object in place.** Style
+- `.opts()` on `gv.tile_sources.*` and `gv.feature.*` mutates the shared module-level object in place. Style
   with `.opts(..., clone=True)` or one session's styling leaks into every other session and output that reuses the
-  same tile/feature object (this follows from normal Python object-identity semantics, not something
-  shinywidgets-specific, but it's an easy trap the first time you reach for `gv.tile_sources.OSM.opts(alpha=0.5)`).
-- **Cartopy-projected maps need a compatible cartopy** (the extra pins one); a mismatched cartopy raises
-  `KeyError: 'lon_0'` from `project_extents`.
-
-## More examples
-
-### `gallery/template_city_map.py` (template)
-
-A minimal, adaptable starting point: six world cities on an OSM basemap, sized by population, with a region
-checkbox filter and click-for-detail. Swap in your own DataFrame and tile source.
-
-![before click](img/gallery_template_before.webp)
-![after click: Tokyo's detail card](img/gallery_template_after.webp)
-
-### `gallery/showcase_quake_explorer.py` (showcase)
-
-"Ring of Fire quake explorer" -- 6,000 synthetic earthquakes on a dark Esri basemap, combining every pattern in
-this guide: a magnitude slider drives an in-place `Pipe` update (preserves zoom), box-select drives three value
-boxes and a by-region table via `BoundsXY`, and a click drives a detail card via `Tap`. The map is kept full-width as a layout preference.
-
-![showcase: initial state](img/gallery_showcase_initial.webp)
-![showcase: after box-select and click](img/gallery_showcase_selected.webp)
+  same tile/feature object.
+- Cartopy-projected maps need a compatible cartopy (the extra pins one); a mismatched cartopy raises an error
+  from `project_extents`.
 
 ## Learn more
 
-- [GeoViews documentation](https://geoviews.org) -- element types, projections, gallery
+- [GeoViews documentation](https://geoviews.org)
 - [GeoViews user guide: Projecting data](https://geoviews.org/user_guide/Projections.html)
-- [Cartopy CRS reference](https://scitools.org.uk/cartopy/docs/latest/reference/crs.html) -- all available
-  `ccrs.*` projections
-- Related guides in this roster: [holoviews](../holoviews/index.md) (read this first),
-  [datashader](../datashader/index.md), [bokeh](../bokeh/index.md), [lonboard](../lonboard/index.md),
-  [ipyleaflet](../ipyleaflet/index.md), [leafmap](../leafmap/index.md), [maplibre](../maplibre/index.md),
-  [localtileserver](../localtileserver/index.md)
+- [Cartopy CRS reference](https://scitools.org.uk/cartopy/docs/latest/reference/crs.html)
+- Read this first: [holoviews](../holoviews/index.md)
+- A point cloud in the tens or hundreds of thousands: [lonboard](../lonboard/index.md), or GeoViews' own [datashader](../datashader/index.md) rasterization
+- A Leaflet-style API with drawing tools: [ipyleaflet](../ipyleaflet/index.md), [leafmap](../leafmap/index.md)
+- Vector-tile styling with a Mapbox GL / MapLibre style spec: [maplibre](../maplibre/index.md)
+- The underlying plotting library: [bokeh](../bokeh/index.md)
+- Local raster files (GeoTIFF/COG): [localtileserver](../localtileserver/index.md)
