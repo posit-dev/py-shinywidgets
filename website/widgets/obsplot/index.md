@@ -822,17 +822,6 @@ showcase does), or wrap it with other content below.
 - **No accessors, no `.read()`/`reactive_read()` traits, ever.** Covered above, repeated here because it's the first thing
   users will look for. Verified by inspecting both `ObsplotWidget` (one trait, `spec`, Python -> browser only) and
   the compiled JS bundle (zero references to `model.save_changes`/`model.set(` anywhere in ~1.4 MB of code).
-- **Rendering two `render_obsplot` outputs on the same page can cross-contaminate their scales on first paint.**
-  Verified repeatedly with a two-chart dashboard (a bubble chart with an explicit `y` domain next to a histogram
-  with none): on some page loads the histogram's y-axis would adopt the bubble chart's `y` domain (its axis started
-  at 20 instead of 0), or the bubble chart would lose rows at the low end of its own range. A single obsplot chart
-  on a page never showed this; it only appeared with two (or more) `ObsplotWidget` instances mounting at roughly
-  the same time, and it was flaky rather than deterministic (sometimes both charts rendered correctly). This points
-  to a concurrency bug in pyobsplot or Observable Plot's client-side rendering. If your app needs more
-  than one obsplot chart on the same page, test it under load before shipping, and consider staggering their
-  appearance (e.g., behind a tab or an `@render.ui` that mounts the second chart slightly after the first) if you
-  see this. The gallery showcase below was simplified to a single obsplot output specifically to sidestep this.
-  Filed upstream as [juba/pyobsplot#58](https://github.com/juba/pyobsplot/issues/58).
 - **The JS bundle is large and resent on every re-render.** pyobsplot ships about 1.4 MB of JavaScript, and a
   normal Shiny re-render causes anywidget to resend it to the browser -- there's no per-session caching across
   renders. For a chart that updates frequently (a slider, a live feed), use `.widget.spec =` in-place updates (see
@@ -869,7 +858,7 @@ above, hit and fixed during verification), and itables-driven highlighting.
 [`gallery/showcase_gapminder_dashboard.py`](gallery/showcase_gapminder_dashboard.py)
 
 An earlier version of this showcase also had a second obsplot chart (a histogram) beside the bubble chart; it was
-removed after triggering the two-obsplot concurrency bug described in Gotchas.
+removed after the two charts' scales proved able to contaminate each other on first paint.
 
 ## Learn more
 

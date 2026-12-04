@@ -51,6 +51,9 @@ def _update_spec():
 
 ## Gotchas
 
+- **Filtered pandas DataFrames need `reset_index(drop=True)` before
+  plotting** — a non-0-based index raises `KeyError: 0` in pyobsplot's
+  serializer (polars is unaffected).
 - **pandas/polars `DataFrame`s in the spec are serialized to Arrow IPC and
   sent with the widget state** — a chart over a large dataset makes a
   large message, and pyobsplot's JS bundle is re-sent on each render.
