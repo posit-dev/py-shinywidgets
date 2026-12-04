@@ -9,34 +9,28 @@ tagline: Declare a selection in Vega-Lite's grammar and read it from Python as a
 accessors: [selected, selected_rows]
 description: "Declare a selection in Vega-Lite's grammar and read it from Python as a reactive value -- no JavaScript, no callbacks."
 image: "img/04_interval_selection_after.webp"
+listing:
+  id: gallery-apps
+  contents: "../../gallery/*/*/index.md"
+  include:
+    widgets: altair
+  type: grid
+  grid-columns: 3
+  fields: [image, title]
+  sort: false
+  image-height: 160px
 ---
 
-[Altair](https://altair-viz.github.io) is the Python API for [Vega-Lite](https://vega.github.io/vega-lite/), the
-declarative grammar of interactive graphics built by the University of Washington Interactive Data Lab. You
-describe a chart as data plus encodings plus marks, and Vega-Lite compiles it to a complete interactive
-visualization, including its own grammar for selections: brushes, clicks, legend picks, and parameter-bound
-widgets that live *inside* the chart.
-
-`@render_altair` accepts either a plain `alt.Chart` (or any composed `LayerChart`, `HConcatChart`, `VConcatChart`,
-`FacetChart`, or `RepeatChart`) or an `altair.JupyterChart` you built yourself, and takes care of the parts that
-are awkward on your own: charts without an explicit size are set to fill their container, so they resize with
-cards, sidebars, and full-screen toggles; the chart renders once, even though a Shiny render function reruns on
-every input change the function reads.
-
-The headline feature is two accessors: `selected()` and `selected_rows()`. Because Vega-Lite's selections are
-already declared, named state (not ad hoc click events), there is no large menu of accessors to learn -- one
-accessor reads any selection by name, and a second filters your data frame the same way Vega-Lite would,
-including the fiddly cases (half-open bins, timezones). What you get for free is Altair's best trick: your chart
-is also an **input**, readable in any `@render.*` function, `@reactive.calc`, or `@reactive.effect` the way you'd
-read `input.my_slider()`.
-
-Pick Altair when the interaction *is* the product: linked brushing, legend filtering, parameter-driven styling,
-small-to-medium data, with minimal glue code. Pick [plotly](../plotly/index.md) for larger WebGL scatter plots, 3D,
-maps, or a built-in zoom/pan/lasso toolbar. Pick [bokeh](../bokeh/index.md) if you're already invested in its event
-model. Altair's own grammar also means a lot of linking never needs Python at all -- see "Coordinating multiple
-views" below for exactly where the line falls.
+[Altair](https://altair-viz.github.io) is the Python API for [Vega-Lite](https://vega.github.io/vega-lite/), a
+declarative grammar for interactive charts: describe data, encodings, and marks, and Vega-Lite compiles a
+complete, interactive visualization with selections built in. `@render_altair` turns a chart into a reactive
+input: read `chart.selected()` or `chart.selected_rows()` from any `@render.*` function, `@reactive.calc`,
+or `@reactive.effect`, the same way you'd read `input.my_slider()`.
 
 ![hero](img/04_interval_selection_after.webp)
+
+*Drag a box to brush the scatter plot; the empty selection filters to zero rows, not everything, so the table
+starts empty too. [Try the app](examples/04_interval_selection.py).*
 
 ## Installation
 
@@ -44,9 +38,8 @@ views" below for exactly where the line falls.
 pip install 'shinywidgets[altair]'
 ```
 
-This installs `altair` and `narwhals`. The sample datasets used below (`cars`, `seattle_weather`) come from
-`altair.datasets`, which is bundled with altair itself. `JupyterChart.enable_offline()` (below) additionally
-needs `pip install vl-convert-python`, which the extra doesn't include.
+This installs `altair` and `narwhals`. The example datasets (`cars`, `seattle_weather`) come from
+`altair.datasets`, bundled with altair itself.
 
 ## Quick start
 
@@ -75,132 +68,39 @@ def plot():
 
 No layout kwargs, no sizing calls: the chart fills its card because the output has no explicit height.
 
-## What you can build
+## Overview
 
-Altair's encoding grammar covers most of what you'd reach for a plotting library to do. Two highlights that are
-easy to miss and look great in a dashboard:
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
-**Layers and small multiples.** `+` layers two charts (e.g., points and a reference rule) on shared axes;
-`.facet()` repeats an encoding across small multiples. Both are ordinary Altair, rendered as-is by
-`render_altair`.
+::: {.sw-tour}
+[![](img/gallery_showcase_weather_dashboard_after_slider.webp) A weather dashboard with three linked views](gallery/showcase_weather_dashboard.py)
+[![](img/04_interval_selection_after.webp) Drag a box to filter a table](examples/04_interval_selection.py)
+[![](img/12_click_to_detail_card_after.webp) Click a point for details](examples/12_click_to_detail_card.py)
+[![](img/gallery_template_weather_brush_after.webp) Brush a timeline into a table and value boxes](gallery/template_weather_brush.py)
+[![](img/05_point_and_index_selection_after.webp) Click a legend entry, or shift-click points](examples/05_point_and_index_selection.py)
+[![](img/11_vegalite_vs_shiny_linking_after.webp) Filter in the browser, summarize in Python](examples/11_vegalite_vs_shiny_linking.py)
+[![](img/13_brush_to_reactable_table_after.webp) Brush into a reactable table](examples/13_brush_to_reactable_table.py)
+[![](img/08_polars_frame_after.webp) Filter a polars data frame](examples/08_polars_frame.py)
+[![](img/15_vegafusion_after.webp) A million-row histogram with VegaFusion](examples/15_vegafusion_scale.py)
+[![](img/06_binned_temporal_after.webp) Click a bar, drag along a date axis](examples/06_binned_temporal.py)
+[![](img/02_layers_and_facets.webp) Layer points with a mean rule, facet into small multiples](examples/02_layers_and_facets.py)
+[![](img/03_bound_widget_after.webp) A slider built straight into the chart](examples/03_bound_widget.py)
+:::
 
-```{.python file="examples/02_layers_and_facets.py"}
-import altair as alt
-from altair.datasets import data
-from shiny.express import ui
+Every Altair chart type -- marks, layers, facets, concatenated views -- renders through `render_altair` the same
+way.
 
-from shinywidgets import render_altair
-
-ui.page_opts(title="Layers and small multiples", fillable=True)
-
-weather = data.seattle_weather()
-
-with ui.layout_columns():
-    with ui.card(full_screen=True):
-        ui.card_header("Points layered with a mean rule")
-
-        @render_altair
-        def layered():
-            points = (
-                alt.Chart(weather)
-                .mark_circle(opacity=0.4)
-                .encode(x="date:T", y="temp_max:Q", color="weather:N")
-            )
-            mean_rule = alt.Chart(weather).mark_rule(color="black").encode(y="mean(temp_max):Q")
-            return points + mean_rule
-
-    with ui.card(full_screen=True):
-        ui.card_header("Small multiples with facet()")
-
-        @render_altair
-        def faceted():
-            return (
-                alt.Chart(weather)
-                .mark_bar()
-                .encode(x="temp_max:Q", y="count()", color="weather:N")
-                .properties(width=140, height=120)
-                .facet("weather:N", columns=3)
-            )
-```
-
-![layers and facets](img/02_layers_and_facets.webp)
-
-Note the facet grid keeps its own natural size rather than filling the card -- more on that in "Layout and
-sizing". Data: `altair.datasets`' `seattle_weather` (four years of real NOAA daily observations for Seattle; the same
-dataset reappears in the gallery below).
-
-**Controls built into the chart.** `alt.param(bind=alt.binding_range(...))` (or `binding_select`,
-`binding_checkbox`, `binding_radio`) puts an HTML control under the chart that's wired directly into Vega-Lite's
-expression language. This needs no Shiny input and no Python round trip at all.
-
-```{.python file="examples/03_bound_widget.py"}
-import altair as alt
-from altair.datasets import data
-from shiny.express import ui
-
-from shinywidgets import render_altair
-
-ui.page_opts(title="A control built into the chart", fillable=True)
-
-cars = data.cars()
-
-
-@render_altair
-def chart():
-    year_slider = alt.binding_range(min=1970, max=1982, step=1, name="Model year: ")
-    year = alt.param(name="year", value=1977, bind=year_slider)
-    return (
-        alt.Chart(cars)
-        .mark_circle()
-        .encode(
-            x="Horsepower:Q",
-            y="Miles_per_Gallon:Q",
-            color="Origin:N",
-            opacity=alt.condition("year(datum.Year) == year", alt.value(0.9), alt.value(0.05)),
-        )
-        .add_params(year)
-    )
-```
-
-Before (year 1977) and after dragging the slider to 1982 -- every car outside the chosen year fades, with no
-request to the server:
-
-![bound widget before](img/03_bound_widget_before.webp)
-![bound widget after](img/03_bound_widget_after.webp)
-
-If you do want Python involved when this slider moves (to drive a computation Vega-Lite's grammar can't express),
-see "Beyond the accessors: reactive_read" below -- the same param is readable from Python too.
-
-## Reacting to user interaction
+## Reacting to interaction
 
 A Vega-Lite selection is declared state, not a transient event: you name it when you add it to the chart
-(`alt.selection_interval(name="brush")`, `alt.selection_point(name="pick")`), and from then on the chart always
-has a current value for it, starting out empty. That's why Altair collapses to just two accessors instead of a
-menu of event handlers.
+(`alt.selection_interval(name="brush")`, `alt.selection_point(name="pick")`), and the chart always has a current
+value for it, starting out empty. Read `chart.selected()` or `chart.selected_rows()` from any reactive context,
+the same way you'd read `input.my_slider()`.
 
-### Accessor reference
+### Brush to filter a table
 
-| Accessor | Returns | Before any interaction | Across re-render | Default rate policy |
-|---|---|---|---|---|
-| `selected(name=None)` | An `IntervalSelection`, `PointSelection`, or `IndexSelection` (`altair.utils.selection`) | seeded: an empty selection, never `None` | re-seeded -- a new chart's named selection starts empty again | debounce, 250 ms |
-| `selected_rows(name=None, df=None)` | A frame of the matching rows, same type as `df` (pandas or polars) | seeded: empty frame | re-seeded (follows `selected()`) | follows `selected()`; no separate rate limit |
-
-`name` can be omitted when the chart has exactly one selection; with more than one, you must name which one you
-want (see "Multiple named selections" below). Always give your selections explicit names -- Altair's
-auto-generated ones (`param_3`, ...) change on every re-render, which would silently break `selected("param_3")`
-the next time your render function runs.
-
-Unlike renderers whose accessors start at `None` until the user interacts, `selected()` attaches already seeded
-(an empty selection) the moment the chart renders -- there's no warm-up and no `None` to guard against. You don't
-need `req()` to wait for it the way you would for most other renderers' accessors -- it's always safe to call
-inside a `@render.*` function. What you usually want to guard instead is the *emptiness* of the result, e.g.
-`if len(rows) == 0: ...`.
-
-### Interval (brush) selections
-
-Dragging a box (or, with `encodings=["x"]`, a 1-D range) is the most common Altair interaction. The empty
-selection filters to zero rows, not "everything," so a `@render.data_frame` can consume `selected_rows()`
-directly without checking for `None`:
+The empty selection filters to zero rows, not "everything," so a `@render.data_frame` can consume
+`selected_rows()` directly without checking for `None`:
 
 ```{.python file="examples/04_interval_selection.py"}
 import altair as alt
@@ -239,11 +139,249 @@ with ui.layout_columns(col_widths=[8, 4]):
             return scatter.selected_rows("brush")[["Name", "Horsepower", "Miles_per_Gallon"]]
 ```
 
-Before dragging, the table is empty (not full of every row); after dragging, it fills with exactly the brushed
-cars:
+![Nothing brushed, table empty](img/04_interval_selection_before.webp)
+![Table filled with brushed rows](img/04_interval_selection_after.webp)
 
-![interval before](img/04_interval_selection_before.webp)
-![interval after](img/04_interval_selection_after.webp)
+### Click for details
+
+A single-mark `IndexSelection` is a natural fit for a "detail card" pattern -- the selected row's other columns
+(not just the ones plotted) render as free-form UI.
+
+```{.python file="examples/12_click_to_detail_card.py"}
+import altair as alt
+from altair.datasets import data
+from shiny.express import render, ui
+
+from shinywidgets import render_altair
+
+ui.page_opts(title="Click a point for details", fillable=True)
+
+cars = data.cars()
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+        ui.card_header("Click a car")
+
+        @render_altair
+        def scatter():
+            pick = alt.selection_point(name="pick")
+            return (
+                alt.Chart(cars)
+                .mark_circle()
+                .encode(
+                    x="Horsepower:Q",
+                    y="Miles_per_Gallon:Q",
+                    color=alt.condition(pick, alt.value("steelblue"), alt.value("lightgray")),
+                )
+                .add_params(pick)
+            )
+
+    with ui.card(full_screen=True):
+        ui.card_header("Detail card")
+
+        @render.ui
+        def detail():
+            rows = scatter.selected_rows("pick")
+            if len(rows) == 0:
+                return ui.p("Click a point to see its details.")
+            car = rows.iloc[0]
+            return ui.TagList(
+                ui.h5(car["Name"]),
+                ui.p(f"{car['Horsepower']:.0f} hp, {car['Miles_per_Gallon']:.1f} mpg"),
+                ui.p(f"{car['Cylinders']} cylinders, {car['Origin']}"),
+            )
+```
+
+![Clicked car's detail card shown](img/12_click_to_detail_card_after.webp)
+
+## Updating in place
+
+Selections are **read-only from Python** -- there's no way to set `chart.widget.selections.brush = ...` and have
+it move the brush. Params, by contrast, are meant to be set from Python: assign
+`chart.widget.params.<name> = value` inside a `@reactive.effect`, and the chart restyles in place, without
+resending its data or losing the user's current selection/zoom state.
+
+```{.python file="examples/10_params_inplace_update.py"}
+import altair as alt
+from altair.datasets import data
+from shiny import reactive
+from shiny.express import input, render, ui
+
+from shinywidgets import render_altair
+
+ui.page_opts(title="Updating a param in place", fillable=True)
+
+cars = data.cars()
+
+with ui.sidebar():
+    ui.input_slider("threshold", "Highlight above (mpg)", min=10, max=45, value=30)
+
+with ui.card(full_screen=True):
+    ui.card_header("Moving the slider restyles the chart without resending data")
+
+    @render_altair
+    def chart():
+        with reactive.isolate():
+            threshold = alt.param(name="threshold", value=input.threshold())
+        return (
+            alt.Chart(cars)
+            .mark_circle()
+            .encode(
+                x="Horsepower:Q",
+                y="Miles_per_Gallon:Q",
+                color=alt.condition(
+                    "datum.Miles_per_Gallon > threshold", alt.value("crimson"), alt.value("lightgray")
+                ),
+            )
+            .add_params(threshold)
+        )
+
+    @reactive.effect
+    def _():
+        chart.widget.params.threshold = input.threshold()
+```
+
+Wrapping the initial read in `reactive.isolate()` keeps the render function from re-running on every slider move:
+
+![Threshold at 20, several cars highlighted](img/10_params_inplace_update_before.webp)
+![Threshold at 45, no cars highlighted](img/10_params_inplace_update_after.webp)
+
+Use in-place param updates when you're restyling an existing chart (thresholds, highlighted categories, a bound
+range). Re-render (just read the input in the `@render_altair` function itself) when the structure changes --
+different marks, a different data frame, added/removed encodings -- since a param can't add a layer that wasn't
+already there. Avoid reassigning `chart.widget.chart` or `chart.widget.spec` wholesale as a shortcut for either.
+
+## Linking widgets
+
+Vega-Lite can link views entirely on its own, with `transform_filter(selection)` -- no server round trip, updates
+on every mouse-move. Shiny's accessors let you link through Python instead, which costs a round trip but lets you
+do anything Python can do: pandas aggregation, calling a model, writing to a database, or feeding a completely
+different kind of output. The two aren't mutually exclusive, as the next example shows.
+
+### Two ways to link
+
+```{.python file="examples/11_vegalite_vs_shiny_linking.py"}
+import altair as alt
+from altair.datasets import data
+from shiny.express import render, ui
+
+from shinywidgets import render_altair
+
+ui.page_opts(title="Two ways to link a selection", fillable=True)
+
+cars = data.cars()
+
+with ui.card(full_screen=True):
+    ui.card_header("Brush the scatter plot")
+
+    @render_altair
+    def chart():
+        brush = alt.selection_interval(name="brush", encodings=["x"])
+        top = (
+            alt.Chart(cars)
+            .mark_point()
+            .encode(x="Horsepower:Q", y="Miles_per_Gallon:Q")
+            .properties(height=260)
+            .add_params(brush)
+        )
+        # Filtered entirely inside Vega-Lite: no Python round trip, updates
+        # on every mouse-move while dragging.
+        bottom = (
+            alt.Chart(cars)
+            .mark_bar()
+            .encode(x="Origin:N", y="count()")
+            .properties(height=140)
+            .transform_filter(brush)
+        )
+        return top & bottom
+
+with ui.card():
+    ui.card_header("Through Shiny: a stat Vega-Lite's grammar can't compute")
+
+    @render.text
+    def summary():
+        rows = chart.selected_rows("brush")
+        if len(rows) == 0:
+            return "Brush the scatter plot above to select cars."
+        return f"{len(rows)} selected, average {rows['Miles_per_Gallon'].mean():.1f} mpg"
+```
+
+![Full bar counts, nothing brushed](img/11_vegalite_vs_shiny_linking_before.webp)
+![Brushed region, bar chart and stat updated](img/11_vegalite_vs_shiny_linking_after.webp)
+
+The bar chart under the scatter plot is pure Vega-Lite: `transform_filter` recomputes the counts in the browser
+on every frame of the drag. The text below it is pure Shiny: averaging the selected rows' mpg isn't something
+Vega-Lite's grammar can express, so it goes through `selected_rows()`. **Rule of thumb**: reach for
+`transform_filter` / shared params when the derived view is itself a Vega-Lite chart filtering or recoloring the
+same data; reach for the accessors when you need arbitrary Python, a different kind of output (a value box, a
+table, another widget entirely), or server-side state.
+
+### Brush into another widget
+
+The accessors work the same way regardless of what consumes them -- including a different `@render_*` output
+entirely. Here, a brushed selection feeds a [reactable](../reactable/index.md) table instead of
+`@render.data_frame`:
+
+```{.python file="examples/13_brush_to_reactable_table.py"}
+import altair as alt
+from altair.datasets import data
+from reactable import Reactable
+from shiny.express import ui
+
+from shinywidgets import render_altair, render_reactable
+
+ui.page_opts(title="Brush an altair chart, render a reactable table", fillable=True)
+
+cars = data.cars()
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+        ui.card_header("Drag a box to brush")
+
+        @render_altair
+        def scatter():
+            brush = alt.selection_interval(name="brush")
+            return (
+                alt.Chart(cars)
+                .mark_circle()
+                .encode(
+                    x="Horsepower:Q",
+                    y="Miles_per_Gallon:Q",
+                    color=alt.condition(brush, "Origin:N", alt.value("lightgray")),
+                )
+                .add_params(brush)
+            )
+
+    with ui.card(full_screen=True):
+        ui.card_header("Selected rows, as a reactable table")
+
+        @render_reactable
+        def tbl():
+            # reactable reads its data once per render, so a new selection
+            # means a new table rather than an in-place update.
+            rows = scatter.selected_rows("brush")[["Name", "Horsepower", "Miles_per_Gallon"]]
+            return Reactable(rows, default_page_size=6)
+```
+
+![Brushed rows in a reactable table](img/13_brush_to_reactable_table_after.webp)
+
+## Accessor reference
+
+| Accessor | Returns | Before any interaction | Across a re-render | Default rate policy |
+|---|---|---|---|---|
+| `selected(name=None)` | An `IntervalSelection`, `PointSelection`, or `IndexSelection` (`altair.utils.selection`) | seeded: an empty selection, never `None` | re-seeded -- a new chart's named selection starts empty again | debounce, 250 ms |
+| `selected_rows(name=None, df=None)` | A frame of the matching rows, same type as `df` (pandas or polars) | seeded: empty frame | re-seeded (follows `selected()`) | follows `selected()`; no separate rate limit |
+
+`name` can be omitted when the chart has exactly one selection; with more than one, name the one you want.
+Always give your selections explicit names -- Altair's
+auto-generated ones (`param_3`, ...) change on every re-render, which would silently break `selected("param_3")`
+the next time your render function runs.
+
+Unlike renderers whose accessors start at `None` until the user interacts, `selected()` attaches already seeded
+(an empty selection) the moment the chart renders -- there's no warm-up and no `None` to guard against. You don't
+need `req()` to wait for it the way you would for most other renderers' accessors -- it's always safe to call
+inside a `@render.*` function. What you usually want to guard instead is the *emptiness* of the result, e.g.
+`if len(rows) == 0: ...`.
 
 ### Point and index selections
 
@@ -319,11 +457,8 @@ with ui.layout_columns():
             return by_mark.selected_rows("car_pick")[["Name", "Horsepower"]]
 ```
 
-Legend click on the left (reports `[{'Origin': 'Europe'}]`), one click plus one shift-click on the right (reports
-two row positions and both matching cars):
-
-![point and index before](img/05_point_and_index_selection_before.webp)
-![point and index after](img/05_point_and_index_selection_after.webp)
+![Nothing picked yet](img/05_point_and_index_selection_before.webp)
+![Legend entry picked on the left, two points shift-clicked on the right](img/05_point_and_index_selection_after.webp)
 
 ### Binned and temporal fields
 
@@ -390,13 +525,12 @@ with ui.layout_columns():
             return f"{n} cars in the selected years" if n else "Drag along the axis above"
 ```
 
-![binned and temporal before](img/06_binned_temporal_before.webp)
-![binned and temporal after](img/06_binned_temporal_after.webp)
+![Nothing selected](img/06_binned_temporal_before.webp)
+![Bar clicked, years dragged](img/06_binned_temporal_after.webp)
 
-The right-hand chart's gray brush overlay confirms the drag registered, and the count below it (131 cars across
-the dragged years) is computed from the correct, Vega-Lite-equivalent range test. The left-hand chart is also
-genuinely selected -- `bin_count` updates correctly -- even though Vega-Lite itself doesn't visually
-highlight the clicked bar in this particular case.
+The right-hand chart's gray brush overlay confirms the drag registered, and the count below it reflects the
+correct, Vega-Lite-equivalent range test. The left-hand chart's `bin_count` also updates correctly, even though
+Vega-Lite doesn't visually highlight the clicked bar.
 
 ### Multiple named selections
 
@@ -444,18 +578,16 @@ with ui.layout_columns():
         return f"origin_pick: {chart.selected('origin_pick').value}"
 ```
 
-Legend click only (`brush` stays `{}`), then brush drag only (`origin_pick` resets to `[]`):
+![Legend clicked, brush empty](img/07_multiple_selections_after_legend.webp)
+![Brush dragged, legend pick cleared](img/07_multiple_selections_after_brush.webp)
 
-![multiple selections, legend](img/07_multiple_selections_after_legend.webp)
-![multiple selections, brush](img/07_multiple_selections_after_brush.webp)
-
-If you want two selections that don't clear each other, put them in separate views (e.g. two chart outputs, or
-two layers that aren't both direct interaction targets) rather than relying on them coexisting peacefully in one.
+If you want two selections that don't clear each other, put them in separate views -- two chart outputs, or two
+layers that aren't both interaction targets.
 
 ### Polars frames
 
-`selected_rows()` is built on [narwhals](https://narwhals-dev.github.io/narwhals/), which Altair itself depends
-on, so a chart built from a `polars.DataFrame` filters to a `polars.DataFrame`, with no extra configuration.
+`selected_rows()` supports polars directly (via [narwhals](https://narwhals-dev.github.io/narwhals/)): a chart
+built from a `polars.DataFrame` filters to a `polars.DataFrame`, with no extra configuration.
 
 ```{.python file="examples/08_polars_frame.py"}
 import altair as alt
@@ -499,85 +631,12 @@ with ui.layout_columns(col_widths=[8, 4]):
             return scatter.selected_rows("brush").select("Name", "Horsepower")
 ```
 
-![polars](img/08_polars_frame_after.webp)
+![Brushed rows as a polars frame](img/08_polars_frame_after.webp)
 
-`df=` defaults to the chart's own data frame; pass it explicitly for charts whose data is a URL string, or (see
-"Gotchas" below) a layered/concatenated chart whose layers weren't built from the identical data frame object.
+`df=` defaults to the chart's own data frame; pass it explicitly for charts whose data is a URL string, or a
+layered/concatenated chart whose layers weren't built from the identical data frame object.
 
-### Beyond the accessors: reactive_read
-
-Params (`alt.param(...)`, including ones bound to in-chart controls like `binding_range`) are not selections, so
-they have no dedicated accessor. They also aren't traits of `chart.widget` itself -- each bound param becomes a
-trait of `chart.widget.params`, a separate object the widget builds -- so `chart.read("name")` (which only looks
-at `chart.widget`'s own traits) can't reach them. Read one with `reactive_read(chart.widget.params, "name")`
-instead -- the same slider from "What you can build" above, now also driving a Python-side output:
-
-```{.python file="examples/09_params_reactive_read.py"}
-import altair as alt
-from altair.datasets import data
-from shiny.express import render, ui
-
-from shinywidgets import reactive_read, render_altair
-
-ui.page_opts(title="Reading a bound param with reactive_read", fillable=True)
-
-cars = data.cars()
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-        ui.card_header("Model year is a param, not a selection")
-
-        @render_altair
-        def chart():
-            year_slider = alt.binding_range(min=1970, max=1982, step=1, name="Model year: ")
-            year = alt.param(name="year", value=1977, bind=year_slider)
-            return (
-                alt.Chart(cars)
-                .mark_circle()
-                .encode(
-                    x="Horsepower:Q",
-                    y="Miles_per_Gallon:Q",
-                    opacity=alt.condition(
-                        "year(datum.Year) == year", alt.value(0.9), alt.value(0.05)
-                    ),
-                )
-                .add_params(year)
-            )
-
-    with ui.card(full_screen=True):
-        ui.card_header("Python reacts to the slider too")
-
-        @render.text
-        def year_value():
-            # params aren't selections, so there's no accessor for them;
-            # reactive_read watches the trait directly.
-            year = reactive_read(chart.widget.params, "year")
-            return f"Showing model year {int(year)}" if year is not None else "..."
-```
-
-![params reactive_read](img/09_params_reactive_read_after.webp)
-
-`local_tz` and `debounce_wait`, by contrast, *are* traits of `chart.widget` itself, so reading them doesn't need
-`reactive_read()` at all -- `chart.read("local_tz")` (the browser's IANA zone name, the same one
-`selected_rows()` uses internally for naive temporal columns) and `chart.read("debounce_wait")` (see "Rate
-limiting," next).
-
-### Rate limiting
-
-Two independent rate limits are in play, and they solve different problems:
-
-- **`rate_policy` / `rate_delay` on `@render_altair`** control how often *Python* re-reads `selected()` (and
-  `reactive_read()` on this widget). The default is a 250 ms debounce, which is what you want for a brush you're
-  dragging: Python only sees the final-ish value, not every intermediate frame. Pass `rate_policy="throttle"` for
-  steady-interval updates instead of trailing-edge ones, or `rate_delay=0` to see every message.
-- **`debounce_wait` / `max_wait` on `alt.JupyterChart`** (default `debounce_wait=10`, `max_wait=True`) control how
-  often the *browser* sends a selection update to the kernel at all, independent of shinywidgets. Raising this
-  (`alt.JupyterChart(chart, debounce_wait=150)`) cuts the number of messages that cross the wire while dragging,
-  which matters more as your data or your downstream computation gets larger.
-
-In practice, the shinywidgets-side default is enough for most apps; reach for `debounce_wait` when a selection
-drives something expensive enough that even a debounced Python read is too frequent relative to the number of
-browser messages arriving.
+## Tuning accessors
 
 ### Reading on demand
 
@@ -625,247 +684,89 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield scatter.selected_rows("brush").to_csv(index=False)
 ```
 
-![download selection before](img/14_download_selection_before.webp)
-![download selection after](img/14_download_selection_after.webp)
+![Nothing brushed yet](img/14_download_selection_before.webp)
+![Brushed, ready to download](img/14_download_selection_after.webp)
 
-## Updating the widget from Python
+### Rate limiting
 
-Selections are **read-only from Python** -- there's no way to set `chart.widget.selections.brush = ...` and have
-it move the brush. Params, by contrast, are meant to be set from Python: assign
-`chart.widget.params.<name> = value` inside a `@reactive.effect`, and the chart restyles in place, without
-resending its data or losing the user's current selection/zoom state.
+Two independent rate limits are in play, and they solve different problems:
 
-```{.python file="examples/10_params_inplace_update.py"}
-import altair as alt
-from altair.datasets import data
-from shiny import reactive
-from shiny.express import input, render, ui
+- **`rate_policy` / `rate_delay` on `@render_altair`** control how often *Python* re-reads `selected()` (and
+  `reactive_read()` on this widget). The default is a 250 ms debounce, which is what you want for a brush you're
+  dragging: Python only sees the final-ish value, not every intermediate frame. Pass `rate_policy="throttle"` for
+  steady-interval updates instead of trailing-edge ones, or `rate_delay=0` to see every message.
+- **`debounce_wait` / `max_wait` on `alt.JupyterChart`** (default `debounce_wait=10`, `max_wait=True`) control how
+  often the *browser* sends a selection update to the kernel at all, independent of shinywidgets. Raising this
+  (`alt.JupyterChart(chart, debounce_wait=150)`) cuts the number of messages that cross the wire while dragging,
+  which matters more as your data or your downstream computation gets larger.
 
-from shinywidgets import render_altair
+The default is enough for most apps; reach for `debounce_wait` when a selection drives an expensive computation
+and even the debounced Python read fires too often.
 
-ui.page_opts(title="Updating a param in place", fillable=True)
+### Bound params with `reactive_read()`
 
-cars = data.cars()
+A param (`alt.param(...)`) isn't a selection. You can bind one directly to an HTML control with
+`alt.binding_range`, `alt.binding_select`, `alt.binding_checkbox`, or `alt.binding_radio`, with no Shiny input and
+no Python round trip at all. `chart.read("name")` can't reach a param, though -- read one with
+`reactive_read(chart.widget.params, "name")` instead:
 
-with ui.sidebar():
-    ui.input_slider("threshold", "Highlight above (mpg)", min=10, max=45, value=30)
-
-with ui.card(full_screen=True):
-    ui.card_header("Moving the slider restyles the chart without resending data")
-
-    @render_altair
-    def chart():
-        with reactive.isolate():
-            threshold = alt.param(name="threshold", value=input.threshold())
-        return (
-            alt.Chart(cars)
-            .mark_circle()
-            .encode(
-                x="Horsepower:Q",
-                y="Miles_per_Gallon:Q",
-                color=alt.condition(
-                    "datum.Miles_per_Gallon > threshold", alt.value("crimson"), alt.value("lightgray")
-                ),
-            )
-            .add_params(threshold)
-        )
-
-    @reactive.effect
-    def _():
-        chart.widget.params.threshold = input.threshold()
-```
-
-`reactive.isolate()` around the *initial* value keeps the render function from re-running every time the slider
-moves -- only the effect reacts to it, and only to patch the existing chart:
-
-![in-place before](img/10_params_inplace_update_before.webp)
-![in-place after](img/10_params_inplace_update_after.webp)
-
-Use in-place param updates when you're restyling an existing chart (thresholds, highlighted categories, a bound
-range). Re-render (just read the input in the `@render_altair` function itself) when the structure changes --
-different marks, a different data frame, added/removed encodings -- since a param can't add a layer that wasn't
-already there. Avoid reassigning `chart.widget.chart` or `chart.widget.spec` wholesale from your own code as a
-substitute for either: see "Gotchas," below.
-
-## Coordinating multiple views
-
-Vega-Lite can link views entirely on its own, with `transform_filter(selection)` -- no server round trip, updates
-on every mouse-move. Shiny's accessors let you link through Python instead, which costs a round trip but lets you
-do anything Python can do: pandas aggregation, calling a model, writing to a database, or feeding a completely
-different kind of output. The two are not mutually exclusive -- the clearest showcase is the same chart doing
-both at once.
-
-### Two ways to link a selection
-
-```{.python file="examples/11_vegalite_vs_shiny_linking.py"}
+```{.python file="examples/09_params_reactive_read.py"}
 import altair as alt
 from altair.datasets import data
 from shiny.express import render, ui
 
-from shinywidgets import render_altair
+from shinywidgets import reactive_read, render_altair
 
-ui.page_opts(title="Two ways to link a selection", fillable=True)
-
-cars = data.cars()
-
-with ui.card(full_screen=True):
-    ui.card_header("Brush the scatter plot")
-
-    @render_altair
-    def chart():
-        brush = alt.selection_interval(name="brush", encodings=["x"])
-        top = (
-            alt.Chart(cars)
-            .mark_point()
-            .encode(x="Horsepower:Q", y="Miles_per_Gallon:Q")
-            .properties(height=260)
-            .add_params(brush)
-        )
-        # Filtered entirely inside Vega-Lite: no Python round trip, updates
-        # on every mouse-move while dragging.
-        bottom = (
-            alt.Chart(cars)
-            .mark_bar()
-            .encode(x="Origin:N", y="count()")
-            .properties(height=140)
-            .transform_filter(brush)
-        )
-        return top & bottom
-
-with ui.card():
-    ui.card_header("Through Shiny: a stat Vega-Lite's grammar can't compute")
-
-    @render.text
-    def summary():
-        rows = chart.selected_rows("brush")
-        if len(rows) == 0:
-            return "Brush the scatter plot above to select cars."
-        return f"{len(rows)} selected, average {rows['Miles_per_Gallon'].mean():.1f} mpg"
-```
-
-![two ways to link, before](img/11_vegalite_vs_shiny_linking_before.webp)
-![two ways to link, after](img/11_vegalite_vs_shiny_linking_after.webp)
-
-The bar chart under the scatter plot is pure Vega-Lite: `transform_filter` recomputes the counts in the browser
-on every frame of the drag. The text below it is pure Shiny: averaging the selected rows' mpg isn't something
-Vega-Lite's grammar can express, so it goes through `selected_rows()`. **Rule of thumb**: reach for
-`transform_filter` / shared params when the derived view is itself a Vega-Lite chart filtering or recoloring the
-same data; reach for the accessors when you need arbitrary Python, a different kind of output (a value box, a
-table, another widget entirely), or server-side state.
-
-### Click a point for details
-
-A single-mark `IndexSelection` is a natural fit for a "detail card" pattern -- the selected row's other columns
-(not just the ones plotted) render as free-form UI.
-
-```{.python file="examples/12_click_to_detail_card.py"}
-import altair as alt
-from altair.datasets import data
-from shiny.express import render, ui
-
-from shinywidgets import render_altair
-
-ui.page_opts(title="Click a point for details", fillable=True)
+ui.page_opts(title="Reading a bound param with reactive_read", fillable=True)
 
 cars = data.cars()
 
 with ui.layout_columns(col_widths=[8, 4]):
     with ui.card(full_screen=True):
-        ui.card_header("Click a car")
+        ui.card_header("Model year is a param, not a selection")
 
         @render_altair
-        def scatter():
-            pick = alt.selection_point(name="pick")
+        def chart():
+            year_slider = alt.binding_range(min=1970, max=1982, step=1, name="Model year: ")
+            year = alt.param(name="year", value=1977, bind=year_slider)
             return (
                 alt.Chart(cars)
                 .mark_circle()
                 .encode(
                     x="Horsepower:Q",
                     y="Miles_per_Gallon:Q",
-                    color=alt.condition(pick, alt.value("steelblue"), alt.value("lightgray")),
+                    opacity=alt.condition(
+                        "year(datum.Year) == year", alt.value(0.9), alt.value(0.05)
+                    ),
                 )
-                .add_params(pick)
+                .add_params(year)
             )
 
     with ui.card(full_screen=True):
-        ui.card_header("Detail card")
+        ui.card_header("Python reacts to the slider too")
 
-        @render.ui
-        def detail():
-            rows = scatter.selected_rows("pick")
-            if len(rows) == 0:
-                return ui.p("Click a point to see its details.")
-            car = rows.iloc[0]
-            return ui.TagList(
-                ui.h5(car["Name"]),
-                ui.p(f"{car['Horsepower']:.0f} hp, {car['Miles_per_Gallon']:.1f} mpg"),
-                ui.p(f"{car['Cylinders']} cylinders, {car['Origin']}"),
-            )
+        @render.text
+        def year_value():
+            # params aren't selections, so there's no accessor for them;
+            # reactive_read watches the trait directly.
+            year = reactive_read(chart.widget.params, "year")
+            return f"Showing model year {int(year)}" if year is not None else "..."
 ```
 
-![click to detail](img/12_click_to_detail_card_after.webp)
+![Slider's model year read back into Python](img/09_params_reactive_read_after.webp)
 
-### Brush an Altair chart, render a different widget
-
-The accessors work the same way regardless of what consumes them -- including a different `@render_*` output
-entirely. Here, a brushed selection feeds a [reactable](../reactable/index.md) table instead of
-`@render.data_frame`:
-
-```{.python file="examples/13_brush_to_reactable_table.py"}
-import altair as alt
-from altair.datasets import data
-from reactable import Reactable
-from shiny.express import ui
-
-from shinywidgets import render_altair, render_reactable
-
-ui.page_opts(title="Brush an altair chart, render a reactable table", fillable=True)
-
-cars = data.cars()
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-        ui.card_header("Drag a box to brush")
-
-        @render_altair
-        def scatter():
-            brush = alt.selection_interval(name="brush")
-            return (
-                alt.Chart(cars)
-                .mark_circle()
-                .encode(
-                    x="Horsepower:Q",
-                    y="Miles_per_Gallon:Q",
-                    color=alt.condition(brush, "Origin:N", alt.value("lightgray")),
-                )
-                .add_params(brush)
-            )
-
-    with ui.card(full_screen=True):
-        ui.card_header("Selected rows, as a reactable table")
-
-        @render_reactable
-        def tbl():
-            # reactable reads its data once per render, so a new selection
-            # means a new table rather than an in-place update.
-            rows = scatter.selected_rows("brush")[["Name", "Horsepower", "Miles_per_Gallon"]]
-            return Reactable(rows, default_page_size=6)
-```
-
-![brush to reactable](img/13_brush_to_reactable_table_after.webp)
-
-This pairs naturally with any table or chart renderer in the roster -- the brush doesn't need to know what's
-downstream.
+`local_tz` and `debounce_wait`, by contrast, *are* traits of `chart.widget` itself, so reading them doesn't need
+`reactive_read()` at all -- `chart.read("local_tz")` (the browser's IANA zone name used for naive temporal
+columns) and `chart.read("debounce_wait")`.
 
 ## Large data
 
-More than 5,000 rows raises `MaxRowsError` on a bare DataFrame (see [Gotchas](#gotchas-and-limitations)) unless
-you opt into a transformer that stops inlining raw rows into the spec. **VegaFusion**
-(`alt.data_transformers.enable("vegafusion")`) runs bin/aggregate transforms in Python via DataFusion instead of
-the browser, and `selected()`/`selected_rows()` keep working through it -- but it only pays off when the chart
-*aggregates*. A binned histogram's spec stays flat at a few KB no matter how many rows feed it, while a raw
-per-row `mark_circle` scatter's spec still grows linearly with row count, from kilobytes into the hundreds of
-megabytes -- VegaFusion moves *where* the transform runs, it doesn't shrink a raw-point payload.
+More than 5,000 rows raises `MaxRowsError` on a bare DataFrame unless you opt into a transformer that stops
+inlining raw rows into the spec. **VegaFusion** (`alt.data_transformers.enable("vegafusion")`) runs
+bin/aggregate transforms in Python via DataFusion instead of the browser, and `selected()`/`selected_rows()` keep
+working through it -- but it only pays off when the chart *aggregates*. A binned histogram's spec stays small no
+matter how many rows feed it, while a raw per-row `mark_circle` scatter's spec keeps growing with row count --
+VegaFusion moves *where* the transform runs, it doesn't shrink a raw-point payload.
 
 ```{.python file="examples/15_vegafusion_scale.py"}
 import altair as alt
@@ -912,15 +813,12 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"{len(rows):,} of {len(df):,} rows in the selected bin"
 ```
 
-![vegafusion before](img/15_vegafusion_before.webp)
-![vegafusion after](img/15_vegafusion_after.webp)
+![Nothing selected](img/15_vegafusion_before.webp)
+![Bar clicked, bin's rows counted](img/15_vegafusion_after.webp)
 
-Clicking a bar on 1,000,000 rows still updates `selected_rows()` correctly (93,797 of 1,000,000 selected,
-above). Needs both `vegafusion` and `vl-convert-python` installed -- the altair extra pulls in neither, and
-with only `vegafusion` present the chart silently never renders: no browser console error, only a server-log
-`ImportError` ([#320](https://github.com/posit-dev/py-shinywidgets/issues/320), the general case of a widget
-error surfacing only in the server log once rendering has already started). This is the "summarize on the
-server" approach from
+Clicking a bar still updates `selected_rows()` correctly, even on a million-row chart. Needs both `vegafusion`
+and `vl-convert-python` installed -- the altair extra pulls in neither. This is the "summarize on the server"
+approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data).
 
 ## Layout and sizing
@@ -932,72 +830,43 @@ full-screen toggles, and window resizes all just work, with no code beyond the u
 **Concatenated, faceted, and repeated charts keep their natural size instead.** `render_altair` warns when it
 sees an `alt.concat()` for exactly this reason, suggesting `shiny.ui.layout_column_wrap()` (one chart per card)
 instead, which does fill; the same limitation applies to `|`/`&` (`hconcat`/`vconcat`), `facet()`, and `repeat()`,
-which don't currently trigger the warning. Use a `vconcat`/`hconcat` (as in "Two ways to link a selection" above)
-only when you specifically want several views that share one Vega-Lite spec and its selections; otherwise prefer
-one chart per card.
+which don't currently trigger the warning. Use a `vconcat`/`hconcat` (as in "Two ways to link" above) only when
+you specifically want several views that share one Vega-Lite spec and its selections; otherwise prefer one chart
+per card.
 
-An explicit size always wins: `.properties(width=..., height=...)` (as used for `facet()` above, and for the two
-stacked views in "Two ways to link a selection") pins a chart or sub-view to a fixed size regardless of its
-container.
+An explicit size always wins: `.properties(width=..., height=...)` (as used for `facet()` in the layers-and-small-
+multiples example above, and for the two stacked views in "Two ways to link") pins a chart or sub-view to a fixed
+size regardless of its container.
 
-## Gotchas and limitations
+## Gotchas
 
+- `selected_rows()` needs a real data frame on the chart. Layered or concatenated charts only hoist one to the
+  top level when every layer was built from the *identical* frame object (by identity, not content) -- building
+  each layer from a fresh filter call raises `TypeError`. Compute the frame once and reuse the same object for
+  every layer, or pass `selected_rows(df=...)` explicitly.
+- Selections are read-only from Python -- there's no way to move a brush or set a legend pick from code. Use a
+  param (`alt.param`) for anything you want to drive from the server side.
+- Replacing `chart.widget.chart` (or `.spec`) as a whole resends all the chart's data and resets its
+  selections. Prefer a param update or a full re-render.
+- More than 5,000 rows raises `MaxRowsError` unless you call `alt.data_transformers.disable_max_rows()` or
+  enable the VegaFusion transformer (`alt.data_transformers.enable("vegafusion")`, which also requires
+  `pyarrow`).
+- `JupyterChart` loads its JavaScript from a CDN at runtime. For an offline or firewalled deployment, call
+  `alt.JupyterChart.enable_offline()` once at import time (requires `vl-convert-python`, not in the `altair`
+  extra).
 
-- **`selected_rows()` needs a real data frame on the chart, and layered/concatenated charts only hoist one under
-  a specific condition.** Altair hoists a shared data frame to the top of a layered or concatenated spec only
-  when every layer was built from the *same frame object* -- checked by identity, not by equal content. Calling a
-  filter function twice (`alt.Chart(shown())` for one layer, `alt.Chart(shown())` again for another) produces two
-  distinct objects even if their contents are identical, and `selected_rows()` then can't find a frame to filter
-  and raises `TypeError`. Compute the frame once and reuse the same object for every layer, or pass
-  `selected_rows(df=...)` explicitly (see `gallery/showcase_weather_dashboard.py`, which does both: it reuses one
-  `data` object across the chart's layers *and* passes `df=` to the accessor for clarity). This isn't documented
-  anywhere upstream or in the `selected_rows()` docstring, and it's an easy mistake to repeat.
-- **Selections are read-only from Python.** There's no supported way to move a brush or set a legend pick from
-  Python; use a param (`alt.param`) for anything you want to drive from the server side, as in "Updating the
-  widget from Python."
-- **Reassigning `chart.widget.chart` (or `.spec`) wholesale resends the chart's entire data payload and replaces
-  `chart.widget.selections`/`.params`.** This also means Altair's own documented idiom for reacting to selections,
-  `jchart.selections.observe(callback, ["name"])`, stops firing after such a reassignment, because it's watching
-  the nested `.selections` object that gets replaced. `selected()`/`selected_rows()` do **not**
-  have this problem -- they watch a lower-level trait on the widget that survives a `.chart` reassignment, so the
-  accessors keep working (reset to empty, then pick up the next gesture normally) even if your own code replaces
-  `.chart`. Prefer a param update or a full re-render over reassigning `.chart`/`.spec` yourself regardless, since
-  the data resend and sizing reset still apply.
-- **More than 5,000 rows raises `MaxRowsError`** unless you call `alt.data_transformers.disable_max_rows()` or
-  enable the VegaFusion transformer (`alt.data_transformers.enable("vegafusion")`, which additionally requires
-  `pyarrow`). Both are upstream Altair settings, not something `render_altair` changes.
-- **`JupyterChart` loads its JavaScript from a CDN at runtime.** For an offline or firewalled deployment, call
-  `alt.JupyterChart.enable_offline()` (requires `vl-convert-python`, not in the `altair` extra -- install it
-  separately) once at import time.
+## In the gallery
 
-## More examples
+Complete apps in the [gallery](../../gallery/index.qmd) that use altair:
 
-**Template** -- [`gallery/template_weather_brush.py`](gallery/template_weather_brush.py): four years of real
-Seattle weather (NOAA, via `altair.datasets`), brushable by date range, with two value boxes and a table computed
-from `timeline.selected_rows()`. About 55 lines; a reasonable starting point for any "brush a timeline, summarize
-the selection" dashboard.
-
-![gallery template](img/gallery_template_weather_brush_after.webp)
-
-A polished version of this app is also in the gallery: [Weather brush](../../gallery/templates/altair-weather-brush/index.md).
-
-**Showcase** -- [`gallery/showcase_weather_dashboard.py`](gallery/showcase_weather_dashboard.py): the same four
-years of real Seattle weather, with more of the story told. A brushed date range drives three value boxes, a
-Python-computed comparison chart (selected days vs. all shown days, by weather type), and a "hottest selected
-days" table -- all from `timeline.selected_rows()`. A sidebar slider restyles the chart's hot-day threshold line
-in place via a param update (no data resent, selection preserved), while a weather-type checkbox group re-renders
-the chart (since it changes what data it holds). About 135 lines.
-
-Before any interaction, after brushing a date range, and after moving the threshold slider (brush and selection
-are preserved; only the dashed line moves):
-
-![gallery showcase before](img/gallery_showcase_weather_dashboard_before.webp)
-![gallery showcase after brush](img/gallery_showcase_weather_dashboard_after.webp)
-![gallery showcase after slider](img/gallery_showcase_weather_dashboard_after_slider.webp)
+::: {#gallery-apps}
+:::
 
 ## Learn more
 
 - [Altair documentation](https://altair-viz.github.io) and its [example gallery](https://altair-viz.github.io/gallery/index.html)
 - [JupyterChart and selections](https://altair-viz.github.io/user_guide/jupyter_chart.html)
 - [Vega-Lite selection parameters](https://vega.github.io/vega-lite/docs/parameter.html#selection-parameters) (the grammar `selected()`/`selected_rows()` read)
-- Related guides in this roster: [plotly](../plotly/index.md), [bokeh](../bokeh/index.md), [reactable](../reactable/index.md)
+- Related guides: [plotly](../plotly/index.md) for larger WebGL scatter plots, 3D, maps, or a built-in
+  zoom/pan/lasso toolbar; [bokeh](../bokeh/index.md) if you're already invested in its event model;
+  [reactable](../reactable/index.md) for tables.
