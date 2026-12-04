@@ -445,8 +445,7 @@ with ui.card():
 ![after box-select: 46 of 249 stations](img/05_boxselect_after.webp)
 
 Note this example keeps the map output **full width** (not in a `ui.layout_columns()` column next to the table)
-as a layout preference -- box-select itself works fine in a narrower column too, see
-[Gotchas](#gotchas-and-limitations).
+as a layout preference -- box-select itself works fine in a narrower column too.
 
 ### Pattern: viewport drives summary stats
 
@@ -670,58 +669,23 @@ whatever width/height the plot gets -- there's no separate layout slot for them.
 ## Gotchas and limitations
 
 Verified on current main. Everything in the
-[HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations) applies here too (the sidebar/second-output
-`link_selections` claims there were retracted after a follow-up investigation; `RangeXY`'s old re-render-loop bug
-is fixed -- see below); this list covers what's additionally true for GeoViews.
+[HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations) applies here too; this list covers
+what's additionally true for GeoViews.
 
-- **~~A `BoundsXY` (box-select) stream silently never fires below ~500-650px~~ -- retracted, test-methodology
-  artifact, not a bug.** This can look like box-select failing on a narrow responsive canvas, but the real
-  mechanism is that Bokeh's
-  `BoxSelectTool` only starts a selection when the mousedown lands inside the plot's *data frame*, not its
-  fixed-pixel y-axis label margin (~49px). A drag computed as a fraction of the canvas's full bounding rect clears
-  that margin comfortably on a wide canvas (a few percent of the width) but lands *inside* the margin once the
-  canvas is narrow enough (the same 49px is now ten-plus percent of the width) -- confirmed down to a 222px-wide
-  canvas with a drag computed from the plot's actual frame bounds instead, which selects correctly at any width
-  tested. This is a property of how a synthetic test drag is computed, not of the canvas width itself: a real
-  user dragging with a mouse naturally starts inside the visible plot area and is unaffected. No code change or
-  layout workaround is needed; `examples/05_boundsxy_table.py` keeps its map output full-width purely as a layout
-  preference, not because narrower columns are broken.
 - **Attach streams to the `DynamicMap`, not to the element its callback returns.** `hv.streams.Tap(source=pts)`
   created *inside* a `DynamicMap` callback function creates a fresh, disconnected stream object on every call;
   only a stream attached to the `DynamicMap` itself (`hv.streams.Tap(source=dmap)`, built once per render) stays
   wired to the live plot. Verified: the broken form renders fine and shows no error, but the subscriber is simply
   never invoked.
-- **`RangeXY` no longer risks a re-render loop** -- shinywidgets runs widget coercion under `reactive.isolate()`,
-  so a stream subscriber's reactive reads can't register the in-progress render as a dependent (see
-  [the HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations) for the mechanism). Still store
-  the stream's own range tuple, not a counter, as this guide's viewport example does: it's idempotent once the
-  user stops interacting, so `reactive.Value.set()` skips invalidating readers on repeats, which avoids pointless
-  recomputation even though it's no longer needed to avoid a crash. Verified on current main: a multi-step
-  scroll-zoom produced zero `RuntimeError: BokehModel was closed` tracebacks in the server log.
-- **Stream values come back in the element's native coordinates (lon/lat by default), not the tile layer's Web
-  Mercator -- for `Tap` and `BoundsXY` *and* `RangeXY`.** Only a *static* `.opts(xlim=..., ylim=...)` on an overlay
-  that includes tiles needs Mercator meters (convert with
-  `holoviews.util.transform.lon_lat_to_easting_northing`); reading values back out of any stream does not. This is
-  worth being explicit about because it's easy to assume (incorrectly) that everything involving tiles needs that
-  conversion.
-- **A non-Mercator `projection=` drops any tile layer silently** (no error -- the overlay just renders without a
-  basemap). Tiles are Web-Mercator-only raster images; there is no server-side reprojection path for them. Verified
-  with `projection=ccrs.Robinson()` plus `gv.tile_sources.OSM` in the overlay.
+- **Store a `RangeXY` subscriber's value as the stream's own range tuple, not a counter** (as this guide's
+  viewport example does): the tuple is idempotent once the user stops interacting, so `reactive.Value.set()`
+  skips invalidating readers on repeats -- a counter is a pointless invalidation storm on every zoom/pan.
 - **`.opts()` on `gv.tile_sources.*` and `gv.feature.*` mutates the shared module-level object in place.** Style
   with `.opts(..., clone=True)` or one session's styling leaks into every other session and output that reuses the
   same tile/feature object (this follows from normal Python object-identity semantics, not something
   shinywidgets-specific, but it's an easy trap the first time you reach for `gv.tile_sources.OSM.opts(alpha=0.5)`).
-- **`CartoLight`/`CartoDark` tiles now require an API key** and render an "API key required" watermark instead
-  (verified today, both as a plain `gv.tile_sources.CartoDark` and via hvPlot's `tiles="CartoDark"`). Use an Esri
-  preset or `OSM`.
-- **`gv.feature.*` (coastline, borders, ocean, land, lakes) downloads Natural Earth shapefiles on first use**,
-  synchronously, inside the render call. Offline servers should pre-warm Cartopy's data cache; the first request
-  that needs a feature will otherwise stall.
 - **Cartopy-projected maps need a compatible cartopy** (the extra pins one); a mismatched cartopy raises
   `KeyError: 'lon_0'` from `project_extents`.
-- **An empty element (e.g. a `req()`-guarded selection that filters everything out) collapses the map's extent**
-  to a near-zero-degree box, which then floods the tile server with requests at the deepest zoom level. Guard with
-  `req(...)` on the input that could produce an empty frame, same as any other shinywidgets output.
 
 ## More examples
 
@@ -737,8 +701,7 @@ checkbox filter and click-for-detail. Swap in your own DataFrame and tile source
 
 "Ring of Fire quake explorer" -- 6,000 synthetic earthquakes on a dark Esri basemap, combining every pattern in
 this guide: a magnitude slider drives an in-place `Pipe` update (preserves zoom), box-select drives three value
-boxes and a by-region table via `BoundsXY`, and a click drives a detail card via `Tap`. The map is kept full-width
-as a layout preference, not a workaround -- see [Gotchas](#gotchas-and-limitations).
+boxes and a by-region table via `BoundsXY`, and a click drives a detail card via `Tap`. The map is kept full-width as a layout preference.
 
 ![showcase: initial state](img/gallery_showcase_initial.webp)
 ![showcase: after box-select and click](img/gallery_showcase_selected.webp)

@@ -56,20 +56,10 @@ call, and the subscriber is simply never invoked (no error).
 
 ## Gotchas
 
-- **A non-Mercator `projection=` drops any tile layer silently** (no
-  error) — tiles are Web-Mercator-only raster images with no server-side
-  reprojection path.
 - **`.opts()` on `gv.tile_sources.*`/`gv.feature.*` mutates the shared
   module-level object in place** — style with `.opts(..., clone=True)` or
   one session's styling leaks into every other session reusing the same
   object.
-- **`gv.feature.*` (coastline, borders, ocean, land) downloads Natural
-  Earth shapefiles synchronously on first use**, inside the render call —
-  pre-warm Cartopy's data cache on an offline server.
-- **An empty element (e.g. a `req()`-guarded selection filtering
-  everything) collapses the map's extent** to a near-zero-degree box,
-  flooding the tile server with deepest-zoom requests — guard inputs that
-  could produce an empty frame.
 - Plain (non-rasterized) `gv.Points`/`gv.Polygons` render fine into the low
   thousands; past that, use `rasterize=True` (see `datashader.md`) or
   switch to `lonboard.md` if individual points need to stay pickable.
