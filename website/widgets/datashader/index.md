@@ -396,8 +396,7 @@ behind re-aggregation on zoom, and it needs its own verification.
 This is Datashader's headline feature in an interactive app: zoom in, and the server re-aggregates just the
 visible region, so detail invisible at the full extent sharpens into view instead of staying a blur. It needs
 checking carefully, because an older version of shinywidgets let a `hv.streams.RangeXY` subscriber cause an
-infinite re-render loop (see [the HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations) for
-the mechanism and the fix). `rasterize()`'s re-aggregation is a **separate mechanism** regardless -- it drives the
+infinite re-render loop. `rasterize()`'s re-aggregation is a **separate mechanism** regardless -- it drives the
 existing Bokeh model's image glyph directly, through HoloViews' own plotting pipeline, not through a Shiny
 `reactive.Value` write at all -- so it was verified independently, with real scroll-zoom gestures:
 
@@ -498,7 +497,7 @@ simpler than two. And store the range tuple itself with `.set()` (idempotent -- 
 invalidation when the new value equals the old one), not a counter or anything that changes on every call, so
 repeated reports of the same range don't re-run readers for nothing. Verified: this combination re-renders exactly
 once per gesture, with no re-render loop (shinywidgets isolates widget coercion from the render's reactive
-context -- see [the HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations)), at 1,000,000
+context), at 1,000,000
 points.
 
 ### Box-select: an explicit region, read against the full data
@@ -735,8 +734,7 @@ Verified on current main.
   above under [Reading the current viewport into Shiny](#reading-the-current-viewport-into-shiny) -- grab it with
   `next(s for s in img.streams if isinstance(s, RangeXY))` and use an idempotent `.set()`. A second,
   independently-constructed `RangeXY(source=img)` no longer risks the re-render loop older shinywidgets versions
-  had (see [the HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations)), but it's still a
-  redundant stream to maintain for no benefit.
+  had, but it's still a redundant stream to maintain for no benefit.
 - **Aggregation runs on the server's event loop.** A very large aggregation briefly delays every other session
   that Shiny process is serving (same note as the HoloViews guide's general stream-callback behavior). In
   practice this is rarely the bottleneck: Datashader's Numba-compiled aggregation itself stayed well under 100 ms

@@ -60,9 +60,6 @@ Drive a `DynamicMap` with a stream from a `@reactive.effect` —
 - **Build the plot inside the render function, never at module level** — a
   module-level `DynamicMap` is shared by every session, so one visitor's
   zoom repaints everyone's plot.
-- **Linked streams run their callbacks outside Shiny's reactive cycle**
-  with shiny < 1.9 — updates they trigger only reach the browser after the
-  next unrelated input.
 - **`.opts()` styles shared objects in place** (`gv.tile_sources.OSM`,
   `gv.feature.coastline`) — use `.opts(..., clone=True)` on them, or one
   session's styling shows up in every session.

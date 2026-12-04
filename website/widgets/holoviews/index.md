@@ -326,7 +326,7 @@ module-level `reactive.Value`, and read that value from any reactive function. A
   (`bounds=...`), so `lambda b: bounds_val.set(b)` raises `TypeError: ... got an unexpected keyword argument
   'bounds'` -- inside HoloViews' own asyncio task, where it surfaces only as "Task exception was never
   retrieved" in the server log while the box-select silently does nothing in the browser. Same caveat as the
-  [datashader guide](../datashader/index.md#gotchas-and-limitations) calls out.
+  [datashader guide](../datashader/index.md#reading-the-current-viewport-into-shiny) calls out.
 - **`hv.link_selections` follows the same recipe** via its own param event: `links.param.watch(lambda event:
   some_value.set(event.new), "selection_expr")`. See [Coordinating multiple views](#coordinating-multiple-views)
   for a full example.
@@ -362,7 +362,7 @@ that changes on every call** -- `reactive.Value.set()` already skips invalidatin
 equals the old one, so once the range stops changing, the subscriber becomes a no-op. A subscriber that always
 writes something new (`count.set(count.get() + 1)`, or any other accumulator) is a pointless invalidation storm
 at best; on older shinywidgets versions (before coercion was reactively isolated) it caused a runaway re-render
-loop -- see [Gotchas and limitations](#gotchas-and-limitations) for the mechanism.
+loop.
 [`examples/10_zoom_range_summary.py`](examples/10_zoom_range_summary.py) shows the working pattern -- the current
 view's x-range drives a "how many points are visible right now" summary:
 
@@ -642,7 +642,7 @@ both the restyled plots (via `link_selections` itself) and any ordinary Shiny ou
 any width -- set `.opts(active_tools=["box_select"])` on each element before combining them, as every crossfilter
 example in this guide does, so box-select is ready to use without an extra toolbar click. A `ui.sidebar()`, a
 narrow column, and a second, independent `@render_holoviews` output elsewhere on the page are all fine and don't
-need to be avoided -- see [Gotchas and limitations](#gotchas-and-limitations).
+need to be avoided.
 
 ## Large data
 
@@ -679,46 +679,10 @@ a `+` of unrelated plots, usually not for a crossfilter).
 
 Verified on current main.
 
-- **A composite `Layout` wrapped in `link_selections` defaults its drag tool to Pan, not Box Select -- at any
-  width.** This can look like a narrow-panel problem (a card squeezed below roughly 300px), but panel width
-  is not the variable: a test drag that never clicks the box-select toolbar icon first reproduces it at any
-  width too, unlike this guide's own working examples, which do click it first. The real,
-  width-independent fix: set `.opts(active_tools=["box_select"])` on each element before combining them with
-  `links(...)`, as every crossfilter example in this guide does, so box-select is the default drag tool from the
-  first render -- no toolbar click needed for a real interactive user. (A scripted/headless client that sets
-  `active_tools` and then drags without ever having clicked the toolbar may still need one explicit click first to
-  arm the gesture on a composite, multi-panel `Layout` -- an upstream Bokeh/HoloViews quirk, not something a real
-  user hits.)
-- **A `Tap` stream on an element that's also wrapped by `link_selections` reportedly never fires (unverified).**
-  The tap-select tool shows up in the toolbar but clicks do nothing; that hasn't been re-checked with the
-  methodology that cleared the neighboring `link_selections` reports above, so treat it as a plausible wiring
-  quirk, not a confirmed bug. Attaching `Tap` (or any stream you need alongside crossfiltering) to a separate, unlinked plot
-  -- as `examples/08_tap_detail.py` and the showcase gallery app do -- avoids it either way.
-- **`hv.streams.RangeXY` with a non-idempotent subscriber caused an infinite re-render loop on older
-  shinywidgets versions -- fixed in shinywidgets, but the idempotent pattern is still the right recipe.**
-  `RangeXY` fires on mount (with the default range) and again on every zoom/pan. The mount-time fire happens
-  *synchronously inside the render*: holoviews' `get_plot()` calls `Stream.trigger()` while shinywidgets is
-  coercing the element into a widget, so the subscriber runs mid-render. On older versions, the subscriber's
-  reactive read (e.g. `count()` in `count.set(count() + 1)`) registered the in-progress render as a dependent,
-  and its write invalidated that render -- looping forever, visible as a flood of `RuntimeError: BokehModel was
-  closed` from a single page load with zero user interaction. shinywidgets now runs widget coercion under
-  `reactive.isolate()`, so such callbacks can no longer hijack the render's dependencies (verified: one render,
-  no errors, plus a unit regression test). Still, prefer storing the stream's actual value (e.g.,
-  `range_val.set((x_range, y_range))`): `reactive.Value.set()` already skips invalidation when the new value
-  equals the old one, and a counter subscriber is a pointless invalidation storm on every zoom/pan. See
-  [Continuous streams: `RangeXY` needs an idempotent subscriber](#continuous-streams-rangexy-needs-an-idempotent-subscriber)
-  for the recommended pattern; `BoundsXY` and `Tap` don't need this care since they only fire on a real user
-  gesture, never on mount.
-- **hvPlot silently drops `active_tools=` passed as a plotting kwarg.** `df.hvplot.scatter(..., active_tools=["box_select"])`
-  adds nothing -- pan stays the default drag tool. Chain `.opts(active_tools=["box_select"])` after the hvPlot
-  call instead, *and* make sure the tool itself is present (`tools=["box_select"]` as an hvPlot kwarg, or rely on
-  `link_selections` to add it automatically, which it does for every plot it wraps).
-- **A box-select on a `link_selections`-wrapped multi-panel layout logs a harmless exception.** After a successful
-  drag (the selection and every downstream output are correct), the server log shows one or more
-  `bokeh.core.serialization.UnknownReferenceError: can't resolve reference` tracebacks from
-  `BokehModel._sync_model`. This doesn't affect correctness in any verified case -- just log noise from what looks
-  like a duplicate or late property-change message. Not seen with a single, unlinked plot (e.g., the box-select
-  table recipe).
+- **A composite `Layout` wrapped in `link_selections` defaults its drag tool to Pan, not Box Select.** Set
+  `.opts(active_tools=["box_select"])` on each element before combining them with `links(...)` (as every
+  crossfilter example in this guide does) so box-select is the default drag tool from the first render -- no
+  toolbar click needed.
 - **Pure HoloViews needs `hv.extension("bokeh")` before `.opts()`.** Skipping it (when you aren't also importing
   `hvplot.pandas`, which registers the extension as a side effect) raises `ValueError: No plotting extension is
   currently loaded` in the output. Harmless to call even when hvPlot already registered it.
