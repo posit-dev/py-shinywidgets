@@ -67,9 +67,6 @@ def _recenter():
   trait on every style change (an upstream behavior, not a shinywidgets
   limitation). For cheap restyling of many features, prefer a vector-tile
   map (`maplibre`, `lonboard`).
-- Reading `bounds()` on a hidden (e.g. inactive-tab) map reports the
-  browser's last known bounds, which ipyleaflet may corrupt while hidden —
-  guard with your own visibility check if that matters.
 - Only the chrome (zoom control, attribution strip) follows
   `ui.input_dark_mode()`; the tile imagery itself doesn't.
 
