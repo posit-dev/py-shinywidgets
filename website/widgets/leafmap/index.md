@@ -21,7 +21,7 @@ listing:
   image-height: 160px
 ---
 
-[leafmap](https://leafmap.org) is a high-level geospatial mapping API by Qiusheng Wu: one-liner basemaps from a
+[leafmap](https://leafmap.org) is a high-level geospatial mapping API: one-liner basemaps from a
 100+ provider catalog, vector and raster loaders that handle reprojection and styling for you, split-panel
 comparisons, legends and colorbars, and a drawing toolbar on every map by default. It isn't a new rendering
 engine -- `leafmap.Map()` and its sibling classes wrap [ipyleaflet](https://ipyleaflet.readthedocs.io) (the
@@ -74,7 +74,7 @@ def map():
 
 Notice the toolbar (wrench icon, top right) and the drawing controls (left side) -- leafmap adds these by default,
 and they work out of the box: the wrench opens a basemap gallery and other tools, and the drawing toolbar is what
-powers `drawn_features()` below.
+powers `drawn_features()`.
 
 ## Overview
 
@@ -100,7 +100,7 @@ A look at what you can build. Click any of them to open the app, with its code, 
 Each of the following is a plain leafmap convenience method -- nothing Shiny-specific yet; `render_leafmap` just
 displays whatever `leafmap.Map` you build.
 
-### Basemaps from a 100+ provider catalog
+### Basemap catalog
 
 `add_basemap(name)` looks up a tile provider by name from `leafmap.basemaps` (Esri, CartoDB, USGS, Stadia, NASA
 GIBS, and more -- see `list(leafmap.basemaps)`) and swaps it in with one call; no XYZ URL or attribution string
@@ -137,7 +137,7 @@ def map():
 
 ![basemaps](img/02_basemaps.webp)
 
-### Vector data with hover details, no manual GeoJSON wiring
+### Vector data with hover details
 
 `add_gdf()` (a GeoPandas `GeoDataFrame`) and `add_geojson()` (a dict or URL) both take a `style_callback` for
 per-feature styling and `info_mode="on_hover"` for an automatic tooltip built from every property -- the feature
@@ -216,7 +216,7 @@ def map():
 
 ![choropleth](img/04_choropleth.webp)
 
-### Local rasters and COGs, deployment-safe
+### Local rasters and COGs
 
 `add_raster()` serves a local GeoTIFF (ideally a Cloud-Optimized GeoTIFF) as slippy-map tiles via localtileserver,
 with band selection, a colormap, and value rescaling, all without you running a tile server yourself. Pass a
@@ -311,17 +311,15 @@ def map():
 ![split map](img/06_split_map.webp)
 
 leafmap also has `add_legend()`/`add_colorbar()` for bespoke (non-choropleth) legends, and `add_time_slider()`/
-`add_gdf_time_slider()` for animating a sequence of layers -- see [Learn more](#learn-more) for the upstream docs
-on these.
+`add_gdf_time_slider()` for animating a sequence of layers.
 
 ## Reacting to interaction
 
 Every `@render_leafmap` output has accessors -- methods that report what the user did to the live map, the same
 way `input.my_slider()` reads a control. Call one from any reactive context, and that context re-runs whenever
-the user does it again. The [full list is below](#accessor-reference); these five exist only on leafmap's
-default (ipyleaflet) backend.
+the user does it again. These five exist only on leafmap's default (ipyleaflet) backend.
 
-### `clicked()`: click-to-detail
+### Click for details
 
 A click anywhere on the map (not on a marker -- marker clicks don't bubble up) updates `clicked()`, and the value
 is kept across a re-render until the user clicks the new map -- so a detail card like the one below doesn't flash
@@ -487,10 +485,10 @@ Zoomed out, the world's biggest cities lead the chart; zoom into a region and th
 ![bounds before](img/07_bounds_before.webp)
 ![bounds after](img/07_bounds_after.webp)
 
-### Draw an AOI, see zonal stats
+### AOI zonal stats
 
 This is where leafmap's default `DrawControl` (on every map, no setup) becomes a real tool: draw an AOI, clip a
-raster to it, and report zonal statistics -- the core loop of a lot of GIS analyst work, in well under 100 lines.
+raster to it, and report zonal statistics -- a common step in GIS analyst work.
 
 ```{.python file="examples/10_drawn_features_zonal.py"}
 # Needs leafmap's raster extra (pip install 'leafmap[raster]') plus rioxarray,
@@ -600,7 +598,7 @@ Coordinates are `[lat, lng]` throughout, matching ipyleaflet (lonboard and the m
 map; `clicked()` is something the *user* did, not something the map owns, so it's kept until the user clicks the
 new map.
 
-### `zoom()` and `center()`: the live camera
+### `zoom()` and `center()`
 
 Both read instantly and update on every pan/zoom gesture, or whenever Python sets `.zoom`/`.center` on `.widget`:
 
@@ -764,7 +762,7 @@ rendering of its own on top. The default ipyleaflet backend inherits
 [ipyleaflet's limits](../ipyleaflet/index.md) -- no large-data mode beyond marker clustering, full data
 sent to the browser otherwise. Switching to `leafmap.maplibregl.Map` gets MapLibre's vector tiles and deck.gl
 layers, the GPU-in-browser approach -- see [maplibre](../maplibre/index.md). For rasters,
-[`add_raster()`/`add_cog_layer()`](#local-rasters-and-cogs-deployment-safe) (shown above) serve only the tiles
+[`add_raster()`/`add_cog_layer()`](#local-rasters-and-cogs) (shown above) serve only the tiles
 the viewport actually requests via localtileserver, the "only send what's visible" approach -- see
 [localtileserver](../localtileserver/index.md) for how that's verified. See the
 [Large data & performance article](../../guide/performance/index.md#three-approaches-to-large-data) for the
@@ -806,25 +804,19 @@ with ui.layout_columns(col_widths=(6, 6)):
 
 A short explicit height clips leafmap's own draw toolbar if it's shorter than the toolbar's full button stack
 (visible on the right map above, which only shows a few tools) -- a tradeoff of a very small fixed height, not a
-bug. This fill/explicit-height behavior is identical across all four widget backends and to
-[ipyleaflet](../ipyleaflet/index.md)'s own layout section, since the same `_LAYOUT_DEFAULTS` logic runs for
-leafmap's output before the backend's own handler.
+bug. This fill/explicit-height behavior is identical across all four widget backends and matches
+[ipyleaflet](../ipyleaflet/index.md)'s own layout section.
 
 ## Gotchas
 
-- **`add_data()`/choropleth classification needs `mapclassify` installed separately** -- it's not pulled in by
-  `shinywidgets[leafmap]` or leafmap's base install, and the error if it's missing
-  (`ImportError: mapclassify is required for this function`) only appears at render time, not import time.
-- **Stacking two "fill" outputs (e.g. a `@render.data_frame` and a `@render_plotly`/`@render_leafmap`) in one
-  `ui.card()` without giving one an explicit height can leave the second permanently invisible** (its output div
-  stays `visibility: hidden`, waiting for a size measurement that never resolves to nonzero). This is a general
-  Shiny/bslib fillable-layout interaction, not specific to leafmap -- give the non-growing element
-  (`render.DataGrid(..., height="200px")`, for example) a fixed height so the other one has room to fill. See the
-  AOI workbench gallery app for a worked fix.
-- **kepler.gl and maplibre can't share one page** (`luma.gl - multiple VERSIONs detected`): keplergl and
-  maplibre each bundle their own luma.gl, and the copies clash, leaving the kepler map blank. Keep them on
-  separate pages; the leafmap-specific backends in this guide (ipyleaflet, maplibre) don't conflict with each
-  other.
+- `add_data()`'s choropleth classification needs `mapclassify` installed separately -- it's not pulled in by
+  `shinywidgets[leafmap]` or leafmap's base install, and the import error only appears at render time.
+- Stacking two "fill" outputs (a `@render.data_frame` and a `@render_plotly`/`@render_leafmap`, say) in one
+  `ui.card()` without giving one an explicit height can leave the second permanently invisible. Give the
+  non-growing element a fixed height (`render.DataGrid(..., height="200px")`) so the other has room to fill; see
+  the AOI workbench gallery app for a worked fix.
+- kepler.gl and maplibre can't share one page: each bundles its own copy of luma.gl, and the two clash, leaving
+  the kepler map blank. Keep them on separate pages.
 
 ## In the gallery
 
