@@ -679,7 +679,7 @@ resizes (and re-aggregates at the new pixel dimensions) the same way a plain Bok
 
 - Build the plot inside the render function, not at module level: a module-level plot is shared by every
   session, so one visitor's zoom repaints everyone's plot. Loading the data once at module level is fine.
-- A very large aggregation briefly delays every other session the same Shiny process serves.
+- A large aggregation delays every other session the same Shiny process serves until it finishes.
 
 ## Learn more
 
