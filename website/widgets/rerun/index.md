@@ -215,7 +215,7 @@ def viewer():
 # A plain Python counter, not a reactive.Value: an effect that both reads
 # and writes the same reactive.Value re-invalidates itself every tick,
 # which can stall the session badly enough that no output ever flushes
-# (see "Gotchas and limitations"). This effect depends on nothing
+# (see "Gotchas"). This effect depends on nothing
 # reactive besides the timer, so a closure variable is simpler anyway.
 step = [0]
 

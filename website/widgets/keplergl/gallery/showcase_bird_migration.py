@@ -150,7 +150,7 @@ def _():
     # Camera-only restore: stripping `visState.layers` keeps the current layer
     # and time window intact -- a config-set *with* an explicit layer breaks
     # rendering on keplergl 0.4.0, and incoming filter values are ignored
-    # anyway (see the guide's "Gotchas and limitations").
+    # anyway (see the guide's "Gotchas").
     restored = copy.deepcopy(saved)
     restored.get("config", {}).get("visState", {}).pop("layers", None)
     map.widget.config = restored
