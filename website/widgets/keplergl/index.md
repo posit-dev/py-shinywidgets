@@ -327,17 +327,17 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-Before / after a drag on the map (verified: `lat`/`lon` update live, `zoom`/`pitch`/`bearing`
-unchanged by a pan):
+Before / after a drag on the map: `lat`/`lon` update live, `zoom`/`pitch`/`bearing`
+unchanged by a pan.
 
 ![before pan](img/06_before_pan.webp)
 ![after pan](img/06_after_pan.webp)
 
 ### Rate limiting
 
-`config` rewrites on close to every animation frame during time-filter playback -- measured at over
-200 invalidations in 4 seconds of playback with no rate limit, against a widget
-whose view only needs to update a couple of times a second. The `config()` accessor debounces
+`config` rewrites on close to every animation frame during time-filter playback -- dozens of
+invalidations a second with no rate limit, against a widget whose view only needs to update a
+couple of times a second. The `config()` accessor debounces
 (250 ms) by default; `render_keplergl`'s `rate_policy` and `rate_delay` kwargs override that (here, a
 throttle to at most one read per 0.5 s):
 
@@ -416,15 +416,15 @@ time filter, or when users are likely to drag the map around a lot. For a cheap 
 
 ## Updating the widget from Python
 
-Every newly rendered `KeplerGl` widget ships kepler.gl's full JavaScript bundle again -- measured at
-**12.9 MB** for the initial `comm_open` message. Re-returning a new value from the render function
+Every newly rendered `KeplerGl` widget ships kepler.gl's full JavaScript bundle again -- about
+**13 MB** for the initial `comm_open` message. Re-returning a new value from the render function
 (even an unchanged one) re-renders the widget and re-sends that bundle, and it also discards any
 layers, colors, or filters the user built in kepler's side panel, since those live only in the old
 (now-replaced) widget instance.
 
-Updating `.widget.data` in place avoids both costs: it sends only the new rows (measured at **8.6 KB**
-for a slider-driven update to the example below, about 1,500x smaller), keeps the same widget mounted
-in the browser, and preserves the user's styling, layers, filters, and camera position.
+Updating `.widget.data` in place avoids both costs: it sends only the new rows (kilobytes, not
+megabytes), keeps the same widget mounted in the browser, and preserves the user's styling, layers,
+filters, and camera position.
 
 ```{.python file="examples/08_update_in_place.py"}
 import plotly.express as px
@@ -546,7 +546,7 @@ def _():
         map.widget.config = saved_config.get()
 ```
 
-Verified end to end: pan the map, save, reset (camera returns to the default), restore (camera
+Pan the map, save, reset (camera returns to the default), and restore (camera
 returns to exactly the saved position):
 
 ![panned](img/09_rt_1_panned.webp)
@@ -693,8 +693,8 @@ def _():
 kepler.gl's own tagline describes it as built for large-scale geospatial datasets, using deck.gl's GPU
 aggregation layers (hexbin, grid, cluster) -- the same engine lonboard uses, the GPU-in-browser approach. That
 GPU rendering doesn't change what crosses the wire, though: the full dataset still goes to the browser as Arrow
-(see [Updating the widget from Python](#updating-the-widget-from-python) for the measured cost of an initial
-render), and only the aggregation happens client-side. This guide hasn't re-measured a specific row-count
+(see [Updating the widget from Python](#updating-the-widget-from-python) for the cost of an initial
+render), and only the aggregation happens client-side. This guide doesn't give a specific row-count
 ceiling; see [kepler.gl's own docs](https://docs.kepler.gl) for upstream guidance. For per-gesture accessors and
 the lightest payload at real scale, prefer [lonboard](../lonboard/index.md#large-data) instead -- kepler.gl
 trades that for its point-and-click authoring UI. See the
@@ -731,7 +731,7 @@ Fill, cards, `full_screen`, hidden tabs, and explicit pixel/vh/% heights all siz
   programmatically. Camera-only restore works around both: strip `visState.layers` from the saved
   config before assigning it, as the gallery showcase does.
 - **Bundle size is real and by design.** Every freshly rendered `KeplerGl` widget ships kepler.gl's
-  ~12.9 MB JavaScript bundle (anywidget inlines `_esm` in the comm payload; Jupyter pays the same
+  ~13 MB JavaScript bundle (anywidget inlines `_esm` in the comm payload; Jupyter pays the same
   cost per widget). This is why [Updating the widget from Python](#updating-the-widget-from-python)
   matters more here than for most widgets.
 
