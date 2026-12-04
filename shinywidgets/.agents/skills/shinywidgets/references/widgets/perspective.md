@@ -67,8 +67,8 @@ def _stream_rows():
   process-wide server, reachable by every session — only use that path for
   data every user may see and edit. For per-user data, create the table on
   a private server: `perspective.Server().new_local_client().table(df)`.
-- `.widget.replace()` is broken upstream for some inputs — prefer
-  `clear()` + `update(df)`.
+- `.widget.replace()` doesn't accept a DataFrame — prefer `clear()` +
+  `update(df)`.
 
 **More:** <https://shinywidgets.org/widgets/perspective/>
 

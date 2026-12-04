@@ -768,11 +768,6 @@ with ui.card(full_screen=True, height="400px"):
   as a spurious numeric series in bar/treemap/etc. plugins (its sum or size has no meaning). Pass `columns=[...]`
   naming only the columns you want, or build the table from a DataFrame with `preserve_index=False` via pyarrow.
   Polars DataFrames don't have this problem.
-- **Grouped views include a grand-total row.** `table.view(group_by=[...])` returns a first row with
-  `__ROW_PATH__ == []` holding the total across every group. Summing every row in `to_columns()` double-counts
-  it -- read that first row directly for a grand total, or skip it when you want per-group values only. See
-  [`examples/10_linked_filtered_summary.py`](examples/10_linked_filtered_summary.py) for the check
-  (`"__ROW_PATH__" in cols`).
 - **`.widget.replace()` doesn't accept a DataFrame.**
   `table.replace(df)` raises `ValueError: Unknown input type ...` for pandas, polars, *and* pyarrow;
   only records, a dict of columns, or Arrow IPC bytes work. Use `.widget.clear()` followed by `.widget.update(df)`
@@ -786,18 +781,6 @@ with ui.card(full_screen=True, height="400px"):
   through the settings panel merges their change into the existing dict column-by-column, and there's no way to
   *remove* a column's config that way -- `restore(columns_config={})` does nothing if a column already has
   settings. Reset a column's styling by setting it to an explicit new value, not an empty dict.
-- **The settings panel's filter value field is a combobox, not a free-text field.** Typing a value that matches
-  an existing category and pressing Enter commits whichever option the combobox highlights, which may not be the
-  text you typed; typing something that matches nothing commits that literal text (and matches zero rows). If
-  you're scripting a filter from the browser (tests, demos), setting it via `el.restore({filter: [...]})` is more
-  predictable than typing into the UI.
-- **The settings panel opens by default.** DataFrame- and Table-coerced widgets both default to
-  `settings=True`, which can cover most of a small card. Pass `settings=False` to the `PerspectiveWidget`
-  constructor if you want it to start closed.
-- **Perspective's own memory/leak behavior is unchanged by shinywidgets and out of scope here.** Hosting tables
-  and views for the life of a process is an upstream characteristic, not something the current renderer changed.
-  If your app renders many large per-session tables over a long-running server process, budget for it
-  independently of anything in this guide.
 
 ## More examples
 
