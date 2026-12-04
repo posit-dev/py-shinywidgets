@@ -11,29 +11,15 @@ description: "Declarative, composable Bokeh plots -- crossfilter several views a
 image: "img/hero.webp"
 ---
 
-[HoloViews](https://holoviews.org) is a declarative plotting library from the [HoloViz](https://holoviz.org) project
-(the same group behind Panel, Datashader, and GeoViews). Instead of building a figure imperatively, you wrap data in
-typed elements (`Curve`, `Scatter`, `Image`, ...) and HoloViews decides how to draw them; `*` overlays elements on
-shared axes and `+` lays them out side by side, so multi-panel figures need no subplot bookkeeping. [hvPlot](https://hvplot.holoviz.org)
-puts a `.hvplot` accessor on pandas (and xarray/dask/polars) objects that returns the same HoloViews objects from
-one-line calls -- it's usually the faster way in, and this guide leans on it.
-
-`@render_holoviews` accepts a HoloViews, hvPlot, or [GeoViews](../geoviews/index.md) object, or the underlying
-`jupyter_bokeh.BokehModel` widget. It renders through Panel to Bokeh (`pip install 'shinywidgets[holoviews]'`),
-gets the same layout defaults and sizing fixes as [`render_bokeh`](../bokeh/index.md) and
-[`render_panel`](../panel/index.md), and keeps HoloViews' own Python-side interactivity alive without a Bokeh
-server: `HoloMap`/`DynamicMap` widgets, linked streams (`Tap`, `BoundsXY`, `Selection1D`, ...), and
-`hv.link_selections` crossfiltering all just work. There are no reactive accessors here (see
-[Reacting to user interaction](#reacting-to-user-interaction) for why and what to do instead) -- the interaction
-surface is HoloViews' own stream objects, and this guide is mostly about wiring those into Shiny.
-
-Choose HoloViews/hvPlot when you want the HoloViz ecosystem's crossfilter story (`link_selections` across several
-plots with no callbacks), quick exploratory one-liners over a DataFrame, or you're already building on
-[Datashader](../datashader/index.md) or GeoViews. Choose [bokeh](../bokeh/index.md) directly for fine, low-level
-control and four built-in accessors (`selected()`, `tapped()`, `zoomed()`, ...). Choose [panel](../panel/index.md)
-if you're building a general Panel app rather than plotting.
+[HoloViews](https://holoviews.org) is a declarative plotting library from the [HoloViz](https://holoviz.org)
+project: wrap data in typed elements (`Curve`, `Scatter`, `Image`, ...) and compose them with `*` (overlay,
+shared axes) and `+` (layout, side by side), with no subplot bookkeeping. [hvPlot](https://hvplot.holoviz.org)
+puts a `.hvplot` accessor on a DataFrame that returns the same objects from one-line calls, and every example
+below uses it.
 
 ![hero](img/hero.webp)
+
+*Tips vs. total bill, built from one `.hvplot.scatter()` call.*
 
 ## Installation
 
@@ -41,14 +27,10 @@ if you're building a general Panel app rather than plotting.
 pip install 'shinywidgets[holoviews]'
 ```
 
-That installs `holoviews`, `panel`, and `jupyter_bokeh` (which serves its JavaScript locally, so apps work
-offline). **hvPlot is not included** -- add
-`pip install hvplot` yourself; it's such a common pairing that every example below uses it. If you use pure
-HoloViews without `import hvplot.pandas` (which registers the Bokeh extension as a side effect), call
-`hv.extension("bokeh")` once at the top of your app before calling `.opts()` -- otherwise `.opts()` raises
-`ValueError: No plotting extension is currently loaded`.
-[Datashader](../datashader/index.md)-rasterized plots and [GeoViews](../geoviews/index.md) maps also render through
-`@render_holoviews`; they get their own guides and are only mentioned in passing here.
+This installs `holoviews`, `panel`, and `jupyter_bokeh`, which serves its widget JS locally so apps work
+offline. Add `pip install hvplot` yourself -- every example below uses it. Without `import hvplot.pandas`
+(which registers the Bokeh extension as a side effect), call `hv.extension("bokeh")` once before using
+`.opts()`, or you'll hit `ValueError: No plotting extension is currently loaded`.
 
 ## Quick start
 
@@ -80,69 +62,32 @@ def scatter():
 
 ![quick start](img/01_quickstart.webp)
 
-One `.hvplot.scatter()` call produces a fully interactive Bokeh plot: pan, zoom, hover tooltips, and a clickable
-legend, all for free. `responsive=True` is the one thing to remember -- without it the plot is a fixed 700x300px
-and won't fill its card (see [Layout and sizing](#layout-and-sizing)).
+Return any HoloViews or hvPlot object and `@render_holoviews` renders it. One `.hvplot.scatter()` call already
+produces pan, zoom, hover tooltips, and a clickable legend. `responsive=True` is the one thing to remember --
+without it the plot is a fixed 700x300px and won't fill its card; see
+[Layout and sizing](#layout-and-sizing).
 
-## What you can build
+## Overview
 
-### Composing with `*` and `+`
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
-[`examples/02_overlays_layouts.py`](examples/02_overlays_layouts.py) -- overlay two elements on the same axes with
-`*`, or lay out independent plots with `+`:
+::: {.sw-tour}
+[![](img/gallery_showcase_after.webp) A crossfiltered dashboard with click-for-detail](gallery/showcase_tips_explorer.py)
+[![](img/03_link_selections_after.webp) Crossfilter three charts, zero callbacks](examples/03_link_selections.py)
+[![](img/04_gapminder_2007.webp) Gapminder animation driven by a slider](examples/04_gapminder_slider.py)
+[![](img/09_dashboard_after.webp) Crossfilter selection drives two value boxes](examples/09_link_selections_dashboard.py)
+[![](img/06_boxselect_after.webp) Box-select on a scatter filters a table](examples/06_boxselect_table.py)
+[![](img/08_tap_after.webp) Click a point for its detail card](examples/08_tap_detail.py)
+[![](img/07_inplace_after.webp) In-place update keeps its zoom](examples/07_update_in_place.py)
+[![](img/10_zoom_after.webp) Zoom range recomputes a live summary](examples/10_zoom_range_summary.py)
+[![](img/02_overlays_layouts.webp) Overlay and layout composition in one call](examples/02_overlays_layouts.py)
+[![](img/gallery_template_crossfilter.webp) Minimal two-chart crossfilter template](gallery/template_crossfilter.py)
+:::
 
-```{.python file="examples/02_overlays_layouts.py"}
-# Compose plots with `*` (overlay, same axes) and `+` (layout, side by side) --
-# no subplot bookkeeping required.
-import holoviews as hv
-import plotly.express as px
-import hvplot.pandas  # noqa: F401
-from shiny.express import ui
+## Crossfilter views
 
-from shinywidgets import render_holoviews
-
-hv.extension("bokeh")
-
-tips = px.data.tips()
-by_day = tips.groupby("day", observed=True)["tip"].mean().reindex(
-    ["Thur", "Fri", "Sat", "Sun"]
-)
-
-ui.page_opts(title="Overlay and layout", fillable=True)
-
-with ui.layout_columns():
-    with ui.card(full_screen=True):
-        ui.card_header("Overlay (*): scatter + a reference line, shared axes")
-
-        @render_holoviews
-        def overlay():
-            points = tips.hvplot.scatter(
-                "total_bill", "tip", responsive=True, color="gray", alpha=0.5
-            )
-            rule = hv.Slope(0.15, 0).opts(color="firebrick", line_width=2)
-            return (points * rule).opts(title="15% tip reference line")
-
-    with ui.card(full_screen=True):
-        ui.card_header("Layout (+): two independent plots, one call")
-
-        @render_holoviews
-        def layout():
-            bars = by_day.hvplot.bar(
-                responsive=True, title="Average tip by day", ylabel="tip"
-            )
-            hist = tips.hvplot.hist(
-                "total_bill", responsive=True, title="Bill distribution"
-            )
-            return (bars + hist).opts(shared_axes=False)
-```
-
-![overlay and layout](img/02_overlays_layouts.webp)
-
-### Crossfilter with zero callbacks
-
-`hv.link_selections` wraps any combination of plots and crossfilters them: box-select in one, and the others (plus
-the held-out points in the first) restyle to show what's inside the selection -- no Python callback at all.
-[`examples/03_link_selections.py`](examples/03_link_selections.py):
+`hv.link_selections` wraps any combination of plots and crossfilters them with no Python callback: box-select in
+one, and the others -- plus the held-out points in the first -- restyle to show what's inside the selection.
 
 ```{.python file="examples/03_link_selections.py"}
 # hv.link_selections crossfilters every plot it wraps: box-select in one chart
@@ -185,84 +130,28 @@ def crossfilter():
     return links(scatter + bill_hist + size_hist).opts(shared_axes=False)
 ```
 
-Drag directly on any plot below -- `active_tools=["box_select"]` on each element already makes box-select the
-default drag tool, so there's no toolbar icon to click first:
+![Nothing selected yet](img/03_link_selections_before.webp)
+![Box-selected, all three panels restyle](img/03_link_selections_after.webp)
 
-![before selection](img/03_link_selections_before.webp)
-![after selection](img/03_link_selections_after.webp)
+Drag directly on any panel -- `active_tools=["box_select"]` on each element makes box-select the default drag
+tool from the first render. Without it, a composite `Layout` wrapped in `link_selections` defaults to Pan
+instead, at any width. Build the `link_selections` instance inside the render function, or anywhere in a Shiny
+Express file (which already runs per session, as here) -- a module-level instance in Shiny Core would show one
+visitor's selection to everyone.
 
-### Driving a plot from a Shiny input
+Elements compose the same way outside `link_selections`: `*` overlays plots on shared axes, `+` lays them out
+side by side, with no subplot bookkeeping -- see the overlay-and-layout card in the [Overview](#overview) above.
 
-The simplest way to connect a Shiny input to a HoloViews plot: read the input inside the render function.
-[`examples/04_gapminder_slider.py`](examples/04_gapminder_slider.py) recreates the classic Gapminder animation as a
-slider:
+## Reacting to interaction
 
-```{.python file="examples/04_gapminder_slider.py"}
-# The simplest way to drive a plot from a Shiny input: read the input inside
-# the render function. Shiny re-runs the function whenever the slider changes,
-# and shinywidgets builds a brand-new plot each time (see 07_update_in_place.py
-# for a HoloViews DynamicMap that updates the existing plot in place instead).
-import plotly.express as px
-import hvplot.pandas  # noqa: F401
-from shiny.express import input, render, ui
+`render_holoviews` has no reactive accessors. HoloViews' interaction model is its own **streams**
+(`hv.streams.Tap`, `BoundsXY`, `Selection1D`, `RangeXY`, ...), which run their callbacks directly in Python. The
+recipe below bridges a stream into Shiny's reactive graph: build the stream inside the render function (the
+same per-session reasoning as `link_selections` above applies here too, and streams only attach to a plot while
+it's being built), subscribe with a lambda that calls `.set()` on a module-level `reactive.Value`, and read that
+value from any reactive function.
 
-from shinywidgets import render_holoviews
-
-gapminder = px.data.gapminder()
-
-ui.page_opts(title="Life expectancy vs. GDP per capita", fillable=True)
-ui.input_slider("year", "Year", min=1952, max=2007, value=1952, step=5, sep="")
-
-
-@render_holoviews
-def scatter():
-    year_df = gapminder[gapminder.year == input.year()]
-    return year_df.hvplot.scatter(
-        "gdpPercap",
-        "lifeExp",
-        by="continent",
-        logx=True,
-        responsive=True,
-        size=80,
-        alpha=0.7,
-        xlim=(200, 120_000),
-        ylim=(20, 90),
-        title=f"{input.year()}",
-    )
-```
-
-![1952](img/04_gapminder_1952.webp)
-![2007](img/04_gapminder_2007.webp)
-
-Shiny re-runs `scatter()` on every slider move, and shinywidgets builds a brand-new plot each time -- simple, and
-fine for most apps. See [Updating the widget from Python](#updating-the-widget-from-python) for the alternative
-(a `DynamicMap` driven by a stream) that updates the existing plot instead of replacing it, which matters when you
-want to preserve zoom/pan state across updates.
-
-### Filling the container
-
-Pass `responsive=True` to make a plot fill its card instead of rendering at HoloViews' fixed default size; see
-[Layout and sizing](#layout-and-sizing).
-
-### Datashader and GeoViews
-
-Plots rasterized with [Datashader](../datashader/index.md) (hvPlot's `rasterize=True`, or HoloViews'
-`rasterize()` operation) and [GeoViews](../geoviews/index.md) maps both render through this same `@render_holoviews`
-decorator. They get their own guides; the short version is that Datashader plots re-aggregate on the server as you
-zoom and pan (build them inside the render function, not at module level, for the same per-session reason as
-streams below), and GeoViews needs `.opts(..., clone=True)` on shared objects like `gv.tile_sources.OSM`.
-
-## Reacting to user interaction
-
-`render_holoviews` has **no reactive accessors** -- there's no `fig.selected()` to call. HoloViews' interaction
-model is its own **streams** (`hv.streams.Tap`, `BoundsXY`, `Selection1D`, `RangeXY`, ...) and
-`hv.link_selections`, both of which run their callbacks directly in Python, outside the accessor machinery the
-other renderers use. The recipe below bridges that into Shiny's reactive graph, and is the pattern every
-interactive example in this guide uses.
-
-### The recipe: stream subscriber -> `reactive.Value`
-
-[`examples/06_boxselect_table.py`](examples/06_boxselect_table.py) -- box-select on a scatter plot filters a table:
+### Box-select to filter a table
 
 ```{.python file="examples/06_boxselect_table.py"}
 # The recipe for reacting to a HoloViews stream in Shiny: subscribe to it, and
@@ -307,64 +196,71 @@ def selected_rows():
     return render.DataGrid(sel, height="250px")
 ```
 
-![before](img/06_boxselect_before.webp)
-![after](img/06_boxselect_after.webp)
+![Nothing selected, table empty](img/06_boxselect_before.webp)
+![Box-selected, 29 rows in the table](img/06_boxselect_after.webp)
 
-The shape is always the same: build the stream **inside the render function** (streams only attach to a plot
-while it's being built; one created afterwards never fires), subscribe with a lambda that calls `.set()` on a
-module-level `reactive.Value`, and read that value from any reactive function. A few things to know:
+A fresh render rebuilds the stream, so a new plot starts out with no selection -- but the `reactive.Value` you
+set yourself keeps whatever it last held until the user interacts with the new plot. `req(bounds_val())` works
+if you'd rather wait for the first interaction than handle `None` explicitly.
 
-- **A fresh render starts the plot over, but not your `reactive.Value`.** Streams are rebuilt every time the
-  render function runs, so the new plot shows no selection -- but the `reactive.Value` you set yourself keeps
-  whatever it last held until the user interacts with the *new* plot. This is the same "kept across re-render
-  until the user interacts with the new widget" behavior accessors have elsewhere in this roster; you're just
-  managing it yourself here, since streams have no accessor machinery to do it for you.
-- **`None` is the normal "nothing yet" state.** `req(bounds_val())` works if you want to wait for the first
-  interaction instead of handling `None` explicitly.
-- **It fires once per gesture**, not continuously during a drag.
-- **A `BoundsXY` subscriber's parameter must be named `bounds`.** `BoundsXY` invokes subscribers by keyword
-  (`bounds=...`), so `lambda b: bounds_val.set(b)` raises `TypeError: ... got an unexpected keyword argument
-  'bounds'` -- inside HoloViews' own asyncio task, where it surfaces only as "Task exception was never
-  retrieved" in the server log while the box-select silently does nothing in the browser. Same caveat as the
-  [datashader guide](../datashader/index.md#reading-the-current-viewport-into-shiny) calls out.
-- **`hv.link_selections` follows the same recipe** via its own param event: `links.param.watch(lambda event:
-  some_value.set(event.new), "selection_expr")`. See [Coordinating multiple views](#coordinating-multiple-views)
-  for a full example.
-- Per-session construction matters here more than anywhere else in shinywidgets: build streams and
-  `link_selections` instances inside the render function (or anywhere in a Shiny Express file, which already runs
-  per session) -- never at the top level of a Shiny Core app, where one visitor's selection would become visible
-  to everyone.
+### Click for details
 
-### Beyond streams: `reactive_read`
+```{.python file="examples/08_tap_detail.py"}
+# Click a point to show its full row in a detail card. hv.streams.Tap reports
+# the data-space (x, y) of the click; the nearest row is looked up on the
+# Shiny side, same recipe as the box-select example.
+import holoviews as hv
+import plotly.express as px
+import hvplot.pandas  # noqa: F401
+from shiny import reactive
+from shiny.express import render, ui
 
-`reactive_read()` doesn't apply here. It works by calling `.observe()` on an ipywidgets trait, but HoloViews
-streams and `link_selections` are plain `param.Parameterized` objects, not ipywidgets widgets -- `reactive_read`
-raises if you try. (`reactive_read(x.widget, "trait")` -- or the equivalent `x.read("trait")`, which every
-renderer gets -- still technically works on the rendered `BokehModel` itself, the same as `render_bokeh`, but you
-don't normally have a direct handle on its `ColumnDataSource` the way `render_bokeh` users do, and
-`render_holoviews` has no accessors for `.read()` to prefer over the trait fallback, so neither spelling is
-useful here.)
+from shinywidgets import render_holoviews
 
-### Rate limiting
+hv.extension("bokeh")
 
-`render_holoviews` accepts `rate_policy`/`rate_delay` kwargs (inherited from the base renderer class), but **they
-do nothing for the stream recipe above** -- those kwargs only rate-limit accessors and `reactive_read()`, and
-this renderer has neither wired into them. In practice this is rarely a problem: `Tap` and `BoundsXY` each fire
-once per click or drag, not continuously, so there's nothing to debounce. If you do
-attach a continuously-firing stream and need to throttle it, gate the subscriber yourself (e.g., check
-`time.monotonic()` against a module-level timestamp before calling `.set()`).
+tips = px.data.tips()
+tap_xy = reactive.value(None)
 
-### Continuous streams: `RangeXY` needs an idempotent subscriber
+ui.page_opts(title="Click a point for details", fillable=True)
 
-`hv.streams.RangeXY` reports the plot's current pan/zoom range, and unlike `Tap`/`BoundsXY` it fires on mount
-with the default range as well as on every zoom or pan. **Store the range itself, not a counter or anything else
-that changes on every call** -- `reactive.Value.set()` already skips invalidating readers when the new value
-equals the old one, so once the range stops changing, the subscriber becomes a no-op. A subscriber that always
-writes something new (`count.set(count.get() + 1)`, or any other accumulator) is a pointless invalidation storm
-at best; on older shinywidgets versions (before coercion was reactively isolated) it caused a runaway re-render
-loop.
-[`examples/10_zoom_range_summary.py`](examples/10_zoom_range_summary.py) shows the working pattern -- the current
-view's x-range drives a "how many points are visible right now" summary:
+with ui.layout_columns():
+    with ui.card(full_screen=True):
+
+        @render_holoviews
+        def scatter():
+            points = tips.hvplot.scatter(
+                "total_bill", "tip", responsive=True, tools=["tap"]
+            )
+            hv.streams.Tap(source=points).add_subscriber(
+                lambda x, y: tap_xy.set((x, y))
+            )
+            return points
+
+    with ui.card():
+        ui.card_header("Nearest table row")
+
+        @render.ui
+        def detail():
+            xy = tap_xy()
+            if xy is None:
+                return ui.p("Click a point in the plot.", class_="text-muted")
+            x, y = xy
+            dist = (tips.total_bill - x) ** 2 + (tips.tip - y) ** 2
+            row = tips.loc[dist.idxmin()]
+            return ui.TagList(
+                ui.h5(f"${row.total_bill:.2f} bill, ${row.tip:.2f} tip"),
+                ui.p(f"{row['size']} people, {row.day} {row.time}, smoker: {row.smoker}"),
+            )
+```
+
+![Nothing clicked yet](img/08_tap_before.webp)
+![Clicked point's detail shown](img/08_tap_after.webp)
+
+`hv.streams.Tap` reports the clicked point in data coordinates; look up the nearest row on the Shiny side, the
+same recipe as the box-select example above.
+
+### Zoom range summary
 
 ```{.python file="examples/10_zoom_range_summary.py"}
 # hv.streams.RangeXY reports the plot's current pan/zoom range -- store the
@@ -422,17 +318,18 @@ def summary():
     return f"{len(visible())} of {len(tips)} points visible (total_bill {lo:.0f}-{hi:.0f})"
 ```
 
-![before zoom](img/10_zoom_before.webp)
-![after zoom: box-zoomed in, summary recomputes](img/10_zoom_after.webp)
+![Full range, 244 of 244 visible](img/10_zoom_before.webp)
+![Zoomed in, 9 of 244 visible](img/10_zoom_after.webp)
 
-A box-zoom gesture narrows the visible-point count correctly, with no re-render loop.
+`hv.streams.RangeXY` reports the plot's pan/zoom range, firing once on mount and again on every zoom or pan.
+Store the range itself, not a counter -- `reactive.Value.set()` skips invalidating readers when the new value
+equals the old one, so once the range stops changing, the subscriber becomes a no-op.
 
-## Updating the widget from Python
+## Updating in place
 
-Re-rendering (as in the Gapminder slider above) is simplest, but it replaces the plot, so any zoom/pan the user
-made is lost. Driving a `DynamicMap` with a stream updates the *existing* plot instead -- same bokeh model, same
-comm, so the view survives. [`examples/07_update_in_place.py`](examples/07_update_in_place.py) shows both side by
-side:
+Re-rendering (as in the [Gapminder animation](examples/04_gapminder_slider.py) in the Overview above) is
+simplest, but it replaces the plot, so any zoom or pan the user made is lost. Driving a `DynamicMap` with a
+stream updates the *existing* plot instead -- same Bokeh model, same comm, so the view survives.
 
 ```{.python file="examples/07_update_in_place.py"}
 # Driving a DynamicMap with a stream updates the existing plot: the bokeh
@@ -487,87 +384,17 @@ def _():
     data.set(new_data)
 ```
 
-Both plots zoomed in, then "New data" clicked once:
+![Both zoomed in](img/07_inplace_before.webp)
+![Left keeps its zoom, right resets](img/07_inplace_after.webp)
 
-![zoomed, before refresh](img/07_inplace_before.webp)
-![after refresh: left keeps its zoom, right resets](img/07_inplace_after.webp)
+`pipe.send(new_data)` updates the left plot's `DynamicMap` without rebuilding it, so its zoomed range survives;
+the right plot reads a `reactive.Value` directly and re-renders from scratch. `stream.event(...)` works the
+same way for a custom `hv.streams.Stream` subclass.
 
-The left plot (driven by `pipe.send()`) keeps its zoomed x-range; the right plot (plain re-render) snaps back to
-the full default range. Use the in-place form whenever preserving view state -- zoom, pan, a `link_selections`
-selection -- across updates matters more than the simplicity of just reading an input directly. `stream.event(...)`
-works the same way for a custom `hv.streams.Stream` subclass; `Pipe.send(data)` is the shortcut for "replace the
-data entirely."
+## Linking widgets
 
-## Coordinating multiple views
-
-### Pattern 1: box-select -> filtered table
-
-Covered above in [The recipe](#the-recipe-stream-subscriber---reactivevalue)
-([`examples/06_boxselect_table.py`](examples/06_boxselect_table.py)): a `BoundsXY` stream's bounds become a pandas
-boolean mask, and a `@render.data_frame` shows the matching rows.
-
-### Pattern 2: click -> detail card
-
-[`examples/08_tap_detail.py`](examples/08_tap_detail.py) -- `hv.streams.Tap` reports the clicked point in data
-coordinates; look up the nearest row and show its details:
-
-```{.python file="examples/08_tap_detail.py"}
-# Click a point to show its full row in a detail card. hv.streams.Tap reports
-# the data-space (x, y) of the click; the nearest row is looked up on the
-# Shiny side, same recipe as the box-select example.
-import holoviews as hv
-import plotly.express as px
-import hvplot.pandas  # noqa: F401
-from shiny import reactive
-from shiny.express import render, ui
-
-from shinywidgets import render_holoviews
-
-hv.extension("bokeh")
-
-tips = px.data.tips()
-tap_xy = reactive.value(None)
-
-ui.page_opts(title="Click a point for details", fillable=True)
-
-with ui.layout_columns():
-    with ui.card(full_screen=True):
-
-        @render_holoviews
-        def scatter():
-            points = tips.hvplot.scatter(
-                "total_bill", "tip", responsive=True, tools=["tap"]
-            )
-            hv.streams.Tap(source=points).add_subscriber(
-                lambda x, y: tap_xy.set((x, y))
-            )
-            return points
-
-    with ui.card():
-        ui.card_header("Nearest table row")
-
-        @render.ui
-        def detail():
-            xy = tap_xy()
-            if xy is None:
-                return ui.p("Click a point in the plot.", class_="text-muted")
-            x, y = xy
-            dist = (tips.total_bill - x) ** 2 + (tips.tip - y) ** 2
-            row = tips.loc[dist.idxmin()]
-            return ui.TagList(
-                ui.h5(f"${row.total_bill:.2f} bill, ${row.tip:.2f} tip"),
-                ui.p(f"{row['size']} people, {row.day} {row.time}, smoker: {row.smoker}"),
-            )
-```
-
-![before click](img/08_tap_before.webp)
-![after click](img/08_tap_after.webp)
-
-### Pattern 3: crossfilter dashboard, bridged into ordinary Shiny outputs
-
-`link_selections` crossfilters its own plots with no callback, but its selection is also a `param` event -- watch
-it to bring the same selection into ordinary Shiny outputs (value boxes, tables, anything).
-[`examples/09_link_selections_dashboard.py`](examples/09_link_selections_dashboard.py):
+`link_selections`' crossfiltering is also a `param` event -- watch it to bring the same selection into ordinary
+Shiny outputs: value boxes, tables, anything.
 
 ```{.python file="examples/09_link_selections_dashboard.py"}
 # link_selections crossfilters the plots on its own, but its selection is
@@ -631,82 +458,52 @@ with ui.card(full_screen=True):
         return links(scatter + tip_hist).opts(shared_axes=False)
 ```
 
-![before](img/09_dashboard_before.webp)
-![after: value boxes update with the selection](img/09_dashboard_after.webp)
+![Nothing selected, full 244 rows](img/09_dashboard_before.webp)
+![203 rows selected, value boxes updated](img/09_dashboard_after.webp)
 
 `links.filter(df, selection_expr=expr)` reproduces the selection as a pandas filter, so the same `expr` drives
-both the restyled plots (via `link_selections` itself) and any ordinary Shiny output that needs the matching rows.
-
-**Note:** a composite `Layout` wrapped in `link_selections` defaults its drag tool to Pan, not Box Select, at
-any width -- set `.opts(active_tools=["box_select"])` on each element before combining them, as every crossfilter
-example in this guide does, so box-select is ready to use without an extra toolbar click. A `ui.sidebar()`, a
-narrow column, and a second, independent `@render_holoviews` output elsewhere on the page are all fine and don't
-need to be avoided.
+both the restyled plots (through `link_selections` itself) and any other Shiny output that needs the matching
+rows. The [tips explorer](gallery/showcase_tips_explorer.py) in the Overview combines this with a day-of-week
+filter, a separate click-for-detail plot, and a data table, all driven by the same selection.
 
 ## Large data
 
 HoloViews' own large-data mode is [Datashader](../datashader/index.md): hvPlot's `rasterize=True`, or
-HoloViews' `rasterize()` operation (see [Datashader and GeoViews](#datashader-and-geoviews) above), bins
-millions of rows into a fixed-size image server-side through this same `@render_holoviews` decorator, so message
-size and render cost are set by screen resolution, not row count. See the Datashader guide's own
-[Large data](../datashader/index.md#large-data) section for how payload size scales with point count. This is the
-"summarize on the server" approach from
+HoloViews' `rasterize()` operation, bins millions of rows into a fixed-size image server-side through this same
+`@render_holoviews` decorator, so message size and render cost are set by screen resolution, not row count.
+This is the "summarize on the server" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data). Without
-`rasterize()`, a plain HoloViews/Bokeh element (a `Scatter`, a `Points` layer) has no scale story of its own
-beyond [bokeh](../bokeh/index.md#large-data)'s `output_backend="webgl"`, which also applies here since HoloViews
+`rasterize()`, a plain element (a `Scatter`, a `Points` layer) has no scale story of its own beyond
+[bokeh](../bokeh/index.md#large-data)'s `output_backend="webgl"`, which also applies here since HoloViews
 renders through Bokeh.
 
 ## Layout and sizing
 
-HoloViews and hvPlot elements are a **fixed size by default** -- 300x300 for a bare HoloViews element, 700x300 for
+HoloViews and hvPlot elements are a fixed size by default -- 300x300 for a bare HoloViews element, 700x300 for
 hvPlot -- and get clipped by a smaller container rather than scaled down. Pass `responsive=True` (as an hvPlot
-kwarg, or `.opts(responsive=True)` for plain HoloViews) to make a plot fill its output instead; see
-[`examples/05_responsive_sizing.py`](examples/05_responsive_sizing.py):
+kwarg, or `.opts(responsive=True)` for plain HoloViews) to make a plot fill its output instead:
 
 ![fixed vs. responsive](img/05_responsive_sizing.webp)
 
-Giving the output an explicit height works as expected -- `@render_holoviews(height="300px")` (or
-`output_widget(id, height="300px")` in Shiny Core) sizes a responsive plot to that height without needing
-`fillable=True` as well. `full_screen=True` on the enclosing `ui.card()` works the same as any other shinywidgets output.
+An explicit height works as expected -- `@render_holoviews(height="300px")` sizes a responsive plot to that
+height without needing `fillable=True` as well. `full_screen=True` on the enclosing `ui.card()` works the same
+as any other shinywidgets output.
 
 Layouts (`+`) and overlays (`*`) made of responsive elements fill their container as a group; set
-`.opts(shared_axes=False)` if you don't want HoloViews to link every subplot's axes together (usually desired for
-a `+` of unrelated plots, usually not for a crossfilter).
+`.opts(shared_axes=False)` if you don't want HoloViews to link every subplot's axes together.
 
-## Gotchas and limitations
+## Gotchas
 
-
-- **A composite `Layout` wrapped in `link_selections` defaults its drag tool to Pan, not Box Select.** Set
-  `.opts(active_tools=["box_select"])` on each element before combining them with `links(...)` (as every
-  crossfilter example in this guide does) so box-select is the default drag tool from the first render -- no
-  toolbar click needed.
-- **Pure HoloViews needs `hv.extension("bokeh")` before `.opts()`.** Skipping it (when you aren't also importing
-  `hvplot.pandas`, which registers the extension as a side effect) raises `ValueError: No plotting extension is
-  currently loaded` in the output. Harmless to call even when hvPlot already registered it.
-- **Build streams and `link_selections` per session.** A module-level instance in a Shiny Core app is shared by
-  every visitor, so one person's selection becomes visible to everyone (this follows directly from normal Shiny
-  Core semantics -- any shared mutable object at the top level of a Core app has this problem, not something
-  specific to HoloViews). In Express, top-level code already runs per session, so this isn't a trap there.
-- **Offline rendering works out of the box** -- the `shinywidgets[holoviews]` extra requires a `jupyter_bokeh`
-  version that serves its widget JS locally rather than from a CDN.
-
-## More examples
-
-### `gallery/template_crossfilter.py` (template)
-
-A minimal, adaptable two-plot crossfilter starter -- the smallest version of the `link_selections` pattern, ready
-to drop your own data and plots into.
-
-![template crossfilter](img/gallery_template_crossfilter.webp)
-
-### `gallery/showcase_tips_explorer.py` (showcase)
-
-A fuller dashboard: a sidebar with a day-of-week filter, three linked charts (scatter plus two histograms)
-crossfiltered with `link_selections` at full row width, a separate click-for-detail plot, and a data table -- the
-value boxes and table both driven by the same selection.
-
-![showcase before selection](img/gallery_showcase_before.webp)
-![showcase after selection](img/gallery_showcase_after.webp)
+- Each stream expects its subscriber's parameters named a specific way (`BoundsXY` needs `bounds`, `Tap` needs
+  `x, y`, `RangeXY` needs `x_range, y_range`). Get it wrong and the callback raises, but the only visible
+  symptom is the box-select or click doing nothing in the browser -- check the server log for the actual error.
+- `reactive_read()` doesn't apply to HoloViews streams or `link_selections` -- they're plain
+  `param.Parameterized` objects, not ipywidgets traits it can watch. Use the stream-subscriber recipe above
+  instead.
+- `rate_policy`/`rate_delay` on `@render_holoviews` don't throttle streams; those options only rate-limit
+  accessors and `reactive_read()`, which this renderer doesn't use. `Tap` and `BoundsXY` already fire once per
+  gesture, not continuously; if you attach a stream that fires continuously and need to throttle it, gate the
+  subscriber yourself.
 
 ## Learn more
 
@@ -714,5 +511,7 @@ value boxes and table both driven by the same selection.
 - [hvPlot documentation](https://hvplot.holoviz.org) -- the `.hvplot` accessor API
 - [Linked Brushing / `link_selections` user guide](https://holoviews.org/user_guide/Linked_Brushing.html)
 - [Custom Interactivity (streams) user guide](https://holoviews.org/user_guide/Custom_Interactivity.html)
-- Related guides in this roster: [bokeh](../bokeh/index.md), [panel](../panel/index.md),
-  [datashader](../datashader/index.md), [geoviews](../geoviews/index.md)
+- [bokeh](../bokeh/index.md) -- the lower-level library HoloViews renders through
+- [panel](../panel/index.md) -- for a general Panel app rather than plotting
+- [datashader](../datashader/index.md) -- large-data rendering through the same decorator
+- [geoviews](../geoviews/index.md) -- geographic extensions to HoloViews
