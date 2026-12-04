@@ -4,44 +4,32 @@ decorator: render_leafmap
 extra: shinywidgets[leafmap]
 category: Maps & geospatial
 upstream: https://leafmap.org
-hero: img/hero.webp
+hero: img/gallery_aoi_workbench_after.webp
 tagline: One high-level Python API for basemaps, vector/raster layers, legends, and split-panel maps in Shiny, on top of ipyleaflet, MapLibre, or kepler.gl.
 accessors: [bounds, zoom, center, clicked, drawn_features]
 description: "One high-level Python API for basemaps, vector/raster layers, legends, and split-panel maps in Shiny, on top of ipyleaflet, MapLibre, or kepler.gl."
-image: "img/hero.webp"
+image: "img/gallery_aoi_workbench_after.webp"
+listing:
+  id: gallery-apps
+  contents: "../../gallery/*/*/index.md"
+  include:
+    widgets: leafmap
+  type: grid
+  grid-columns: 3
+  fields: [image, title]
+  sort: false
+  image-height: 160px
 ---
 
-[leafmap](https://leafmap.org) is a high-level geospatial mapping API by Qiusheng Wu, built for doing real GIS work
-with a few lines of code: one-liner basemaps from a 100+ provider catalog, vector and raster loaders that handle
-reprojection and styling for you, split-panel comparisons, legends and colorbars, and a drawing toolbar on every
-map by default. It is not a new rendering engine -- it is a friendlier front door onto several of them. Depending
-on which `leafmap.*.Map` you construct, you get
-[ipyleaflet](https://ipyleaflet.readthedocs.io) (the default), [MapLibre](https://eoda-dev.github.io/py-maplibregl/)
-vector tiles, or a [kepler.gl](https://kepler.gl) authoring surface, all through the same `add_*` method vocabulary.
+[leafmap](https://leafmap.org) is a high-level mapping API: one-line basemaps, vector and raster loaders that
+handle reprojection and styling, split-panel comparisons, legends, and a drawing toolbar. One `add_*` vocabulary
+works across [ipyleaflet](../ipyleaflet/index.md) (the default), MapLibre, and kepler.gl maps, and
+`@render_leafmap` renders any of them.
 
-`@render_leafmap` accepts a map from any of leafmap's four widget-backed backends --
-`leafmap.Map` (ipyleaflet), `leafmap.maplibregl.Map`, `leafmap.kepler.Map`, and `leafmap.plotlymap.Map` -- and
-neutralizes the one thing all of them get wrong for a web app: every backend defaults to a fixed 600px height, which
-overflows a Shiny card. `render_leafmap` treats that default as unset, so your map fills its container like any
-other shinywidgets output, while an explicit height you asked for is still respected. leafmap's other two backends,
-folium and pydeck, aren't ipywidgets at all; `render_leafmap` raises a `TypeError` that names the working
-alternative instead of a confusing stack trace.
+![hero](img/gallery_aoi_workbench_after.webp)
 
-The headline feature in this release is **reactive accessors** on the default (ipyleaflet) backend: `bounds()`,
-`zoom()`, `center()`, `clicked()`, and `drawn_features()` read the live map the same way `input.my_slider()` reads a
-control, so panning, clicking, and drawing shapes become ordinary Shiny reactivity -- no manual callback wiring. On
-the other three backends, read state with `.read()` instead (`render_leafmap` points you to the right trait
-when you call an accessor on the wrong backend).
-
-**Choosing leafmap vs. its backends directly:** reach for leafmap when you want its high-level loaders
-(`add_gdf`, `add_data`, `add_cog_layer`, `split_map`, time sliders, legends) or you're not sure which mapping
-engine you need yet. Drop to [`../ipyleaflet/guide.md`](../ipyleaflet/index.md) directly when you only need
-ipyleaflet's own layer/control API with no leafmap convenience methods, or to [`../maplibre/guide.md`](../maplibre/index.md)
-for vector tiles and globe projection without leafmap's wrapper. This guide focuses on what leafmap adds on top;
-see those guides for the low-level APIs and their accessors in depth (the ipyleaflet accessors are literally the
-same code leafmap's default backend uses).
-
-![hero](img/hero.webp)
+*Draw one or more AOIs over a raster and get zonal stats and a chart per polygon, live. [Try the
+app](gallery/showcase_aoi_workbench.py).*
 
 ## Installation
 
@@ -54,7 +42,7 @@ one more package each, installed separately because they pull in a fair number o
 
 - **Local rasters / COGs** (`add_raster`, `add_cog_layer` on local files): `pip install 'leafmap[raster]'`, which
   adds [localtileserver](https://github.com/banesullivan/localtileserver) -- see
-  [`../localtileserver/guide.md`](../localtileserver/index.md) for how shinywidgets serves its tiles in a deployed app.
+  [localtileserver](../localtileserver/index.md) for how shinywidgets serves its tiles in a deployed app.
 - **kepler.gl backend**: `pip install keplergl`. Use a current keplergl -- older 0.3.x releases need extra
   manual dependencies to import.
 
@@ -79,13 +67,37 @@ def map():
     return m
 ```
 
+![quickstart](img/01_quickstart.webp)
+
 Notice the toolbar (wrench icon, top right) and the drawing controls (left side) -- leafmap adds these by default,
 and they work out of the box: the wrench opens a basemap gallery and other tools, and the drawing toolbar is what
-powers `drawn_features()` below.
+powers `drawn_features()`.
 
-## What you can build
+## Overview
 
-### Basemaps from a 100+ provider catalog
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
+
+::: {.sw-tour}
+[![](img/gallery_aoi_workbench_after.webp) Draw AOIs for live zonal stats](gallery/showcase_aoi_workbench.py)
+[![](img/gallery_choropleth_explorer.webp) A choropleth explorer template](gallery/template_choropleth_explorer.py)
+[![](img/10_drawn_after.webp) Draw a region for a live histogram](examples/10_drawn_features_zonal.py)
+[![](img/04_choropleth.webp) A one-call choropleth with a legend](examples/04_choropleth.py)
+[![](img/05_raster_cog.webp) A local raster, served as map tiles](examples/05_raster_cog.py)
+[![](img/06_split_map.webp) Compare two basemaps side by side](examples/06_split_map.py)
+[![](img/09_clicked_after.webp) Click the map for a nearest-city detail](examples/09_clicked_detail.py)
+[![](img/07_bounds_after.webp) Chart the cities currently in view](examples/07_bounds_viewport_chart.py)
+[![](img/03_vector_data.webp) Hover a country for its details](examples/03_vector_data.py)
+[![](img/12_inplace_after.webp) Fly to a city without rebuilding the map](examples/12_in_place_updates.py)
+[![](img/11_maplibre_before.webp) Switch backends to MapLibre vector tiles](examples/11_maplibre_reactive_read.py)
+[![](img/02_basemaps.webp) Swap basemaps from a 100+ provider catalog](examples/02_basemaps.py)
+:::
+
+## Map features
+
+Each of the following is a plain leafmap convenience method -- nothing Shiny-specific yet; `render_leafmap` just
+displays whatever `leafmap.Map` you build.
+
+### Basemap catalog
 
 `add_basemap(name)` looks up a tile provider by name from `leafmap.basemaps` (Esri, CartoDB, USGS, Stadia, NASA
 GIBS, and more -- see `list(leafmap.basemaps)`) and swaps it in with one call; no XYZ URL or attribution string
@@ -122,7 +134,7 @@ def map():
 
 ![basemaps](img/02_basemaps.webp)
 
-### Vector data with hover details, no manual GeoJSON wiring
+### Vector data with hover details
 
 `add_gdf()` (a GeoPandas `GeoDataFrame`) and `add_geojson()` (a dict or URL) both take a `style_callback` for
 per-feature styling and `info_mode="on_hover"` for an automatic tooltip built from every property -- the feature
@@ -201,13 +213,13 @@ def map():
 
 ![choropleth](img/04_choropleth.webp)
 
-### Local rasters and COGs, deployment-safe
+### Local rasters and COGs
 
 `add_raster()` serves a local GeoTIFF (ideally a Cloud-Optimized GeoTIFF) as slippy-map tiles via localtileserver,
 with band selection, a colormap, and value rescaling, all without you running a tile server yourself. Pass a
 `str` path -- a `pathlib.Path` raises. shinywidgets automatically mounts a reverse proxy for
 localtileserver's tiles, so this also works once the app is deployed; see
-[`../localtileserver/guide.md`](../localtileserver/index.md) for that mechanism and `add_cog_layer()` for
+[localtileserver](../localtileserver/index.md) for that mechanism and `add_cog_layer()` for
 remote, already-tiled COGs via a titiler endpoint instead of a local file.
 
 ```{.python file="examples/05_raster_cog.py"}
@@ -295,42 +307,126 @@ def map():
 
 ![split map](img/06_split_map.webp)
 
-leafmap also has `add_legend()`/`add_colorbar()` for bespoke (non-choropleth) legends, `add_time_slider()` /
-`add_gdf_time_slider()` for animating a sequence of layers, and the toolbar's basemap gallery and inspector tools
-accessible from the map with zero app code -- see [Learn more](#learn-more) for the upstream docs on these; the
-AOI workbench in [More examples](#more-examples) below exercises `add_colorbar()` on a live raster.
+leafmap also has `add_legend()`/`add_colorbar()` for bespoke (non-choropleth) legends, and `add_time_slider()`/
+`add_gdf_time_slider()` for animating a sequence of layers.
 
-## Reacting to user interaction
+## Reacting to interaction
 
-### Accessor reference
+Every `@render_leafmap` output has accessors -- methods that report what the user did to the live map, the same
+way `input.my_slider()` reads a control. Call one from any reactive context, and that context re-runs whenever
+the user does it again. These five exist only on leafmap's default (ipyleaflet) backend.
 
-These five methods are available on the **ipyleaflet backend only** (`leafmap.Map()`, the default). They are the
-exact same accessors documented in [`../ipyleaflet/guide.md`](../ipyleaflet/index.md), since leafmap's default
-backend *is* an `ipyleaflet.Map`.
+### Click for details
 
-Every accessor attaches the moment the map renders and records what the user does whether or not anything has
-read it yet -- a click, pan, or drawn shape that happens before the first read still shows up in it.
+A click anywhere on the map (not on a marker -- marker clicks don't bubble up) updates `clicked()`, and the value
+is kept across a re-render until the user clicks the new map -- so a detail card like the one below doesn't flash
+back to empty just because something else on the page re-rendered the map. Pair it with your own nearest-neighbor
+lookup for a "click the map, see the nearest thing" pattern:
 
-| Accessor | Returns | Before any interaction | Across re-render | Rate policy |
-|---|---|---|---|---|
-| `bounds()` | `((south, west), (north, east))` | Cancels (no output) until the browser's first report | Re-seeded; cancels again until the new map reports | Not rate-limited |
-| `zoom()` | `float` | Seeded (the map's own `.zoom`) | Re-seeded from the new map | Not rate-limited |
-| `center()` | `[lat, lng]` | Seeded (the map's own `.center`) | Re-seeded from the new map | Not rate-limited |
-| `clicked()` | `{"coordinates": [lat, lng], ...}` or `None` | `None` until the first click | Kept until the user clicks the new map | Not rate-limited |
-| `drawn_features()` | `list[GeoJSON Feature]` | `[]` until something is drawn | Re-seeded (`[]` for a fresh `DrawControl`) | Not rate-limited |
+```{.python file="examples/09_clicked_detail.py"}
+# Needs pandas: `uv run --with pandas shiny run 09_clicked_detail.py`.
+import leafmap
+import numpy as np
+import pandas as pd
+from shiny import req
+from shiny.express import render, ui
+from shinywidgets import render_leafmap
 
-Coordinates are `[lat, lng]` throughout, matching ipyleaflet (lonboard and the maplibre backend below use
-`(lng, lat)`). None of the five accessors are rate-limited by default, and none benefit from `rate_policy`/
-`rate_delay` either -- each only fires once per completed gesture (confirmed in
-[`../ipyleaflet/guide.md`](../ipyleaflet/index.md)'s rate-limiting section). You would still reach for
-`rate_policy`/`rate_delay` on a `reactive_read()` of a trait that streams many updates per gesture, such as a
-raw marker's `location` while it's being dragged -- see that guide's example. `bounds()`/`zoom()`/`center()`/
-`drawn_features()` describe the map's own state, so a re-render re-seeds them from the fresh map; `clicked()` is
-something the *user* did, not something the map owns, so it's kept until the user clicks the new map -- the same
-behavior documented in
-[`../ipyleaflet/guide.md`](../ipyleaflet/index.md#clicks-clicked), since this is the identical accessor code.
+CITIES = pd.read_csv(
+    "https://raw.githubusercontent.com/opengeos/leafmap/master/examples/data/world_cities.csv"
+)
 
-### `bounds()`: driving a chart from the viewport
+ui.page_opts(title="Click a city", fillable=True)
+
+with ui.layout_columns(col_widths=(9, 3)):
+
+    @render_leafmap
+    def map():
+        m = leafmap.Map(center=(20, 0), zoom=2)
+        m.add_points_from_xy(CITIES, x="longitude", y="latitude", layer_name="Cities")
+        return m
+
+    with ui.card():
+        ui.card_header("Nearest city to your last click")
+
+        @render.express
+        def detail():
+            clicked = map.clicked()
+            # req() returns its argument, and render.express treats every bare
+            # top-level expression as UI, so assign it rather than leave it bare
+            clicked = req(clicked)  # None until the first click
+            lat, lng = clicked["coordinates"]
+            d2 = (CITIES.latitude - lat) ** 2 + (CITIES.longitude - lng) ** 2
+            city = CITIES.loc[np.argmin(d2)]
+            ui.markdown(f"**{city['name']}**")
+            ui.div(f"Population: {city['pop_max']:,}")
+            ui.div(f"({lat:.2f}, {lng:.2f})")
+```
+
+![Nothing clicked yet](img/09_clicked_before.webp)
+![Thunder Bay selected](img/09_clicked_after.webp)
+
+## Updating in place
+
+Setting traits on the live `.widget` -- rather than re-running the render function -- keeps the map's current
+view, any shapes the user has drawn, and every other layer exactly as they were; a re-render builds a brand-new
+JS map and resets all of that. Reach for in-place updates whenever an input should tweak the existing map rather
+than replace it:
+
+```{.python file="examples/12_in_place_updates.py"}
+import leafmap
+from shiny import reactive, req
+from shiny.express import input, ui
+from shinywidgets import render_leafmap
+
+CITIES = {
+    "Seattle": (47.6062, -122.3321),
+    "Portland": (45.5152, -122.6784),
+    "Vancouver": (49.2827, -123.1207),
+}
+
+ui.page_opts(title="Updating leafmap in place", fillable=True)
+
+with ui.sidebar():
+    ui.input_select("city", "Fly to", list(CITIES))
+    ui.input_slider("opacity", "Basemap opacity", 0, 1, value=1, step=0.1)
+
+
+@render_leafmap
+def map():
+    m = leafmap.Map(center=(47.6, -122.33), zoom=9)
+    m.add_basemap("Esri.WorldImagery", show=True)
+    return m
+
+
+# Re-rendering here would rebuild the whole map (new JS widget, reset zoom and
+# any user edits); setting traits on the live .widget instead keeps the
+# camera, drawn shapes, and everything else the user already has on screen
+@reactive.effect
+def _fly_to():
+    m = map.widget
+    req(m)
+    lat, lng = CITIES[input.city()]
+    m.center = (lat, lng)
+    m.zoom = 11
+
+
+@reactive.effect
+def _set_opacity():
+    m = map.widget
+    req(m)
+    m.layers[-1].opacity = input.opacity()
+```
+
+![Seattle](img/12_inplace_before.webp)
+![Flew to Vancouver](img/12_inplace_after.webp)
+
+Selecting a different city flies the *same* map there -- the draw toolbar, any drawn shapes, and layers are all
+untouched, unlike a re-render which would hand the browser a fresh widget.
+
+## Linking widgets
+
+### Map viewport drives a chart
 
 The map's visible area is reactive state: pan or zoom, and anything reading `bounds()` recomputes. Here, a bar
 chart tracks the most populous cities currently on screen.
@@ -383,95 +479,13 @@ with ui.layout_columns(col_widths=(7, 5)):
 
 Zoomed out, the world's biggest cities lead the chart; zoom into a region and the chart narrows to what's visible:
 
-![bounds before](img/07_bounds_before.webp)
-![bounds after](img/07_bounds_after.webp)
+![World view](img/07_bounds_before.webp)
+![Zoomed to Northern Europe](img/07_bounds_after.webp)
 
-### `zoom()` and `center()`: the live camera
-
-Both read instantly and update on every pan/zoom gesture, or whenever Python sets `.zoom`/`.center` on `.widget`:
-
-```{.python file="examples/08_zoom_center.py"}
-import leafmap
-from shiny.express import render, ui
-from shinywidgets import render_leafmap
-
-ui.page_opts(title="leafmap zoom() and center()", fillable=True)
-
-with ui.layout_columns(col_widths=(9, 3)):
-
-    @render_leafmap
-    def map():
-        m = leafmap.Map(center=(47.62, -122.33), zoom=11)
-        m.add_basemap("OpenTopoMap")
-        return m
-
-    with ui.card():
-        ui.card_header("Live camera")
-
-        @render.code
-        def camera():
-            # Both fire on every pan/zoom gesture and whenever Python sets
-            # map.widget.zoom/center; neither is rate-limited
-            lat, lng = map.center()
-            return f"zoom:   {map.zoom():.1f}\ncenter: ({lat:.3f}, {lng:.3f})"
-```
-
-![zoom and center](img/08_zoom_center.webp)
-
-### `clicked()`: click-to-detail
-
-A click anywhere on the map (not on a marker -- marker clicks don't bubble up) updates `clicked()`, and the value
-is kept across a re-render until the user clicks the new map -- so a detail card like the one below doesn't flash
-back to empty just because something else on the page re-rendered the map. Pair it with your own nearest-neighbor
-lookup for a "click the map, see the nearest thing" pattern:
-
-```{.python file="examples/09_clicked_detail.py"}
-# Needs pandas: `uv run --with pandas shiny run 09_clicked_detail.py`.
-import leafmap
-import numpy as np
-import pandas as pd
-from shiny import req
-from shiny.express import render, ui
-from shinywidgets import render_leafmap
-
-CITIES = pd.read_csv(
-    "https://raw.githubusercontent.com/opengeos/leafmap/master/examples/data/world_cities.csv"
-)
-
-ui.page_opts(title="Click a city", fillable=True)
-
-with ui.layout_columns(col_widths=(9, 3)):
-
-    @render_leafmap
-    def map():
-        m = leafmap.Map(center=(20, 0), zoom=2)
-        m.add_points_from_xy(CITIES, x="longitude", y="latitude", layer_name="Cities")
-        return m
-
-    with ui.card():
-        ui.card_header("Nearest city to your last click")
-
-        @render.express
-        def detail():
-            clicked = map.clicked()
-            # req() returns its argument, and render.express treats every bare
-            # top-level expression as UI, so assign it rather than leave it bare
-            clicked = req(clicked)  # None until the first click
-            lat, lng = clicked["coordinates"]
-            d2 = (CITIES.latitude - lat) ** 2 + (CITIES.longitude - lng) ** 2
-            city = CITIES.loc[np.argmin(d2)]
-            ui.markdown(f"**{city['name']}**")
-            ui.div(f"Population: {city['pop_max']:,}")
-            ui.div(f"({lat:.2f}, {lng:.2f})")
-```
-
-![clicked before](img/09_clicked_before.webp)
-![clicked after](img/09_clicked_after.webp)
-
-### `drawn_features()`: the GIS-analyst workflow
+### AOI zonal stats
 
 This is where leafmap's default `DrawControl` (on every map, no setup) becomes a real tool: draw an AOI, clip a
-raster to it, and report zonal statistics -- the core loop of a lot of GIS analyst work, in well under 100 lines.
+raster to it, and report zonal statistics -- a common step in GIS analyst work.
 
 ```{.python file="examples/10_drawn_features_zonal.py"}
 # Needs leafmap's raster extra (pip install 'leafmap[raster]') plus rioxarray,
@@ -551,11 +565,123 @@ with ui.layout_columns(col_widths=(8, 4)):
             )
 ```
 
-![drawn features before](img/10_drawn_before.webp)
-![drawn features after](img/10_drawn_after.webp)
+![No AOI drawn yet](img/10_drawn_before.webp)
+![AOI drawn, stats computed](img/10_drawn_after.webp)
 
-`drawn_features()` raises `TypeError` if the map has no `DrawControl` (not an issue with leafmap's default map,
-which always has one) and reports `TypeError` on non-ipyleaflet backends, same as the other four accessors.
+A polished version of this workbench, extended to multiple AOIs and raster bands, is in the
+[gallery](../../gallery/showcases/aoi-workbench/index.md).
+
+## Accessor reference
+
+These five accessors exist on the **ipyleaflet backend only** (`leafmap.Map()`, the default) -- the exact same
+code [ipyleaflet](../ipyleaflet/index.md) documents, since leafmap's default backend *is* an `ipyleaflet.Map`.
+Every accessor attaches the moment the map renders and records what the user does whether or not anything has
+read it yet -- a click, pan, or drawn shape that happens before the first read still shows up in it.
+
+| Accessor | Returns | Before any interaction | Across re-render | Rate policy |
+|---|---|---|---|---|
+| `bounds()` | `((south, west), (north, east))` | Cancels (no output) until the browser's first report | Re-seeded; cancels again until the new map reports | Not rate-limited |
+| `zoom()` | `float` | Seeded (the map's own `.zoom`) | Re-seeded from the new map | Not rate-limited |
+| `center()` | `[lat, lng]` | Seeded (the map's own `.center`) | Re-seeded from the new map | Not rate-limited |
+| `clicked()` | `{"coordinates": [lat, lng], ...}` or `None` | `None` until the first click | Kept until the user clicks the new map | Not rate-limited |
+| `drawn_features()` | `list[GeoJSON Feature]` | `[]` until something is drawn | Re-seeded (`[]` for a fresh `DrawControl`) | Not rate-limited |
+
+Coordinates are `[lat, lng]` throughout, matching ipyleaflet (lonboard and the maplibre backend below use
+`(lng, lat)`). None of the five accessors are rate-limited by default, and none benefit from `rate_policy`/
+`rate_delay` either -- each only fires once per completed gesture. You would still reach for `rate_policy`/
+`rate_delay` on a `reactive_read()` of a trait that streams many updates per gesture, such as a raw marker's
+`location` while it's being dragged -- see [ipyleaflet](../ipyleaflet/index.md) for that example. `bounds()`/
+`zoom()`/`center()`/`drawn_features()` describe the map's own state, so a re-render re-seeds them from the fresh
+map; `clicked()` is something the *user* did, not something the map owns, so it's kept until the user clicks the
+new map.
+
+### `zoom()` and `center()`
+
+Both read instantly and update on every pan/zoom gesture, or whenever Python sets `.zoom`/`.center` on `.widget`:
+
+```{.python file="examples/08_zoom_center.py"}
+import leafmap
+from shiny.express import render, ui
+from shinywidgets import render_leafmap
+
+ui.page_opts(title="leafmap zoom() and center()", fillable=True)
+
+with ui.layout_columns(col_widths=(9, 3)):
+
+    @render_leafmap
+    def map():
+        m = leafmap.Map(center=(47.62, -122.33), zoom=11)
+        m.add_basemap("OpenTopoMap")
+        return m
+
+    with ui.card():
+        ui.card_header("Live camera")
+
+        @render.code
+        def camera():
+            # Both fire on every pan/zoom gesture and whenever Python sets
+            # map.widget.zoom/center; neither is rate-limited
+            lat, lng = map.center()
+            return f"zoom:   {map.zoom():.1f}\ncenter: ({lat:.3f}, {lng:.3f})"
+```
+
+![zoom and center](img/08_zoom_center.webp)
+
+### Other backends
+
+On `leafmap.maplibregl.Map`, read `view_state` (center/zoom/bounds/bearing/pitch) and `clicked`
+(`{"lng": ..., "lat": ...}`) with `map.read(...)` instead of the five accessors above, which raise a `TypeError`
+naming the right trait if you call them on this backend (the same error `drawn_features()` raises on a map with
+no `DrawControl`). `map.read("view_state")` is preferred over `reactive_read(map.widget, "view_state")` here:
+`map.widget` *is* this output's own rendered widget, so `read()` applies the renderer's rate-limit kwargs the
+same way and needs no import of `reactive_read`:
+
+```{.python file="examples/11_maplibre_reactive_read.py"}
+import leafmap.maplibregl as lmgl
+from shiny import req
+from shiny.express import render, ui
+from shinywidgets import render_leafmap
+
+ui.page_opts(title="leafmap's maplibre backend", fillable=True)
+
+with ui.layout_columns(col_widths=(9, 3)):
+
+    @render_leafmap
+    def map():
+        return lmgl.Map(center=(-122.42, 37.77), zoom=11, style="positron")
+
+    with ui.card():
+        ui.card_header("map.read(), not accessors")
+
+        @render.code
+        def view_state():
+            # This backend isn't an ipyleaflet.Map, so map.zoom()/map.bounds()/etc.
+            # raise TypeError; read maplibre's own traits with map.read()
+            vs = map.read("view_state")
+            req(vs)  # {} until the browser's first moveend/zoomend
+            c = vs["center"]
+            return (
+                f"center: ({c['lng']:.3f}, {c['lat']:.3f})\n"
+                f"zoom:   {vs['zoom']:.1f}\n"
+                f"bearing/pitch: {vs['bearing']:.0f}, {vs['pitch']:.0f}"
+            )
+
+        @render.code
+        def accessor_error():
+            try:
+                map.zoom()
+            except TypeError as e:
+                return f"map.zoom() raises:\n{e}"
+```
+
+![maplibre backend](img/11_maplibre_before.webp)
+
+On the kepler.gl backend (`leafmap.kepler.Map`), read `map.read("config")` -- but note leafmap nests kepler's
+own config one level down (`config["config"]["mapState"]`, not `config["mapState"]`). The plotly backend
+(`leafmap.plotlymap.Map`) is already a `go.FigureWidget`; read its state the way [plotly](../plotly/index.md)
+describes (e.g., `layout.mapbox.center`).
+
+## Tuning accessors
 
 ### Reading on demand
 
@@ -605,159 +731,37 @@ def _save_view():
     saved.set([*saved(), (map.center(), map.zoom(), len(map.drawn_features()))])
 ```
 
-![read on demand before](img/14_read_on_demand_before.webp)
-![read on demand after](img/14_read_on_demand_after.webp)
+![No views saved yet](img/14_read_on_demand_before.webp)
+![View saved after drawing a shape](img/14_read_on_demand_after.webp)
 
 Pan the map, draw a triangle with the default toolbar's polygon tool, click Save once -- the saved
 entry has the panned-to center, the current zoom, and `shapes=1`, with nothing else in the app subscribed to
 `center()`/`zoom()`/`drawn_features()`.
-
-### Beyond the accessors: `reactive_read()` on other backends
-
-The accessors above only exist on the ipyleaflet backend. On `leafmap.maplibregl.Map`, read `view_state`
-(center/zoom/bounds/bearing/pitch) and `clicked` (`{"lng": ..., "lat": ...}`) with `map.read(...)` instead --
-and calling an accessor method there raises a `TypeError` that says so. `map.read("view_state")` is preferred
-over `reactive_read(map.widget, "view_state")` here: `map.widget` *is* this output's own rendered widget, so
-`read()` applies the renderer's rate-limit kwargs the same way and needs no import of `reactive_read`:
-
-```{.python file="examples/11_maplibre_reactive_read.py"}
-import leafmap.maplibregl as lmgl
-from shiny import req
-from shiny.express import render, ui
-from shinywidgets import render_leafmap
-
-ui.page_opts(title="leafmap's maplibre backend", fillable=True)
-
-with ui.layout_columns(col_widths=(9, 3)):
-
-    @render_leafmap
-    def map():
-        return lmgl.Map(center=(-122.42, 37.77), zoom=11, style="positron")
-
-    with ui.card():
-        ui.card_header("map.read(), not accessors")
-
-        @render.code
-        def view_state():
-            # This backend isn't an ipyleaflet.Map, so map.zoom()/map.bounds()/etc.
-            # raise TypeError; read maplibre's own traits with map.read()
-            vs = map.read("view_state")
-            req(vs)  # {} until the browser's first moveend/zoomend
-            c = vs["center"]
-            return (
-                f"center: ({c['lng']:.3f}, {c['lat']:.3f})\n"
-                f"zoom:   {vs['zoom']:.1f}\n"
-                f"bearing/pitch: {vs['bearing']:.0f}, {vs['pitch']:.0f}"
-            )
-
-        @render.code
-        def accessor_error():
-            try:
-                map.zoom()
-            except TypeError as e:
-                return f"map.zoom() raises:\n{e}"
-```
-
-![maplibre backend](img/11_maplibre_before.webp)
-
-On the kepler.gl backend (`leafmap.kepler.Map`), read `map.read("config")` -- but note leafmap nests kepler's
-own config one level down (`config["config"]["mapState"]`, not `config["mapState"]`). The plotly backend
-(`leafmap.plotlymap.Map`) is already a `go.FigureWidget`; read its state the way
-[`../plotly/guide.md`](../plotly/index.md) describes (e.g., `layout.mapbox.center`).
 
 ### Rate limiting
 
 None of the five ipyleaflet-backend accessors need `rate_policy`/`rate_delay` -- each fires once per completed
 gesture, not continuously during one. You would reach for them on a `reactive_read()` of a trait that streams
 many updates per gesture instead (a dragged marker's `location`, for example); see
-[`../ipyleaflet/guide.md`](../ipyleaflet/index.md#rate-limiting) for that pattern, which carries over unchanged
-to leafmap's ipyleaflet backend.
+[ipyleaflet](../ipyleaflet/index.md) for that pattern, which carries over unchanged to leafmap's ipyleaflet
+backend.
 
-## Updating the widget from Python
+### `.read()`
 
-Setting traits on the live `.widget` -- rather than re-running the render function -- keeps the map's current
-view, any shapes the user has drawn, and every other layer exactly as they were; a re-render builds a brand-new
-JS map and resets all of that. Reach for in-place updates whenever an input should tweak the existing map rather
-than replace it:
-
-```{.python file="examples/12_in_place_updates.py"}
-import leafmap
-from shiny import reactive, req
-from shiny.express import input, ui
-from shinywidgets import render_leafmap
-
-CITIES = {
-    "Seattle": (47.6062, -122.3321),
-    "Portland": (45.5152, -122.6784),
-    "Vancouver": (49.2827, -123.1207),
-}
-
-ui.page_opts(title="Updating leafmap in place", fillable=True)
-
-with ui.sidebar():
-    ui.input_select("city", "Fly to", list(CITIES))
-    ui.input_slider("opacity", "Basemap opacity", 0, 1, value=1, step=0.1)
-
-
-@render_leafmap
-def map():
-    m = leafmap.Map(center=(47.6, -122.33), zoom=9)
-    m.add_basemap("Esri.WorldImagery", show=True)
-    return m
-
-
-# Re-rendering here would rebuild the whole map (new JS widget, reset zoom and
-# any user edits); setting traits on the live .widget instead keeps the
-# camera, drawn shapes, and everything else the user already has on screen
-@reactive.effect
-def _fly_to():
-    m = map.widget
-    req(m)
-    lat, lng = CITIES[input.city()]
-    m.center = (lat, lng)
-    m.zoom = 11
-
-
-@reactive.effect
-def _set_opacity():
-    m = map.widget
-    req(m)
-    m.layers[-1].opacity = input.opacity()
-```
-
-![in place before](img/12_inplace_before.webp)
-![in place after](img/12_inplace_after.webp)
-
-Selecting a different city flies the *same* map there -- the draw toolbar, any drawn shapes, and layers are all
-untouched, unlike a re-render which would hand the browser a fresh widget.
-
-## Coordinating multiple views
-
-Three complete patterns from the examples above, in one place:
-
-1. **Map viewport &rarr; chart of what's visible.** `bounds()` drives a `px.bar` of the most populous cities
-   currently on screen ([`07_bounds_viewport_chart.py`](examples/07_bounds_viewport_chart.py)). Generalizes to
-   any spatial join against the current bounding box -- filter a table, recompute a summary stat, refresh a list.
-2. **Click &rarr; detail card.** `clicked()` plus a nearest-neighbor lookup renders a small detail panel for
-   whatever's nearest the click ([`09_clicked_detail.py`](examples/09_clicked_detail.py)). Swap the nearest-point
-   lookup for a spatial `.sjoin()` against polygons to get "click a region, see its attributes."
-3. **Draw an AOI &rarr; clip and summarize.** `drawn_features()` feeds a `rioxarray` clip and zonal stats, shown
-   as text and a histogram ([`10_drawn_features_zonal.py`](examples/10_drawn_features_zonal.py)). The
-   [AOI workbench](#more-examples) gallery app extends this to multiple AOIs and multiple raster bands.
-
-All three follow the same shape: read an accessor in a `@reactive.calc` or a second `@render.*`/`@render_plotly`
-function (never inside the map's own render function), and let Shiny's dependency graph do the rest.
+`map.read(...)` reads any trait by name, applying the renderer's rate-limit kwargs the same way the five
+accessors do. On the ipyleaflet backend, prefer the accessors above; `.read()` is how you read state on the
+other three backends, as [Other backends](#other-backends) shows.
 
 ## Large data
 
 leafmap's large-data story depends entirely on which backend `Map()` builds, since leafmap itself adds no
 rendering of its own on top. The default ipyleaflet backend inherits
-[ipyleaflet's limits](../ipyleaflet/index.md#large-data) -- no large-data mode beyond marker clustering, full data
+[ipyleaflet's limits](../ipyleaflet/index.md) -- no large-data mode beyond marker clustering, full data
 sent to the browser otherwise. Switching to `leafmap.maplibregl.Map` gets MapLibre's vector tiles and deck.gl
-layers, the GPU-in-browser approach -- see [maplibre](../maplibre/index.md#large-data). For rasters,
-[`add_raster()`/`add_cog_layer()`](#local-rasters-and-cogs-deployment-safe) (shown above) serve only the tiles
+layers, the GPU-in-browser approach -- see [maplibre](../maplibre/index.md). For rasters,
+[`add_raster()`/`add_cog_layer()`](#local-rasters-and-cogs) (shown above) serve only the tiles
 the viewport actually requests via localtileserver, the "only send what's visible" approach -- see
-[localtileserver](../localtileserver/index.md#large-data) for how that's verified. See the
+[localtileserver](../localtileserver/index.md) for how that's verified. See the
 [Large data & performance article](../../guide/performance/index.md#three-approaches-to-large-data) for the
 general picture.
 
@@ -797,58 +801,33 @@ with ui.layout_columns(col_widths=(6, 6)):
 
 A short explicit height clips leafmap's own draw toolbar if it's shorter than the toolbar's full button stack
 (visible on the right map above, which only shows a few tools) -- a tradeoff of a very small fixed height, not a
-bug. This fill/explicit-height behavior is identical across all four widget backends and to
-[`../ipyleaflet/guide.md`](../ipyleaflet/index.md)'s own layout section, since the same `_LAYOUT_DEFAULTS` logic
-runs for leafmap's output before the backend's own handler.
+bug. This fill/explicit-height behavior is identical across all four widget backends and matches
+[ipyleaflet](../ipyleaflet/index.md)'s own layout section.
 
-## Gotchas and limitations
+## Gotchas
 
+- `add_data()`'s choropleth classification needs `mapclassify` installed separately -- it's not pulled in by
+  `shinywidgets[leafmap]` or leafmap's base install, and the import error only appears at render time.
+- Stacking two "fill" outputs (a `@render.data_frame` and a `@render_plotly`/`@render_leafmap`, say) in one
+  `ui.card()` without giving one an explicit height can leave the second permanently invisible. Give the
+  non-growing element a fixed height (`render.DataGrid(..., height="200px")`) so the other has room to fill; see
+  the AOI workbench gallery app for a worked fix.
+- kepler.gl and maplibre can't share one page: each bundles its own copy of luma.gl, and the two clash, leaving
+  the kepler map blank. Keep them on separate pages.
 
-- **`add_data()`/choropleth classification needs `mapclassify` installed separately** -- it's not pulled in by
-  `shinywidgets[leafmap]` or leafmap's base install, and the error if it's missing
-  (`ImportError: mapclassify is required for this function`) only appears at render time, not import time.
-- **Stacking two "fill" outputs (e.g. a `@render.data_frame` and a `@render_plotly`/`@render_leafmap`) in one
-  `ui.card()` without giving one an explicit height can leave the second permanently invisible** (its output div
-  stays `visibility: hidden`, waiting for a size measurement that never resolves to nonzero). This is a general
-  Shiny/bslib fillable-layout interaction, not specific to leafmap -- give the non-growing element
-  (`render.DataGrid(..., height="200px")`, for example) a fixed height so the other one has room to fill. See the
-  AOI workbench gallery app for a worked fix.
-- **kepler.gl and maplibre can't share one page** (`luma.gl - multiple VERSIONs detected`): keplergl and
-  maplibre each bundle their own luma.gl, and the copies clash, leaving the kepler map blank. Keep them on
-  separate pages; the leafmap-specific backends in this guide (ipyleaflet, maplibre) don't conflict with each
-  other.
-- **`drawn_features()` needs a `DrawControl`** -- always true for leafmap's default map (it adds one), but not for
-  a plain `ipyleaflet.Map` you've stripped controls from; the accessor raises a clear `TypeError` in that case.
+## In the gallery
 
-## More examples
+Complete apps in the [gallery](../../gallery/index.qmd) that use leafmap:
 
-### Template: choropleth explorer
-
-A clean starting point: pick a column and classification scheme, see the map and a top-5 table update together.
-
-![choropleth explorer template](img/gallery_choropleth_explorer.webp)
-
-[`gallery/template_choropleth_explorer.py`](gallery/template_choropleth_explorer.py)
-
-### Showcase: AOI workbench
-
-Draw multiple areas of interest over a switchable multi-band raster (elevation/slope/moisture) and compare zonal
-statistics across them live, with a colorbar legend and a per-AOI bar chart -- the GIS-analyst loop from
-[`drawn_features()`](#drawn_features-the-gis-analyst-workflow) extended to multiple AOIs and bands.
-
-![AOI workbench before](img/gallery_aoi_workbench_before.webp)
-![AOI workbench after](img/gallery_aoi_workbench_after.webp)
-
-[`gallery/showcase_aoi_workbench.py`](gallery/showcase_aoi_workbench.py)
-
-A polished version of this app is also in the gallery: [AOI workbench](../../gallery/showcases/aoi-workbench/index.md).
+::: {#gallery-apps}
+:::
 
 ## Learn more
 
 - [leafmap documentation](https://leafmap.org) and its [example notebooks](https://leafmap.org/notebooks/intro/)
 - [leafmap API reference](https://leafmap.org/leafmap/) (per-backend method docs)
-- [`../ipyleaflet/guide.md`](../ipyleaflet/index.md) -- the default backend's own API and accessors, in depth
-- [`../maplibre/guide.md`](../maplibre/index.md) -- vector tiles, globe projection, and deck.gl layers via
-  `leafmap.maplibregl.Map.add_deck_layers()`
-- [`../localtileserver/guide.md`](../localtileserver/index.md) -- how local raster tiles reach a deployed app
-- [`../plotly/guide.md`](../plotly/index.md) -- for the plotly backend's own accessors and `reactive_read()` traits
+- Related guides: [ipyleaflet](../ipyleaflet/index.md) for the default backend's own layer/control API with no
+  leafmap wrapper; [maplibre](../maplibre/index.md) for vector tiles, globe projection, and deck.gl layers via
+  `leafmap.maplibregl.Map.add_deck_layers()`, without the wrapper; [localtileserver](../localtileserver/index.md)
+  for how local raster tiles reach a deployed app; [plotly](../plotly/index.md) for the plotly backend's own
+  accessors and `reactive_read()` traits.
