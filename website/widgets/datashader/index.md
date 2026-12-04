@@ -19,21 +19,15 @@ fast from thousands of rows to billions. You reach it through [HoloViews](../hol
 return a `DynamicMap` that re-aggregates whenever the visible range changes.
 
 There is no dedicated `render_datashader` -- Datashader plots render through the same
-[`@render_holoviews`](../holoviews/index.md) decorator as any other HoloViews or hvPlot object. Everything that
-guide says about sizing, layout, and the "no accessors, use streams" interaction model applies here unchanged;
-this guide only covers what's specific to plotting at scale: the `rasterize`/`datashade`/`dynspread` operations,
-aggregators, and -- the feature that matters most for big data -- verifying that re-aggregation on zoom actually
-works inside Shiny, since it depends on a stream (`RangeXY`) that has a sharp edge elsewhere in this roster (see
-[Gotchas](#gotchas-and-limitations)).
-
-Reach for Datashader when your data is too big to send to the browser as individual marks -- roughly above
-100,000-500,000 points, depending on your connection -- and you need the server to decide what's visible. For
-smaller data where GPU-accelerated client-side rendering and per-point selection matter more than raw scale, see
-[jupyter-scatter](../jscatter/index.md) or [lonboard](../lonboard/index.md) (both handle low millions of points
-entirely in the browser, with real per-point lasso selection, something Datashader's aggregated image can't
-offer). See [Learn more](#learn-more) for a fuller comparison.
+[`@render_holoviews`](../holoviews/index.md) decorator as any other HoloViews or hvPlot object, and everything
+that guide says about sizing, layout, and its stream-based interaction model applies here unchanged. This guide
+covers what's specific to plotting at scale: the `rasterize`/`datashade`/`dynspread` operations, aggregators,
+and verifying that re-aggregation on zoom works inside Shiny.
 
 ![hero](img/hero.webp)
+
+*1,000,000 synthetic ride-hail pickups clustered around NYC landmarks, aggregated to one image on the server.
+[Try the app](examples/01_quickstart.py).*
 
 ## Installation
 
@@ -42,16 +36,15 @@ pip install 'shinywidgets[holoviews]' datashader hvplot
 ```
 
 `shinywidgets[holoviews]` brings in `holoviews`, `panel`, and `jupyter_bokeh` (which serves its JavaScript
-locally, so apps work offline).
-`datashader` and `hvplot` are not part of that extra -- add them yourself. Every example below uses hvPlot's
-`rasterize=`/`datashade=` kwargs, the fastest way in; the lower-level `holoviews.operation.datashader` functions
-(`rasterize()`, `datashade()`, `dynspread()`) are equivalent and used directly in a couple of examples.
+locally, so apps work offline). `datashader` and `hvplot` are not part of that extra -- add them yourself.
+Every example below uses hvPlot's `rasterize=`/`datashade=` kwargs, the fastest way in; the lower-level
+`holoviews.operation.datashader` functions (`rasterize()`, `datashade()`, `dynspread()`) are equivalent and used
+directly in a couple of examples.
 
 ## Quick start
 
-[`examples/01_quickstart.py`](examples/01_quickstart.py) -- one million synthetic ride-hail pickups, clustered
-around real NYC landmarks (Times Square, Wall Street, JFK, LaGuardia, Central Park) with a Gaussian spread around
-each; clearly-labeled synthetic data, chosen so the point count and geography are both realistic:
+One million synthetic ride-hail pickups, clustered around real NYC landmarks (Times Square, Wall Street, JFK,
+LaGuardia, Central Park) with a Gaussian spread around each:
 
 ```{.python file="examples/01_quickstart.py"}
 # A million synthetic ride-hail pickups, clustered around real NYC landmarks
@@ -99,20 +92,35 @@ def plot():
     )
 ```
 
-![quick start](img/01_quickstart.webp)
-
-`rasterize=True` is the whole integration: hvPlot wraps the points in a `DynamicMap`, aggregates them into a grid
-sized to the output's pixels, and colors that grid with `cmap`. `cnorm="eq_hist"` (histogram-equalized color
-scaling) is almost always what you want for real data -- it keeps sparse outskirts visible next to dense cores,
-which a linear scale would wash out to a single color. The million rows never leave the server; only a
+`rasterize=True` is the whole integration: hvPlot wraps the points in a `DynamicMap`, aggregates them into a
+grid sized to the output's pixels, and colors that grid with `cmap`. `cnorm="eq_hist"` (histogram-equalized
+color scaling) is almost always what you want for real data -- it keeps sparse outskirts visible next to dense
+cores, which a linear scale would wash out to a single color. The million rows never leave the server; only a
 ~760x600-ish image does.
 
-## What you can build
+## Overview
 
-### `rasterize` vs `datashade`: which one and why
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
-[`examples/02_rasterize_vs_datashade.py`](examples/02_rasterize_vs_datashade.py) -- same 500,000 points, two
-operations:
+::: {.sw-tour}
+[![](img/gallery_showcase_initial.webp) A filterable pickups dashboard](gallery/showcase_nyc_pickups_explorer.py)
+[![](img/06_zoom_after.webp) Re-aggregate on zoom](examples/06_zoom_stats.py)
+[![](img/07_boxselect_after.webp) Box-select for exact stats](examples/07_boxselect_stats.py)
+[![](img/08_zoomed_mean.webp) Restyle without losing zoom](examples/08_filter_aggregator_inplace.py)
+[![](img/gallery_template_after.webp) A zoom-and-reaggregate template](gallery/template_zoom_reaggregate.py)
+[![](img/02_raster_vs_shade.webp) Rasterize vs. datashade](examples/02_rasterize_vs_datashade.py)
+[![](img/03_aggregators.webp) Aggregate by count, mean, or category](examples/03_aggregators.py)
+[![](img/04_dynspread.webp) Make isolated points visible](examples/04_dynspread.py)
+[![](img/05_lines.webp) Rasterize a million-point time series](examples/05_lines_at_scale.py)
+:::
+
+## Aggregating and styling
+
+Each of the following is a plain hvPlot/Datashader option -- nothing Shiny-specific yet.
+
+### `rasterize` vs `datashade`
+
+Same 500,000 points, two operations:
 
 ```{.python file="examples/02_rasterize_vs_datashade.py"}
 # rasterize=True sends a scalar field with a live colorbar and hover values;
@@ -168,16 +176,16 @@ with ui.layout_columns():
 
 ![rasterize vs datashade](img/02_raster_vs_shade.webp)
 
-`rasterize=True` sends a scalar field (counts, or an aggregate) and lets HoloViews apply the colormap client-side
--- you get a live colorbar and hover tooltips with the underlying value. `datashade=True` bakes the colors into an
-RGBA image on the server instead -- no colorbar, no hover, but a meaningfully smaller payload (see the
-[payload table](#payload-and-latency-at-scale) below). Default to `rasterize` when you want hover/colorbar; reach for `datashade` when
-payload size matters more, or when you need `count_cat` with a `color_key` (next section) -- categorical
-coloring is datashade's native mode.
+`rasterize=True` sends a scalar field (counts, or an aggregate) and lets HoloViews apply the colormap
+client-side -- you get a live colorbar and hover tooltips with the underlying value. `datashade=True` bakes the
+colors into an RGBA image on the server instead -- no colorbar, no hover, but a meaningfully smaller payload
+(see the [payload table](#payload-and-latency-at-scale) below). Default to `rasterize` when you want
+hover/colorbar; reach for `datashade` when payload size matters more, or when you need `count_cat` with a
+`color_key` (next section) -- categorical coloring is datashade's native mode.
 
 ### Aggregators: count, mean of a column, count per category
 
-[`examples/03_aggregators.py`](examples/03_aggregators.py) -- the same 500,000 rows, three ways:
+The same 500,000 rows, three ways:
 
 ```{.python file="examples/03_aggregators.py"}
 # Three aggregators over the same 500,000 rows: count (density), mean of a
@@ -252,21 +260,20 @@ with ui.layout_columns():
 
 ![aggregators](img/03_aggregators.webp)
 
-`aggregator="count"` (the default) shows density. `ds.mean("fare")` colors each pixel by the average of a numeric
-column instead -- in this synthetic data, JFK pickups run a higher fare, and the `mean(fare)` panel picks that out
-in a way the density panel can't. `ds.count_cat("place")` aggregates per category and renders each pixel as a
-blend of per-category colors from `color_key`, with a legend -- this needs `datashade`, not `rasterize`, since
-the category blending happens as part of the RGBA conversion. Any `datashader.reductions` aggregator works the
-same way: `ds.sum()`, `ds.max()`, `ds.std()`, and more are documented in
+`aggregator="count"` (the default) shows density. `ds.mean("fare")` colors each pixel by the average of a
+numeric column instead -- in this synthetic data, JFK pickups run a higher fare, and the `mean(fare)` panel
+picks that out in a way the density panel can't. `ds.count_cat("place")` aggregates per category and renders
+each pixel as a blend of per-category colors from `color_key`, with a legend -- this needs `datashade`, not
+`rasterize`, since the category blending happens as part of the RGBA conversion. Any `datashader.reductions`
+aggregator works the same way: `ds.sum()`, `ds.max()`, `ds.std()`, and more are documented in
 [Datashader's aggregation guide](https://datashader.org/user_guide/Points.html#Aggregation).
 
 ### `dynspread`: making isolated points visible
 
-A rasterized image only shows what lands in each pixel -- a single isolated point is one pixel, easy to miss next
-to a dense cluster that fills hundreds. `dynspread()` grows isolated pixels until they're a few pixels wide,
-*without* growing pixels in dense regions (it inspects local density and spreads adaptively).
-[`examples/04_dynspread.py`](examples/04_dynspread.py), zoomed into a sparse corner so the effect is visible
-without an interactive zoom:
+A rasterized image only shows what lands in each pixel -- a single isolated point is one pixel, easy to miss
+next to a dense cluster that fills hundreds. `dynspread()` grows isolated pixels until they're a few pixels
+wide, *without* growing pixels in dense regions (it inspects local density and spreads adaptively). The example
+below zooms into a sparse corner so the effect is visible without an interactive zoom:
 
 ```{.python file="examples/04_dynspread.py"}
 # A sparse, uniformly-scattered layer (stranded dropoffs far from the main
@@ -330,9 +337,8 @@ whenever your data has both dense clusters and meaningful outliers you don't wan
 ### Lines and time series at scale
 
 Datashader rasterizes lines as well as points -- a long or busy time series rasterizes to a clean, antialiased
-curve instead of an unreadable tangle of overlapping strokes.
-[`examples/05_lines_at_scale.py`](examples/05_lines_at_scale.py) -- 5 synthetic sensor traces, 200,000 samples
-each (1,000,000 points total), overlaid and datashaded with one color per category:
+curve instead of an unreadable tangle of overlapping strokes. The example below overlays 5 synthetic sensor
+traces, 200,000 samples each (1,000,000 points total), datashaded with one color per category:
 
 ```{.python file="examples/05_lines_at_scale.py"}
 # Datashader rasterizes lines too, not just points: 5 synthetic sensor
@@ -379,42 +385,25 @@ def traces():
 ![lines at scale](img/05_lines.webp)
 
 The same `count_cat` + `color_key` recipe from the aggregators section works for an `NdOverlay` of curves, not
-just points: each category gets a distinct, antialiased color, and the 1,000,000 total samples never individually
-hit the DOM. hvPlot's own `.line(datashade=True)` does the same thing for a single long curve.
+just points: each category gets a distinct, antialiased color, and the 1,000,000 total samples never
+individually hit the DOM. hvPlot's own `.line(datashade=True)` does the same thing for a single long curve.
 
-## Reacting to user interaction
+## Reacting to interaction
 
-`render_holoviews` has no reactive accessors -- Datashader plots are driven by the same stream-based interaction
-model as plain HoloViews, covered in full in
-[the HoloViews guide's "Reacting to user interaction"](../holoviews/index.md#reacting-to-user-interaction). The
-one new thing here is that `rasterize()`/`datashade()` *themselves* attach a stream for you: that's the mechanism
-behind re-aggregation on zoom, covered on its own below.
+Datashader plots have no accessors of their own -- interactivity follows the same stream-based model
+[the HoloViews guide](../holoviews/index.md) covers for any `DynamicMap`. What's specific here: `rasterize()`
+and `datashade()` attach their own stream for you, which is what makes re-aggregation on zoom automatic with no
+code beyond `rasterize=True`/`datashade=True`.
 
 ### Re-aggregation on zoom
 
 This is Datashader's headline feature in an interactive app: zoom in, and the server re-aggregates just the
-visible region, so detail invisible at the full extent sharpens into view instead of staying a blur. It needs
-checking carefully, because an older version of shinywidgets let a `hv.streams.RangeXY` subscriber cause an
-infinite re-render loop. `rasterize()`'s re-aggregation is a **separate mechanism** regardless -- it drives the
-existing Bokeh model's image glyph directly, through HoloViews' own plotting pipeline, not through a Shiny
-`reactive.Value` write at all, so it isn't exposed to that loop.
-[`examples/06_zoom_stats.py`](examples/06_zoom_stats.py) reads the in-view point count as you zoom, dropping
-from the full count to just what's visible. See [Payload and latency at scale](#payload-and-latency-at-scale)
-below for how re-aggregation latency scales.
+visible region, so detail invisible at the full extent sharpens into view instead of staying a blur.
+`rasterize()`'s internal `RangeXY` stream updates the existing Bokeh image glyph directly, through HoloViews'
+own plotting pipeline, rather than through a Shiny `reactive.Value` write.
 
-![before zoom](img/06_zoom_before.webp)
-![after zoom: re-aggregated, narrower extent](img/06_zoom_after.webp)
-
-**Takeaway: zoom-driven re-aggregation works correctly and quickly inside `render_holoviews`, with no code beyond
-`rasterize=True`/`datashade=True`.** `rasterize()`'s own internal stream wiring never went through the path that
-caused the (now-fixed) loop, since it updates the existing Bokeh model directly rather than writing a Shiny
-`reactive.Value`.
-
-### Reading the current viewport into Shiny
-
-The same `RangeXY` stream that drives re-aggregation can also be read into a `reactive.Value`, to compute exact
-stats on the *full* dataframe for whatever's currently in view -- not just what datashader rasterized.
-[`examples/06_zoom_stats.py`](examples/06_zoom_stats.py):
+That same internal stream can also be read into Shiny, to compute exact stats on the *full* dataframe for
+whatever's currently in view -- not just what datashader rasterized:
 
 ```{.python file="examples/06_zoom_stats.py"}
 # Re-aggregation on zoom is automatic -- hvPlot's rasterize=True attaches its
@@ -481,20 +470,21 @@ def n_in_view():
     return f"{len(sel):,} in view"
 ```
 
-**Two things worth doing deliberately here.** Grab the `RangeXY` stream `rasterize()`/`datashade()` already
-created (`next(s for s in img.streams if isinstance(s, RangeXY))`) and add a second subscriber to it, rather than
-constructing a new, redundant `hv.streams.RangeXY(source=img)` of your own -- one stream reporting the viewport is
-simpler than two. And store the range tuple itself with `.set()` (idempotent -- `reactive.Value` skips
-invalidation when the new value equals the old one), not a counter or anything that changes on every call, so
-repeated reports of the same range don't re-run readers for nothing. This combination re-renders exactly
-once per gesture, with no re-render loop (shinywidgets isolates widget coercion from the render's reactive
-context), even at 1,000,000 points.
+![before zoom](img/06_zoom_before.webp)
+![after zoom: re-aggregated, narrower extent](img/06_zoom_after.webp)
 
-### Box-select: an explicit region, read against the full data
+Grab the stream `rasterize()`/`datashade()` already created (`next(s for s in img.streams if isinstance(s,
+RangeXY))`) and add a second subscriber to it, rather than constructing a redundant
+`hv.streams.RangeXY(source=img)` of your own -- one stream reporting the viewport is simpler than two. Store the
+range tuple itself with `.set()` (idempotent -- `reactive.Value` skips invalidation when the new value equals
+the old one), not a counter or anything that changes on every call, so repeated reports of the same range don't
+re-run readers for nothing. This combination re-renders exactly once per gesture, even at 1,000,000 points.
+
+### Box-select: exact stats on the full data
 
 Zoom gives you "whatever's currently in view"; a box-select gives you a smaller, deliberate region, via
-`hv.streams.BoundsXY` -- the same recipe the HoloViews guide uses, which works the same way on a rasterized
-image. [`examples/07_boxselect_stats.py`](examples/07_boxselect_stats.py):
+`hv.streams.BoundsXY` -- the same recipe [the HoloViews guide](../holoviews/index.md) uses, which works the
+same way on a rasterized image:
 
 ```{.python file="examples/07_boxselect_stats.py"}
 # A box-select brush can be smaller and more deliberate than "whatever's
@@ -571,23 +561,20 @@ with ui.layout_columns():
 
 The subscriber's parameter must be named `bounds` -- `BoundsXY` calls it by keyword, and a differently-named
 parameter raises a silent `TypeError` inside HoloViews' detached asyncio task (visible only in the server log,
-not in the browser). Once wired up, `bounds` unpacks to `(x0, y0, x1,
-y1)` in data coordinates, and a pandas boolean mask over the *original* dataframe gives exact row counts and
-aggregates (here, `len(sel)` and `sel.fare.mean()`) -- numbers datashader's own pixel grid can't give you, since
-it only ever computed one aggregate per pixel.
+not in the browser). Once wired up, `bounds` unpacks to `(x0, y0, x1, y1)` in data coordinates, and a pandas
+boolean mask over the *original* dataframe gives exact row counts and aggregates (here, `len(sel)` and
+`sel.fare.mean()`) -- numbers datashader's own pixel grid can't give you, since it only ever computed one
+aggregate per pixel.
 
-## Updating the widget from Python
+## Updating in place
 
-### Driving the aggregator and a category filter from Shiny inputs
-
-Re-rendering on every input change is simple but resets the user's zoom -- annoying for a plot whose whole point
-is "zoom in for detail." The fix is the same one the HoloViews guide uses for any `DynamicMap`: give the
-operation a `param.Parameter` reference instead of a literal value, and update that parameter from a
-`@reactive.effect`. `rasterize()`'s `aggregator=` argument accepts a `param.Parameter` directly; a category
-filter needs one more step, since excluding rows changes the *input* element, not just how it's colored --
-`hv.streams.Params` rebuilds a `DynamicMap`'s input when a param changes, and `rasterize()` wraps that
-`DynamicMap`, inheriting its own `RangeXY`/`PlotSize` streams across the rebuild.
-[`examples/08_filter_aggregator_inplace.py`](examples/08_filter_aggregator_inplace.py):
+Re-rendering on every input change is simple but resets the user's zoom -- annoying for a plot whose whole
+point is "zoom in for detail." The fix is the same one [the HoloViews guide](../holoviews/index.md) uses for
+any `DynamicMap`: give the operation a `param.Parameter` reference instead of a literal value, and update that
+parameter from a `@reactive.effect`. `rasterize()`'s `aggregator=` argument accepts a `param.Parameter`
+directly; a category filter needs one more step, since excluding rows changes the *input* element, not just how
+it's colored -- `hv.streams.Params` rebuilds a `DynamicMap`'s input when a param changes, and `rasterize()`
+wraps that `DynamicMap`, inheriting its own `RangeXY`/`PlotSize` streams across the rebuild:
 
 ```{.python file="examples/08_filter_aggregator_inplace.py"}
 # Shiny inputs (a landmark filter, an aggregator choice) drive the SAME
@@ -661,8 +648,8 @@ def plot():
     )
 ```
 
-Zoomed into the JFK cluster, then switching the aggregator and removing JFK from the filter -- the zoom survives
-both:
+Zoomed into the JFK cluster, then switching the aggregator and removing JFK from the filter -- the zoom
+survives both:
 
 ![zoomed, count](img/08_zoomed_count.webp)
 ![same zoom, switched to mean fare](img/08_zoomed_mean.webp)
@@ -670,65 +657,21 @@ both:
 
 The last screenshot shows an empty view: zoomed into JFK, then JFK itself gets excluded by the filter. The plot
 correctly shows nothing in that region (rather than, say, resetting the view) -- exactly the behavior you want
-from an in-place update.
-
-## Coordinating multiple views
-
-Three complete patterns:
-
-1. **Zoom → "points in view" stat** ([examples/06_zoom_stats.py](examples/06_zoom_stats.py), described above):
-   the rasterize operation's own `RangeXY` stream feeds a `reactive.Value`, which a `@render.text` reads to show
-   an exact count on the full dataframe.
-2. **Box-select → stats panel** ([examples/07_boxselect_stats.py](examples/07_boxselect_stats.py), described
-   above): `BoundsXY` feeds a `reactive.Value`, read by a `@render.ui` panel computing row count and mean fare on
-   the full dataframe.
-3. **Shiny inputs → in-place restyle, zoom preserved**
-   ([examples/08_filter_aggregator_inplace.py](examples/08_filter_aggregator_inplace.py), described above): a
-   landmark filter and an aggregator radio button both update the same `DynamicMap` via `param` references, with
-   the user's pan/zoom intact across both kinds of change.
-
-[`gallery/showcase_nyc_pickups_explorer.py`](gallery/showcase_nyc_pickups_explorer.py) combines all three into
-one dashboard -- see [More examples](#more-examples).
+from an in-place update. [`gallery/showcase_nyc_pickups_explorer.py`](gallery/showcase_nyc_pickups_explorer.py)
+combines this in-place filter/aggregator switch with the box-select stats panel above into one dashboard.
 
 ## Large data
 
 Datashader's own API, `rasterize()` (used through `render_holoviews`, not a dedicated `render_datashader`), is
 the point of this guide: every example above bins millions of rows into a fixed-size image server-side, so
 message size and render cost are set by *screen resolution*, not row count. See
-[Payload and latency at scale](#payload-and-latency-at-scale) below for how payload and latency compare at 1M/10M rows.
-This is the "summarize on the server" approach from
+[Payload and latency at scale](#payload-and-latency-at-scale) below for how payload and latency compare at
+1M/10M rows. This is the "summarize on the server" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data).
 
-At real scale (millions of rows), push summaries instead of raw points when linking a
-brush to another view -- see [Linking widgets, pattern 7: brushing large data](../../guide/linked-views/index.md#7-brushing-large-data-push-summaries-not-points),
+At real scale (millions of rows), push summaries instead of raw points when linking a brush to another view --
+see [Linking widgets: brushing large data](../../guide/linked-views/index.md#7-brushing-large-data-push-summaries-not-points),
 which builds this exact raster + linked-histogram shape end to end.
-
-## Layout and sizing
-
-Covered in full in the [HoloViews guide's Layout and sizing section](../holoviews/index.md#layout-and-sizing):
-pass `responsive=True` (every example in this guide does) so the plot -- and the aggregation region -- fills its
-container, and give the output a fixed `height` plus `fillable=True` if you want a specific size rather than
-fill-the-card. Nothing about Datashader specifically changes that story: the rasterized image resizes (and
-re-aggregates at the new pixel dimensions) the same way a plain Bokeh plot does.
-
-## Gotchas and limitations
-
-
-- **Build the plot inside the render function, never at module level.** This is the HoloViews guide's
-  cross-session leak finding, and it matters even more here: a module-level `DynamicMap` is shared by every
-  session, so one visitor's zoom repaints *everyone's* plot with the wrong region. The data (the `DataFrame`) is
-  fine to load once at module level or in a sibling module; only the `hvplot`/`rasterize()`/`datashade()` object
-  itself must be built per session (every example in this guide already does this, inside `@render_holoviews`).
-- **Reuse `rasterize()`'s own internal `RangeXY` stream rather than constructing a second one.** Covered in detail
-  above under [Reading the current viewport into Shiny](#reading-the-current-viewport-into-shiny) -- grab it with
-  `next(s for s in img.streams if isinstance(s, RangeXY))` and use an idempotent `.set()`. A second,
-  independently-constructed `RangeXY(source=img)` no longer risks the re-render loop older shinywidgets versions
-  had, but it's still a redundant stream to maintain for no benefit.
-- **Aggregation runs on the server's event loop.** A very large aggregation briefly delays every other session
-  that Shiny process is serving (same note as the HoloViews guide's general stream-callback behavior). In
-  practice this is rarely the bottleneck: Datashader's Numba-compiled aggregation itself stays well under 100 ms
-  even at 10,000,000 points; see the latency numbers below, which are dominated by debounce and network
-  transfer, not aggregation time.
 
 ## Payload and latency at scale
 
@@ -750,52 +693,31 @@ quickly.
 
 Re-aggregation on zoom is sub-second even at 10,000,000 points, and the response payload is just the new image
 frame -- a few MB regardless of whether the underlying data is 1,000,000 or 10,000,000 points. A zoom gesture
-doesn't re-aggregate on every wheel tick either; it's debounced to a couple of updates per gesture -- consistent
-with "the payload is the image, not the data."
+doesn't re-aggregate on every wheel tick either; it's debounced to a couple of updates per gesture --
+consistent with "the payload is the image, not the data."
 
-## Session and shared-data memory notes
+## Layout and sizing
 
-The big dataframe and the rasterized plot have **different** sharing rules, and it's worth being precise about
-which is which:
+Covered in full in [the HoloViews guide](../holoviews/index.md): pass `responsive=True` (every example in this
+guide does) so the plot -- and the aggregation region -- fills its container, and give the output a fixed
+`height` plus `fillable=True` if you want a specific size rather than fill-the-card. The rasterized image
+resizes (and re-aggregates at the new pixel dimensions) the same way a plain Bokeh plot does.
 
-- **The dataframe is plain data, not an ipywidget -- load it once, normally.** A module-level
-  `pickups = pd.read_parquet(...)` (or the equivalent generation code) is safe to share read-only across every
-  session; nothing about it is session-scoped.
-- **But a Shiny Express app's top-level code runs once per *session*, not once per process.** If the big dataframe is loaded or generated inline at the top of your
-  Express `app.py`, every visitor re-loads or re-generates it. For data big enough that this matters, put the
-  loading code in a plain sibling module (e.g. `data.py`) and `import` it from the Express file -- Python's normal
-  module-cache means `data.py`'s top level runs exactly once per process, no matter how many sessions connect.
-  This generalizes beyond Datashader (it's how the roster's `shared_lifetime()`-in-Express-file gotcha, noted in
-  the HoloViews/reacting-to-widgets guides, arises too), but it matters more here given the data sizes involved.
-- **Do not use `shinywidgets.shared_lifetime()` for the rasterized plot itself.** `shared_lifetime()` is for
-  sharing one *widget* across every session (so everyone sees the same thing, and one person's interaction
-  changes it for everyone) -- exactly the cross-session leak this guide's first Gotcha warns against for a
-  Datashader `DynamicMap`. Use a plain per-process cache for the dataframe; build the plot per session, as every
-  example in this guide does.
+## Gotchas
 
-## More examples
-
-### `gallery/template_zoom_reaggregate.py` (template)
-
-A minimal, adaptable starting point: a million-point rasterized scatter with a live "points in view" readout.
-Swap in your own lat/lon or x/y columns and landmarks.
-
-![template](img/gallery_template_before.webp)
-![template, zoomed](img/gallery_template_after.webp)
-
-### `gallery/showcase_nyc_pickups_explorer.py` (showcase)
-
-A fuller dashboard: a landmark filter and an aggregator picker that restyle the plot in place (zoom preserved),
-plus a box-select panel computing exact stats on the full filtered data. Combines all three
-[coordination patterns](#coordinating-multiple-views) above into one app. The aggregator picker toggles between
-count and mean fare only -- both are `rasterize()` aggregators, swappable via a single `param.Parameter`. Adding
-`count_cat` to the same picker would mean swapping the whole operation pipeline (`rasterize()` to `datashade()`)
-reactively, not just the aggregator, so it's left as the static example in
-[Aggregators](#aggregators-count-mean-of-a-column-count-per-category) above instead.
-
-![showcase, initial](img/gallery_showcase_initial.webp)
-![showcase, after a box-select](img/gallery_showcase_boxselect.webp)
-![showcase, zoomed and switched to mean fare](img/gallery_showcase_zoom_mean.webp)
+- **Build the plot inside the render function, never at module level.** A module-level `DynamicMap` is shared
+  by every session, so one visitor's zoom repaints *everyone's* plot with the wrong region -- the same
+  cross-session leak [the HoloViews guide](../holoviews/index.md) warns about for any `DynamicMap`. The
+  dataframe itself is plain data, not an ipywidget: it's safe to load once at module level, though for data big
+  enough that loading matters, put it in a plain sibling module instead, since a Shiny Express app's top-level
+  code runs once per *session*. Only the `hvplot`/`rasterize()`/`datashade()` object must be built per session,
+  as every example above does -- and don't reach for `shinywidgets.shared_lifetime()` here either, since that
+  shares one *widget* across every session, exactly the leak this bullet warns against.
+- **Aggregation runs on the server's event loop.** A very large aggregation briefly delays every other session
+  that Shiny process is serving. In practice this is rarely the bottleneck: Datashader's Numba-compiled
+  aggregation itself stays well under 100 ms even at 10,000,000 points; the latency in
+  [Payload and latency at scale](#payload-and-latency-at-scale) above is dominated by debounce and network
+  transfer, not aggregation time.
 
 ## Learn more
 
