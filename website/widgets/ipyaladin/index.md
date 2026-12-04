@@ -496,9 +496,8 @@ gate on the `_ready` trait instead: current ipyaladin never sets it (see
 ### Rate limiting
 
 None of ipyaladin's four accessors declare a default rate policy, but `target()` and `fov()` are the ones
-where that matters: a drag or a scroll-zoom reports many updates while it's in progress, not one at the end.
-A 10-step synthetic drag in this pass's verification moved an undebounced counter from 2 to 13 -- every
-intermediate mouse position republished. Pass `rate_policy="debounce"` (and optionally `rate_delay=`) to
+where that matters: a drag or a scroll-zoom reports many updates while it's in progress, not one at the end --
+every intermediate mouse position republishes. Pass `rate_policy="debounce"` (and optionally `rate_delay=`) to
 `@render_ipyaladin(...)` to coalesce a burst of pans/zooms into the trailing one, the same two keyword
 arguments every renderer in this roster accepts:
 
@@ -537,9 +536,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 Debounce coalesces updates that arrive less than `rate_delay` apart, publishing once the stream goes quiet
 for that long -- it does not guarantee exactly one publish per gesture, since a long or jittery drag can
-still have quiet gaps longer than the delay in the middle of it. A 10-step synthetic drag against this
-debounced app published 4 updates; the same drag with no rate limit (the earlier example) published 11 --
-a real reduction, just not an exact 1:1 "one event per gesture" guarantee. If you need the latter, track the
+still have quiet gaps longer than the delay in the middle of it. It's a real reduction in update volume, just
+not an exact 1:1 "one event per gesture" guarantee. If you need the latter, track the
 drag's end yourself (e.g., `mouseup` isn't exposed, but a sufficiently long `rate_delay` relative to your
 users' typical pause-between-moves gets close in practice).
 
@@ -726,7 +724,7 @@ HiPS tiles are fetched from CDS only for the part of the sky currently in view, 
 zoom level needs, the same idea as a web map's tile pyramid. `add_table()` catalogs are a different story: every
 row travels to the browser in one message when you call it, same as a table-heavy renderer like
 [mols2grid](../mols2grid/index.md#large-data) -- for catalogs past a few thousand rows, that message can approach
-Shiny's websocket limit (`shiny run --ws-max-size` raises it). No exact row-count ceiling was measured this pass.
+Shiny's websocket limit (`shiny run --ws-max-size` raises it).
 
 ## Layout and sizing
 
@@ -773,9 +771,8 @@ layout quirk to call out beyond the general shinywidgets fill behavior.
   in-place effects on `reactive_read(w, "_is_loaded")` instead, as this guide does throughout.
 - **Name resolution (`target="some name"`) is a blocking HTTP call to CDS's Sesame service**, including at
   *construction* time -- `Aladin(target="M31")` blocks the render function on that request. If CDS is slow
-  or unreachable, this raises `WidgetNotReadyError`/`NameResolveError` and the render fails outright (verified:
-  with Sesame unreachable, every example that named a target directly in the constructor raised until changed
-  to a coordinate string). Prefer coordinates (or a pre-resolved lookup table, as in every example above) for anything set
+  or unreachable, this raises `WidgetNotReadyError`/`NameResolveError` and the render fails outright. Prefer
+  coordinates (or a pre-resolved lookup table, as in every example above) for anything set
   programmatically, and reserve name strings for a user-driven search box where the occasional network
   round trip is expected.
 - **`set_listener()` is not session-safe.** `Aladin.listener_callback` is a class-level dict shared by every
