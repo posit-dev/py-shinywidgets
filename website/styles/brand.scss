@@ -76,7 +76,7 @@ main pre:not(.sourceCode) { background: $code-bg; border: 1px solid $border-colo
 /* Screenshots get a quiet frame */
 main img:not(.thumbnail-image) { border-radius: 10px; border: 1px solid $border-color; box-shadow: 0 20px 50px -30px rgba(18, 20, 27, .35); }
 
-/* Quick tour: a grid of linked thumbnails, each opening its example in Shinylive */
+/* Overview: a grid of linked thumbnails, each opening its example in Shinylive */
 .sw-tour > p { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.25rem; }
 .sw-tour a { display: flex; flex-direction: column; gap: .5rem; color: inherit; font-weight: 600; text-decoration: none; }
 .sw-tour a img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; }

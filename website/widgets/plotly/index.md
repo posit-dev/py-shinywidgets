@@ -59,10 +59,9 @@ def plot():
 Return any plotly figure -- from `plotly.express` or `graph_objects` -- and it fills its output. No height
 settings needed.
 
-## Quick tour
+## Overview
 
-A look at what you can build. Click any of them to open the app, with its code, in Shinylive; the rest of this
-page walks through how they work.
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
 ::: {.sw-tour}
 [![](img/gallery_gapminder_dark.webp) An animated bubble chart](gallery/showcase_gapminder_explorer.py)
