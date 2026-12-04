@@ -18,7 +18,7 @@ geoms, statistical transforms, scales, faceting, and a rich theming system, all 
 0.15 it also supports **compositions** -- arranging whole plots next to and above one another with `|` and `/`,
 the same operators patchwork popularized in R.
 
-Shiny for Python can already show a plotnine plot with the built-in `@render.plot`: it calls `.draw()` and sends
+Shiny can already show a plotnine plot with the built-in `@render.plot`: it calls `.draw()` and sends
 back a static PNG. `@render_plotnine` (`pip install 'shinywidgets[plotnine]'`) instead draws the plot once to a
 live [ipympl](https://matplotlib.org/ipympl/) canvas that stays on the server for as long as the output is
 displayed. That gets you a few things a static image can't: the matplotlib toolbar (zoom, pan, home, back/forward,
