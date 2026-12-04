@@ -112,48 +112,48 @@ full version with a runnable example; this table is the index into all of them, 
 | Widget | In-place API |
 |---|---|
 | [plotly](../../widgets/plotly/index.md#updating-in-place) | `.widget` traces under `batch_update()` (`trace.marker.color = ...`) |
-| [altair](../../widgets/altair/index.md#updating-the-widget-from-python) | `chart.widget.params.<name> = value` (selections are read-only from Python) |
-| [bokeh](../../widgets/bokeh/index.md#updating-the-widget-from-python) | mutate a kept `ColumnDataSource`/model reference directly |
-| [matplotlib](../../widgets/matplotlib/index.md#updating-the-widget-from-python) | edit the `Figure`'s artists, then `.widget.draw_idle()` |
-| [plotnine](../../widgets/plotnine/index.md#updating-the-widget-from-python) | the same matplotlib-artist technique, reached through `.widget` |
-| [bqplot](../../widgets/bqplot/index.md#updating-the-widget-from-python) | mutate a mark's or scale's traits on the existing `Figure` |
-| [holoviews](../../widgets/holoviews/index.md#updating-the-widget-from-python) | drive a `DynamicMap` with `hv.streams.Pipe`/`Params` |
-| [geoviews](../../widgets/geoviews/index.md#updating-the-widget-from-python) | the same `hv.streams.Pipe` mechanism as holoviews |
-| [datashader](../../widgets/datashader/index.md#updating-the-widget-from-python) | `hv.streams.Params` driving `rasterize()`'s aggregator/filter |
-| [jscatter](../../widgets/jscatter/index.md#updating-the-widget-from-python) | a method on `plot.value` or a trait on `.widget`, under `reactive.isolate()` |
-| [obsplot](../../widgets/obsplot/index.md#updating-the-widget-from-python) | assign a new spec to `.widget.spec` |
-| [panel](../../widgets/panel/index.md#updating-the-widget-from-python) | mutate `.value` (the live Panel object) directly |
-| [ipyleaflet](../../widgets/ipyleaflet/index.md#updating-the-widget-from-python) | mutate `.widget`'s layers/traits (style, visibility, basemap) |
-| [leafmap](../../widgets/leafmap/index.md#updating-the-widget-from-python) | the same ipyleaflet-backed trait writes |
-| [localtileserver](../../widgets/localtileserver/index.md#updating-the-widget-from-python) | `map.widget.layers[...].url`/`.opacity` -- the ipyleaflet pattern |
-| [maplibre](../../widgets/maplibre/index.md#updating-the-widget-from-python) | `.widget` methods: `set_paint_property`, `set_filter`, `set_data`, `add_layer` |
-| [lonboard](../../widgets/lonboard/index.md#updating-the-widget-from-python) | `layer.<trait> = ...` to restyle, or `map.widget.fly_to(...)` to move the camera |
-| [geolibre](../../widgets/geolibre/index.md#updating-the-widget-from-python) | project-mutation methods: `add_geojson()`, `set_center()`, `layer.set_style()` |
-| [keplergl](../../widgets/keplergl/index.md#updating-the-widget-from-python) | `.widget.data = ...` (orders of magnitude smaller than re-sending the full bundle) |
-| [itables](../../widgets/itables/index.md#updating-the-widget-from-python) | `table.widget.selected_rows = [...]` |
-| [reactable](../../widgets/reactable/index.md#updating-the-widget-from-python) | `tbl.widget.props = {**w.props, ...}` |
-| [ipydatagrid](../../widgets/ipydatagrid/index.md#updating-the-widget-from-python) | `.transform()`, `.set_cell_value*()`, or assigning `.selections` |
-| [perspective](../../widgets/perspective/index.md#updating-the-widget-from-python) | `.widget.update()`, `.widget.theme = ...` |
-| [mosaic](../../widgets/mosaic/index.md#updating-the-widget-from-python) | assign a new `.widget.spec` (resets the current selection) |
-| [quak](../../widgets/quak/index.md#updating-the-widget-from-python) | layout only (`.layout.height`) -- the `sql` trait is read-only from Python |
-| [pygwalker](../../widgets/pygwalker/index.md#updating-the-widget-from-python) | none -- no synced trait; carry a saved chart spec forward across a re-render instead |
-| [embedding-atlas](../../widgets/embedding-atlas/index.md#updating-the-widget-from-python) | none -- ignores Python trait writes; round-trip `_state` across a re-render instead |
-| [k3d](../../widgets/k3d/index.md#updating-the-widget-from-python) | `.widget.objects[i].<trait>` |
-| [pythreejs](../../widgets/pythreejs/index.md#updating-the-widget-from-python) | any trait on any object reachable from `scene.widget` |
-| [ipyvolume](../../widgets/ipyvolume/index.md#updating-the-widget-from-python) | `plot.widget.<trait>` |
-| [pyvista](../../widgets/pyvista/index.md#updating-the-widget-from-python) | none -- `.widget` is a dead HTML snapshot; every change is a re-render |
-| [mols2grid](../../widgets/mols2grid/index.md#updating-the-widget-from-python) | `grid.grid.filter(mask)` |
-| [nglview](../../widgets/nglview/index.md#updating-the-widget-from-python) | `.widget.add_representation(...)`, `.widget.frame = ...`, `.widget.clear_representations()` |
+| [altair](../../widgets/altair/index.md#updating-in-place) | `chart.widget.params.<name> = value` (selections are read-only from Python) |
+| [bokeh](../../widgets/bokeh/index.md#updating-in-place) | mutate a kept `ColumnDataSource`/model reference directly |
+| [matplotlib](../../widgets/matplotlib/index.md#updating-in-place) | edit the `Figure`'s artists, then `.widget.draw_idle()` |
+| [plotnine](../../widgets/plotnine/index.md#updating-in-place) | the same matplotlib-artist technique, reached through `.widget` |
+| [bqplot](../../widgets/bqplot/index.md#updating-in-place) | mutate a mark's or scale's traits on the existing `Figure` |
+| [holoviews](../../widgets/holoviews/index.md#updating-in-place) | drive a `DynamicMap` with `hv.streams.Pipe`/`Params` |
+| [geoviews](../../widgets/geoviews/index.md#updating-in-place) | the same `hv.streams.Pipe` mechanism as holoviews |
+| [datashader](../../widgets/datashader/index.md#updating-in-place) | `hv.streams.Params` driving `rasterize()`'s aggregator/filter |
+| [jscatter](../../widgets/jscatter/index.md#updating-in-place) | a method on `plot.value` or a trait on `.widget`, under `reactive.isolate()` |
+| [obsplot](../../widgets/obsplot/index.md#updating-in-place) | assign a new spec to `.widget.spec` |
+| [panel](../../widgets/panel/index.md#updating-in-place) | mutate `.value` (the live Panel object) directly |
+| [ipyleaflet](../../widgets/ipyleaflet/index.md#updating-in-place) | mutate `.widget`'s layers/traits (style, visibility, basemap) |
+| [leafmap](../../widgets/leafmap/index.md#updating-in-place) | the same ipyleaflet-backed trait writes |
+| [localtileserver](../../widgets/localtileserver/index.md#updating-in-place) | `map.widget.layers[...].url`/`.opacity` -- the ipyleaflet pattern |
+| [maplibre](../../widgets/maplibre/index.md#updating-in-place) | `.widget` methods: `set_paint_property`, `set_filter`, `set_data`, `add_layer` |
+| [lonboard](../../widgets/lonboard/index.md#updating-in-place) | `layer.<trait> = ...` to restyle, or `map.widget.fly_to(...)` to move the camera |
+| [geolibre](../../widgets/geolibre/index.md#updating-in-place) | project-mutation methods: `add_geojson()`, `set_center()`, `layer.set_style()` |
+| [keplergl](../../widgets/keplergl/index.md#updating-in-place) | `.widget.data = ...` (orders of magnitude smaller than re-sending the full bundle) |
+| [itables](../../widgets/itables/index.md#updating-in-place) | `table.widget.selected_rows = [...]` |
+| [reactable](../../widgets/reactable/index.md#updating-in-place) | `tbl.widget.props = {**w.props, ...}` |
+| [ipydatagrid](../../widgets/ipydatagrid/index.md#updating-in-place) | `.transform()`, `.set_cell_value*()`, or assigning `.selections` |
+| [perspective](../../widgets/perspective/index.md#updating-in-place) | `.widget.update()`, `.widget.theme = ...` |
+| [mosaic](../../widgets/mosaic/index.md#updating-in-place) | assign a new `.widget.spec` (resets the current selection) |
+| [quak](../../widgets/quak/index.md#updating-in-place) | layout only (`.layout.height`) -- the `sql` trait is read-only from Python |
+| [pygwalker](../../widgets/pygwalker/index.md#updating-in-place) | none -- no synced trait; carry a saved chart spec forward across a re-render instead |
+| [embedding-atlas](../../widgets/embedding-atlas/index.md#updating-in-place) | none -- ignores Python trait writes; round-trip `_state` across a re-render instead |
+| [k3d](../../widgets/k3d/index.md#updating-in-place) | `.widget.objects[i].<trait>` |
+| [pythreejs](../../widgets/pythreejs/index.md#updating-in-place) | any trait on any object reachable from `scene.widget` |
+| [ipyvolume](../../widgets/ipyvolume/index.md#updating-in-place) | `plot.widget.<trait>` |
+| [pyvista](../../widgets/pyvista/index.md) | none -- `.widget` is a dead HTML snapshot; every change is a re-render |
+| [mols2grid](../../widgets/mols2grid/index.md#updating-in-place) | `grid.grid.filter(mask)` |
+| [nglview](../../widgets/nglview/index.md#updating-in-place) | `.widget.add_representation(...)`, `.widget.frame = ...`, `.widget.clear_representations()` |
 | [vitessce](../../widgets/vitessce/index.md#updating-the-widget-from-python) | edit a deep copy of `.widget._config`, bump `uid`, reassign it |
-| [vizarr](../../widgets/vizarr/index.md#updating-the-widget-from-python) | `.widget.add_image()` (add-only -- no remove or replace) |
-| [niivue](../../widgets/niivue/index.md#updating-the-widget-from-python) | `.widget.set_*()` methods and writable traits (`volumes[i].cal_min`, `scene.crosshair_pos`) |
-| [ipyaladin](../../widgets/ipyaladin/index.md#updating-the-widget-from-python) | `sky.widget.<trait> = ...` |
-| [rerun](../../widgets/rerun/index.md#updating-the-widget-from-python) | the high-level `Viewer` wrapper's `update_panels()`/`set_time_ctrl()` |
-| [ipycytoscape](../../widgets/ipycytoscape/index.md#updating-the-widget-from-python) | `network.widget.<trait> = ...` |
-| [ipysigma](../../widgets/ipysigma/index.md#updating-the-widget-from-python) | none -- writes reach the browser model but nothing redraws; re-render, carrying `camera_state` forward |
-| [drawdata](../../widgets/drawdata/index.md#updating-the-widget-from-python) | `ScatterWidget`: `canvas.widget.data = [...]`; `BarWidget`: none, re-render only |
-| [ipycanvas](../../widgets/ipycanvas/index.md#updating-the-widget-from-python) | draw directly on `.widget` from an effect |
-| [ipyfilechooser](../../widgets/ipyfilechooser/index.md#updating-the-widget-from-python) | `.widget.show_hidden`, `.widget.filter_pattern`, `.widget.reset(...)` |
+| [vizarr](../../widgets/vizarr/index.md#updating-in-place) | `.widget.add_image()` (add-only -- no remove or replace) |
+| [niivue](../../widgets/niivue/index.md#updating-in-place) | `.widget.set_*()` methods and writable traits (`volumes[i].cal_min`, `scene.crosshair_pos`) |
+| [ipyaladin](../../widgets/ipyaladin/index.md#updating-in-place) | `sky.widget.<trait> = ...` |
+| [rerun](../../widgets/rerun/index.md#updating-in-place) | the high-level `Viewer` wrapper's `update_panels()`/`set_time_ctrl()` |
+| [ipycytoscape](../../widgets/ipycytoscape/index.md#updating-in-place) | `network.widget.<trait> = ...` |
+| [ipysigma](../../widgets/ipysigma/index.md#updating-in-place) | none -- writes reach the browser model but nothing redraws; re-render, carrying `camera_state` forward |
+| [drawdata](../../widgets/drawdata/index.md#updating-in-place) | `ScatterWidget`: `canvas.widget.data = [...]`; `BarWidget`: none, re-render only |
+| [ipycanvas](../../widgets/ipycanvas/index.md#updating-in-place) | draw directly on `.widget` from an effect |
+| [ipyfilechooser](../../widgets/ipyfilechooser/index.md#updating-in-place) | `.widget.show_hidden`, `.widget.filter_pattern`, `.widget.reset(...)` |
 | [render_widget (any anywidget)](../any-widget/index.md#updating-the-widget-from-python) | the same pattern, generically: `.widget.<trait> = ...` from an effect |
 
 A handful of widgets have no in-place path at all (pygwalker, embedding-atlas, pyvista, ipysigma): their browser

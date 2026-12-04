@@ -471,7 +471,7 @@ def plot():
 `rasterize()` bins every point into a 700x450 grid on the server before anything crosses the wire, so the
 payload is the *image* (plus the surrounding Bokeh document's own JSON, which is the fixed majority of these
 bytes at this image size), not the data -- it barely moves between 10K points and 1M. See the datashader guide's own
-[Payload and latency at scale](../../widgets/datashader/index.md#payload-and-latency-at-scale) section.
+[Payload and latency at scale](../../widgets/datashader/index.md#large-data) section.
 
 embedding-atlas's climb over the same range is the opposite shape, for a specific reason:
 unlike datashader, its WebGPU scatter map draws the real points on the client, so `EmbeddingAtlasWidget` has to
@@ -507,7 +507,7 @@ larger accessor set.
   virtualization note for the equivalent story on its `maxBytes` downsampling.
 - **Tens of millions of rows and up, as a dense overview:** datashader stays flat from 10K to 10M points
   because the payload is an image, not the data -- reach for it once a raw scatter stops
-  being viable at all (the [datashader guide](../../widgets/datashader/index.md#payload-and-latency-at-scale) found a
+  being viable at all (the [datashader guide](../../widgets/datashader/index.md#large-data) found a
   plain scatter didn't even finish transferring 10,000,000 points within a reasonable time).
 - **Embedding/cluster exploration with auto-labeling, charts, and SQL filtering built in:** embedding-atlas, but
   budget for its payload like the GPU scatter renderers above (several MB at 10K, growing into the tens of MB

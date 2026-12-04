@@ -285,11 +285,11 @@ spaces"}`); hovering a rack shows its address and capacity:
 - **`map_style` / `map_provider` -> `MapOptions(style=...)`.** pydeck defaults to `map_provider="carto"`
   (token-free) and only needs a key for Mapbox/Google styles or satellite imagery. maplibre's token-free
   defaults are `maplibre.basemaps.Carto` and `OpenFreeMap` (see the [maplibre basemap
-  section](../maplibre/index.md#vector-tile-basemaps-no-api-key)) -- same idea, different names, and no
+  section](../maplibre/index.md)) -- same idea, different names, and no
   satellite-imagery equivalent without your own vector/raster source.
 - **GPU-side aggregation layers (Hexagon, Grid, Heatmap, CPU) still work identically** -- they're the
   same deck.gl layers, just hosted on a maplibre map instead of pydeck's own canvas. See the [maplibre
-  guide's own deck.gl section](../maplibre/index.md#deckgl-layers-the-render_pydeck-migration-path) and
+  guide's own deck.gl section](../maplibre/index.md) and
   its UK-accidents showcase for a Hexagon example at scale.
 
 [`gallery/template_bike_racks.py`](gallery/template_bike_racks.py) combines the restyle-in-place
@@ -305,7 +305,7 @@ If your pydeck map's bottleneck was data volume rather than deck.gl's layer cata
 Arrow/GeoArrow data and restyles with no data re-transfer at all, whereas every
 `set_deck_layers()` call on a maplibre map re-sends the full layer JSON (fine up to a few hundred
 thousand rows; see the [maplibre guide's gallery
-showcase](../maplibre/index.md#showcase_uk_accidentspy) for a 140k-point example of that trade-off).
+showcase](../maplibre/index.md) for a 140k-point example of that trade-off).
 lonboard also has real reactive **accessors** (`view_state()`, `clicked()`, `selected()`,
 `selected_bounds()`), not just a `reactive_read()` tier, and a built-in box-select -- useful once an app
 needs more than click/pan.
@@ -431,7 +431,7 @@ render once and never react to anything.
 - `clicked` is a location, not a picked feature, on both migration targets: maplibre only reports
   where you clicked, not pydeck's old picked object. Find the nearest row in Python instead, as
   `examples/03_view_state_clicked.py` and the [maplibre guide's click-to-detail
-  pattern](../maplibre/index.md#click---detail-card) do. lonboard's `selected()` accessor does give
+  pattern](../maplibre/index.md) do. lonboard's `selected()` accessor does give
   you the picked row index directly, if per-feature picking matters more than deck.gl's aggregation
   layers.
 - Every `set_deck_layers()` call re-sends the layer's data as JSON. Fine at the scale of this guide's

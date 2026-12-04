@@ -130,7 +130,7 @@ plot's own data frame, empty while nothing is selected.
 
 bqplot's `selected_rows(df)` works the same way, feeding a plain `render.data_frame`
 instead of a dedicated table widget -- see the
-[bqplot guide](../../widgets/bqplot/index.md#coordinating-multiple-views).
+[bqplot guide](../../widgets/bqplot/index.md#linking-widgets).
 
 The selection doesn't have to come from a drag at all: plotly's `visible_traces()`
 reports which traces a legend click left visible, so you can filter a table or chart by
@@ -789,7 +789,7 @@ across marks that belong to two separately-rendered `Figure`s fails outright in
 shinywidgets (`Could not create a view for model id ...`; the brush overlay never
 renders on either figure). The same code works in a plain Jupyter notebook, so this is a
 shinywidgets limitation, not a bqplot bug. The
-[bqplot guide](../../widgets/bqplot/index.md#gotchas-and-limitations) works around it with the
+[bqplot guide](../../widgets/bqplot/index.md#gotchas) works around it with the
 same Python round-trip as above (read one mark's `selected()`, write the other mark's
 `.selected` trait) -- start from that pattern instead of bqplot's own notebook examples.
 
@@ -1167,7 +1167,7 @@ applies) -- browser-sent SQL can't read or write server files. Pass
 `allow_unrestricted_connection=True` to opt out if you need the shared connection to
 reach outside data it was explicitly given.
 
-[embedding-atlas](../../widgets/embedding-atlas/index.md#coordinating-multiple-views)'s
+[embedding-atlas](../../widgets/embedding-atlas/index.md#linking-widgets)'s
 `predicate()` applies the same "through Shiny" idea to its own lasso/click crossfilter:
 a DuckDB `WHERE` clause you can replay against a second connection to drive a `plotly`
 breakdown chart, since the atlas itself can only be driven one way (out, never in).
@@ -1328,7 +1328,7 @@ def _brush_parallax():
 `brushing()` -- the live, debounced variant of `brushed()` -- is what makes this feel
 fluid: the raster re-filters and the other histogram's bars update continuously while the
 user drags, not just once at release. Same `hv.DynamicMap`/`hv.streams.Params` idiom as the
-[datashader guide's category-filter example](../../widgets/datashader/index.md#driving-the-aggregator-and-a-category-filter-from-shiny-inputs)
+[datashader guide's category-filter example](../../widgets/datashader/index.md#updating-in-place)
 ([HoloViews guide](../../widgets/holoviews/index.md) for `render_holoviews` itself, which has no
 accessors of its own). Neither figure is rebuilt, so the sky map's zoom survives every brush.
 
@@ -1414,7 +1414,7 @@ raster and the same two histograms over the same 5,000,000 rows as a single Mosa
 with no `@reactive.effect` at all: `filterBy: "$brush"` on the raster mark and
 `{"select": "intervalX", "as": "$brush"}` on each histogram push the brush through
 Mosaic's own crossfilter grammar -- same idiom as the
-[mosaic guide's raster example](../../widgets/mosaic/index.md#scale-a-million-rows-still-instant),
+[mosaic guide's raster example](../../widgets/mosaic/index.md#a-million-row-raster),
 scaled up 5x with the interactor moved onto the histograms.
 
 ![before brushing](img/20_mosaic_brush_in_widget_before.webp)
@@ -1592,18 +1592,18 @@ different libraries, one shared calc:
 - Every guide's own "Coordinating multiple views" section has 2-4 more patterns specific
   to that widget, including several not shown here: start with
   [plotly](../../widgets/plotly/index.md#linking-widgets),
-  [itables](../../widgets/itables/index.md#coordinating-multiple-views),
-  [ipyleaflet](../../widgets/ipyleaflet/index.md#coordinating-multiple-views),
-  [lonboard](../../widgets/lonboard/index.md#coordinating-multiple-views),
-  [mosaic](../../widgets/mosaic/index.md#coordinating-multiple-views),
-  [quak](../../widgets/quak/index.md#coordinating-multiple-views),
-  [ipydatagrid](../../widgets/ipydatagrid/index.md#coordinating-multiple-views),
-  [bqplot](../../widgets/bqplot/index.md#coordinating-multiple-views),
-  [maplibre](../../widgets/maplibre/index.md#coordinating-multiple-views),
-  [geolibre](../../widgets/geolibre/index.md#coordinating-multiple-views),
-  [ipycytoscape](../../widgets/ipycytoscape/index.md#coordinating-multiple-views),
-  [altair](../../widgets/altair/index.md#coordinating-multiple-views),
-  [perspective](../../widgets/perspective/index.md#coordinating-multiple-views),
-  [embedding-atlas](../../widgets/embedding-atlas/index.md#coordinating-multiple-views),
-  [datashader](../../widgets/datashader/index.md#coordinating-multiple-views), and
-  [holoviews](../../widgets/holoviews/index.md#coordinating-multiple-views).
+  [itables](../../widgets/itables/index.md#linking-widgets),
+  [ipyleaflet](../../widgets/ipyleaflet/index.md#linking-widgets),
+  [lonboard](../../widgets/lonboard/index.md#linking-widgets),
+  [mosaic](../../widgets/mosaic/index.md#linking-widgets),
+  [quak](../../widgets/quak/index.md#linking-widgets),
+  [ipydatagrid](../../widgets/ipydatagrid/index.md#linking-widgets),
+  [bqplot](../../widgets/bqplot/index.md#linking-widgets),
+  [maplibre](../../widgets/maplibre/index.md#reacting-to-interaction),
+  [geolibre](../../widgets/geolibre/index.md#reacting-to-interaction),
+  [ipycytoscape](../../widgets/ipycytoscape/index.md#reacting-to-interaction),
+  [altair](../../widgets/altair/index.md#linking-widgets),
+  [perspective](../../widgets/perspective/index.md#linking-widgets),
+  [embedding-atlas](../../widgets/embedding-atlas/index.md#linking-widgets),
+  [datashader](../../widgets/datashader/index.md#reacting-to-interaction), and
+  [holoviews](../../widgets/holoviews/index.md#linking-widgets).
