@@ -26,9 +26,8 @@ serialization error), and treats a `height=` you set on `Reactable(...)` as an e
 Shiny's fill layout.
 
 The headline addition in this release is a set of reactive accessors -- `.selected()`, `.page()`,
-`.sorted()`, `.filtered()`, and `.search()` -- that read the table's live state back into Python, bridged from
-the same state API R's reactable uses for `Shiny.onInputChange`. Nothing is sent to the server until you call
-one of them.
+`.sorted()`, `.filtered()`, and `.search()` -- that read the table's live state back into Python. Nothing is
+sent to the server until you call one of them.
 
 Reach for reactable when you want a fast, good-looking, feature-complete table with the least code: grouping and
 aggregation, expandable rows, and themeable styling are first-class here in a way they aren't in
@@ -344,10 +343,8 @@ group-row-only and hits the same numeric-type gotcha noted above.)
 
 ## Reacting to user interaction
 
-reactable-py's own JavaScript never calls `model.send()`, but its bundle includes R reactable's full state API
-(`getState`/`onStateChange`), which shinywidgets subscribes to internally the first time you read an accessor.
-Nothing is sent to the server, and nothing is computed client-side beyond what the table already tracks, until
-then.
+Reading an accessor is free until you do it: nothing is sent to the server, and nothing is computed
+client-side beyond what the table already tracks, until the first time you read one.
 
 ### Accessor reference
 

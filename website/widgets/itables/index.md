@@ -14,7 +14,7 @@ image: "img/gallery_showcase_gapminder_dashboard_after.webp"
 [ITables](https://itables.org) wraps [DataTables](https://datatables.net) (the jQuery table library) for pandas
 and polars, maintained by Marc Wouts. In Jupyter it renders any data frame as an interactive HTML table with
 almost no code; in Shiny, `@render_itables` gives you the same table, with layout defaults that make it fill a
-card and scroll its rows, and a fix for a conflict between itables' bundled jQuery and the page's own.
+card and scroll its rows.
 
 The decorated function returns either a plain data frame (coerced to a default `ITable`) or an
 `itables.widget.ITable` constructed with options -- `select=True` for row selection, `buttons=[...]` for
@@ -557,13 +557,13 @@ for that if you also set a short explicit height.
 - **`ITable.update(df)` drops options you don't re-pass.** `columnDefs`, `buttons`, and similar are not
   preserved across `.update()` unless included in that call too. Keep them in one dict and reuse it (see
   "Updating the widget from Python").
-- **A plain `@render_widget` works too.** `@render_widget` returning an `ITable` gets the same fill defaults and
-  the jQuery fix as `@render_itables`; use `@render_itables` for the typed `.selected()` accessor and the
-  narrower `ImportError` message.
+- **A plain `@render_widget` works too.** `@render_widget` returning an `ITable` gets the same fill defaults
+  and compatibility fixes as `@render_itables`; use `@render_itables` for the typed `.selected()` accessor and
+  the narrower `ImportError` message.
 
-itables' bundled jQuery doesn't clobber Shiny's/bslib's global `$`, `$.fn.dataTable.render.number(...)` and
-other JS option recipes that depend on DataTables' jQuery plugin work via a compatibility shim, and dark mode
-(`ui.input_dark_mode()`) is legible (a CSS rule maps itables' DataTables theme variables onto Bootstrap's).
+itables' bundled jQuery doesn't conflict with Shiny's/bslib's own, JS option recipes that rely on DataTables'
+jQuery plugin (`$.fn.dataTable.render.number(...)` and friends) work as written, and dark mode
+(`ui.input_dark_mode()`) just works.
 
 ## `@render_itables` vs. Shiny's `render.data_frame`
 
@@ -578,7 +578,7 @@ Both render a data frame as an interactive table; the difference is in what the 
 | Styling | DataTables `columnDefs`/CSS (JS), or a rendered pandas `Styler` | Python `styles=` callable -- no JS required |
 | Export | `buttons=[...]` (copy, CSV, Excel, print) built in | None built in |
 | Extras | SearchPanes, RowGroup, FixedColumns, and the rest of the DataTables extension catalog | None of that catalog; zero extra JS dependency |
-| Dark mode | Needs the shinywidgets CSS fix (included) | Native (it's a Shiny/bslib component) |
+| Dark mode | Follows `ui.input_dark_mode()` | Native (it's a Shiny/bslib component) |
 
 Choose ITables when you want the DataTables feature set -- global search, export buttons, SearchPanes, a
 Jupyter-familiar look -- and your data comfortably fits in the browser. Choose `render.DataGrid`/`DataTable`

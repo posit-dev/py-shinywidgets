@@ -503,9 +503,7 @@ with ui.layout_columns(col_widths=[6, 6]):
 
 ![layout sizing](img/layout_sizing.webp)
 
-Scrolling to load more rows works at any height -- quak's own scroll listener only loads rows within about
-380px of the bottom, which a tall filling container would never reach; shinywidgets patches around that so
-scrolling keeps loading rows regardless of how tall the table is.
+Scrolling to load more rows works at any height, however tall the filling container is.
 
 ## Gotchas and limitations
 
