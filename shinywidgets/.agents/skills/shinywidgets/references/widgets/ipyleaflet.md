@@ -61,7 +61,7 @@ def _recenter():
 
 ## Gotchas
 
-- **Toggling `layer.visible` is cheap (~444 bytes); setting `layer.style`
+- **Toggling `layer.visible` is cheap (a few hundred bytes); setting `layer.style`
   on a GeoJSON layer is not** — it costs almost as much as a full
   re-render, because ipyleaflet's `GeoJSON` rebuilds its entire `data`
   trait on every style change (an upstream behavior, not a shinywidgets

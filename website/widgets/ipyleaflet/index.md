@@ -356,9 +356,6 @@ with ui.card(fill=False):
 
 ![camera state](img/06_camera_state_after.webp)
 
-Verified: clicking the zoom-in control moved the slider from 12 to 13 and updated `bounds`/`center` in the status
-box, in one Playwright pass.
-
 ### Clicks: `clicked()`
 
 ```{.python file="examples/07_clicked.py"}
@@ -390,10 +387,9 @@ with ui.layout_columns(col_widths=[8, 4]):
 ![clicked before](img/07_clicked_before.webp)
 ![clicked after](img/07_clicked_after.webp)
 
-Verified with a real click in Chromium. `clicked()` is kept across a re-render: click the map, trigger a
+`clicked()` is kept across a re-render: click the map, trigger a
 re-render some other way (e.g. a sidebar input the map doesn't depend on), and the previous click's coordinates
-are still there until the user clicks the new map -- verified by forcing a re-render after a click and confirming
-the value survives. Two more things worth knowing: a double-click sends two native `click` events plus a
+are still there until the user clicks the new map. Two more things worth knowing: a double-click sends two native `click` events plus a
 `dblclick` (which is ignored), but because both clicks of a double-click land on the same coordinate and
 `clicked()` is deduplicated like any other input (identical consecutive values don't re-publish), a reader only
 sees **one** update per double-click in practice, not two. Second: marker clicks don't bubble up to `clicked()`
@@ -404,9 +400,7 @@ sees **one** update per double-click in practice, not two. Second: marker clicks
 The same app as the drawing-tools example above demonstrates the accessor directly: `map.drawn_features()`
 returns `[]` until something is drawn, then a list of GeoJSON Feature dicts that updates as shapes are added,
 edited, or deleted. If the map has no `ipyleaflet.DrawControl`, reading it raises `TypeError` (add one with
-`m.add(DrawControl())`). See [`examples/05_draw_tool.py`](examples/05_draw_tool.py) and its screenshots above --
-verified by actually drawing a triangle with Playwright mouse events (click each vertex, double-click to finish)
-and confirming the count and geometry type.
+`m.add(DrawControl())`). See [`examples/05_draw_tool.py`](examples/05_draw_tool.py) and its screenshots above.
 
 ### Reading on demand
 
@@ -461,8 +455,8 @@ def _save_view():
 ![read on demand before](img/16_read_on_demand_before.webp)
 ![read on demand after](img/16_read_on_demand_after.webp)
 
-Verified: pan the map, draw a triangle, click Save once -- the saved entry has the panned-to center, the zoom
-level, and `shapes=1`, all read inside the button's own `@reactive.event` handler with nothing else subscribed to
+The saved entry captures the panned-to center, zoom level, and drawn-shape count at the moment Save is clicked,
+read inside the button's own `@reactive.event` handler with nothing else subscribed to
 `center()`/`zoom()`/`drawn_features()` elsewhere in the app.
 
 ### Beyond the accessors: `reactive_read`
@@ -503,8 +497,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ![marker drag before](img/08_marker_drag_before.webp)
 ![marker drag after](img/08_marker_drag_after.webp)
 
-Verified by dragging the marker with Playwright mouse events; the reported coordinates moved from the marker's
-starting location to the drop point. Other useful traits to `reactive_read()`: a `GeoJSON` layer's `hover_style`
+Other useful traits to `reactive_read()`: a `GeoJSON` layer's `hover_style`
 interactions via `on_hover`, and any `DrawControl`'s `last_action`/`last_draw` for more detail than
 `drawn_features()` exposes.
 
@@ -559,7 +552,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 ![rate limiting](img/09_rate_limiting.webp)
 
-Verified with a 30-step Playwright drag: the throttle (0.5 s window) brought it down to 2 effect runs. Note the
+The throttle caps how many effect runs a drag produces, no matter how many raw location updates it generates. Note the
 `reactive.isolate()` around `count.set(count() + 1)` -- without it, this effect reads and writes the same
 `reactive.Value` in one body, which makes it depend on its own output and re-run forever, freezing the whole
 session (the map and every other output stop updating, with no error printed). This is a generic Shiny footgun,
@@ -637,8 +630,7 @@ def _swap_basemap():
 ![inplace basemap](img/10_inplace_after_basemap.webp)
 ![inplace hidden](img/10_inplace_after_hide.webp)
 
-All three updates verified in Chromium: color swap, basemap swap (`m.substitute()`), and hiding the layer
-entirely via its `visible` trait. One easy-to-miss detail that caused a real bug while writing this guide:
+One easy-to-miss detail:
 `basemap_to_tiles()` does not set `base=True` on its result, so if you look up "the current base layer" by
 `layer.base` after a swap and forget to set it on the replacement, the next swap's lookup raises `StopIteration`
 -- an uncaught one kills the session. Always set `new.base = True` on the replacement before substituting.
@@ -647,10 +639,10 @@ entirely via its `visible` trait. One easy-to-miss detail that caused a real bug
 datasets entirely), or you need a clean slate, re-rendering is simpler and the cost is just the widget's own
 JS bundle (already cached) plus its current layer data -- which can be non-trivial for many `Marker` widgets.
 In-place updates still avoid the full re-render (so pan/zoom/drawn shapes survive), but don't
-assume every in-place update is cheap: a `visible` toggle is a tiny patch (~444 bytes, measured), but a `style`
+assume every in-place update is cheap: a `visible` toggle is a tiny patch (a few hundred bytes), but a `style`
 change on a `GeoJSON` layer re-sends the *entire* feature collection with the new style baked into every
-feature (~1.09 MB for this example's single-feature outline -- about the same payload as just re-rendering the
-whole map), because ipyleaflet bakes `style` into each feature rather than syncing it as a separate trait. For
+feature -- for a single-feature outline like this example, a payload on the same order as just re-rendering the
+whole map -- because ipyleaflet bakes `style` into each feature rather than syncing it as a separate trait. For
 a handful of visibility toggles, in-place updates are both less code and imperceptibly fast; for frequent style
 changes on data-heavy `GeoJSON` layers, re-rendering may cost about the same as updating in place.
 
@@ -708,9 +700,6 @@ with ui.layout_columns(col_widths=[7, 5]):
 ![spatial filter before](img/11_spatial_filter_before.webp)
 ![spatial filter after](img/11_spatial_filter_after.webp)
 
-Verified by dragging a rectangle with Playwright: the table went from empty to 201 of 249 rows, matching the
-drawn extent.
-
 ### Map viewport, a chart of what's visible
 
 `bounds()` makes "what's on screen" a reactive value. Pairing it with a `render_plotly` output (pairs with:
@@ -756,9 +745,6 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 ![viewport before](img/12_viewport_summary_before.webp)
 ![viewport after](img/12_viewport_summary_after.webp)
-
-Verified: zooming in twice dropped the chart from all 249 pods to the ~172 inside the new viewport, with the
-`night` bar shrinking proportionally more because that cluster sits further north.
 
 ### Click, find the nearest feature
 
@@ -850,8 +836,8 @@ def _sync_extent_rectangle():
 ![two maps before](img/14_two_maps_before.webp)
 ![two maps after](img/14_two_maps_after.webp)
 
-Verified by dragging the main map: the overview's center and its extent rectangle both followed, while the
-overview kept its own, more zoomed-out, view.
+The overview's center and its extent rectangle both follow the main map, while the
+overview keeps its own, more zoomed-out, view.
 
 ## Large data
 
