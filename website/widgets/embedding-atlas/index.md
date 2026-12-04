@@ -220,7 +220,8 @@ with ui.card(full_screen=True):
 ![auto labels, zoomed into the embedding view](img/auto_labels.webp)
 
 The Python `labels=` option (documented as taking the strings `"automatic"` or `"disabled"`, or a list of your own
-label dicts) doesn't do what its docstring says -- see the Gotchas section below before reaching for it.
+label dicts) doesn't do what its docstring says -- leave it unset for automatic labels, as the example above
+does.
 
 ### Images in the explorer
 
@@ -835,19 +836,6 @@ with ui.layout_columns(col_widths=[8, 4]):
   `examples/07_update_in_place.py` does), not by reading `.widget` from inside the render function that's about
   to replace it. `predicate()` and `selected_rows()` are safer here: calling either inside `atlas`'s own render
   function raises a `RuntimeError` naming the problem, rather than returning something stale.
-- **The `labels=` option's documented `"automatic"`/`"disabled"` strings don't work.** The class docstring (and
-  `EmbeddingAtlasWidget`'s own) says to pass `labels="automatic"` for auto-labels or `labels="disabled"` to turn
-  them off. Neither does what it says: I tried both, plus a custom label dict shaped exactly like the docstring's
-  own example, against the same data that shows labels perfectly well when `labels` is just left unset. Both
-  strings silently produced a map with **zero** labels -- identical results, despite claiming opposite behavior --
-  and the custom label dict threw a page error (`Cannot read properties of undefined (reading 'width')`) that also
-  left zero labels on screen. Tracing the frontend bundle confirms why: the literal strings `"automatic"` and
-  `"disabled"` don't appear anywhere in it, and the real on/off switch (`embeddingViewConfig.autoLabelEnabled`,
-  default on) isn't exposed by any Python option at all. `embeddingViewLabels` (what `labels=` actually sets) is a
-  separate prop for supplying your own label list; giving it any non-`None` value -- even a bogus string --
-  appears to suppress the automatic generator as a side effect, without successfully substituting your own labels
-  either. **The only way to get automatic labels through this API is to not pass `labels=` at all.** I could not
-  find a working way to explicitly disable them or supply custom ones from Python.
 - **Two widgets can't share one DuckDB connection.** The second `EmbeddingAtlasWidget(df, connection=con)`
   construction on an already-used connection raises `CatalogException: Table "embedding_atlas" already exists`.
   Create the connection inside the render function (or pass none and let the widget make its own default one)
@@ -855,11 +843,6 @@ with ui.layout_columns(col_widths=[8, 4]):
 - **`_props` changes from Python don't apply to a live explorer**, including things that *do* work as
   construction-time options (`point_size`, ...). There's no frontend listener that reapplies them after mount; a
   re-render is the only way to change them, same as `_predicate`.
-- **Automatic labels need some density to trigger.** The 139-row py-shinywidgets subset in
-  ["Updating the widget from Python"](#updating-the-widget-from-python) shows no labels at all after filtering to
-  it -- the full 6,088-row dataset's clusters are dense enough to pass the label generator's internal density
-  threshold, but a small or sparse subset may not produce any. This looks like the library's intended behavior
-  (there's no error, and it's consistent across repeated renders), not a bug.
 
 ## More examples
 
