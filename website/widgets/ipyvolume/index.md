@@ -440,7 +440,7 @@ with ui.layout_columns():
 ```
 
 ![Marker before pressing Play](img/12_sequence_before.webp)
-![Marker tracking the comet during playback](img/12_sequence_after.webp)
+![During playback](img/12_sequence_after.webp)
 
 ## Accessor reference
 
