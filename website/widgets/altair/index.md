@@ -139,8 +139,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return scatter.selected_rows("brush")[["Name", "Horsepower", "Miles_per_Gallon"]]
 ```
 
-![Table empty before brushing](img/04_interval_selection_before.webp)
-![Brushed cars fill the table](img/04_interval_selection_after.webp)
+![Nothing brushed, table empty](img/04_interval_selection_before.webp)
+![Table filled with brushed rows](img/04_interval_selection_after.webp)
 
 ### Click for details
 
@@ -192,7 +192,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![click to detail](img/12_click_to_detail_card_after.webp)
+![Clicked car's detail card shown](img/12_click_to_detail_card_after.webp)
 
 ## Updating in place
 
@@ -243,8 +243,8 @@ with ui.card(full_screen=True):
 
 Wrapping the initial read in `reactive.isolate()` keeps the render function from re-running on every slider move:
 
-![Before moving the slider](img/10_params_inplace_update_before.webp)
-![After moving the slider](img/10_params_inplace_update_after.webp)
+![Threshold at 20, several cars highlighted](img/10_params_inplace_update_before.webp)
+![Threshold at 45, no cars highlighted](img/10_params_inplace_update_after.webp)
 
 Use in-place param updates when you're restyling an existing chart (thresholds, highlighted categories, a bound
 range). Re-render (just read the input in the `@render_altair` function itself) when the structure changes --
@@ -306,8 +306,8 @@ with ui.card():
         return f"{len(rows)} selected, average {rows['Miles_per_Gallon'].mean():.1f} mpg"
 ```
 
-![Before brushing](img/11_vegalite_vs_shiny_linking_before.webp)
-![Brushed, bar chart and stat both update](img/11_vegalite_vs_shiny_linking_after.webp)
+![Full bar counts, nothing brushed](img/11_vegalite_vs_shiny_linking_before.webp)
+![Brushed region, bar chart and stat updated](img/11_vegalite_vs_shiny_linking_after.webp)
 
 The bar chart under the scatter plot is pure Vega-Lite: `transform_filter` recomputes the counts in the browser
 on every frame of the drag. The text below it is pure Shiny: averaging the selected rows' mpg isn't something
@@ -363,7 +363,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return Reactable(rows, default_page_size=6)
 ```
 
-![brush to reactable](img/13_brush_to_reactable_table_after.webp)
+![Brushed rows in a reactable table](img/13_brush_to_reactable_table_after.webp)
 
 ## Accessor reference
 
@@ -631,7 +631,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return scatter.selected_rows("brush").select("Name", "Horsepower")
 ```
 
-![polars](img/08_polars_frame_after.webp)
+![Brushed rows as a polars frame](img/08_polars_frame_after.webp)
 
 `df=` defaults to the chart's own data frame; pass it explicitly for charts whose data is a URL string, or a
 layered/concatenated chart whose layers weren't built from the identical data frame object.
@@ -753,7 +753,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"Showing model year {int(year)}" if year is not None else "..."
 ```
 
-![params reactive_read](img/09_params_reactive_read_after.webp)
+![Slider's model year read back into Python](img/09_params_reactive_read_after.webp)
 
 `local_tz` and `debounce_wait`, by contrast, *are* traits of `chart.widget` itself, so reading them doesn't need
 `reactive_read()` at all -- `chart.read("local_tz")` (the browser's IANA zone name used for naive temporal
