@@ -36,24 +36,23 @@ plotly ~5.4 MB) plus ~20–21 bytes/point afterward — the per-point rate is
 essentially identical across all three (packed binary either way, not a
 plotly-specific inefficiency). For a few hundred thousand points, jscatter's lighter bundle
 wins on cold-start bytes even though its marginal rate is no better; plotly
-also took ~2x as long to render 1M points client-side (8.8s vs. 3.1–3.7s)
+also took roughly 2x as long to render 1M points client-side
 because plotly.js's setup is slower per point.
 
 **perspective doesn't pay for row count at all** — identical payload at
 10,000 and 100,000 rows, because the browser only queries the visible rows
 of a server-side engine. **datashader's payload is an image, not the
-data** — 2.19 MB at 10K points, 2.36 MB at 1M (7.7% growth for 100x the
-data), because `rasterize()` bins points into a fixed-size grid on the
-server before anything crosses the wire.
+data** — it barely moves from 10K points to 1M, because `rasterize()` bins
+points into a fixed-size grid on the server before anything crosses the wire.
 
 ## Bundle size and first load
 
-Every app pays a shared static framework cost (~5.05 MB: Shiny's own JS/CSS,
+Every app pays a shared static framework cost (~5 MB: Shiny's own JS/CSS,
 Bootstrap, shinywidgets' loader) regardless of widget choice. On top of
 that, each renderer adds its own bundle, even for a near-empty widget:
-matplotlib ~0.23 MB, itables ~0.81 MB, ipyleaflet ~1.25 MB, jscatter
-~2.32 MB, k3d ~4.59 MB, plotly ~5.37 MB, perspective ~6.48 MB, lonboard
-~10.06 MB. This is **additive across renderers on one page** and paid once
+matplotlib ~0.2 MB, itables ~0.8 MB, ipyleaflet ~1.3 MB, jscatter
+~2.3 MB, k3d ~4.6 MB, plotly ~5.4 MB, perspective ~6.5 MB, lonboard
+~10 MB. This is **additive across renderers on one page** and paid once
 per browser, not once per server — five heavy widgets on one dashboard
 means five renderer-specific bundles for every new visitor.
 
