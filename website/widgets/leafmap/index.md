@@ -366,8 +366,8 @@ with ui.layout_columns(col_widths=(9, 3)):
             ui.div(f"({lat:.2f}, {lng:.2f})")
 ```
 
-![clicked before](img/09_clicked_before.webp)
-![clicked after](img/09_clicked_after.webp)
+![Nothing clicked yet](img/09_clicked_before.webp)
+![Thunder Bay selected](img/09_clicked_after.webp)
 
 ## Updating in place
 
@@ -421,8 +421,8 @@ def _set_opacity():
     m.layers[-1].opacity = input.opacity()
 ```
 
-![in place before](img/12_inplace_before.webp)
-![in place after](img/12_inplace_after.webp)
+![Seattle](img/12_inplace_before.webp)
+![Flew to Vancouver](img/12_inplace_after.webp)
 
 Selecting a different city flies the *same* map there -- the draw toolbar, any drawn shapes, and layers are all
 untouched, unlike a re-render which would hand the browser a fresh widget.
@@ -482,8 +482,8 @@ with ui.layout_columns(col_widths=(7, 5)):
 
 Zoomed out, the world's biggest cities lead the chart; zoom into a region and the chart narrows to what's visible:
 
-![bounds before](img/07_bounds_before.webp)
-![bounds after](img/07_bounds_after.webp)
+![World view](img/07_bounds_before.webp)
+![Zoomed to Northern Europe](img/07_bounds_after.webp)
 
 ### AOI zonal stats
 
@@ -568,8 +568,8 @@ with ui.layout_columns(col_widths=(8, 4)):
             )
 ```
 
-![drawn features before](img/10_drawn_before.webp)
-![drawn features after](img/10_drawn_after.webp)
+![No AOI drawn yet](img/10_drawn_before.webp)
+![AOI drawn, stats computed](img/10_drawn_after.webp)
 
 A polished version of this workbench, extended to multiple AOIs and raster bands, is in the
 [gallery](../../gallery/showcases/aoi-workbench/index.md).
@@ -734,8 +734,8 @@ def _save_view():
     saved.set([*saved(), (map.center(), map.zoom(), len(map.drawn_features()))])
 ```
 
-![read on demand before](img/14_read_on_demand_before.webp)
-![read on demand after](img/14_read_on_demand_after.webp)
+![No views saved yet](img/14_read_on_demand_before.webp)
+![View saved after drawing a shape](img/14_read_on_demand_after.webp)
 
 Pan the map, draw a triangle with the default toolbar's polygon tool, click Save once -- the saved
 entry has the panned-to center, the current zoom, and `shapes=1`, with nothing else in the app subscribed to
