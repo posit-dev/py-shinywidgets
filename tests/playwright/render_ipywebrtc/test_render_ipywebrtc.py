@@ -87,7 +87,13 @@ def test_image_recorder_browser_and_python_driven(webrtc_page: Page, local_app) 
         re.compile(rf"^\d+ bytes {PNG_HEADER}$"), timeout=15000
     )
 
-    # Python-driven: an effect sets `.widget.recording = True`
+    # Python-driven: an effect sets `.widget.recording = True`. Reload first
+    # (a fresh session resets snap_data to "none") so matching bytes below
+    # must come from this capture -- matching right after the browser-driven
+    # snapshot above would pass vacuously
+    page.goto(local_app.url)
+    wait_for_camera(page)
+    expect(page.locator("#snap_data")).to_have_text("none")
     page.click("#snap_py")
     expect(page.locator("#snap_data")).to_have_text(
         re.compile(rf"^\d+ bytes {PNG_HEADER}$"), timeout=15000
