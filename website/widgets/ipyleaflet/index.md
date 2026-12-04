@@ -21,16 +21,10 @@ listing:
   image-height: 160px
 ---
 
-[ipyleaflet](https://ipyleaflet.readthedocs.io) is the Jupyter Widgets binding for [Leaflet](https://leafletjs.com),
-giving you Leaflet's full toolbox as Python objects -- tile layers and basemaps, markers and marker clustering,
-GeoJSON and choropleths, drawing tools, split-screen comparison, legends, and more -- each one a widget with synced
-traits.
-
-`@render_ipyleaflet` renders a function that returns an `ipyleaflet.Map` (or a subclass, such as
-[leafmap](../leafmap/index.md)'s `leafmap.leafmap.Map`). It fills its container in a filling layout unless the map
-has an explicit height, types `.widget` as a real `ipyleaflet.Map` so `.zoom`, `.add()`, and friends autocomplete
-and type-check, and turns the map itself into a reactive input -- pans, zooms, clicks, and drawn shapes all come
-back to Python as ordinary Shiny values.
+[ipyleaflet](https://ipyleaflet.readthedocs.io) brings [Leaflet](https://leafletjs.com) to Python: basemaps,
+markers and clustering, GeoJSON and choropleths, drawing tools, split-screen comparison, and more. With
+`@render_ipyleaflet`, the map is also a reactive input: pans, zooms, clicks, and drawn shapes come back to your app
+as ordinary Shiny values.
 
 ![hero](img/gallery_showcase_carshare_explorer_after.webp)
 
@@ -95,8 +89,7 @@ catalog of layers and controls.
 
 Every `@render_ipyleaflet` output has methods, called *accessors*, that report what the user did: `map.clicked()`,
 `map.drawn_features()`, and [more](#accessor-reference). Call one from any reactive context, the same way you'd
-call `input.my_slider()`, and that context re-runs whenever the user does it again. Unlike plotly's selection
-accessors, none of these need a `listen_to=[...]` to turn on -- they're live the moment the map renders.
+call `input.my_slider()`, and that context re-runs whenever the user does it again.
 
 ### Click for the nearest pod
 
@@ -195,14 +188,9 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 ## Updating in place
 
-If the number or structure of layers changes substantially (a new dataset, a different set of markers), the
-simplest thing is to let the render function re-run and build a fresh map. That's a clean slate, and the cost is
-just the map's own JS bundle (already cached) plus its current layer data -- which can add up for many `Marker`
-widgets.
-
-For everything else -- toggling a layer, restyling it, swapping a basemap -- mutate `map.widget`'s layers and
-traits from a `@reactive.effect` instead: the browser patches just what changed, the map keeps its current pan and
-zoom (and any shapes the user has drawn), and nothing re-sends the base widget bundle. This example toggles a
+To toggle a layer, restyle it, or swap a basemap, change `map.widget`'s layers and traits from a
+`@reactive.effect` instead of re-rendering: the map keeps its pan, zoom, and any shapes the user has drawn. This
+example toggles a
 layer's visibility, restyles it, and swaps the basemap, all in place:
 
 ```{.python file="examples/10_inplace_updates.py"}
@@ -270,17 +258,13 @@ def _swap_basemap():
 ![Satellite basemap](img/10_inplace_after_basemap.webp)
 ![Outline hidden](img/10_inplace_after_hide.webp)
 
-One easy-to-miss detail: `basemap_to_tiles()` does not set `base=True` on its result, so if you look up "the
-current base layer" by `layer.base` after a swap and forget to set it on the replacement, the next swap's lookup
-raises `StopIteration` -- an uncaught one kills the session. Always set `new.base = True` on the replacement
-before substituting.
+`basemap_to_tiles()` doesn't set `base=True` on its result. Set `new.base = True` on the replacement, as the
+example does, or the next swap won't find the current basemap and the session ends with an error.
 
-In-place updates aren't always free: a `visible` toggle is a tiny patch (a few hundred bytes), but a `style`
-change on a `GeoJSON` layer re-sends the *entire* feature collection with the new style baked into every feature
--- for a single-feature outline like this example, a payload on the same order as just re-rendering the whole map
--- because ipyleaflet bakes `style` into each feature rather than syncing it as a separate trait. For a handful of
-visibility toggles, in-place updates are both less code and imperceptibly fast; for frequent style changes on
-data-heavy `GeoJSON` layers, re-rendering may cost about the same as updating in place.
+Toggling `visible` is cheap, but restyling a `GeoJSON` layer re-sends all of its features. For frequent style
+changes on a large `GeoJSON` layer, re-rendering costs about the same. Re-render, too, when the layers themselves
+change (a new dataset, a different set of markers); see [Updating in place](../../guide/updating-in-place/index.md)
+for the general pattern.
 
 ## Linking widgets
 
@@ -288,8 +272,8 @@ Put the camera and clicks together and one map can drive another output.
 
 ### Viewport drives a chart
 
-`bounds()` makes "what's on screen" a reactive value. Pairing it with a `render_plotly` output (pairs with:
-plotly) gives a live summary of the visible subset as the user pans and zooms -- no manual event wiring:
+`bounds()` makes "what's on screen" a reactive value. Pairing it with a `@render_plotly` chart gives a live summary of the visible points as the user pans and
+zooms:
 
 ```{.python file="examples/12_linked_viewport_summary.py"}
 import pandas as pd
@@ -330,7 +314,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ```
 
 ![Before panning](img/12_viewport_summary_before.webp)
-![After panning](img/12_viewport_summary_after.webp)
+![Panned](img/12_viewport_summary_after.webp)
 
 ### One map drives another
 
@@ -376,8 +360,8 @@ def _sync_extent_rectangle():
     extent.bounds = main.bounds()
 ```
 
-![Before panning the main map](img/14_two_maps_before.webp)
-![After panning the main map](img/14_two_maps_after.webp)
+![Before panning](img/14_two_maps_before.webp)
+![Main map panned](img/14_two_maps_after.webp)
 
 The overview's center and its extent rectangle both follow the main map, while the overview keeps its own, more
 zoomed-out, view.
@@ -398,9 +382,9 @@ are `(lng, lat)`.
 
 ### `bounds()`, `zoom()`, `center()`
 
-These three track the map's viewport. `bounds()` is the one with a catch: it's `()` in the browser until the very
-first render completes, so reading it cancels (silently, like an output that hasn't rendered yet) rather than
-returning an empty tuple -- no `req()` guard needed. This example also shows the two-way sync pattern: a slider
+These three track the map's viewport. Until the map first reports its viewport, reading `bounds()` cancels
+quietly, like an output that hasn't rendered yet, so no `req()` guard is needed. This example also shows two-way
+sync: a slider
 sets `.zoom` on the widget, and `zoom()` (which also fires on that Python-side set) mirrors it back, without a
 feedback loop -- `update_slider()` to a value the slider already holds doesn't re-fire the input:
 
@@ -479,14 +463,9 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![Before clicking](img/07_clicked_before.webp)
-![After clicking](img/07_clicked_after.webp)
+![Clicked](img/07_clicked_after.webp)
 
-`clicked()` is kept across a re-render: click the map, trigger a re-render some other way (e.g. a sidebar input
-the map doesn't depend on), and the previous click's coordinates are still there until the user clicks the new
-map. Two more things worth knowing: a double-click sends two native `click` events plus a `dblclick` (which is
-ignored), but because both clicks of a double-click land on the same coordinate and `clicked()` is deduplicated
-like any other input (identical consecutive values don't re-publish), a reader only sees **one** update per
-double-click in practice, not two. Second: marker clicks don't bubble up to `clicked()` -- use a layer's own
+A double-click updates `clicked()` once. Clicks on markers don't reach `clicked()`; use the layer's own
 `on_click` (e.g. `GeoJSON.on_click`) for those.
 
 ### `drawn_features()`
@@ -521,7 +500,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![Before drawing](img/05_draw_tool_before.webp)
-![After drawing](img/05_draw_tool_after.webp)
+![Shapes drawn](img/05_draw_tool_after.webp)
 
 `drawn_features()` returns `[]` until something is drawn, then a list of GeoJSON Feature dicts that updates as
 shapes are added, edited, or deleted. If the map has no `ipyleaflet.DrawControl`, reading it raises `TypeError`
@@ -529,21 +508,17 @@ shapes are added, edited, or deleted. If the map has no `ipyleaflet.DrawControl`
 
 ### Across re-renders
 
-`bounds()`, `zoom()`, `center()`, and `drawn_features()` describe the map's own state, so a re-render -- which
-builds a fresh `Map` -- re-seeds them from the new map: `zoom()`/`center()` immediately reflect the new map's
-constructor arguments, `bounds()` goes back to cancelling until the browser reports the new map's viewport, and
-`drawn_features()` goes back to `[]` for the new map's own (empty) `DrawControl`. `clicked()` is different: a
-click is something the *user* did, not something the map owns, so it survives a re-render and keeps reporting
-the previous click until the user clicks the new map.
+`bounds()`, `zoom()`, `center()`, and `drawn_features()` describe the map, so a re-render resets them from the
+new map: `zoom()` and `center()` take its initial view, `bounds()` cancels until the new map reports, and
+`drawn_features()` is `[]` again. `clicked()` describes what the user did, so it keeps the last click until the
+user clicks the new map.
 
 ## Tuning accessors
 
 ### Reading on demand
 
-Because every accessor attaches at render, a button, download handler, or chat/LLM tool callback can read one
-with no warm-up: nothing else needs to have read `bounds()` or `drawn_features()` first to keep them live. A
-"Save view" button is the simplest version of this pattern -- capture the camera and any drawn shapes the instant
-the user asks, not continuously:
+A button, download handler, or chat tool can read any accessor when it runs, even if nothing else in the app
+reads it. This "Save view" button captures the camera and drawn shapes only when clicked:
 
 ```{.python file="examples/16_read_on_demand.py"}
 import ipyleaflet as L
@@ -589,18 +564,13 @@ def _save_view():
 ```
 
 ![Not yet saved](img/16_read_on_demand_before.webp)
-![After saving](img/16_read_on_demand_after.webp)
-
-The saved entry captures the panned-to center, zoom level, and drawn-shape count at the moment Save is clicked,
-read inside the button's own `@reactive.event` handler with nothing else subscribed to
-`center()`/`zoom()`/`drawn_features()` elsewhere in the app.
+![View saved](img/16_read_on_demand_after.webp)
 
 ### Beyond the accessors: `reactive_read()`
 
 The accessors cover the map itself. For state on individual layers and controls -- a draggable marker's
 position, a `GeoJSON` layer's hover state, anything not in the accessor table -- use
-[`reactive_read()`](../../guide/any-widget/index.md) directly on the layer object. A layer or control isn't the
-output's own `.widget`, so there's no `.read()` for it; `reactive_read()` is the tool for any child widget:
+[`reactive_read()`](../../guide/any-widget/index.md) on the layer or control itself:
 
 ```{.python file="examples/08_reactive_read_marker_drag.py"}
 import ipyleaflet as L
@@ -631,18 +601,16 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![Before dragging](img/08_marker_drag_before.webp)
-![After dragging](img/08_marker_drag_after.webp)
+![Marker dragged](img/08_marker_drag_after.webp)
 
-Other useful traits to `reactive_read()`: a `GeoJSON` layer's `hover_style` interactions via `on_hover`, and any
-`DrawControl`'s `last_action`/`last_draw` for more detail than `drawn_features()` exposes.
+A `DrawControl`'s `last_action` and `last_draw` are also useful to read this way, for more detail than
+`drawn_features()` gives.
 
 ### Rate limiting
 
-None of ipyleaflet's five accessors declare a default `rate_policy` -- each only fires once per user gesture
-(one `bounds()`/`zoom()`/`center()` update per pan or zoom, one `clicked()` per click, one `drawn_features()`
-update per edit), so there's nothing to smooth. The `rate_policy`/`rate_delay` parameters on `@render_ipyleaflet`
-instead govern `reactive_read()` on the widget, which matters for traits that *do* stream many updates per
-gesture -- a dragged marker's `location` fires continuously, not once at drop:
+ipyleaflet's accessors fire once per gesture (a pan, a click, an edit), so they have no default rate limit.
+Rate limiting matters for `reactive_read()` on a trait that streams during a gesture, like a dragged marker's
+`location`:
 
 ```{.python file="examples/09_rate_limiting.py"}
 import ipyleaflet as L
@@ -687,28 +655,21 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 ![rate limiting](img/09_rate_limiting.webp)
 
-The throttle caps how many effect runs a drag produces, no matter how many raw location updates it generates.
-Note the `reactive.isolate()` around `count.set(count() + 1)` -- without it, this effect reads and writes the
-same `reactive.Value` in one body, which makes it depend on its own output and re-run forever, freezing the whole
-session (the map and every other output stop updating, with no error printed). This is a generic Shiny footgun,
-not specific to ipyleaflet, but it's easy to hit the first time you wire up a counter like this.
+The throttle caps how many times the effect runs during a drag. The `reactive.isolate()` around
+`count.set(count() + 1)` matters: without it the effect depends on its own output and re-runs forever, freezing
+the session.
 
 ### `.read()`
 
 `map.read("bounds")` reads an accessor by name, the same value as `map.bounds()`; it's meant for code that
-handles outputs generically. Unlike plotly, ipyleaflet's interaction surface isn't limited to these five
-accessors -- reach for `reactive_read()` (above) for anything on a layer or control that isn't one of them.
+handles outputs generically.
 
 ## Large data
 
-ipyleaflet has no large-data mode of its own: every marker and GeoJSON feature you add is sent to the browser in
-full and drawn in the DOM/SVG, which is why marker clustering only helps into the low thousands of points, not
-beyond. Its basemap tiles are the exception -- raster tile layers only ever load the tiles the current viewport
-needs, "only send what's visible," but that applies to the basemap, not your data. For a real point cloud (tens
-of thousands of rows or more), hand the same data to [lonboard](../lonboard/index.md#large-data) instead, which
-draws it with the GPU rather than the DOM -- see this guide's introduction for the comparison. For local raster
-files, pair ipyleaflet with [localtileserver](../localtileserver/index.md#large-data), which gives your own
-raster data the same only-send-what's-visible treatment the basemap gets. See the
+Every marker and GeoJSON feature is sent to the browser in full, so marker clustering helps only into the low
+thousands of points. For tens of thousands of points or more, use [lonboard](../lonboard/index.md), which draws
+them on the GPU. For large raster files, add them with [localtileserver](../localtileserver/index.md), which sends
+only the tiles in view, like a basemap. See the
 [Large data & performance article](../../guide/performance/index.md#three-approaches-to-large-data) for how
 these approaches compare in general.
 
@@ -718,19 +679,17 @@ these approaches compare in general.
   either via `output_widget(height=...)` or `Layout(height=...)` on the `Map`. A subclass's own default height
   (e.g., leafmap's 600px) is treated as unset -- see the [leafmap guide](../leafmap/index.md) for that renderer's
   specifics.
-- Use `output_widget(height="300px")` (or `@render_ipyleaflet(height=...)` in Express) for a fixed size.
-  `output_widget(height="auto")`/`"fit-content"` are handled correctly.
-- `full_screen=True` cards work as expected; Leaflet resizes to fill the expanded card.
-- A map in a hidden tab initializes at the correct size once the tab is shown (Shiny suspends the output while
-  hidden), and resizing while hidden is tracked correctly.
+- Use `output_widget(height="300px")` (or `@render_ipyleaflet(height=...)` in Express) for a fixed size;
+  `"auto"` and `"fit-content"` work too.
+- In a `full_screen=True` card, the map fills the expanded card.
+- A map in a hidden tab has the right size when the tab is shown.
 
 ## Gotchas
 
-- **The basemap radio picker doesn't enforce exclusivity up front.** Every `base=True` layer stays visible in a
-  `LayersControl` until the user clicks one; whichever was added last is what actually shows initially, so add
-  your intended default layer last.
-- **CARTO's basemaps** (`CartoDB.Positron`, etc.) **require an API key** and render "API KEY REQUIRED" tiles
-  without one; Esri's `WorldImagery` and `OpenTopoMap` are free.
+- With several `base=True` layers and a `LayersControl`, the one added last shows first. Add your default
+  basemap last.
+- CARTO basemaps (`CartoDB.Positron`, etc.) need an API key and show "API KEY REQUIRED" tiles without one;
+  Esri's `WorldImagery` and `OpenTopoMap` don't.
 
 ## In the gallery
 
@@ -745,8 +704,8 @@ Complete apps in the [gallery](../../gallery/index.qmd) that use ipyleaflet:
 - [Leaflet.js](https://leafletjs.com) (the underlying JS library) and
   [Leaflet.draw](https://github.com/Leaflet/Leaflet.draw) (the drawing toolbar)
 - [`shinywidgets.reactive_read`](../../guide/any-widget/index.md) for reading any widget trait
-- Related guides: [leafmap](../leafmap/index.md) for one high-level API across ipyleaflet, MapLibre, and
-  kepler.gl, plus a ready-made toolbar and 100+ basemaps; [lonboard](../lonboard/index.md) for a
-  GPU-accelerated point cloud of tens of thousands of rows or more; [maplibre](../maplibre/index.md) for vector
-  tiles, 3D terrain, or a globe; [localtileserver](../localtileserver/index.md) for local raster files
-  (GeoTIFF/COG)
+- [leafmap](../leafmap/index.md): one high-level API across ipyleaflet, MapLibre, and kepler.gl, with a
+  ready-made toolbar and many basemaps.
+- [lonboard](../lonboard/index.md): GPU rendering for tens of thousands of points or more.
+- [maplibre](../maplibre/index.md): vector tiles, 3D terrain, or a globe.
+- [localtileserver](../localtileserver/index.md): local raster files (GeoTIFF/COG) on an ipyleaflet map.
