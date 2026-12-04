@@ -156,8 +156,8 @@ def window():
     return f"x: {x0:.1f} to {x1:.1f}\ny: {y0:.2f} to {y1:.2f}"
 ```
 
-![Before zoom](img/accessor_limits_before.webp)
-![After zoom](img/accessor_limits_after.webp)
+![Full range shown](img/accessor_limits_before.webp)
+![Zoomed to one stretch](img/accessor_limits_after.webp)
 
 `limits(ax=0)` is seeded from the figure's rendered limits, then updates after every zoom or pan step --
 including ones made from Python (e.g. `ax.set_xlim(...)` in an effect). It can't be read inside the plot's own
@@ -231,8 +231,8 @@ def _():
 
 Both panels zoomed to the same region, then the frequency slider moved from 3 to 8:
 
-![Both zoomed in](img/inplace_vs_rerender_zoomed.webp)
-![After moving the slider](img/inplace_vs_rerender_after_slider.webp)
+![Both panels zoomed in](img/inplace_vs_rerender_zoomed.webp)
+![Frequency raised to 8](img/inplace_vs_rerender_after_slider.webp)
 
 The left panel snaps back to the full x-axis range (a fresh `Figure`, fresh axes limits); the right panel keeps
 the exact zoomed window while its line restyles underneath. `reactive.isolate()` around the `.widget` read keeps
@@ -242,7 +242,7 @@ change. The same pattern drives animation and streaming: a `reactive.effect` tha
 `reactive.invalidate_later(dt)` and edits the figure on each tick delivers updates to the browser as they
 happen -- call `relim()`/`autoscale_view()` first if the data range changes.
 
-## Linking widgets
+## Driving other outputs
 
 ### Zoom drives a summary panel
 
@@ -295,8 +295,8 @@ def summary():
     )
 ```
 
-![Full range](img/coordinate_zoom_summary_before.webp)
-![Zoomed to six weeks](img/coordinate_zoom_summary_after.webp)
+![Full series, no summary yet](img/coordinate_zoom_summary_before.webp)
+![Zoomed in, summary shown](img/coordinate_zoom_summary_after.webp)
 
 ### Click drives a detail card
 
@@ -340,8 +340,8 @@ Note the `from shiny import ui as core_ui` import: Shiny Express's own `ui.value
 manager with no return value, so a `@render.ui` function that needs to build and return a `Tag` uses the plain
 `shiny.ui` module instead.
 
-![Before click](img/coordinate_click_detail_before.webp)
-![After click](img/coordinate_click_detail_after.webp)
+![Nothing clicked yet](img/coordinate_click_detail_before.webp)
+![Price shown for a clicked date](img/coordinate_click_detail_after.webp)
 
 ### Box-select drives a filtered table
 
@@ -626,8 +626,8 @@ def summary():
     return f"{n_selected()} cars in the box"
 ```
 
-![Before](img/rectangle_selector_before.webp)
-![After dragging a box](img/rectangle_selector_after.webp)
+![No points selected](img/rectangle_selector_before.webp)
+![Points inside the box highlighted](img/rectangle_selector_after.webp)
 
 Keep a reference to the selector (`fig._selector = ...` above): matplotlib selectors stop working once garbage
 collected. The same goes for connecting a raw event, such as mouse movement:
