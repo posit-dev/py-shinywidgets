@@ -16,11 +16,8 @@ DataFrame into a Tableau-style exploration UI: drag fields onto shelves to build
 other charts, switch to a searchable data table, and save or export whatever you build -- no chart code
 required.
 
-`@render_pygwalker` accepts a pandas (or, on a current-enough `pygwalker`, polars) `DataFrame`, or a widget
-built by `pygwalker.api.anywidget.walk()` (use `walk()` directly when you need options like `theme_key`,
-`appearance`, or a starting `spec`). Every chart PyGWalker draws is computed by **DuckDB running in your
-Python process** -- the browser sends SQL, Python runs it, and only the aggregated result comes back, so a
-one-row summary costs the same whether the underlying frame has 500 rows or 5 million.
+Every chart is computed in your Python process and only the result is sent to the browser, so it costs about
+the same whether the data has 500 rows or 5 million.
 
 ![hero](img/quickstart.webp)
 
@@ -376,12 +373,10 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 ## Large data
 
-See [Any size dataset](#any-size-dataset) above --
-PyGWalker's whole large-data story is that DuckDB runs the query in your Python process, so only the
-aggregated *result* crosses the wire: the initial render costs the same regardless of row count, and
-building one aggregated chart sends back only a small query result. This is the "summarize on the server"
-approach from [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data).
-PyGWalker's DuckDB connections don't spill to disk, though, so a very large aggregation must fit in memory.
+Charts are aggregated in your Python process, so only results reach the browser (see
+[Any size dataset](#any-size-dataset) and
+[Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data)). Aggregations run in
+memory, so a very large one must fit in RAM.
 
 ## Layout and sizing
 
@@ -439,7 +434,7 @@ suited to trusted or internal users.
   `pygwalker.api.anywidget.walk()` instead, which you should call directly when you need `spec=`,
   `theme_key=`, etc.
 - Reading `.widget` inside a renderer's own render function returns the *previous* render's widget, with no
-  error (true of every `render_*` output, not specific to PyGWalker). Register `on_msg` handlers in a
+  error. Register `on_msg` handlers in a
   separate `@reactive.effect` instead.
 
 ## Learn more

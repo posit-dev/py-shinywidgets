@@ -501,18 +501,10 @@ Scrolling to load more rows works at any height, however tall the filling contai
 
 ### Security
 
-quak runs the SQL a visitor's browser sends, directly in your Python process. Without restrictions, that
-lets any visitor send a query like `select * from read_csv('/etc/hosts')` and read arbitrary files the
-server process can reach. `render_quak`
-locks the widget's connection down before display (`SET enable_external_access = false`; `SET
-lock_configuration = true`), blocking exactly that query while leaving normal `SELECT`s against the
-registered data untouched -- so, by default, nothing in this guide's examples needs to change to be safe to
-deploy.
-
-Pass `allow_unrestricted_connection=True` to opt out, for a local, single-user app where you'd rather quak's
-SQL reach the filesystem (or you've already locked the connection's configuration yourself -- a connection
-whose configuration is already locked is left untouched, though it warns if external access is still on,
-since `lock_configuration` alone doesn't stop `read_csv()` and friends):
+quak runs SQL that the visitor's browser sends, in your Python process. `render_quak` restricts that SQL to the
+data you gave the table, so a query that tries to read server files is refused, and the examples in this
+guide are safe to deploy as they are. For a local, single-user app, pass `allow_unrestricted_connection=True`
+to lift the restriction:
 
 ```{.python file="examples/10_security_lockdown.py"}
 from __future__ import annotations
@@ -537,14 +529,10 @@ with ui.card(full_screen=True):
         return gapminder
 ```
 
-The lockdown is permanent for the connection it's applied to (DuckDB can't undo it) and reaches every cursor
-on the same database, not just the one it was set on. That matters if you pass `quak.Widget(con)` with a
-connection built from your own code: if that connection is shared with other code in your app, do any
-server-side file reads (`read_parquet()`, etc.) on it before the first render, or pass
-`allow_unrestricted_connection=True` for it.
+The restriction is permanent for that DuckDB connection. If you pass `quak.Widget(con)` with a connection
+your own code also uses, do its file reads (`read_parquet()`, etc.) before the first render.
 
-Even locked down, a visitor can still send expensive queries, which block the Python process while they
-run -- there's no statement timeout.
+Nothing limits how expensive a query is, and a slow one blocks the Python process while it runs.
 
 ### Other gotchas
 
@@ -555,9 +543,8 @@ run -- there's no statement timeout.
 - A bare `duckdb.DuckDBPyConnection` queries a table named `df` by default. Passing a connection whose data
   lives under a different table name renders a blank table instead; construct `quak.Widget(con,
   table="your_table_name")` yourself if your table has a different name.
-- A manually-set `layout.height` is overridden while the output is filling its container -- see [Updating in
-  place](#updating-in-place) above; give the output a fixed `height=` if you want to resize the widget itself
-  from Python.
+- A `layout.height` set from Python has no effect while the output fills its container; give the output a
+  fixed `height=` to resize it from Python, as in [Updating in place](#updating-in-place).
 
 ## Learn more
 
