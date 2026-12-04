@@ -677,19 +677,12 @@ Verified on current `main`:
   `ui.head_content(ui.tags.style(...))`, but `main.css` restyles page-wide elements (links, range inputs), so
   shinywidgets doesn't do this for you automatically. For an in-app GUI, build your own Shiny inputs instead (as
   every example in this guide does).
-- **`show_file(..., gui=True)` does nothing.** The stored flag is read nowhere in nglview; set
-  `view.gui_style = "ngl"` instead.
 - **`nglview.show_pdbid()` blocks the server.** It calls `urlopen()` synchronously inside widget construction,
   stalling every session's event loop for the download. Use `show_url()` (browser-side fetch) or `show_file()`/
   `show_text()` (server-side, but local/fast) instead.
 - **A click on empty space, or on a representation with no underlying atoms (e.g. an undecorated surface
   patch), resets `picked` to `{}` rather than leaving the previous pick in place.** Code reading `picked` across
   multiple clicks should not assume monotonic state.
-- **Two prior releases' issues are now fixed on `main` and don't need workarounds**: nglview's background
-  "remote call" threads (two per `NGLWidget`, polling forever) are stopped when shinywidgets retires or closes
-  the widget, so repeated re-renders don't leak threads; and in-place method calls made from nglview's
-  background thread (e.g. `add_representation()` right after construction) are delivered promptly rather than
-  waiting for an unrelated input, because shinywidgets requires `shiny>=1.9`.
 
 ## More examples
 
