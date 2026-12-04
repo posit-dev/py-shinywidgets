@@ -652,18 +652,10 @@ Verified against current `main`:
   browser and never sync back; calling them from Python raises `RuntimeError` once a volume is loaded (and
   silently returns a meaningless identity-based answer before any volume loads -- don't rely on either). Load the
   same file with `nibabel` and use its affine instead.
-- **Exceptions inside `@nv.on_location_change` callbacks are swallowed silently** by ipywidgets' callback
-  dispatcher -- a bug in your callback just looks like "nothing updates." This only matters if you bypass
-  `location()` and register your own callback directly.
 - **Re-renders are expensive for large volumes.** Every render sends the ~5 MB JavaScript bundle plus every
   volume (base64-encoded); the browser also uploads the decoded voxels back to Python afterward. Prefer
   `Volume(url=...)` for remote data (skips the base64 down-leg) and prefer in-place `.widget` updates over
   re-rendering whenever the data itself hasn't changed.
-- **`Volume(data=...)` requires `name=`.** There's no file path to infer a name from; omitting it raises
-  `ValueError: Must provide 'name' when 'data' is provided.`
-- **Headless browser testing needs software WebGL.** Plain headless Chromium renders a blank canvas for this
-  widget; launch with `--use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist` if you're
-  writing your own Playwright tests against a NiiVue-based app.
 
 ## More examples
 
