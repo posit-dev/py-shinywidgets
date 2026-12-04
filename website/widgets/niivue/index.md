@@ -21,19 +21,11 @@ listing:
   image-height: 160px
 ---
 
-[NiiVue](https://niivue.com) is a WebGL2 viewer for medical and neuroimaging data, built and maintained by Chris
-Rorden's lab (University of South Carolina) and used across the neuroimaging community for displaying NIfTI and
-DICOM volumes, statistical overlays, and cortical surface meshes. It renders axial/coronal/sagittal slices, a
-multiplanar grid, and a full 3D volume render from the same data, all in the browser with no server-side image
-processing. [ipyniivue](https://github.com/niivue/ipyniivue) is the official Python/anywidget wrapper that
-shinywidgets builds on.
-
-`render_niivue` takes a function that returns a configured `ipyniivue.NiiVue` instance (volumes and/or meshes
-already loaded) and handles the Shiny-specific details: the canvas tracks its container's size, including
-`full_screen` and fill layouts, so you don't hand-tune pixel heights. The headline feature is `location()`, a
-reactive accessor that reports the crosshair's position -- voxel indices, millimeter coordinates, and the
-intensity under the cursor -- every time the user clicks or drags, so you can drive a readout, a linked plot, or
-a table from wherever someone is looking in the scan.
+[NiiVue](https://niivue.com) is a WebGL2 viewer for neuroimaging data -- NIfTI and DICOM volumes, statistical
+overlays, and cortical surface meshes -- shown as 2D slices, a multiplanar grid, or a full 3D render, all in the
+browser. Its `location()` accessor reports the crosshair's position -- voxel indices, millimeter coordinates, and
+the intensity under the cursor -- every time the user clicks or drags, so you can drive a readout, a linked plot,
+or a table from wherever someone is looking in the scan.
 
 ![hero](img/02_slice_types_render.webp)
 
@@ -46,7 +38,7 @@ a table from wherever someone is looking in the scan.
 pip install 'shinywidgets[niivue]'
 ```
 
-This installs `ipyniivue`. A few recipes below also use
+This installs `ipyniivue`. Some examples also use
 [`nibabel`](https://nipy.org/nibabel/) (`pip install nibabel`) to read or build NIfTI files on the Python side --
 it's not required for `render_niivue` itself.
 
@@ -93,7 +85,7 @@ A look at what you can build. Click any of them to open the app, with its code, 
 [![](img/gallery_template_mri_viewer.webp) A starting template for your own viewer](gallery/template_mri_viewer.py)
 :::
 
-### A cortical surface mesh with a functional overlay
+### Cortical surface mesh
 
 Meshes (`.mz3`, `.gii`, `.obj`, and more) render alongside or instead of volumes. A `MeshLayer` drapes a scalar
 map (here, a motor-task activation map) on top of the surface.
@@ -129,7 +121,7 @@ def brain():
 
 ![mesh](img/04_mesh.webp)
 
-### Your own numpy array, three lines
+### Volume from a numpy array
 
 Any 3D numpy array can become a volume: wrap it with `nibabel`, write it to an in-memory buffer, and hand the
 bytes to `Volume(data=...)`. No file on disk, no server round trip beyond the initial render. `name=` is required
@@ -205,17 +197,16 @@ def readout():
 ![Seeded at the volume center](img/07_location_before.webp)
 ![Clicked a voxel](img/07_location_after.webp)
 
-`location()` is never `None`: it's seeded with the volume center until the first click or drag, then holds the
-full payload described next in [Accessor reference](#accessor-reference).
+`location()` is never `None`: it's seeded with the volume center until the first click or drag.
 
 ## Updating in place
 
 Every `set_*` method on `.widget` (`set_colormap`, `set_opacity`, `set_gamma`, `set_slice_type`, and so on) and
 every writable trait (`volumes[i].cal_min`, `volumes[i].frame_4d`, `scene.crosshair_pos`) applies live, in the
 browser, without re-rendering the output. This matters more for NiiVue than most widgets: a re-render resends the
-viewer's ~5 MB JavaScript bundle plus every volume, and the browser sends the decoded voxels back to Python
-afterward -- expensive on every re-render, free for an in-place update. Each example below follows this pattern:
-a `@reactive.effect` reading an input and calling a `set_*` method or assigning a trait on `brain.widget`.
+whole viewer and every loaded volume, where an in-place update sends only what changed (see [Large
+data](#large-data)). Each of the following examples follows the same pattern: a `@reactive.effect` reading an
+input and calling a `set_*` method or assigning a trait on `brain.widget`.
 
 One wrinkle this widget *doesn't* have: most in-place-update patterns need `reactive.isolate()` to avoid a loop
 when the effect also depends on the widget's own reported state. NiiVue never needs it, because programmatic
@@ -339,9 +330,6 @@ def _():
 ![Frame 0](img/06_frame4d_0.webp)
 ![Frame 8](img/06_frame4d_8.webp)
 
-This particular scan (arterial spin labeling perfusion) has subtle frame-to-frame differences by design; the
-pattern is the point, not the drama of this dataset.
-
 ### Jumping to a landmark
 
 `nv.frac2mm()`/`nv.mm2frac()` don't work server-side: calling `frac2mm` after loading a volume raises
@@ -402,7 +390,7 @@ this won't show up in a `location()`-driven readout until the user clicks again.
 
 ## Linking widgets
 
-### Crosshair to a 4D time series
+### 4D time-series plot
 
 `location()` reports the voxel under the crosshair, but only its intensity in whatever frame is currently
 displayed. For the full time course, index into the same 4D array locally with `nibabel`, using `location()["vox"]`
@@ -445,14 +433,14 @@ def profile():
     return fig
 ```
 
-[`examples/10_timeseries_4d.py`](examples/10_timeseries_4d.py) (needs `nibabel`; downloads the ~0.6 MB demo scan
-on first run)
+[`examples/10_timeseries_4d.py`](examples/10_timeseries_4d.py) (needs `nibabel`; downloads a demo scan on first
+run)
 
 ![No voxel clicked yet](img/10_timeseries_before.webp)
 ![Time course after a click](img/10_timeseries_after.webp)
 
-The atlas explorer in the gallery below combines this pattern with the atlas-label lookup and the landmark
-dropdown into one app.
+The [atlas explorer](gallery/showcase_atlas_explorer.py) combines this pattern with the atlas-label lookup and
+the landmark dropdown into one app.
 
 ## Accessor reference
 
@@ -541,11 +529,9 @@ layout components like `card` are context managers for the page body, not value-
 
 ### Beyond the accessor: `reactive_read`
 
-There's nothing to reach for here. The crosshair position lives on `nv.widget.scene.crosshair_pos`, and it looks
-like an ordinary synced trait -- but it's write-only from Python: clicking and dragging the
-crosshair in the browser never changes it server-side (`reactive_read(nv.widget.scene, "crosshair_pos")` keeps
-reporting its last Python-set value regardless of browser interaction). `location()`/`on_location_change` are the
-only paths from browser interaction to Python for this widget.
+`nv.widget.scene.crosshair_pos` only moves the crosshair when Python sets it; a click or drag in the browser
+never changes it, so `reactive_read(nv.widget.scene, "crosshair_pos")` can't see those. Use `location()` for
+anything the user does in the browser.
 
 ## Tuning accessors
 
@@ -596,7 +582,7 @@ def saved():
 
 ### Rate limiting
 
-`location()` debounces at 250 ms by default, because a crosshair drag fires roughly 20-25 events per second --
+`location()` debounces at 250 ms by default, because a crosshair drag fires many events in quick succession --
 without debouncing, every pixel of mouse movement would trigger a re-render of anything downstream. Pass
 `rate_delay=0` to the decorator to see every event immediately (reasonable if your app only cares about discrete
 clicks, not continuous dragging), or `rate_policy="throttle"` for a steady trickle of updates during a drag
@@ -628,12 +614,10 @@ def readout():
 ## Large data
 
 NiiVue draws volumes with WebGL2 (the "draw it with the GPU in the browser" approach -- see
-[Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data)),
-but every *re-render* resends the ~5 MB JavaScript bundle plus every loaded volume, and the browser uploads the
-decoded voxels back to Python afterward. Two things keep that cheap: `Volume(url=...)` for remote data, which the
-browser fetches directly (the closest thing here to "only send what's visible"), and in-place `.widget` updates --
-like [Scrubbing 4D frames](#scrubbing-4d-frames) and the crosshair examples above -- which send only the changed
-trait instead of re-exporting the whole scene.
+[Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data)).
+`Volume(url=...)` keeps remote data cheap by letting the browser fetch it directly (the closest thing here to
+"only send what's visible"), and in-place `.widget` updates send only the changed trait instead of re-exporting
+the whole scene -- prefer both over a re-render whenever the data itself hasn't changed.
 
 ## Layout and sizing
 
@@ -656,11 +640,11 @@ Complete apps in the [gallery](../../gallery/index.qmd) that use NiiVue:
 
 ## Learn more
 
-- [NiiVue documentation](https://niivue.com) and [live demos](https://niivue.com/demos/features/) (the source of
-  every URL used in this guide)
+- [NiiVue documentation](https://niivue.com)
+- [NiiVue live demos](https://niivue.com/demos/features/)
 - [ipyniivue on GitHub](https://github.com/niivue/ipyniivue)
-- [AAL atlas](https://www.gin.cnrs.fr/en/tools/aal/) and the [NARPS](https://www.narps.info/) reproducibility
-  dataset, used in the examples above
+- [AAL atlas](https://www.gin.cnrs.fr/en/tools/aal/)
+- [NARPS reproducibility dataset](https://www.narps.info/)
 - Related guides in this roster: [k3d](../k3d/index.md), [ipyvolume](../ipyvolume/index.md),
   [pythreejs](../pythreejs/index.md) for non-medical 3D scenes; [itables](../itables/index.md) and
   [reactable](../reactable/index.md) for table-driven linked views
