@@ -21,13 +21,10 @@ listing:
   image-height: 160px
 ---
 
-[leafmap](https://leafmap.org) is a high-level geospatial mapping API: one-liner basemaps from a
-100+ provider catalog, vector and raster loaders that handle reprojection and styling for you, split-panel
-comparisons, legends and colorbars, and a drawing toolbar on every map by default. It isn't a new rendering
-engine -- `leafmap.Map()` and its sibling classes wrap [ipyleaflet](https://ipyleaflet.readthedocs.io) (the
-default), [MapLibre](https://eoda-dev.github.io/py-maplibregl/), or [kepler.gl](https://kepler.gl), all through
-the same `add_*` method vocabulary. `@render_leafmap` accepts a map from any of them and fills its container like
-any other shinywidgets output.
+[leafmap](https://leafmap.org) is a high-level mapping API: one-line basemaps, vector and raster loaders that
+handle reprojection and styling, split-panel comparisons, legends, and a drawing toolbar. One `add_*` vocabulary
+works across [ipyleaflet](../ipyleaflet/index.md) (the default), MapLibre, and kepler.gl maps, and
+`@render_leafmap` renders any of them.
 
 ![hero](img/gallery_aoi_workbench_after.webp)
 

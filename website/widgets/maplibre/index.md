@@ -11,11 +11,9 @@ description: "Styled vector-tile maps with 3D extrusions, live restyling, and de
 image: "img/hero.webp"
 ---
 
-[MapLibre GL JS](https://maplibre.org) is the open-source engine behind many of today's web maps: smooth vector-tile
-rendering, a declarative style language, and native 3D (pitch, bearing, extrusions, globe projection). The
-[`maplibre`](https://eoda-dev.github.io/py-maplibregl/) Python package wraps it with a `Map` builder and an
-[anywidget](https://anywidget.dev)-based `MapWidget`, and `@render_maplibre` turns that widget into a two-way
-Shiny output.
+[MapLibre](https://maplibre.org) draws smooth vector-tile maps with a declarative style language and native 3D:
+pitch, bearing, extrusions, and a globe. With the [`maplibre`](https://eoda-dev.github.io/py-maplibregl/) package
+and `@render_maplibre`, clicks, drawn shapes, and the view reach your app as reactive values.
 
 ![hero](img/hero.webp)
 
@@ -875,20 +873,15 @@ and the default is treated as unset so the map still fills.
 
 ## Gotchas
 
-- `Map.set_projection()`'s default argument isn't JSON-serializable, and the resulting error silently drops
-  every other queued call for that map -- the map renders its basemap and nothing else. Always pass the
-  projection as a string: `m.set_projection("vertical-perspective")` (MapLibre's current name for the 3D globe
-  projection; `"mercator"` for flat).
+- `m.set_projection()` with no argument leaves the map showing only its basemap. Always pass a string:
+  `"vertical-perspective"` for the globe, `"mercator"` for flat.
 - Hover is client-only: `add_tooltip()` works entirely in the browser, with no `hovered` trait to read in
   Python.
-- `add_popup()`/`add_tooltip()` without a `template=` inject raw property values unescaped. Passing
-  `prop="some_field"` (or omitting both `prop` and `template`, which shows every property) puts the raw property
-  string into the popup's HTML; a `template=` mustache string is escaped. Use `template=` if a layer's
-  properties can contain untrusted or user-supplied text.
+- `add_popup()`/`add_tooltip()` show property values as raw HTML unless you pass a `template=`, which escapes
+  them. Use `template=` if properties can contain user-supplied text.
 - Assigning traits after render does nothing: `widget.map_options = ...` or `widget.height = ...` once the map
   has rendered has no effect. Use `.widget` methods for anything after that.
-- The drawn polygon's fill renders correctly in [MapboxDraw](#drawing-shapes-with-mapboxdraw); its outline
-  doesn't, a MapLibre GL JS / MapboxDraw version mismatch.
+- Shapes drawn with [MapboxDraw](#drawing-shapes-with-mapboxdraw) show their fill but not their outline.
 
 ## Learn more
 

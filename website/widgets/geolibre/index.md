@@ -11,11 +11,9 @@ description: "Embed the full GeoLibre desktop-GIS app in a Shiny output, drive i
 image: "img/gallery_showcase_density_dashboard_after.webp"
 ---
 
-[GeoLibre](https://geolibre.app) is not a map widget -- it's a full GIS application (layer panel, styling tools,
-drawing and measuring, a basemap gallery) built on [MapLibre GL JS](https://maplibre.org) and shipped as an
-[anywidget](https://anywidget.dev). `@render_geolibre` embeds it as a Shiny output: every layer you add from
-Python shows up in a real layer panel with its own opacity slider, style editor, and visibility toggle, and the
-app's own toolbar carries a measuring tool, search, bookmarks, and more, with zero extra code.
+[GeoLibre](https://geolibre.app) is a full GIS application built on [MapLibre](https://maplibre.org): a layer
+panel, styling tools, drawing and measuring, search, and a basemap gallery. `@render_geolibre` embeds it in your
+app, and every layer you add from Python appears in its layer panel.
 
 ![hero](img/gallery_showcase_density_dashboard_after.webp)
 
@@ -447,19 +445,16 @@ size, and `render_geolibre(height="250px")` sizes the output to that height with
 ## Gotchas
 
 - Blocking command methods (`fly_to()`, `get_center()`, `to_image()`, and the rest) raise immediately if called
-  from a render function, `reactive.calc`, or any `reactive.effect` -- by design, not a bug. Their `*_async()`
+  from a render function, `reactive.calc`, or any `reactive.effect`. Their `*_async()`
   variants can run directly on the event loop, but only from inside a `reactive.extended_task`; awaiting one from
   a plain `reactive.effect` deadlocks the same way.
 - `extended_task` can't read reactive sources from inside its own body: `input.x()` inside an
   `@extended_task async def` raises `"You're not allowed to read reactive sources from inside a Extended Task"`.
   Read the value before calling `.invoke()` and pass it as an argument.
-- `project["mapView"]` doesn't have a `"bbox"` key until the browser's first state sync lands, a moment after
-  the app boots. Code that reads `project["mapView"]["bbox"]` directly on a fast-loading page can throw a
-  `KeyError` on the very first render before self-healing on the next invalidation. Use `.get("bbox")` with a
-  `req()` or a `None` check.
-- `fly_to()`/`fly_to_async()` acknowledge at animation start, not animation end. A `get_center()` issued
-  immediately after the ack can report a mid-flight position; pass an explicit `duration` and wait roughly that
-  long before querying the camera.
+- `project["mapView"]` has no `"bbox"` for a moment after the app starts. Read it with `.get("bbox")` and a
+  `req()`.
+- `fly_to()` returns when the flight starts, so an immediate `get_center()` can report a mid-flight position.
+  Pass a `duration` and wait that long before reading the camera.
 
 ## Learn more
 
