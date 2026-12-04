@@ -21,10 +21,10 @@ reason. The alternative is to mutate the *existing* widget from a `@reactive.eff
 one from the render function: only the changed trait crosses the wire, and everything else about the widget --
 camera, zoom, pan, in-progress selections on other accessors -- stays exactly where the user left it.
 
-The [performance article](../performance/index.md#1-re-render-vs-in-place-update) measures exactly how much
-this costs: a plotly marker-color update is **36.3 KB in place vs. 5.45 MB on re-render (146x)**, because
-re-rendering resends the entire plotly.js bundle as part of the widget's own state; lonboard is **141.8 KB vs.
-6.19 MB (43x)** for the same reason. Those numbers (and the methodology behind them) live there, not here --
+The [performance article](../performance/index.md#1-re-render-vs-in-place-update) measures how much
+this costs: a plotly marker-color update is **tens of KB in place vs. several MB on re-render**, because
+re-rendering resends the entire plotly.js bundle as part of the widget's own state; lonboard shows the same
+gap for the same reason. Those numbers (and the methodology behind them) live there, not here --
 this article is about the mechanics and the judgment call, not the measurement.
 
 ## Writing back
@@ -129,7 +129,7 @@ full version with a runnable example; this table is the index into all of them, 
 | [maplibre](../../widgets/maplibre/index.md#updating-the-widget-from-python) | `.widget` methods: `set_paint_property`, `set_filter`, `set_data`, `add_layer` |
 | [lonboard](../../widgets/lonboard/index.md#updating-the-widget-from-python) | `layer.<trait> = ...` to restyle, or `map.widget.fly_to(...)` to move the camera |
 | [geolibre](../../widgets/geolibre/index.md#updating-the-widget-from-python) | project-mutation methods: `add_geojson()`, `set_center()`, `layer.set_style()` |
-| [keplergl](../../widgets/keplergl/index.md#updating-the-widget-from-python) | `.widget.data = ...` (roughly 1,500x smaller than re-sending the full bundle) |
+| [keplergl](../../widgets/keplergl/index.md#updating-the-widget-from-python) | `.widget.data = ...` (orders of magnitude smaller than re-sending the full bundle) |
 | [itables](../../widgets/itables/index.md#updating-the-widget-from-python) | `table.widget.selected_rows = [...]` |
 | [reactable](../../widgets/reactable/index.md#updating-the-widget-from-python) | `tbl.widget.props = {**w.props, ...}` |
 | [ipydatagrid](../../widgets/ipydatagrid/index.md#updating-the-widget-from-python) | `.transform()`, `.set_cell_value*()`, or assigning `.selections` |
@@ -166,8 +166,8 @@ carrying forward into the next render to soften the reset.
 Not every trait write is cheap, and assuming otherwise is the one place this pattern bites back. The
 performance article's
 [measured comparison](../performance/index.md#when-in-place-doesnt-actually-save-bytes) has the numbers: on
-the same 819 KB GeoJSON choropleth, toggling ipyleaflet's `layer.visible` costs 444 bytes, but setting
-`layer.style` costs 1.09 MB -- almost exactly what a full re-render costs. The reason is upstream, not a
+the same GeoJSON choropleth, toggling ipyleaflet's `layer.visible` costs a few hundred bytes, but setting
+`layer.style` costs about as much as a full re-render. The reason is upstream, not a
 shinywidgets limitation: ipyleaflet's `GeoJSON` rebuilds its entire `data` trait from scratch whenever `style`
 changes, so *any* style change re-syncs the whole feature collection, not a small style object. The lesson
 generalizes past this one widget: "in-place" means "only the changed trait crosses the wire" only when the
