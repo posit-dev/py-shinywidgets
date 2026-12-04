@@ -14,23 +14,16 @@ image: "img/restyle_before.webp"
 ---
 
 [pydeck](https://deckgl.readthedocs.io/en/latest/) is the Python binding for
-[deck.gl](https://deck.gl), the WebGL layer catalog behind many striking data maps (hexagon bins,
-arcs, heatmaps, 3D columns). For years, `pydeck.Deck` was a Jupyter widget you could render live, and
-shinywidgets shipped `@render_pydeck` to bring that into Shiny.
-
-That stopped working with pydeck 0.9: pydeck dropped its Jupyter widget entirely.
-`Deck.show()` now returns static HTML instead of a widget, and `Deck.update()` raises. No ipywidgets
-bridge -- shinywidgets included -- can render a live `pydeck.Deck` on pydeck >= 0.9, so
-`render_pydeck` is deprecated and raises an explanatory error instead of a blank map.
-
-The good news: pydeck's actual value -- the declarative `pydeck.Layer` API over deck.gl's layer
-catalog -- still works great in Shiny. This guide is a migration guide, not a feature tour: it shows
-the error you'll hit, then the two supported ways to bring your existing `pdk.Layer` objects into a
-reactive Shiny app (a [maplibre](../maplibre/index.md) map, or [lonboard](../lonboard/index.md) for
-very large data), plus a static fallback for one-off maps. For the full feature set of either
-destination renderer, see their own guides; this page only covers the pydeck-specific migration path.
+[deck.gl](https://deck.gl)'s WebGL layer catalog (hexagon bins, arcs, heatmaps, 3D columns).
+`render_pydeck` is deprecated: pydeck 0.9 removed its Jupyter widget, so shinywidgets can no longer
+render a live `pydeck.Deck`. Your `pydeck.Layer` objects still work -- pass them to a
+[maplibre](../maplibre/index.md) map (the recommended path) or [lonboard](../lonboard/index.md) for
+very large data; this guide covers both, plus a static fallback for one-off maps.
 
 ![hero](img/restyle_before.webp)
+
+*A `pdk.Layer` of San Francisco bike racks, rendered on a maplibre map instead of pydeck's own
+(removed) widget. [Try the app](examples/02_migrate_restyle.py).*
 
 ## Why it's deprecated, and what you'll see
 
@@ -112,22 +105,17 @@ widget ever had.
 pip install 'shinywidgets[maplibre]' pydeck
 ```
 
-### Before / after
+### Restyling in place
 
 The same `ScatterplotLayer` over pydeck's own
 ["San Francisco bike parking"](https://raw.githubusercontent.com/visgl/deck.gl-data/master/website/sf-bike-parking.json)
 tutorial dataset (2,520 bike racks, radius sized by `SPACES`), moved from a classic pydeck `Deck` to a
-maplibre `Map`:
-
-| Before: classic pydeck (no longer renders) | After: maplibre + `pdk.Layer` |
-|---|---|
-| `pdk.Deck(layers=[layer], initial_view_state=pdk.ViewState(latitude=37.7749, longitude=-122.4194, zoom=12))` | `Map(MapOptions(center=(-122.4194, 37.7749), zoom=12))` then `m.add_deck_layers([layer])` |
-| `deck.update()` after changing a layer property | `map.widget.set_deck_layers([layer])` from a `@reactive.effect` |
-| no events back to Python | `map.view_state()`, `map.clicked()` accessors |
+maplibre `Map` (the [mapping table](#mapping-table-pydeck---maplibre--lonboard) has the
+concept-by-concept equivalents).
 
 The example renders the overlay empty, then fills and restyles it from an effect so the slider's radius
-change restyles **in place** -- the 2,520-row dataset isn't resent on every drag, only the layer's style
-properties are, and the camera never moves on its own
+change restyles in place -- only the layer's style properties cross the wire on a drag, and the camera
+never moves on its own
 ([`examples/02_migrate_restyle.py`](examples/02_migrate_restyle.py)):
 
 ```{.python file="examples/02_migrate_restyle.py"}
@@ -184,12 +172,10 @@ def scatter_layer() -> pdk.Layer:
     )
 ```
 
-The map was panned slightly off-center before either screenshot; dragging the radius slider from 6 to
-20 grows every circle without moving the camera at all:
+Dragging the radius slider grows every circle without moving the camera at all:
 
-| Radius scale 6 | Radius scale 20 (same camera) |
-|---|---|
-| ![restyle before](img/restyle_before.webp) | ![restyle after](img/restyle_after.webp) |
+![Small circles](img/restyle_before.webp)
+![Larger circles, same camera](img/restyle_after.webp)
 
 ### Reading `view_state` and `clicked`
 
@@ -202,7 +188,7 @@ for a migrated pydeck app:
 
 - `view_state()["bounds"]` -- the visible viewport, for an "N features in view" counter.
 - `clicked()` -- the clicked point's `{lng, lat}` (not the picked deck.gl object -- see
-  [Gotchas](#gotchas-and-limitations)). Find the nearest row in Python to get a detail panel.
+  [Gotchas](#gotchas)). Find the nearest row in Python to get a detail panel.
 
 [`examples/03_view_state_clicked.py`](examples/03_view_state_clicked.py) links both to a single text
 panel:
@@ -272,12 +258,10 @@ with ui.layout_columns(col_widths=[8, 4]):
             return ui.TagList(ui.tags.p(in_view), ui.tags.p(detail))
 ```
 
-Panning toward downtown narrows the in-view count from 2,213 to 2,159; clicking a dot then shows the
-nearest rack's address:
+Panning the map narrows the in-view count; clicking a dot then shows the nearest rack's address:
 
-| Before (unzoomed, unclicked) | After zooming + clicking |
-|---|---|
-| ![view_state before](img/view_state_before.webp) | ![view_state after](img/view_state_after.webp) |
+![Nothing clicked yet](img/view_state_before.webp)
+![Nearest rack shown after a click](img/view_state_after.webp)
 
 ### Deck.gl tooltips
 
@@ -306,7 +290,13 @@ spaces"}`); hovering a rack shows its address and capacity:
 - **GPU-side aggregation layers (Hexagon, Grid, Heatmap, CPU) still work identically** -- they're the
   same deck.gl layers, just hosted on a maplibre map instead of pydeck's own canvas. See the [maplibre
   guide's own deck.gl section](../maplibre/index.md#deckgl-layers-the-render_pydeck-migration-path) and
-  its 140,000-point UK-accidents showcase (below) for a Hexagon example at scale.
+  its UK-accidents showcase for a Hexagon example at scale.
+
+[`gallery/template_bike_racks.py`](gallery/template_bike_racks.py) combines the restyle-in-place
+slider, the deck.gl tooltip, and the view_state/clicked summary panel above into one starting
+template:
+
+![Combined restyle, tooltip, and click-to-detail template](img/gallery_template_after.webp)
 
 ## Migration path B: lonboard (large data)
 
@@ -433,51 +423,27 @@ render once and never react to anything.
 | `views=[...]` (multiple/orbit/orthographic viewports) | not supported (one MapLibre map per output) | not supported |
 | `deck.show()` / `deck.to_html()` | n/a (use `@render_maplibre` instead) | n/a (use `@render_lonboard` instead) |
 
-## Gotchas and limitations
+## Gotchas
 
-- **The `TypeError` only fires on render, not at decoration time.** `@render_pydeck` itself succeeds (it
-  just emits the `FutureWarning` described above, which shows up in the
-  server log); the error only appears once Shiny actually tries to render the output. A module-level
+- `@render_pydeck` itself succeeds at decoration time (it only emits the `FutureWarning` described
+  above); the `TypeError` only fires once Shiny actually tries to render the output. A module-level
   `pdk.Deck()` built outside any render function does not raise.
-- **`clicked` is a location, not a picked feature, on both migration targets.** Neither maplibre's
-  `clicked` trait nor pydeck's old `on_click` callback (which did give you the picked object) are
-  equivalent here -- maplibre only reports where you clicked. Find the nearest row in Python, as both
+- `clicked` is a location, not a picked feature, on both migration targets: maplibre only reports
+  where you clicked, not pydeck's old picked object. Find the nearest row in Python instead, as
   `examples/03_view_state_clicked.py` and the [maplibre guide's click-to-detail
-  pattern](../maplibre/index.md#click---detail-card) do. lonboard's `selected()` accessor, by
-  contrast, *does* give you the picked row index directly -- one more reason to prefer it if per-feature
-  picking matters more than deck.gl's aggregation layers.
-- **Every `set_deck_layers()` call re-sends the layer's data as JSON.** Fine at the 2,520-row scale in
-  this guide's examples; keep an eye on payload size as your pydeck migration's row count grows, or
-  switch to lonboard.
-- **This renderer has no shinywidgets extra.** Unlike every other `render_*` decorator,
-  `pip install 'shinywidgets[pydeck]'` doesn't exist -- there's nothing left to install for a renderer
-  that only raises. Install `pydeck` (for the `Layer` API) plus `shinywidgets[maplibre]` or `lonboard`
-  for wherever you're rendering it.
-
-## More examples
-
-### `template_bike_racks.py`
-
-A small, adaptable starting point (about 75 lines) that is the complete migration in one file: the
-restyle-in-place slider, the deck.gl tooltip, and the view_state/clicked summary panel from this guide,
-combined.
-
-| Before | After zooming + clicking |
-|---|---|
-| ![gallery template before](img/gallery_template_before.webp) | ![gallery template after](img/gallery_template_after.webp) |
-
-For a larger, more involved deck.gl showcase (140,000 points, click-to-probe, pan-to-count, GPU-side
-Hexagon aggregation), see the [maplibre guide's own gallery
-showcase](../maplibre/index.md#showcase_uk_accidentspy) -- it's built from the same
-`examples/pydeck/app.py` this deprecation replaced.
+  pattern](../maplibre/index.md#click---detail-card) do. lonboard's `selected()` accessor does give
+  you the picked row index directly, if per-feature picking matters more than deck.gl's aggregation
+  layers.
+- Every `set_deck_layers()` call re-sends the layer's data as JSON. Fine at the scale of this guide's
+  examples; keep an eye on payload size as your pydeck migration's row count grows, or switch to
+  lonboard.
+- This renderer has no shinywidgets extra: `pip install 'shinywidgets[pydeck]'` doesn't exist, since
+  there's nothing left to install for a renderer that only raises. Install `pydeck` (for the `Layer`
+  API) plus `shinywidgets[maplibre]` or `lonboard` for wherever you're rendering it.
 
 ## Learn more
 
-- [pydeck / deck.gl Python bindings documentation](https://deckgl.readthedocs.io/en/latest/) (the
-  `pydeck.Layer` catalog and its per-layer keyword arguments are still the right reference once your
-  layers live on a maplibre or lonboard map)
-- [deck.gl/visgl#9064](https://github.com/visgl/deck.gl/issues/9064) -- the open upstream issue
-  tracking a possible revival of pydeck's Jupyter/anywidget bindings
-- Related guides in this roster: [maplibre](../maplibre/index.md) (the primary migration target, full
-  feature tour and accessor reference), [lonboard](../lonboard/index.md) (large-scale data, native
-  accessors)
+- [pydeck / deck.gl Python bindings documentation](https://deckgl.readthedocs.io/en/latest/) -- the `pydeck.Layer` catalog, still the right reference once your layers live on a maplibre or lonboard map
+- [deck.gl/visgl#9064](https://github.com/visgl/deck.gl/issues/9064) -- the open upstream issue tracking a possible revival of pydeck's Jupyter bindings
+- The primary migration target, full feature tour and accessor reference: [maplibre](../maplibre/index.md)
+- Large-scale data, native accessors: [lonboard](../lonboard/index.md)
