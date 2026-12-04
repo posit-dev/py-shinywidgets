@@ -11,12 +11,10 @@ description: "Build Observable Plot's concise, grammar-of-graphics charts in Shi
 image: "img/hero.webp"
 ---
 
-[Observable Plot](https://observablehq.com/plot/) is a free, open-source JavaScript charting library built on a
-concise grammar: you declare **marks** (dot, line, bar, area, rect, ...) and **transforms** (`binX`, `groupY`,
-`dodge`, `hexbin`, and more) over your raw rows, and Plot infers scales, axes, legends, and margins for you.
-[pyobsplot](https://juba.github.io/pyobsplot/) mirrors this API in Python one-to-one and renders with the real
-Observable Plot library in the browser; `@render_obsplot` takes whatever `Plot.plot({...})` returns and displays
-it as a Shiny output.
+[Observable Plot](https://observablehq.com/plot/) is a concise charting grammar: declare marks (dot, line, bar,
+...) and transforms (`binX`, `groupY`, `hexbin`, ...) over your rows, and it works out scales, axes, and legends.
+[pyobsplot](https://juba.github.io/pyobsplot/) brings the same API to Python, and `@render_obsplot` shows the
+result.
 
 ![hero](img/hero.webp)
 
@@ -778,11 +776,8 @@ other content below.
 
 ## Gotchas
 
-- Filtered pandas DataFrames need `reset_index(drop=True)` before plotting. A DataFrame whose index doesn't
-  include label `0` -- the usual result of `df[mask]`, `.query()`, `.iloc[...]` slicing, or passing a
-  lasso/table selection straight through -- raises `KeyError: 0` the moment it reaches `Plot.dot()` or similar.
-  Call `.reset_index(drop=True)` right after filtering. polars DataFrames have no index concept, so they're
-  unaffected -- the safer default if your app filters data reactively and you'd rather not think about this.
+- A filtered pandas DataFrame raises `KeyError: 0` when plotted. Call `.reset_index(drop=True)` right after
+  filtering, or use polars, which has no index.
 
 ## Learn more
 

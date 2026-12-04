@@ -11,12 +11,10 @@ description: "Plot tens of millions of points by aggregating them into an image-
 image: "img/hero.webp"
 ---
 
-[Datashader](https://datashader.org) is the [HoloViz](https://holoviz.org) project's rendering engine for
-genuinely large data: it aggregates every row into a screen-sized grid of pixels on the server, so the browser
-never receives more pixels than it can show, no matter how many rows went in. You reach it through
-[HoloViews](../holoviews/index.md) or [hvPlot](https://hvplot.holoviz.org), which wrap a `rasterize()` or
-`datashade()` operation around a plot; there's no dedicated `render_datashader` -- these plots render through
-[`@render_holoviews`](../holoviews/index.md) like any other HoloViews object.
+[Datashader](https://datashader.org) plots millions of rows by aggregating them into an image on the server, so
+the browser receives the same amount whatever the row count. You use it through
+[HoloViews](../holoviews/index.md) or [hvPlot](https://hvplot.holoviz.org) (`rasterize()` or `datashade()`), and
+render the result with [`@render_holoviews`](../holoviews/index.md).
 
 ![hero](img/hero.webp)
 
@@ -679,15 +677,9 @@ resizes (and re-aggregates at the new pixel dimensions) the same way a plain Bok
 
 ## Gotchas
 
-- Build the plot inside the render function, never at module level. A module-level `DynamicMap` is shared by
-  every session, so one visitor's zoom repaints *everyone's* plot with the wrong region -- the same
-  cross-session leak [the HoloViews guide](../holoviews/index.md) warns about for any `DynamicMap`. Only the
-  `hvplot`/`rasterize()`/`datashade()` object needs this care; the dataframe behind it is plain data and safe
-  to load once. Don't reach for `shinywidgets.shared_lifetime()` here either -- that shares one *widget* across
-  every session, exactly the leak this bullet warns against.
-- Aggregation runs on the server's event loop, so a very large aggregation briefly delays every other session
-  that Shiny process is serving. In practice this rarely matters: debounce and network transfer dominate the
-  latency you'll notice, not the aggregation step itself.
+- Build the plot inside the render function, not at module level: a module-level plot is shared by every
+  session, so one visitor's zoom repaints everyone's plot. Loading the data once at module level is fine.
+- A very large aggregation briefly delays every other session the same Shiny process serves.
 
 ## Learn more
 
