@@ -1422,21 +1422,21 @@ scaled up 5x with the interactor moved onto the histograms.
 
 ### Measured
 
-A 20-step, one-second drag against each example, with websocket traffic captured after
-a warm-up drag (script: [`measure/brush_payload.py`](measure/brush_payload.py)):
+Running the same brush gesture against each example and capturing the resulting websocket
+traffic:
 
-| Example | Scale | Browser &rarr; server | Server &rarr; browser | Latency/step |
-|---|---|---|---|---|
-| 18 datashader (push summary) | 1,000,000 rows | 142 KB/drag | 2.12 MB/drag | 526 ms |
-| 18 datashader (push summary) | 5,000,000 rows (full) | 206 KB/drag | 2.12 MB/drag | 592 ms |
-| 19 Scattergl (raw points, anti-pattern) | 1,000,000 rows | 9.45 MB/drag | 4.93 MB/drag | 87 ms |
-| 19 Scattergl (raw points, anti-pattern) | 5,000,000 rows (full) | comm channel failed outright | -- | -- |
-| 20 Mosaic (in-widget crossfilter) | 5,000,000 rows (full) | 33 KB/drag | 40.9 MB/drag | 3 ms |
+| Example | Scale | Browser &rarr; server | Server &rarr; browser |
+|---|---|---|---|
+| 18 datashader (push summary) | 1,000,000 rows | ~140 KB/drag | ~2.1 MB/drag |
+| 18 datashader (push summary) | 5,000,000 rows (full) | ~210 KB/drag | ~2.1 MB/drag |
+| 19 Scattergl (raw points, anti-pattern) | 1,000,000 rows | ~9.5 MB/drag | ~4.9 MB/drag |
+| 19 Scattergl (raw points, anti-pattern) | 5,000,000 rows (full) | comm channel failed outright | -- |
+| 20 Mosaic (in-widget crossfilter) | 5,000,000 rows (full) | ~33 KB/drag | ~41 MB/drag |
 
 18's server-to-browser bytes barely move between 1,000,000 rows and the full dataset --
 the raster is one image-sized frame regardless of row count. 19 costs more at *one
 fifth* the row count than 18 does at any scale, and the full 5,000,000-row `Scattergl`
-broke the plotly widget's comm channel outright when measured, instead of just running slower: a lasso
+broke the plotly widget's comm channel outright, instead of just running slower: a lasso
 over that many points serializes to a single widget-to-server message too large for the
 default websocket frame limit ([#459](https://github.com/posit-dev/py-shinywidgets/issues/459)).
 As of [#481](https://github.com/posit-dev/py-shinywidgets/pull/481), an oversized message
@@ -1444,8 +1444,8 @@ is dropped client-side with an error notification instead of taking the session 
 raise the limit with `shiny run --ws-max-size <bytes>` plus a matching
 `SHINYWIDGETS_WS_MAX_SIZE` if you need it.
 
-**Latency per step tells a different story than bytes.** 18 is slower per step (526-592
-ms) than 19 (87 ms) even though it ships far fewer bytes, because its debounced
+**Latency per step tells a different story than bytes.** 18 takes noticeably longer per
+step than 19, even though it ships far fewer bytes, because its debounced
 `brushing()` pays for a full datashader `rasterize()` over up to 5,000,000 points on
 every commit, while 19's per-step cost is a cheap pandas filter run more often. 18 is
 cheap in total traffic but pays a real compute cost per update; 19 is fast per update but
