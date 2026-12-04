@@ -807,10 +807,10 @@ Verified on current main:
 
 - **`add_raster(source)` wants a `str`, not a `pathlib.Path`.** Passing a `Path` raises
   `ValueError: The source must either be a string or TileClient` from inside localtileserver's layer builder.
-  `str(path)` fixes it. Upstream (leafmap/localtileserver), not a shinywidgets issue.
+  `str(path)` fixes it.
 - **`add_raster(indexes=...)` wants a list, even though its type hint says `Optional[int]`.** Passing a bare int
   (as the signature suggests) raises `TypeError: 'int' object is not iterable` -- the implementation does
-  `for i in indexes`. Pass `indexes=[1]`, not `indexes=1`. Upstream (leafmap) type-hint bug.
+  `for i in indexes`. Pass `indexes=[1]`, not `indexes=1`.
 - **`add_data()`/choropleth classification needs `mapclassify` installed separately** -- it's not pulled in by
   `shinywidgets[leafmap]` or leafmap's base install, and the error if it's missing
   (`ImportError: mapclassify is required for this function`) only appears at render time, not import time.

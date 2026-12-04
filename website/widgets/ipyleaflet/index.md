@@ -886,8 +886,7 @@ these approaches compare in general.
   front: every base tile layer you `.add()` stays `visible=True`, so with several of them, whichever was added
   *last* ends up on top and is what's actually shown -- regardless of which radio button the `LayersControl`
   marks as selected. The fix (used in the basemaps example above) is to re-add your intended default layer last.
-  This is reproducible on current `main`; we haven't checked whether it's ipyleaflet-the-Python-package or
-  jupyter-leaflet-the-frontend's doing.
+  This is reproducible on current `main`.
 - **`rectangle={}`/`circle={}` on `DrawControl` silently disables the tool.** The traits default to `{}`, which
   looks "on" from Python, but the frontend only enables a tool when its options dict is non-empty (the other
   tools default to `{"shapeOptions": {}}`, which has one key). Pass `{"shapeOptions": {}}` explicitly to enable
@@ -908,8 +907,7 @@ these approaches compare in general.
 - **Map controls can look transparent outside JupyterLab.** jupyter-leaflet's CSS reads `--jp-*` theme
   variables with no fallback; those variables don't exist until some other Jupyter-widgets control has loaded
   CSS. In this guide's screenshots the zoom buttons and draw toolbar render with solid backgrounds, so this
-  does not currently reproduce on `main` -- it may already be mitigated, or may depend on which other widgets
-  are on the page. Flagging as a known upstream wart rather than a confirmed current bug.
+  does not currently reproduce on `main` -- it may depend on which other widgets are on the page.
 
 ## More examples
 

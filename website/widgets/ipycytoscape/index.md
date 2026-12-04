@@ -32,9 +32,8 @@ where ipycytoscape's one-ipywidget-per-element design becomes the bottleneck, se
 
 ![hero](img/gallery_showcase_click.webp)
 
-One honest caveat up front: ipycytoscape is lightly maintained upstream (last PyPI release April 2022; see
-"Gotchas and limitations" below). It is still the most capable interactive-network widget in the Jupyter
-ecosystem, and everything in this guide is verified against the pinned 1.3.3 release.
+It is the most capable interactive-network widget in the Jupyter ecosystem, and everything in this guide
+is verified against the pinned 1.3.3 release.
 
 ## Installation
 
@@ -857,8 +856,6 @@ All verified on ipycytoscape 1.3.3 against shinywidgets `main`:
 - **Every node and edge is a separate ipywidget** (three widget models per node: the node itself plus data/style
   bookkeeping), so render time scales with element count -- comfortable into the low thousands of nodes, slow
   beyond that. For bigger graphs, use [ipysigma](../ipysigma/index.md).
-- **Upstream maintenance is light.** The last PyPI release was April 2022; the points above are open upstream
-  issues, not shinywidgets bugs, and nothing here has changed in the current release.
 
 ## More examples
 

@@ -969,7 +969,7 @@ current `main`.)
   server-side, not shown to the user) means `addSource`/`addLayer` calls queued around it are silently lost too --
   the map renders its basemap and nothing else. **Always pass the projection as a string**:
   `m.set_projection("vertical-perspective")` (MapLibre's current name for the 3D globe projection; `"mercator"`
-  for flat). This is an upstream `maplibre` bug, verified on the version this guide was written against.
+  for flat).
 - **Clicks only report a location, not a feature.** `clicked` is `{lng, lat}`; there's no feature id or
   properties. Find the nearest (or `queryRenderedFeatures`-equivalent) feature yourself in Python, as in
   [Click to detail card](#click---detail-card).
@@ -982,8 +982,7 @@ current `main`.)
   Low severity for typical use (most feature properties come from your own data pipeline, not end users), but
   worth knowing if you're joining in anything user-submitted.
 - **MapboxDraw line styles don't render under this MapLibre GL JS version.** A drawn polygon's fill shows; its
-  outline doesn't (`line-dasharray: Expression name must be a string` in the console). Upstream `maplibre` /
-  `mapbox-gl-draw` incompatibility, not a shinywidgets issue.
+  outline doesn't (`line-dasharray: Expression name must be a string` in the console).
 - **Assigning traits after render does nothing.** `widget.map_options = ...` or `widget.height = ...` once the map
   has rendered has no effect -- the JS reads them once at construction. Use `.widget` methods for anything after
   that.

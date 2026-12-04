@@ -660,9 +660,9 @@ Verified on current main:
   position did work, but required several calibration attempts. Prefer `set_time_ctrl()`/`update_panels()` from
   Python, or the widget-model-message simulation shown in "Reacting to user interaction", over automating viewer
   clicks.
-- **An empty `rerun_notebook.Viewer` shows rerun's marketing welcome screen** ("The data layer for physical AI"),
+- **An empty `rerun_notebook.Viewer` shows rerun's default welcome screen** ("The data layer for physical AI"),
   even though the front end sets `hide_welcome_screen: true`. Harmless -- no one ships a viewer with nothing
-  logged -- and upstream, not a shinywidgets issue.
+  logged.
 - **Sizing traits accept only `"auto"` or an integer pixel count.** Any other string (`"100%"`, `"50vh"`) silently
   falls back to the 640x480 default. Not something shinywidgets' layout defaults can work around at the trait
   level; use `"auto"` for filling, an int for fixed.

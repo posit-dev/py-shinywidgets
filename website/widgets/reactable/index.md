@@ -793,21 +793,19 @@ package.
 ## Gotchas and limitations
 
 - **`aggregate="mean"`/`"sum"`/`"median"` silently produce blank cells with a pandas DataFrame** (verified on
-  current main, reactable 0.1.6). reactable-py's pandas column-type detection (`_tbl_data.py`, the `PdSeries`
-  branch of `col_type()`) always returns `"UNKNOWN"` instead of inspecting the dtype -- unlike its polars branch,
-  which correctly detects `"numeric"`. The three gated aggregators (`mean`, `sum`, `median`) only run when a
+  current main, reactable 0.1.6). reactable-py's pandas column-type detection always returns `"UNKNOWN"`
+  instead of inspecting the dtype (its polars detection is correct). The three gated aggregators (`mean`, `sum`,
+  `median`) only run when a
   column's type is `"numeric"`; the type-agnostic ones (`count`, `max`, `min`, `unique`, `frequency`) work
   regardless. A JS aggregate function (`aggregate=JS("values => values.reduce((a,b)=>a+b,0)/values.length")`)
   sidesteps it entirely, shown in [What you can build](#what-you-can-build) above. Switching to a polars
   DataFrame also fixes it, since polars columns are typed correctly.
 - **A details column needs `html=True` of its own.** `Reactable(df, details=my_fn)` (a bare function) renders
   the returned markup as escaped literal text, not HTML. Wrap it: `details=Column(details=my_fn, html=True)`.
-- **`default_sorted={"col": "desc"}` ignores the direction** (long-standing upstream limitation, unrelated to
-  shinywidgets): the dict form of `default_sorted` always sorts ascending. Use `default_sorted=["col"]` together
-  with the table-wide `default_sort_order="desc"` instead.
+- **`default_sorted={"col": "desc"}` ignores the direction**: the dict form of `default_sorted` always sorts
+  ascending. Use `default_sorted=["col"]` together with the table-wide `default_sort_order="desc"` instead.
 - **`reactable.data` `SimpleFrame` objects don't support boolean-mask indexing** (`df[mask, :]` silently returns
-  all rows; long-standing upstream quirk). Convert to pandas or polars first (`cars_93.to_pandas()`), or use
-  positional indices.
+  all rows). Convert to pandas or polars first (`cars_93.to_pandas()`), or use positional indices.
 - **A module-level docstring in a Shiny Express app renders as visible page text** (not reactable-specific --
   this is general Express behavior, documented here because it's easy to hit while adapting these examples:
   Express treats every top-level bare expression, including a plain string, as something to display). Use `#`

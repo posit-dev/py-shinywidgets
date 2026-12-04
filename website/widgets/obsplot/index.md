@@ -816,9 +816,9 @@ showcase does), or wrap it with other content below.
   `gapminder` to `year == 2007` and passing it to `Plot.dot()` without resetting the index reproduces the error
   every time. The fix is always the same: call `.reset_index(drop=True)` right after filtering. **polars
   DataFrames are unaffected** (no index concept), so polars is the safer default if your app filters data
-  reactively and you'd rather not think about this. This is an upstream pyobsplot bug (confirmed in its `data.py`),
-  not a shinywidgets one, but it's extremely easy to hit in a Shiny app, since reactively filtering a DataFrame by
-  an input is one of the most common patterns there is.
+  reactively and you'd rather not think about this. This is an upstream pyobsplot bug, but it's extremely easy
+  to hit in a Shiny app, since reactively filtering a DataFrame by an input is one of the most common patterns
+  there is.
 - **No accessors, no `.read()`/`reactive_read()` traits, ever.** Covered above, repeated here because it's the first thing
   users will look for. Verified by inspecting both `ObsplotWidget` (one trait, `spec`, Python -> browser only) and
   the compiled JS bundle (zero references to `model.save_changes`/`model.set(` anywhere in ~1.4 MB of code).
@@ -828,8 +828,7 @@ showcase does), or wrap it with other content below.
   at 20 instead of 0), or the bubble chart would lose rows at the low end of its own range. A single obsplot chart
   on a page never showed this; it only appeared with two (or more) `ObsplotWidget` instances mounting at roughly
   the same time, and it was flaky rather than deterministic (sometimes both charts rendered correctly). This points
-  to a concurrency bug in pyobsplot or Observable Plot's client-side rendering (possibly shared scale/module state
-  across simultaneously-initializing instances), not in shinywidgets' widget management. If your app needs more
+  to a concurrency bug in pyobsplot or Observable Plot's client-side rendering. If your app needs more
   than one obsplot chart on the same page, test it under load before shipping, and consider staggering their
   appearance (e.g., behind a tab or an `@render.ui` that mounts the second chart slightly after the first) if you
   see this. The gallery showcase below was simplified to a single obsplot output specifically to sidestep this.

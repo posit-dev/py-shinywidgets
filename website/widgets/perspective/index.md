@@ -773,7 +773,7 @@ with ui.card(full_screen=True, height="400px"):
   it -- read that first row directly for a grand total, or skip it when you want per-group values only. See
   [`examples/10_linked_filtered_summary.py`](examples/10_linked_filtered_summary.py) for the check
   (`"__ROW_PATH__" in cols`).
-- **`.widget.replace()` doesn't accept a DataFrame** (a long-standing upstream limitation).
+- **`.widget.replace()` doesn't accept a DataFrame.**
   `table.replace(df)` raises `ValueError: Unknown input type ...` for pandas, polars, *and* pyarrow;
   only records, a dict of columns, or Arrow IPC bytes work. Use `.widget.clear()` followed by `.widget.update(df)`
   to swap out all rows instead.

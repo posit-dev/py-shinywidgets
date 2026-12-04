@@ -141,11 +141,10 @@ regression example below); call one on its own and it never refires.
 stroke and `canvas.read("data")` still reports the old (possibly empty) value; draw a second
 stroke and Python receives *all* points from both. Undo and reset sync immediately, so they're not affected.
 
-This is an upstream drawdata bug: its frontend keeps a plain JavaScript array of points and reuses it across
-strokes, mutating it in place; by the time it hands the array to the model, deep-equality logic upstream sees "no
-change" against the model's current (identical, pre-mutation-detection) copy and skips the sync. The next stroke's
-array differs by more than just the new points, so the whole thing finally goes through. There's no Python-side
-workaround -- the browser genuinely hasn't told Python about the first batch yet.
+drawdata's frontend reuses the same array of points across strokes without reporting the first batch as a
+change, so it never syncs; the next stroke's array differs by more than just the new points, so the whole thing
+finally goes through. There's no Python-side workaround -- the browser genuinely hasn't told Python about the
+first batch yet.
 
 ```{.python file="examples/04_reading_drawn_data.py"}
 @render.code

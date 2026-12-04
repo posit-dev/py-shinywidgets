@@ -776,9 +776,8 @@ regardless of theme.
 - **Numpy scalars break `bqscales` traits.** `LinearScale(min=0, max=df["x"].max())` raises if `.max()` returns
   `np.int64`/`np.float64` rather than a Python `int`/`float`; wrap in `float(...)`/`int(...)`.
 - **No width auto-fill, no auto-height, no dark mode** -- see [Layout and sizing](#layout-and-sizing).
-- **MultiIndex row-header groups can go stale after a sort.** This reproduces in ipydatagrid's own static HTML
-  export with no shinywidgets involved, so it's an upstream rendering issue, not something shinywidgets can fix.
-  Prefer flat key columns (as every example above does) if users will sort.
+- **MultiIndex row-header groups can go stale after a sort.** Prefer flat key columns (as every example above
+  does) if users will sort.
 - **`StreamingDataGrid` throws on cell click.** Clicking a body cell raises a browser `TypeError` in
   `getDatasetRowFromView` (re-verified on current main), and `selected()`/`clicked_cell()` are unreliable as a
   result. Treat `StreamingDataGrid` as a fast viewer/sort/filter tool rather than a fully interactive grid; use

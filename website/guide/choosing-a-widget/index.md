@@ -171,9 +171,9 @@ domain, not by feature list:
 | Domain | Widget | Notes |
 |---|---|---|
 | Generic 3D scene: points, surfaces, isosurfaces, vectors | [k3d](../../widgets/k3d/index.md) | a do-everything scientific 3D plotter; 1M points stayed orbitable at interactive rates even on software rendering; `camera()` accessor plus click/hover picking callbacks |
-| Volumetric (ray-marched) rendering | [ipyvolume](../../widgets/ipyvolume/index.md) | the only widget here with real-time ray-marched `ipv.volshow()` and built-in frame animation; **unmaintained upstream since 2021-2023** -- don't expect fixes, and a per-point string color array hangs the entire server process, not just the output |
-| Arbitrary custom scene graph (meshes, lights, cameras you build by hand) | [pythreejs](../../widgets/pythreejs/index.md) | a direct three.js binding for when k3d/ipyvolume/pyvista's higher-level APIs don't cover what you need; several unfixed three.js-level upstream bugs (`mesh.rotation` is inert; lights leak browser objects per re-render) |
-| Meshes/volumes/point clouds via VTK (CFD, geoscience, medical) | [pyvista](../../widgets/pyvista/index.md) | the toolkit behind most scientific/medical 3D visualization; **zero accessors by design** -- everything is re-render-driven, no camera/click ever reaches Python; **current regression**: a shared, process-wide viewer widget (trame-pyvista 0.3.x) breaks multi-session apps -- fix exists on an unmerged branch, not yet on main |
+| Volumetric (ray-marched) rendering | [ipyvolume](../../widgets/ipyvolume/index.md) | the only widget here with real-time ray-marched `ipv.volshow()` and built-in frame animation; a per-point string color array hangs the entire server process, not just the output |
+| Arbitrary custom scene graph (meshes, lights, cameras you build by hand) | [pythreejs](../../widgets/pythreejs/index.md) | a direct three.js binding for when k3d/ipyvolume/pyvista's higher-level APIs don't cover what you need |
+| Meshes/volumes/point clouds via VTK (CFD, geoscience, medical) | [pyvista](../../widgets/pyvista/index.md) | the toolkit behind most scientific/medical 3D visualization; **zero accessors by design** -- everything is re-render-driven, no camera/click ever reaches Python; a shared, process-wide viewer widget (trame-pyvista 0.3.x) breaks multi-session apps |
 | Molecular structures and MD trajectories | [nglview](../../widgets/nglview/index.md) | native trajectory playback (`.frame`, bidirectional with its own player) and atom-level click picking (`picked`, full residue/chain/element record) |
 | Neuroimaging (NIfTI/DICOM volumes, overlays, surfaces) | [niivue](../../widgets/niivue/index.md) | clinical-grade WebGL2; the only widget with a true `location()` accessor (voxel/mm coordinates plus intensity under the crosshair); re-renders are expensive (~5 MB bundle plus the whole volume re-uploaded) -- prefer in-place updates or `Volume(url=...)` for remote data |
 | 2D chemistry (SMILES, substructure search) -- filed here despite the name | [mols2grid](../../widgets/mols2grid/index.md) | client-side RDKit WebAssembly powers SMARTS search; `selected()`/`clicked()` accessors; needs CDN access (fails silently, empty grid, if unreachable); tens of thousands of molecules approach the websocket message limit |
@@ -195,9 +195,8 @@ Two widgets, and the choice is almost entirely about scale and styling depth, no
 - **[ipycytoscape](../../widgets/ipycytoscape/index.md)** for a themed, precisely styled graph --
   community/shortest-path coloring computed in Python with networkx, a CSS-like stylesheet, and a
   real layout vocabulary. Comfortable into the low thousands of nodes (every node and edge is its
-  own ipywidgets model, so render time scales with element count). Lightly maintained upstream
-  (last PyPI release in 2022); real open bugs worth knowing before you rely on them: removing a
-  node from Python can corrupt the rest of the graph, and position/zoom/pan never sync browser to
+  own ipywidgets model, so render time scales with element count). Worth knowing before you rely on them:
+  removing a node from Python can corrupt the rest of the graph, and position/zoom/pan never sync browser to
   Python. `clicked_node()`/`clicked_edge()` (single click, kept across re-render) and
   `selected_nodes()`/`selected_edges()` (box/multi-select, debounced) accessors exist and work.
 - **[ipysigma](../../widgets/ipysigma/index.md)** for GPU-rendered scale -- 20,000 nodes and 40,000 edges

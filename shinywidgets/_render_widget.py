@@ -5644,9 +5644,7 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
         if is_dataframe(value, "polars") and not polars_supported():
             raise TypeError(
                 "PyGWalker can't read polars DataFrames with polars >= 1.0 (its polars "
-                "parser still uses dtype groups that polars removed; the fix is merged "
-                "upstream and due in pygwalker 0.6, but no release has it yet "
-                "-- https://github.com/Kanaries/pygwalker/commit/5055d702). Pass a "
+                "parser still uses dtype groups that polars removed). Pass a "
                 "pandas DataFrame instead (e.g., df.to_pandas())."
             )
         if not (is_dataframe(value, "pandas") or is_dataframe(value, "polars")):

@@ -32,10 +32,6 @@ per-vertex selection that maps back to data indices, or very large point clouds 
 
 ![hero](img/gallery_showcase_initial.webp)
 
-One thing to know up front: **ipyvolume has had no release since 0.6.3 (2021) and its upstream repo is
-largely dormant.** It still works well for the things this guide covers, but don't expect upstream fixes --
-treat the Gotchas section below as load-bearing, not optional reading.
-
 ## Installation
 
 ```sh
@@ -823,7 +819,7 @@ pythreejs model-leak fix don't reach this code), so they still apply on current 
   string (`color="tomato"`) and a **numeric** `(N, 3)`/`(N, 4)` RGB(A) float array both work fine; only a
   per-point array of strings is broken. Always use a numeric RGB array for per-point coloring (every
   example above that colors by category does this).
-- **`scatter.selected` is broken for a repeatedly-updated highlight -- two separate upstream bugs.**
+- **`scatter.selected` is broken for a repeatedly-updated highlight.**
   (1) Assigning `selected` to anything that serializes as an *empty* sequence (`selected = []`, the natural
   "nothing selected" state) crashes the view: ipyvolume's frontend treats an empty array as truthy, then
   indexes it with `i % 0` (`NaN` in JS), and a later `.forEach()` on the resulting `undefined` throws
@@ -832,9 +828,8 @@ pythreejs model-leak fix don't reach this code), so they still apply on current 
   [ipyvolume#451](https://github.com/widgetti/ipyvolume/issues/451). (2) Even with that sentinel, the
   highlight only ever reflects the *first* non-empty value `selected` is set to after a render: a second,
   different assignment changes the trait correctly (confirmed with `reactive_read()`) but the highlighted
-  point never moves, with no error -- not after a redraw-forcing orbit-drag or viewport resize. Both are
-  upstream ipyvolume bugs in its own bundled frontend JS, not shinywidgets. Net effect: don't use
-  `selected`/`size_selected`/`color_selected` for a highlight that needs to change more than once. Bake it
+  point never moves, with no error -- not after a redraw-forcing orbit-drag or viewport resize. Net effect:
+  don't use `selected`/`size_selected`/`color_selected` for a highlight that needs to change more than once. Bake it
   into plain `color`/`size` arrays instead (see
   [Table row selection -> 3D highlight](#table-row-selection---3d-highlight)), which re-renders the figure
   but is verified correct across repeated, different selections.
@@ -855,12 +850,10 @@ pythreejs model-leak fix don't reach this code), so they still apply on current 
 - **`size` is a percentage of the viewport, not pixels.** `size=2` is roughly 20px on a 1000px-tall canvas;
   dense clouds usually want `size` in the 0.2-1 range. Points also balloon as the camera gets close (that's
   the 3D perspective, not a bug).
-- **ipyvolume is unmaintained since 2023** (last release 0.6.3). It still renders correctly on current
-  ipywidgets, but don't expect upstream fixes for anything above, including the color-array hang.
-- An upstream docs nit, not worth a workaround beyond awareness: the pylab `scatter()`/`quiver()`/etc.
-  functions document a `selection=` keyword for setting initial indices; it's a no-op on 0.6.3 (the real
-  trait is `selected`, and the kwarg is silently dropped). Use `selected=` directly if you need to set it
-  at construction time (but see the `selected`-after-render gotcha above before using it reactively).
+- The pylab `scatter()`/`quiver()`/etc. functions document a `selection=` keyword for setting initial
+  indices, but it's a no-op on 0.6.3 (the real trait is `selected`, and the kwarg is silently dropped).
+  Use `selected=` directly if you need to set it at construction time (but see the `selected`-after-render
+  gotcha above before using it reactively).
 
 What's *not* a gotcha, despite an earlier internal report flagging it: pylab-style re-renders (rebuilding a
 figure with `ipv.figure()` + `ipv.scatter()` on every reactive invalidation) used to stall for ~29 seconds
@@ -890,7 +883,7 @@ along the trajectory, and a `camera()` + `sequence_index` readout in the sidebar
 ## Learn more
 
 - [ipyvolume documentation](https://ipyvolume.readthedocs.io)
-- [ipyvolume GitHub](https://github.com/maartenbreddels/ipyvolume) (dormant since 2023)
+- [ipyvolume GitHub](https://github.com/maartenbreddels/ipyvolume)
 - Related guides in this roster: [pythreejs](../pythreejs/index.md) (shares the `camera()` accessor and
   `Camera` type; richer scene-graph control), [k3d](../k3d/index.md) (alternative 3D point
   cloud/mesh/volume renderer, different performance/feature trade-offs), [render-widget](../../guide/any-widget/index.md)
