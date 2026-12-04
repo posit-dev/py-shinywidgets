@@ -12,35 +12,15 @@ image: "img/gallery_showcase_density_dashboard_after.webp"
 ---
 
 [GeoLibre](https://geolibre.app) is not a map widget -- it's a full GIS application (layer panel, styling tools,
-drawing and measuring, algorithms, a basemap gallery) built on [MapLibre GL JS](https://maplibre.org) and shipped
-as an [anywidget](https://anywidget.dev). Where most Python mapping libraries give you a canvas you draw layers
-onto, GeoLibre gives you the application a GIS analyst would open: every layer you add from Python shows up in a
-real layer panel with its own opacity slider, style editor, and visibility toggle, and the app's own toolbar
-carries a measuring tool, a search box, bookmarks, and more, with zero extra code.
-
-`@render_geolibre` renders a `geolibre.Map` as a Shiny output. It sizes the embedded app to fill its container
-(unless the map has an explicit height), and -- this is the part that takes real engineering -- it serves
-GeoLibre's bundled single-page app from the Shiny process itself, including a same-origin proxy for layers backed
-by files on the server's disk. That means the integration works the same way locally and deployed (shinyapps.io,
-Posit Connect), which is not true of a naive embed of a tool designed to run next to a Jupyter kernel.
-
-GeoLibre has no reactive accessors (see the roster comparison below for widgets that do). The interaction story
-here is two synced-trait tiers instead: register event callbacks (`on_click()`, `on_selection_change()`,
-`on_layer_change()`) inside your render function to get clicks and selections as they happen, and
-`map.read("project")` to read the map's whole live document -- its view, layers, and styling --
-whenever the user changes it. Driving the map back from Python splits into two very different cases: project
-edits (`add_geojson()`, `set_center()`, layer styling) are instant, in-place trait updates, while GeoLibre's
-command methods (`fly_to()`, `get_center()`, `to_image()`, ...) wait for the running app's reply -- their
-`*_async()` variants await that reply on Shiny's own event loop, but only from inside a
-`reactive.extended_task` -- a real Shiny-specific wrinkle this guide covers in detail. Requires Python
-3.11 or later.
-
-Reach for GeoLibre when you want users to explore, style, and annotate spatial data themselves inside your app --
-not just look at a map you built. If you want a lightweight, fully programmatic map you drive entirely from
-Python, see [maplibre](../maplibre/index.md) or [leafmap](../leafmap/index.md). If your map needs to render
-millions of points, see [lonboard](../lonboard/index.md).
+drawing and measuring, a basemap gallery) built on [MapLibre GL JS](https://maplibre.org) and shipped as an
+[anywidget](https://anywidget.dev). `@render_geolibre` embeds it as a Shiny output: every layer you add from
+Python shows up in a real layer panel with its own opacity slider, style editor, and visibility toggle, and the
+app's own toolbar carries a measuring tool, search, bookmarks, and more, with zero extra code.
 
 ![hero](img/gallery_showcase_density_dashboard_after.webp)
+
+*A population-density dashboard: choropleth, table, chart, and PNG export, all from one GeoLibre map. [Try the
+app](gallery/showcase_density_dashboard.py).*
 
 ## Installation
 
@@ -48,8 +28,8 @@ millions of points, see [lonboard](../lonboard/index.md).
 pip install 'shinywidgets[geolibre]'
 ```
 
-This pulls in `geolibre>=3.6.0` (the version floor with `*_async()` command-method variants; see "Updating the
-widget from Python" below).
+This pulls in `geolibre>=3.6.0`, the version floor with `*_async()` command-method variants, and requires Python
+3.11 or later.
 
 ## Quick start
 
@@ -83,9 +63,29 @@ with ui.card(full_screen=True):
 One `add_geojson()` call gives you the map *and* a layer panel entry with a visibility toggle, an opacity slider,
 a style editor, and a delete button -- all of GeoLibre's, none of yours.
 
-## What you can build
+## Overview
 
-### Real layer types, not just one
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
+
+::: {.sw-tour}
+[![](img/gallery_showcase_density_dashboard_after.webp) A full density-dashboard app](gallery/showcase_density_dashboard.py)
+[![](img/gallery_template_city_explorer_after.webp) A city-explorer starting template](gallery/template_city_explorer.py)
+[![](img/03_styling_and_popups_after.webp) Click a state for a styled popup](examples/03_styling_and_popups.py)
+[![](img/06_events_and_detail_card_after.webp) Click a state for a detail card](examples/06_events_and_detail_card.py)
+[![](img/05_toolset_and_legend.webp) A built-in measure tool and legend](examples/05_toolset_and_legend.py)
+[![](img/02_vector_and_point_layers.webp) Vector and point layers together](examples/02_vector_and_point_layers.py)
+[![](img/09_fly_to_async_after.webp) Animate the camera to a city](examples/09_fly_to_async.py)
+[![](img/10_viewport_to_chart_after.webp) Chart what's in view](examples/10_viewport_to_chart.py)
+[![](img/11_table_to_map_after.webp) Click a table row to recenter](examples/11_table_to_map.py)
+[![](img/04_snapshot_export.webp) Export the current view as a PNG](examples/04_snapshot_export.py)
+:::
+
+## Map features
+
+Each of the following is a plain `geolibre.Map` capability -- nothing Shiny-specific yet; `render_geolibre` just
+embeds the app and keeps it synced.
+
+### Real layer types
 
 `Map` has dozens of `add_*` methods for vector data (`add_geojson()`, `add_vector()`, `add_gdf()`, `add_csv()`,
 ...), rasters (`add_cog()`, `add_raster()`), and point data (`add_markers()`, `add_circle_markers()`,
@@ -108,7 +108,7 @@ point layer coexist with independent styling.
 
 ![vector and point layers](img/02_vector_and_point_layers.webp)
 
-### Style layers and configure popups from Python
+### Styling and popups
 
 `layer.opacity = ...` and `layer.set_style(**paint_overrides)` restyle a layer in place. `set_popup()` picks
 which fields show in a layer's click popup, with per-field labels, number formatting, and more; `set_identify()`
@@ -134,15 +134,14 @@ arms the Identify tool so a plain click opens that popup (normally a user turns 
         return m
 ```
 
-![styling and popups, before](img/03_styling_and_popups_before.webp)
-![styling and popups, after a click](img/03_styling_and_popups_after.webp)
+![No popup open](img/03_styling_and_popups_before.webp)
+![Popup open on a clicked state](img/03_styling_and_popups_after.webp)
 
-### Export the current view as an image
+### Export as an image
 
-`to_image()` asks the running app to render its current view to a PNG and returns the bytes. It's a command
-method that waits for the app's reply (see "Updating the widget from Python" below); its `to_image_async()`
-variant awaits that reply directly, which works here because a `@render.download_button` handler runs outside
-Shiny's reactive flush.
+`to_image()` renders the current view to a PNG and returns the bytes. Its `to_image_async()` variant awaits the
+reply directly, which works here because a `@render.download_button` handler runs outside Shiny's reactive
+flush.
 
 ```{.python file="examples/04_snapshot_export.py"}
         # to_image_async() awaits the app's reply, so it runs directly on
@@ -156,7 +155,7 @@ Shiny's reactive flush.
 
 ![snapshot export](img/04_snapshot_export.webp)
 
-### The toolset ships for free
+### Built-in toolset
 
 `add_legend()` and `show_control()` reach into the app's own Controls menu -- bookmarks, search, a minimap, and
 the Measure panel (distance, area, and circle tools, with configurable units) -- all built, styled, and already
@@ -179,18 +178,15 @@ wired to the map.
 
 ![toolset and legend](img/05_toolset_and_legend.webp)
 
-## Reacting to user interaction
+## Reacting to interaction
 
-GeoLibre has no reactive accessors -- no `map.clicked()` method you call from a render function. Instead there
-are two tiers, both built on `geolibre.Map`'s own API: event callbacks you register once, and
-`.read("project")` on the output -- GeoLibre's own synced `project` trait.
-
-### Event callbacks
-
-`on_click()`, `on_selection_change()`, and `on_layer_change()` register a plain Python callback, called with an
-event dict whenever the user clicks the map, changes the selected feature, or adds/removes a layer. Register them
-*inside* the render function (they need the freshly created widget) and have the callback set a
+GeoLibre has no reactive accessors -- no `map.clicked()` method you call from a render function. Instead, event
+callbacks (`on_click()`, `on_selection_change()`, `on_layer_change()`) register a plain Python callback, called
+with an event dict whenever the user clicks the map, changes the selected feature, or adds/removes a layer.
+Register them *inside* the render function (they need the freshly created widget) and have the callback set a
 `reactive.value`, exactly like wiring up an ipywidgets trait observer.
+
+### Click for details
 
 With `set_identify()` armed, a map click's event dict carries a `"features"` list with each clicked feature's
 properties and geometry -- not just the `lngLat` you'd get otherwise -- which is enough to build a detail card
@@ -218,20 +214,108 @@ with no extra round trip.
             return core_ui.value_box(props["name"], f"{props['density']:.1f} people/sq mi")
 ```
 
-![click for details, before](img/06_events_and_detail_card_before.webp)
-![click for details, after](img/06_events_and_detail_card_after.webp)
+![No state clicked](img/06_events_and_detail_card_before.webp)
+![Clicked state's density shown](img/06_events_and_detail_card_after.webp)
 
 `on_click()`'s event is `{"lngLat": [lng, lat], "features": [...]}` -- `features` is only present (and only
 populated) for layers Identify is armed on; it's `[]` for a click that misses every identifiable layer, never
 `None`. There's no built-in rate limit on these callbacks: a `reactive.value` set from one fires the consuming
 output on every call.
 
-### Beyond callbacks: `.read()`
+## Updating in place
 
-`map.read("project")` gives you GeoLibre's whole live document: the current view
-(`project["mapView"]`: `center`, `zoom`, `bearing`, `pitch`, and -- once the browser's first state sync has
-landed, a moment after the app boots -- `bbox`), every layer's name and style, basemap settings, and more. It
-invalidates on *every* pan and zoom, because the whole project re-syncs, not just the view.
+GeoLibre's API splits into two kinds of methods, and only one of them is safe to call directly from a Shiny
+reactive context. Project mutations -- `add_geojson()`/`add_vector()`/`add_cog()`/etc.,
+`set_center()`/`set_zoom()`/`fit_project_bounds()`, and layer styling (`layer.opacity = ...`,
+`layer.set_style()`) -- edit the map's synced `project` document and sync to the browser on the next flush: call
+them from a `@reactive.effect` like any other trait write. Command methods -- `fly_to()`, `fit_bounds()`,
+`zoom_to_layer()`, `identify()`, `get_center()`/`get_view()`/`get_bounds()`,
+`get_selected_features()`/`get_drawn_features()`, `run_algorithm()`, and `to_image()` -- send a command to the
+running app and wait for its reply; calling one directly inside a render function, `reactive.calc`, or
+`reactive.effect` would block the very event loop that must deliver that reply, so GeoLibre raises instead of
+hanging. Every one of these has an async `*_async()` counterpart that awaits the reply instead, which runs
+directly on Shiny's event loop -- but only from inside a `reactive.extended_task`; awaiting it from a plain
+`reactive.effect` hits the same deadlock, because the reply can't be delivered until that effect finishes
+running. Where a project-mutation alternative exists -- `set_center()` for `fly_to()`, `fit_project_bounds()` for
+`fit_bounds()`, the synced `project` trait for the query methods -- it's the cheaper, simpler option; reach for
+the `extended_task` + `*_async()` pattern for the methods that have none.
+
+### Camera from a dropdown
+
+```{.python file="examples/08_driving_from_inputs.py"}
+# set_center() mutates the project trait and syncs to the browser -- no
+# re-render, so zoom, added layers, and styling are untouched.
+@reactive.effect
+def _():
+    lng, lat = CITIES[input.city()]
+    map.widget.set_center(lng, lat, zoom=9)
+```
+
+![No city chosen yet](img/08_driving_from_inputs_before.webp)
+![Jumped to San Francisco](img/08_driving_from_inputs_after.webp)
+
+### Flying with an extended task
+
+An `extended_task` also can't read reactive sources itself (`input.x()` inside its body raises) -- read what you
+need before calling `.invoke()`, and pass it as an argument. `fly_to()`/`fly_to_async()` acknowledge at
+animation *start*, not animation end, so a `get_center()` issued right after can report a mid-flight position:
+pass an explicit `duration` and wait roughly that long before querying the camera.
+
+```{.python file="examples/09_fly_to_async.py"}
+# fly_to_async() awaits the app's reply instead of blocking a thread for it,
+# so it runs directly on Shiny's event loop -- but only from inside an
+# extended_task: awaiting it from a plain reactive.effect deadlocks, because
+# the reply can't be delivered until that effect finishes. An extended_task
+# can't read reactive sources itself (input.city() would raise) -- read it
+# before invoking, and pass it in as an argument.
+@extended_task
+async def fly_to_city(lng: float, lat: float):
+    await map.widget.fly_to_async(lng, lat, zoom=9, duration=800)
+    await asyncio.sleep(1)  # let the animation finish before querying the camera
+    return await map.widget.get_center_async()
+
+
+@reactive.effect
+@reactive.event(input.fly)
+def _():
+    fly_to_city.invoke(*CITIES[input.city()])
+```
+
+![No city chosen yet](img/09_fly_to_async_before.webp)
+![Flew to San Francisco](img/09_fly_to_async_after.webp)
+
+### Camera from a table
+
+A plain `@render.data_frame` row selection (`table.cell_selection()["rows"]`) is a clean source for
+`set_center()` -- no GeoLibre-side accessor needed.
+
+```{.python file="examples/11_table_to_map.py"}
+@reactive.effect
+def _():
+    rows = table.cell_selection()["rows"]
+    if not rows:
+        return
+    row = CITIES.iloc[rows[0]]
+    map.widget.set_center(row["lng"], row["lat"], zoom=9)
+```
+
+![No row selected](img/11_table_to_map_before.webp)
+![Chicago selected](img/11_table_to_map_after.webp)
+
+## Reading widget state
+
+Event callbacks (above) handle clicks and selections. For everything else, `map.read("project")` gives you
+GeoLibre's whole live document: the current view (`project["mapView"]`: `center`, `zoom`, `bearing`, `pitch`,
+and -- once the browser's first state sync has landed -- `bbox`), every layer's name and style, basemap
+settings, and more.
+
+| Trait | Contents | Notes |
+|---|---|---|
+| `project` | The whole live document: view, layers, styling, basemap | Invalidates on every pan and zoom |
+| `project["mapView"]` | `center`, `zoom`, `bearing`, `pitch`, `bbox` | `bbox` is absent until the first browser sync lands -- read it with `.get()` |
+| `project["layers"]` | Each layer's name and style | |
+
+### The `project` trait
 
 ```{.python file="examples/07_reading_project_state.py"}
         @render.code
@@ -255,92 +339,18 @@ invalidates on *every* pan and zoom, because the whole project re-syncs, not jus
             )
 ```
 
-![reading project state, initial](img/07_reading_project_state_before.webp)
-![reading project state, after a pan](img/07_reading_project_state_after.webp)
+![Just loaded](img/07_reading_project_state_before.webp)
+![Panned to a new area](img/07_reading_project_state_after.webp)
 
-Worth calling out: on the very first render, before the browser has echoed anything back, `project["mapView"]`
-has `center`/`zoom`/`bearing`/`pitch` but not yet `bbox` -- read it with `.get()`, or `req()` it, rather than
-indexing it directly (see Gotchas).
+On the very first render, before the browser has echoed anything back, `project["mapView"]` has
+`center`/`zoom`/`bearing`/`pitch` but not yet `bbox` -- read it with `.get()`, or `req()` it, rather than indexing
+it directly.
 
-### Rate limiting
+### Viewport drives a chart
 
-There's no accessor-level `rate_policy`/`rate_delay` on `render_geolibre` (those only exist on renderers that
-declare accessors). `map.read("project")` is unthrottled, and because it invalidates on every
-pan/zoom frame-ish event with the *entire* project payload (including inlined layer data), a consumer that does
-real work -- a chart recompute, a database query -- can fall behind during a drag. Prefer the event callbacks for
-high-frequency interactions, and if you must react to `project` continuously, debounce it yourself (e.g. with a
-small `reactive.poll()` or a manual timer) rather than assuming GeoLibre throttles it for you.
-
-## Updating the widget from Python
-
-GeoLibre's API splits cleanly into two kinds of methods, and only one of them is safe to call directly from a
-Shiny reactive context.
-
-**Project mutations are instant, in-place trait updates.** `add_geojson()`/`add_vector()`/`add_cog()`/etc.,
-`set_center()`/`set_zoom()`/`fit_project_bounds()`, and layer styling (`layer.opacity = ...`,
-`layer.set_style()`) all edit the map's synced `project` document and sync to the browser on the next flush --
-call them from a `@reactive.effect` like any other trait write.
-
-```{.python file="examples/08_driving_from_inputs.py"}
-# set_center() mutates the project trait and syncs to the browser -- no
-# re-render, so zoom, added layers, and styling are untouched.
-@reactive.effect
-def _():
-    lng, lat = CITIES[input.city()]
-    map.widget.set_center(lng, lat, zoom=9)
-```
-
-![driving from inputs, before](img/08_driving_from_inputs_before.webp)
-![driving from inputs, after](img/08_driving_from_inputs_after.webp)
-
-**Command methods wait for a reply, and that wait can never happen directly on Shiny's event-loop thread.**
-`fly_to()`, `fit_bounds()`, `zoom_to_layer()`, `identify()`, `get_center()`/`get_view()`/`get_bounds()`,
-`get_selected_features()`/`get_drawn_features()`, `run_algorithm()`, and `to_image()` all send a command to the
-running app and wait for its reply. Call the blocking form directly inside a render function, `reactive.calc`, or
-any `reactive.effect` and it would have to block the very event loop that must deliver the reply -- deadlock by
-construction, so GeoLibre raises instead of hanging. Every one of these methods has an async `*_async()`
-counterpart (`fly_to_async()`, `get_center_async()`, ...) that `await`s the reply instead of blocking a thread
-for it, which runs directly on Shiny's event loop -- but **only from inside a `reactive.extended_task`**:
-awaiting it from a plain `reactive.effect` hits the same deadlock, because the reply can't be delivered until
-that effect finishes running.
-
-An `extended_task` also can't read reactive sources itself (`input.x()` inside its body raises) -- read what you
-need before calling `.invoke()`, and pass it as an argument.
-
-```{.python file="examples/09_fly_to_async.py"}
-# fly_to_async() awaits the app's reply instead of blocking a thread for it,
-# so it runs directly on Shiny's event loop -- but only from inside an
-# extended_task: awaiting it from a plain reactive.effect deadlocks, because
-# the reply can't be delivered until that effect finishes. An extended_task
-# can't read reactive sources itself (input.city() would raise) -- read it
-# before invoking, and pass it in as an argument.
-@extended_task
-async def fly_to_city(lng: float, lat: float):
-    await map.widget.fly_to_async(lng, lat, zoom=9, duration=800)
-    await asyncio.sleep(1)  # let the animation finish before querying the camera
-    return await map.widget.get_center_async()
-
-
-@reactive.effect
-@reactive.event(input.fly)
-def _():
-    fly_to_city.invoke(*CITIES[input.city()])
-```
-
-![fly_to_async from an extended_task, before](img/09_fly_to_async_before.webp)
-![fly_to_async from an extended_task, after](img/09_fly_to_async_after.webp)
-
-Where a project-mutation alternative exists -- `set_center()` for `fly_to()`, `fit_project_bounds()` for
-`fit_bounds()`, the synced `project` trait for the query methods -- it's the cheaper, simpler option. Reach for
-the `extended_task` + `*_async()` pattern for the methods that have no alternative: the camera animation,
-`identify()`, `run_algorithm()`, and `to_image()`.
-
-## Coordinating multiple views
-
-### Map viewport drives a chart of what's visible
-
-`project["mapView"]["bbox"]` is `[west, south, east, north]` for the current viewport. Filter any lng/lat-indexed
-data against it in a downstream `@render.plot` (or any other output) to show exactly what's on screen.
+`project["mapView"]["bbox"]` is `[west, south, east, north]` for the current viewport. Filter any
+lng/lat-indexed data against it in a downstream `@render.plot` (or any other output) to show exactly what's on
+screen.
 
 ```{.python file="examples/10_viewport_to_chart.py"}
         @render.plot
@@ -363,41 +373,28 @@ data against it in a downstream `@render.plot` (or any other output) to show exa
             return fig
 ```
 
-![viewport to chart, before](img/10_viewport_to_chart_before.webp)
-![viewport to chart, after zooming in](img/10_viewport_to_chart_after.webp)
+![Zoomed out](img/10_viewport_to_chart_before.webp)
+![Zoomed in](img/10_viewport_to_chart_after.webp)
 
-### A table drives the map
+### Rate limiting
 
-A plain `@render.data_frame` row selection (`table.cell_selection()["rows"]`) is a clean source for
-`set_center()` -- no GeoLibre-side accessor needed, since the direction here is table-to-map.
-
-```{.python file="examples/11_table_to_map.py"}
-@reactive.effect
-def _():
-    rows = table.cell_selection()["rows"]
-    if not rows:
-        return
-    row = CITIES.iloc[rows[0]]
-    map.widget.set_center(row["lng"], row["lat"], zoom=9)
-```
-
-![table to map, before](img/11_table_to_map_before.webp)
-![table to map, after selecting Chicago](img/11_table_to_map_after.webp)
-
-### Click for details (feature-rich version)
-
-See "Event callbacks" above -- `06_events_and_detail_card.py` is itself a complete linked-view pattern (map
-click, with Identify armed, drives a detail card showing the clicked feature's properties) and is the simplest
-of the three to adapt.
+There's no `rate_policy`/`rate_delay` on `render_geolibre` (those only exist on renderers that declare
+accessors). `map.read("project")` is unthrottled, and because it invalidates on every pan/zoom frame-ish event
+with the entire project payload, a consumer that does real work -- a chart recompute, a database query -- can
+fall behind during a drag. Prefer the event callbacks for high-frequency interactions, and if you must react to
+`project` continuously, debounce it yourself (a small `reactive.poll()` or a manual timer) rather than assuming
+GeoLibre throttles it for you.
 
 ## Large data
 
 GeoLibre's basemaps are MapLibre vector tiles, so they're already "only send what's visible." But layers you add
 from Python (`add_geojson()` and friends) ship the whole feature collection to the browser once, the same as
-ipyleaflet -- there's no large-data mode specific to GeoLibre's own layer API. This guide's introduction already
-points past it: for a point cloud of millions, use [lonboard](../lonboard/index.md#large-data) (GPU-rendered);
-for code-driven deck.gl layers on a MapLibre basemap without the full GIS-app overhead, use
-[maplibre](../maplibre/index.md#large-data) directly. See the
+ipyleaflet -- there's no large-data mode specific to GeoLibre's own layer API. `add_cog()`/`add_raster()` of a
+file on the server's disk works deployed too: shinywidgets proxies GeoLibre's loopback server, so these layers
+load the same way locally and on shinyapps.io/Posit Connect; basemap tiles and remote data URLs still need
+internet access from the browser, not the server. For a point cloud of millions, use
+[lonboard](../lonboard/index.md) (GPU-rendered); for code-driven deck.gl layers on a MapLibre basemap without the
+full GIS-app overhead, use [maplibre](../maplibre/index.md) directly. See the
 [Large data & performance article](../../guide/performance/index.md#three-approaches-to-large-data) for how
 these approaches fit together.
 
@@ -447,57 +444,28 @@ with ui.layout_columns(col_widths=[4, 4, 4]):
 All three behave as documented: the default map fills the card, `height="300px"` holds to that fixed
 size, and `render_geolibre(height="250px")` sizes the output to that height with a still-default-height map.
 
-## Gotchas and limitations
+## Gotchas
 
-- **Blocking command methods can't run on the event-loop thread -- by design, not a bug.** `fly_to()`,
-  `get_center()`, `to_image()`, and the rest raise immediately if called from a render function, `reactive.calc`,
-  or any `reactive.effect`. Their `*_async()` variants (`fly_to_async()`, ...) can run directly on the event
-  loop, but only from inside a `reactive.extended_task` -- awaiting one from a plain `reactive.effect` deadlocks
-  the same way (see "Updating the widget from Python"). This requires GeoLibre >= 3.6.0
-  (enforced by the `shinywidgets[geolibre]` extra), which added the `*_async()` variants.
-- **`extended_task` can't read reactive sources from inside its own body.** `input.x()` inside an
+- Blocking command methods (`fly_to()`, `get_center()`, `to_image()`, and the rest) raise immediately if called
+  from a render function, `reactive.calc`, or any `reactive.effect` -- by design, not a bug. Their `*_async()`
+  variants can run directly on the event loop, but only from inside a `reactive.extended_task`; awaiting one from
+  a plain `reactive.effect` deadlocks the same way.
+- `extended_task` can't read reactive sources from inside its own body: `input.x()` inside an
   `@extended_task async def` raises `"You're not allowed to read reactive sources from inside a Extended Task"`.
-  Read the value before calling `.invoke()` and pass it as an argument, as every command-method example in this
-  guide does.
-- **`project["mapView"]` doesn't have a `"bbox"` key until the browser's first state sync lands**, a moment after
+  Read the value before calling `.invoke()` and pass it as an argument.
+- `project["mapView"]` doesn't have a `"bbox"` key until the browser's first state sync lands, a moment after
   the app boots. Code that reads `project["mapView"]["bbox"]` directly on a fast-loading page can throw a
   `KeyError` on the very first render before self-healing on the next invalidation. Use `.get("bbox")` with a
   `req()` or a `None` check.
-- **`fly_to()`/`fly_to_async()` acknowledge at animation *start*, not animation end.** A `get_center()` issued
-  immediately after the ack can report a mid-flight position. Pass an explicit `duration` and wait roughly that
-  long (or a bit more) before querying the camera, as `09_fly_to_async.py` does.
-- **`map.read("project")` is chatty.** It invalidates on every pan and zoom and carries the
-  whole project, including inlined layer data. Prefer the event callbacks (`on_click()`, `on_selection_change()`,
-  `on_layer_change()`) for anything that fires often.
-- **Local-file layers now work deployed, unlike earlier builds of this integration.** `add_cog()`/`add_raster()`
-  of a file on the server's disk used to be local-host-only; shinywidgets now proxies GeoLibre's loopback server
-  at `/proxy/{port}/`, so these layers load the same way locally and on shinyapps.io/Posit Connect. Basemap tiles
-  and remote data URLs still need internet access from the *browser*, not the server.
-
-## More examples
-
-### `template_city_explorer.py`
-
-A small (~100-line) starting point: jump to a city instantly via `set_center()`, fly there with an animation via
-the `fly_to_async()`/`extended_task` pattern, or click a marker for its population.
-
-![template: city explorer, before](img/gallery_template_city_explorer_before.webp)
-![template: city explorer, after clicking New York](img/gallery_template_city_explorer_after.webp)
-
-### `showcase_density_dashboard.py`
-
-A fuller dashboard: a styled population-density choropleth with a configured click popup and the built-in Measure
-tool, a table of the 10 densest states that flies the map to a selection, a chart of whatever's currently on
-screen, and a PNG export of the live view -- combining most of this guide's patterns into one app.
-
-![showcase: density dashboard, before](img/gallery_showcase_density_dashboard_before.webp)
-![showcase: density dashboard, after selecting New Jersey](img/gallery_showcase_density_dashboard_after.webp)
+- `fly_to()`/`fly_to_async()` acknowledge at animation start, not animation end. A `get_center()` issued
+  immediately after the ack can report a mid-flight position; pass an explicit `duration` and wait roughly that
+  long before querying the camera.
 
 ## Learn more
 
 - [GeoLibre documentation](https://geolibre.app)
-- [GeoLibre on GitHub](https://github.com/opengeos/GeoLibre) (maintained by the same author as leafmap)
-- Related guides in this roster: [maplibre](../maplibre/index.md) (lightweight, fully programmatic MapLibre maps
-  with accessors), [leafmap](../leafmap/index.md) (a multi-backend high-level wrapper, including an ipyleaflet
-  backend with its own accessors), [lonboard](../lonboard/index.md) (GPU-accelerated large-scale point/polygon
-  rendering), [ipyleaflet](../ipyleaflet/index.md) (a lighter Leaflet-based map with accessors)
+- [GeoLibre on GitHub](https://github.com/opengeos/GeoLibre)
+- Related guides: [maplibre](../maplibre/index.md) for lightweight, fully programmatic MapLibre maps with
+  accessors; [leafmap](../leafmap/index.md) for a multi-backend high-level wrapper with its own accessors;
+  [lonboard](../lonboard/index.md) for GPU-accelerated large-scale point/polygon rendering;
+  [ipyleaflet](../ipyleaflet/index.md) for a lighter Leaflet-based map with accessors.
