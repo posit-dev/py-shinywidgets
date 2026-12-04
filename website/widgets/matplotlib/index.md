@@ -164,86 +164,6 @@ including ones made from Python (e.g. `ax.set_xlim(...)` in an effect). It can't
 render function (which builds a new figure every run); read it in another output or an effect instead. `ax`
 indexes `.widget.figure.axes`, so `limits(ax=1)` reads a second subplot.
 
-## Updating in place
-
-The decorated function gains a read-only `.widget` attribute -- the rendered `Canvas` -- once it has rendered.
-Editing its figure's artists and calling `.widget.draw_idle()` updates the picture without re-rendering the
-widget: the user's zoom, pan position, and any pending selection survive, and no new comm handshake or JS
-bundle has to ship to the browser. Re-rendering (returning a new figure from the decorated function) is
-simpler, but rebuilds the `Canvas` from scratch, so the view resets.
-
-Use in-place updates when the figure's zoom/pan state matters to the user (dashboards, exploratory tools);
-re-render when the shape of the plot itself changes (different number of subplots, totally different data) or
-when simplicity matters more than preserving view state.
-
-```{.python file="examples/11_inplace_vs_rerender.py"}
-import numpy as np
-from matplotlib.figure import Figure
-from shiny import reactive
-from shiny.express import input, ui
-from shinywidgets import render_matplotlib
-
-ui.page_opts(fillable=True)
-ui.input_slider("freq", "Frequency", 1, 10, 3)
-
-x = np.linspace(0, 1, 400)
-
-
-def base_plot():
-    fig = Figure(layout="constrained", figsize=(4, 3))
-    ax = fig.subplots()
-    ax.plot(x, np.sin(2 * np.pi * 3 * x))
-    ax.set_ylim(-1.1, 1.1)
-    return fig
-
-
-with ui.layout_columns():
-    with ui.card(full_screen=True):
-        ui.card_header("Re-render: rebuilds the figure, zoom resets")
-
-        @render_matplotlib
-        def rerendered():
-            fig = Figure(layout="constrained", figsize=(4, 3))
-            ax = fig.subplots()
-            ax.plot(x, np.sin(2 * np.pi * input.freq() * x))
-            ax.set_ylim(-1.1, 1.1)
-            return fig
-
-    with ui.card(full_screen=True):
-        ui.card_header("In-place: edits the line, zoom survives")
-
-        @render_matplotlib
-        def inplace():
-            # Doesn't depend on input.freq(): built once, edited afterward
-            return base_plot()
-
-
-@reactive.effect
-def _():
-    with reactive.isolate():
-        canvas = inplace.widget
-    if canvas is None:
-        return
-    line = canvas.figure.axes[0].lines[0]
-    line.set_ydata(np.sin(2 * np.pi * input.freq() * x))
-    canvas.draw_idle()
-```
-
-Both panels zoomed to the same region, then the frequency slider moved from 3 to 8:
-
-![Both panels zoomed in](img/inplace_vs_rerender_zoomed.webp)
-![Frequency raised to 8](img/inplace_vs_rerender_after_slider.webp)
-
-The left panel snaps back to the full x-axis range (a fresh `Figure`, fresh axes limits); the right panel keeps
-the exact zoomed window while its line restyles underneath. `reactive.isolate()` around the `.widget` read keeps
-the effect from depending on *every* render of `inplace` (it would otherwise re-run whenever the widget identity
-changed, pointlessly) -- read inputs normally outside the isolate block so the effect still re-runs when they
-change. The same pattern drives animation and streaming: a `reactive.effect` that calls
-`reactive.invalidate_later(dt)` and edits the figure on each tick delivers updates to the browser as they
-happen -- call `relim()`/`autoscale_view()` first if the data range changes.
-
-## Driving other outputs
-
 ### Zoom drives a summary panel
 
 ```{.python file="examples/12_coordinate_zoom_summary.py"}
@@ -403,6 +323,84 @@ with ui.layout_columns(col_widths=(7, 5)):
 
 This pattern pairs well with [itables](../itables/index.md) or [reactable](../reactable/index.md) in place of
 the plain `@render.data_frame` table, for sorting and paging in the selected subset.
+
+## Updating in place
+
+The decorated function gains a read-only `.widget` attribute -- the rendered `Canvas` -- once it has rendered.
+Editing its figure's artists and calling `.widget.draw_idle()` updates the picture without re-rendering the
+widget: the user's zoom, pan position, and any pending selection survive, and no new comm handshake or JS
+bundle has to ship to the browser. Re-rendering (returning a new figure from the decorated function) is
+simpler, but rebuilds the `Canvas` from scratch, so the view resets.
+
+Use in-place updates when the figure's zoom/pan state matters to the user (dashboards, exploratory tools);
+re-render when the shape of the plot itself changes (different number of subplots, totally different data) or
+when simplicity matters more than preserving view state.
+
+```{.python file="examples/11_inplace_vs_rerender.py"}
+import numpy as np
+from matplotlib.figure import Figure
+from shiny import reactive
+from shiny.express import input, ui
+from shinywidgets import render_matplotlib
+
+ui.page_opts(fillable=True)
+ui.input_slider("freq", "Frequency", 1, 10, 3)
+
+x = np.linspace(0, 1, 400)
+
+
+def base_plot():
+    fig = Figure(layout="constrained", figsize=(4, 3))
+    ax = fig.subplots()
+    ax.plot(x, np.sin(2 * np.pi * 3 * x))
+    ax.set_ylim(-1.1, 1.1)
+    return fig
+
+
+with ui.layout_columns():
+    with ui.card(full_screen=True):
+        ui.card_header("Re-render: rebuilds the figure, zoom resets")
+
+        @render_matplotlib
+        def rerendered():
+            fig = Figure(layout="constrained", figsize=(4, 3))
+            ax = fig.subplots()
+            ax.plot(x, np.sin(2 * np.pi * input.freq() * x))
+            ax.set_ylim(-1.1, 1.1)
+            return fig
+
+    with ui.card(full_screen=True):
+        ui.card_header("In-place: edits the line, zoom survives")
+
+        @render_matplotlib
+        def inplace():
+            # Doesn't depend on input.freq(): built once, edited afterward
+            return base_plot()
+
+
+@reactive.effect
+def _():
+    with reactive.isolate():
+        canvas = inplace.widget
+    if canvas is None:
+        return
+    line = canvas.figure.axes[0].lines[0]
+    line.set_ydata(np.sin(2 * np.pi * input.freq() * x))
+    canvas.draw_idle()
+```
+
+Both panels zoomed to the same region, then the frequency slider moved from 3 to 8:
+
+![Both panels zoomed in](img/inplace_vs_rerender_zoomed.webp)
+![Frequency raised to 8](img/inplace_vs_rerender_after_slider.webp)
+
+The left panel snaps back to the full x-axis range (a fresh `Figure`, fresh axes limits); the right panel keeps
+the exact zoomed window while its line restyles underneath. `reactive.isolate()` around the `.widget` read keeps
+the effect from depending on *every* render of `inplace` (it would otherwise re-run whenever the widget identity
+changed, pointlessly) -- read inputs normally outside the isolate block so the effect still re-runs when they
+change. The same pattern drives animation and streaming: a `reactive.effect` that calls
+`reactive.invalidate_later(dt)` and edits the figure on each tick delivers updates to the browser as they
+happen -- call `relim()`/`autoscale_view()` first if the data range changes.
 
 ## Accessor reference
 
