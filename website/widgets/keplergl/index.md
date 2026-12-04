@@ -78,7 +78,7 @@ A look at what you can build. Click any of them to open the app, with its code, 
 [![](img/gallery_template.webp) A clean starting template](gallery/template_station_explorer.py)
 :::
 
-## What you can build
+## Map features
 
 ### 3D hexbins from Python
 

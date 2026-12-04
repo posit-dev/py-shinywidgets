@@ -93,7 +93,7 @@ A look at what you can build. Click any of them to open the app, with its code, 
 [![](img/gallery_template_after.webp) A clean starting template](gallery/template_city_map.py)
 :::
 
-## What you can build
+## Map features
 
 ### Polygons from a GeoDataFrame
 
@@ -291,7 +291,7 @@ same fixed set of circles, and the overplotted blob tells you nothing about dens
 number of pixels server-side and sends a single image, so the payload size doesn't grow with the point count and
 you get an actual density field (the color ramp) instead of a solid blob. `dynspread=True` widens isolated pixels
 by a point or two so sparse areas stay visible. This is the same mechanism as `rasterize()`/`datashade()` in plain
-HoloViews -- see the [HoloViews guide](../holoviews/index.md#datashader-and-geoviews) and the
+HoloViews -- see the [HoloViews guide](../holoviews/index.md) and the
 [Datashader guide](../datashader/index.md) for the full picture (rate of re-aggregation, `dynspread` vs. `spread`,
 categorical aggregation, etc.).
 
@@ -306,7 +306,7 @@ point clouds, see [localtileserver](../localtileserver/index.md).
 Same story as plain HoloViews: `render_holoviews` has no reactive accessors. GeoViews elements use HoloViews'
 own streams (`hv.streams.Tap`, `BoundsXY`, `RangeXY`, ...), and the recipe is identical --
 subscribe to the stream inside the render function and set a `reactive.Value` from the callback. Read
-[the HoloViews guide's recipe](../holoviews/index.md#the-recipe-stream-subscriber---reactivevalue) first; this
+[the HoloViews guide's recipe](../holoviews/index.md) first; this
 section only covers what's different about coordinates on a projected map.
 
 Streams attached to a GeoViews element report their values **in that element's own coordinates** -- lon/lat by
@@ -539,7 +539,7 @@ above) rather than rate-limiting it, so repeated frames with the same range are 
 
 ## Updating in place
 
-Identical mechanism to the [HoloViews guide](../holoviews/index.md#updating-the-widget-from-python): driving a
+Identical mechanism to the [HoloViews guide](../holoviews/index.md): driving a
 `hv.DynamicMap` with a `hv.streams.Pipe` updates the existing Bokeh model in place (same comm, same JS-side
 glyphs), which preserves the user's pan/zoom; re-rendering from a plain Shiny input read rebuilds the plot and
 resets the view. [`examples/07_inplace_filter.py`](examples/07_inplace_filter.py) shows the geographic case: a
@@ -634,7 +634,7 @@ this compares to the other two approaches.
 
 ## Layout and sizing
 
-Nothing GeoViews-specific beyond the [HoloViews guide's section](../holoviews/index.md#layout-and-sizing):
+Nothing GeoViews-specific beyond the [HoloViews guide's section](../holoviews/index.md):
 `responsive=True` fills the container, a fixed `output_widget(..., height=)` needs `fillable=True` alongside it,
 and `full_screen=True` on the card works normally. One thing worth calling out here because maps make it obvious:
 a `colorbar=True` legend and a tile attribution string both live inside the same Bokeh figure, so they share
@@ -643,7 +643,7 @@ whatever width/height the plot gets -- there's no separate layout slot for them.
 ## Gotchas
 
 Everything in the
-[HoloViews guide's Gotchas](../holoviews/index.md#gotchas-and-limitations) applies here too; this list covers
+[HoloViews guide's Gotchas](../holoviews/index.md) applies here too; this list covers
 what's additionally true for GeoViews.
 
 - Attach streams to the `DynamicMap`, not to the element its callback returns. `hv.streams.Tap(source=pts)`

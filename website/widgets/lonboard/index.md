@@ -86,7 +86,7 @@ A look at what you can build. Click any of them to open the app, with its code, 
 [![](img/gallery_template_city_explorer_after.webp) A clean starting template](gallery/template_city_explorer.py)
 :::
 
-## What you can build
+## Map features
 
 ### Choropleths with `apply_continuous_cmap`
 
@@ -275,13 +275,8 @@ breaks `view_state()` -- see [Gotchas](#gotchas).
 
 ## Reacting to interaction
 
-Every accessor attaches the moment the map renders and records what the user does whether or not
-anything has read it yet -- there's no warm-up read to remember, and a pick, box selection, or
-click that happens before the first read still shows up in it.
-
-The four gesture accessors are exercised together below -- pan the map, click a city, and drag a
-box with the Select BBox tool -- rendered as raw values so you can see exactly what each one
-returns.
+The map reports the view, clicks, and box selections as accessors. Pan the map, click a city, and drag a box
+with the Select BBox tool to see what each one returns.
 
 ```{.python file="examples/07_accessors.py"}
 import geopandas as gpd
@@ -336,6 +331,105 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 ![view_state() seeded; nothing else read yet](img/07_accessors_before.webp)
 ![All four accessors report values](img/07_accessors_after.webp)
+
+### Click for a detail card
+
+`selected_rows()` plus `req()` is the whole pattern: wait for the picked row, then show it.
+
+```{.python file="examples/12_click_to_detail_card.py"}
+import geopandas as gpd
+from lonboard import Map, ScatterplotLayer
+from shiny import req
+from shiny.express import render, ui
+from shinywidgets import render_lonboard
+
+ui.page_opts(fillable=True)
+
+CITIES_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_populated_places.geojson"
+
+
+with ui.layout_columns(col_widths=[8, 4]):
+    with ui.card(full_screen=True):
+
+        @render_lonboard
+        def map():
+            cities = gpd.read_file(CITIES_URL)
+            layer = ScatterplotLayer.from_geopandas(
+                cities,
+                get_fill_color=[255, 60, 120],
+                radius_min_pixels=4,
+                pickable=True,
+                auto_highlight=True,
+            )
+            # The "Selected city" card already shows feature detail
+            return Map(layer, show_side_panel=False)
+
+    with ui.card():
+        ui.card_header("Selected city")
+
+        @render.ui
+        def detail():
+            # selected_rows() is the picked row itself, taken from the
+            # layer's own data -- no second read of the file, no iloc. It's
+            # an empty frame until the first pick; req() waits instead of
+            # showing an empty card on load.
+            rows = map.selected_rows()
+            req(len(rows) > 0)
+            row = rows.iloc[0]
+            return ui.TagList(
+                ui.h5(row["NAME"]),
+                ui.p(row["ADM0NAME"]),
+                ui.p(f"Population: {int(row['POP_MAX']):,}"),
+            )
+```
+
+![No city picked yet](img/12_click_to_detail_card_before.webp)
+![Warsaw's detail shown](img/12_click_to_detail_card_after.webp)
+
+### Box-select into a table
+
+The same `req()` pattern, with `selected_bounds()` instead -- and an
+[itables](../itables/index.md) output instead of a card.
+
+```{.python file="examples/13_bbox_to_table.py"}
+import geopandas as gpd
+from lonboard import Map, ScatterplotLayer
+from shapely.geometry import box
+from shiny import req
+from shiny.express import ui
+from shinywidgets import render_itables, render_lonboard
+
+ui.page_opts(fillable=True)
+
+CITIES_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_populated_places.geojson"
+
+with ui.layout_columns(col_widths=[7, 5]):
+    with ui.card(full_screen=True):
+        ui.card_header("Click the Select BBox button, then click two corners")
+
+        @render_lonboard
+        def map():
+            cities = gpd.read_file(CITIES_URL)
+            layer = ScatterplotLayer.from_geopandas(
+                cities, get_fill_color=[255, 60, 120], radius_min_pixels=4
+            )
+            return Map(layer, show_side_panel=False)
+
+    with ui.card():
+        ui.card_header("Cities in the selected box")
+
+        @render_itables
+        def table():
+            bounds = req(map.selected_bounds())
+            cities = gpd.read_file(CITIES_URL)
+            selected = cities[cities.geometry.within(box(*bounds))]
+            return selected[["NAME", "ADM0NAME", "POP_MAX"]].sort_values(
+                "POP_MAX", ascending=False
+            )
+```
+
+![No box drawn yet](img/13_bbox_to_table_before.webp)
+![Box drawn over Europe and Africa](img/13_bbox_to_table_after.webp)
 
 ## Updating in place
 
@@ -465,10 +559,61 @@ def _fly_to_city():
 ![World view, Tokyo selected](img/10_fly_to_before.webp)
 ![Zoomed in on Nairobi](img/10_fly_to_after.webp)
 
-## Linking widgets
+### Table row flies the map
 
-The map can drive a chart, a card, or a table, and a table can drive the map back -- all through the
-accessors used above, with no polling or manual event wiring.
+Interaction isn't one-way. An `itables` row selection (`table.selected_rows()`) drives
+`map.widget.fly_to(...)` -- the map is the one being updated here, in place, with its existing
+styling and the other table's selection state untouched.
+
+```{.python file="examples/14_table_to_fly_to.py"}
+import geopandas as gpd
+from itables.widget import ITable
+from lonboard import ScatterplotLayer
+from shiny import reactive, req
+from shiny.express import ui
+from shinywidgets import render_itables, render_lonboard
+
+ui.page_opts(fillable=True)
+
+CITIES_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_populated_places.geojson"
+
+
+@reactive.calc
+def cities() -> gpd.GeoDataFrame:
+    return gpd.read_file(CITIES_URL).nlargest(20, "POP_MAX").reset_index(drop=True)
+
+
+with ui.layout_columns(col_widths=[5, 7]):
+    with ui.card():
+        ui.card_header("Pick a city")
+
+        @render_itables
+        def table():
+            df = cities()[["NAME", "ADM0NAME", "POP_MAX"]]
+            return ITable(df, select=True, lengthMenu=[20])
+
+    with ui.card(full_screen=True):
+
+        @render_lonboard
+        def map():
+            return ScatterplotLayer.from_geopandas(
+                cities(), get_fill_color=[255, 60, 120], radius_min_pixels=5
+            )
+
+
+@reactive.effect
+def _fly_to_selected():
+    rows = req(table.selected_rows())
+    row = cities().iloc[rows[0]]
+    # table drives the map: selecting a row flies the camera there, without
+    # re-sending the 20 points or losing any in-place styling
+    map.widget.fly_to(longitude=row.LONGITUDE, latitude=row.LATITUDE, zoom=8, duration=1200)
+```
+
+![World view, no city picked](img/14_table_to_fly_to_before.webp)
+![Flown to Mumbai](img/14_table_to_fly_to_after.webp)
+
+## Linking widgets
 
 ### Viewport filters a chart
 
@@ -556,159 +701,6 @@ Panning and zooming recomputes the chart to match what's currently on screen.
 
 ![World view](img/11_viewport_to_chart_before.webp)
 ![Zoomed to North America](img/11_viewport_to_chart_after.webp)
-
-### Click for a detail card
-
-`selected_rows()` plus `req()` is the whole pattern: wait for the picked row, then show it.
-
-```{.python file="examples/12_click_to_detail_card.py"}
-import geopandas as gpd
-from lonboard import Map, ScatterplotLayer
-from shiny import req
-from shiny.express import render, ui
-from shinywidgets import render_lonboard
-
-ui.page_opts(fillable=True)
-
-CITIES_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_populated_places.geojson"
-
-
-with ui.layout_columns(col_widths=[8, 4]):
-    with ui.card(full_screen=True):
-
-        @render_lonboard
-        def map():
-            cities = gpd.read_file(CITIES_URL)
-            layer = ScatterplotLayer.from_geopandas(
-                cities,
-                get_fill_color=[255, 60, 120],
-                radius_min_pixels=4,
-                pickable=True,
-                auto_highlight=True,
-            )
-            # The "Selected city" card already shows feature detail
-            return Map(layer, show_side_panel=False)
-
-    with ui.card():
-        ui.card_header("Selected city")
-
-        @render.ui
-        def detail():
-            # selected_rows() is the picked row itself, taken from the
-            # layer's own data -- no second read of the file, no iloc. It's
-            # an empty frame until the first pick; req() waits instead of
-            # showing an empty card on load.
-            rows = map.selected_rows()
-            req(len(rows) > 0)
-            row = rows.iloc[0]
-            return ui.TagList(
-                ui.h5(row["NAME"]),
-                ui.p(row["ADM0NAME"]),
-                ui.p(f"Population: {int(row['POP_MAX']):,}"),
-            )
-```
-
-![No city picked yet](img/12_click_to_detail_card_before.webp)
-![Warsaw's detail shown](img/12_click_to_detail_card_after.webp)
-
-### Box-select into a table
-
-The same `req()` pattern, with `selected_bounds()` instead -- and an
-[itables](../itables/index.md) output instead of a card.
-
-```{.python file="examples/13_bbox_to_table.py"}
-import geopandas as gpd
-from lonboard import Map, ScatterplotLayer
-from shapely.geometry import box
-from shiny import req
-from shiny.express import ui
-from shinywidgets import render_itables, render_lonboard
-
-ui.page_opts(fillable=True)
-
-CITIES_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_populated_places.geojson"
-
-with ui.layout_columns(col_widths=[7, 5]):
-    with ui.card(full_screen=True):
-        ui.card_header("Click the Select BBox button, then click two corners")
-
-        @render_lonboard
-        def map():
-            cities = gpd.read_file(CITIES_URL)
-            layer = ScatterplotLayer.from_geopandas(
-                cities, get_fill_color=[255, 60, 120], radius_min_pixels=4
-            )
-            return Map(layer, show_side_panel=False)
-
-    with ui.card():
-        ui.card_header("Cities in the selected box")
-
-        @render_itables
-        def table():
-            bounds = req(map.selected_bounds())
-            cities = gpd.read_file(CITIES_URL)
-            selected = cities[cities.geometry.within(box(*bounds))]
-            return selected[["NAME", "ADM0NAME", "POP_MAX"]].sort_values(
-                "POP_MAX", ascending=False
-            )
-```
-
-![No box drawn yet](img/13_bbox_to_table_before.webp)
-![Box drawn over Europe and Africa](img/13_bbox_to_table_after.webp)
-
-### Table row flies the map
-
-Interaction isn't one-way. An `itables` row selection (`table.selected_rows()`) drives
-`map.widget.fly_to(...)` -- the map is the one being updated here, in place, with its existing
-styling and the other table's selection state untouched.
-
-```{.python file="examples/14_table_to_fly_to.py"}
-import geopandas as gpd
-from itables.widget import ITable
-from lonboard import ScatterplotLayer
-from shiny import reactive, req
-from shiny.express import ui
-from shinywidgets import render_itables, render_lonboard
-
-ui.page_opts(fillable=True)
-
-CITIES_URL = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/master/geojson/ne_110m_populated_places.geojson"
-
-
-@reactive.calc
-def cities() -> gpd.GeoDataFrame:
-    return gpd.read_file(CITIES_URL).nlargest(20, "POP_MAX").reset_index(drop=True)
-
-
-with ui.layout_columns(col_widths=[5, 7]):
-    with ui.card():
-        ui.card_header("Pick a city")
-
-        @render_itables
-        def table():
-            df = cities()[["NAME", "ADM0NAME", "POP_MAX"]]
-            return ITable(df, select=True, lengthMenu=[20])
-
-    with ui.card(full_screen=True):
-
-        @render_lonboard
-        def map():
-            return ScatterplotLayer.from_geopandas(
-                cities(), get_fill_color=[255, 60, 120], radius_min_pixels=5
-            )
-
-
-@reactive.effect
-def _fly_to_selected():
-    rows = req(table.selected_rows())
-    row = cities().iloc[rows[0]]
-    # table drives the map: selecting a row flies the camera there, without
-    # re-sending the 20 points or losing any in-place styling
-    map.widget.fly_to(longitude=row.LONGITUDE, latitude=row.LATITUDE, zoom=8, duration=1200)
-```
-
-![World view, no city picked](img/14_table_to_fly_to_before.webp)
-![Flown to Mumbai](img/14_table_to_fly_to_after.webp)
 
 ## Accessor reference
 
