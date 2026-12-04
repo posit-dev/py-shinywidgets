@@ -165,7 +165,7 @@ with ui.card():
 ### Screenshot any widget
 
 `WidgetStream` turns any rendered widget -- here a plotly chart -- into a media stream, so an
-`ImageRecorder` can snapshot it server-side. (This example also needs `plotly`.)
+`ImageRecorder` can snapshot it server-side. (This example also needs `plotly` and `pandas`.)
 
 ```{.python file="examples/04_widget_screenshot.py"}
 import plotly.express as px
