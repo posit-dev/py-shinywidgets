@@ -37,8 +37,12 @@ confirms or changes a selection.
 
 ## Updating in place
 
-None documented — change the chooser's constructor arguments and
-re-render.
+Three `FileChooser` properties refresh the rendered chooser without a
+re-render: `.widget.show_hidden = True/False`, `.widget.filter_pattern =
+[...]` (or `None` to clear it), and `.widget.reset(path=..., filename=...)`
+to jump to a new location (closes the dialog if open, clears any
+selection, and — if the chooser was built with `select_default=True` —
+silently reapplies that default without firing the callback).
 
 ## Gotchas
 
