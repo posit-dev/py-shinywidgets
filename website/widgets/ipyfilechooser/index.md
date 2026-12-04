@@ -21,13 +21,9 @@ listing:
   image-height: 160px
 ---
 
-[ipyfilechooser](https://github.com/crahan/ipyfilechooser) is a small ipywidget by Thomas Bouve (crahan): a
-file/directory browser built entirely from core `ipywidgets` controls -- a path dropdown, a listing, a text
-field, and a button -- with no custom JavaScript and nothing to compile.
-
-Where Shiny's own [`ui.input_file()`](https://shiny.posit.co/py/api/core/ui.input_file.html) *uploads* a file
-from the visitor's device, `@render_ipyfilechooser` browses files that are already on the server -- sandboxed to
-a directory you choose, so a user can pick but never escape it (see below). The decorated function returns an
+[ipyfilechooser](https://github.com/crahan/ipyfilechooser) browses files that already live on the Shiny
+server's filesystem -- unlike [`ui.input_file()`](https://shiny.posit.co/py/api/core/ui.input_file.html), which
+uploads a file from the visitor's device, nothing here ever leaves the server. The decorated function returns an
 `ipyfilechooser.FileChooser`; shinywidgets renders it at its natural, unfilled size and round-trips a confirmed
 selection back to Python.
 
@@ -43,9 +39,8 @@ pip install 'shinywidgets[ipyfilechooser]'
 
 ## Quick start
 
-A chooser rooted at a directory, with the confirmed selection read back into a `reactive.value`. `selected` is a
-plain Python property on `FileChooser`, not a widget trait, so getting the value back into Shiny means
-`register_callback()` -- not `reactive_read()` or `.read()` (more on this below).
+A chooser rooted at a directory, with the confirmed selection read back into a `reactive.value` via
+`register_callback()`.
 
 ```{.python file="examples/01_quickstart.py"}
 import os
@@ -89,8 +84,7 @@ with ui.card():
 ![Collapsed, before any interaction](img/quickstart_before.webp)
 ![`report.csv` picked and confirmed](img/quickstart_after.webp)
 
-The chooser renders at its natural width (ipyfilechooser's own 500px default) and doesn't stretch to fill the
-card -- see "Layout and sizing" below.
+The chooser renders at its natural width and doesn't stretch to fill the card.
 
 ## Overview
 
@@ -125,24 +119,17 @@ Yes, for the normal UI-driven paths: the path dropdown and the file/directory li
 filesystem under `sandbox_path` and never offer an entry outside it, and navigating a listed subdirectory can't
 leave the sandbox, since it's a real subdirectory below `sandbox_path`.
 
-The one place a user could *try* to escape is the filename text field, by typing something like `../secret.txt`.
-ipyfilechooser validates the filename on every keystroke (`is_valid_filename()` rejects any `..` or path
-separator) and disables the Select/Change button while the field is invalid -- in a real browser, a disabled
-button simply doesn't dispatch the click, so the attempt never reaches Python:
+The one place a user could try to escape is the filename text field, by typing something like `../secret.txt`.
+ipyfilechooser rejects that as invalid and disables the Select/Change button until the field holds a safe name,
+so the attempt never reaches Python:
 
 ![sandbox escape blocked](img/sandbox_escape_blocked.webp)
 
-Typing `../secret.txt` leaves the Select button disabled; a script driving the button directly can't "click"
-past that -- the browser refuses to dispatch the event.
-
-That enforcement is the disabled state of a button in the browser, though: `_apply_selection()` never
-re-validates the filename or checks it against `sandbox_path`, and the filename is an ordinary synced text
-trait. A user clicking around the rendered UI can't escape the sandbox, but a hostile client isn't limited to
-clicking -- nothing server-side stops a script from setting the filename trait directly and dispatching the
-button's click, landing an out-of-sandbox path in `.selected`. So the sandbox is real server-side enforcement
-for *browsing* (the listings are computed in Python, behind the check), but `.selected` is still
-client-influenced input. If your app reads the selected file and serves its contents back, validate the
-resolved path yourself:
+That protection lives entirely in the browser, though: nothing on the server re-validates a filename against
+`sandbox_path` before accepting it. A user clicking around the rendered UI can't escape the sandbox, but a
+client that bypasses the UI can still submit an out-of-sandbox path in `.selected`. The sandbox reliably limits
+what a browsing user can see, but `.selected` itself is still client-supplied input -- if your app reads the
+selected file and serves its contents back, validate the resolved path yourself:
 
 <!-- snippet: skip -->
 ```python
@@ -158,25 +145,17 @@ def inside_sandbox(path: str) -> bool:
 
 ## Reacting to interaction
 
-**This renderer has no reactive accessors.** `FileChooser`'s selection state (`selected`, `selected_path`,
-`selected_filename`) is implemented as plain Python `@property` getters over private fields, not widget traits,
-so three things don't work here, on purpose:
-
-* `reactive_read(chooser.widget, "selected")` -- there's no `selected` *trait* to read; this never fires.
-* `chooser.read("selected")` (see [Reacting to widgets](../../guide/reacting-to-widgets/index.md)) falls through
-  to the same bare-trait check as `reactive_read()`, so it fails the same way: `AttributeError:
-  render_ipyfilechooser has no accessor or synced trait named 'selected'`, both before and after a real pick.
-* An accessor method like `chooser.selected()` -- there isn't one, and there can't reactively correctly be one,
-  since nothing invalidates when the property's backing fields change.
+This renderer has no reactive accessors: `FileChooser`'s selection (`selected`, `selected_path`,
+`selected_filename`) is a plain Python property, not a widget trait. `reactive_read()`, `.read()`, and an
+accessor method all depend on a trait to invalidate from, so none of them work here -- reach for
+`register_callback()` instead.
 
 ### `register_callback()`
 
-ipyfilechooser's own mechanism for "tell me when the user picks something" is `FileChooser.register_callback(fn)`:
-`fn` is called with the chooser instance whenever the user **confirms** a selection (clicks Select/Change while
-the dialog is open and the button is enabled). The idiomatic Shiny bridge has that callback set a
-`reactive.value`, as in Quick start above. Sandboxed to a data directory and filtered to `*.csv`, that same
-pattern feeds an [itables](../itables/index.md) table and a [plotly](../plotly/index.md) figure from the same
-file:
+`FileChooser.register_callback(fn)` calls `fn` with the chooser whenever the user confirms a selection. The
+idiomatic bridge to Shiny has that callback set a `reactive.value`, as in Quick start above. Sandboxed to a data
+directory and filtered to `*.csv`, the same pattern feeds an [itables](../itables/index.md) table and a
+[plotly](../plotly/index.md) figure from the same file:
 
 ```{.python file="examples/02_data_preview.py"}
 import os
@@ -255,25 +234,21 @@ yet is a normal state, not an error):
 
 What to know about the callback itself:
 
-* **Fires on confirm, not on every keystroke or navigation.** Browsing the listing or editing the filename field
-  doesn't call it; only the button click that applies a selection does.
-* **One callback per chooser.** `register_callback()` overwrites the previous one; compose inside the
-  lambda/function you register if you need more than one effect.
-* **A re-render gives the user a brand-new `FileChooser`** with no selection -- re-running the decorated
-  function throws away the old chooser (collapsed state, callback and all) and mounts a fresh one.
-* **`select_default=True` does not fire the callback.** Constructing a chooser with `filename="app.py",
-  select_default=True` shows `app.py` as selected in the UI, but the callback only runs on a *user-confirmed*
-  pick. Seed your `reactive.value` with that same default yourself (the gallery showcase below does this).
-* **`.reset(path=...)` doesn't fire the callback either, but *does* silently reapply `select_default`.** Calling
-  it from Python (e.g. a "jump to" button) re-selects the default filename in the new path internally --
-  updating `fc.selected` -- without invoking your callback. Re-read `fc.selected` manually right after calling
-  `reset()` if you mirror it elsewhere; see "Updating in place" below for the exact pattern and the
-  startup-ordering trap it avoids.
+* Fires on confirm, not on every keystroke or navigation: browsing the listing or editing the filename field
+  doesn't call it, only the button click that applies a selection does.
+* One callback per chooser: `register_callback()` overwrites the previous one, so compose more than one effect
+  inside the function you register.
+* A re-render gives the user a brand-new `FileChooser` with no selection: re-running the decorated function
+  discards the old chooser and mounts a fresh one.
+* `select_default=True` doesn't fire the callback: constructing a chooser with `filename="app.py",
+  select_default=True` shows `app.py` as selected in the UI, but the callback only runs on a confirmed pick.
+  Seed your `reactive.value` with that same default yourself.
+* `.reset(path=...)` doesn't fire the callback either, but does silently reapply `select_default`: calling it
+  re-selects the default filename in the new path without invoking your callback. Re-read `fc.selected`
+  yourself right after, if you mirror it elsewhere.
 
-A few non-reactive attributes are worth reading alongside the callback, since they describe the chooser's
-current browsing state rather than the final selection: `fc.show_hidden`, `fc.filter_pattern`, and
-`fc.sandbox_path` just return whatever you set -- there's nothing to discover by reading them that you don't
-already know from your own inputs.
+`fc.show_hidden`, `fc.filter_pattern`, and `fc.sandbox_path` just return whatever you set -- reading them tells
+you nothing you don't already know from your own inputs.
 
 ## Updating in place
 
@@ -361,23 +336,19 @@ With the dialog open, hidden files on, and the filter set to `*.csv` (so only `d
 ![Hidden files on, filtered to `*.csv`](img/python_controlled_before.webp)
 ![Jumped to `data/`, still filtered](img/python_controlled_after.webp)
 
-**Why effects instead of re-rendering:** re-running the decorated function would tear down and rebuild the
-whole chooser (and any in-flight dialog state) on every sidebar change. Driving `.widget`'s own setters from a
-`@reactive.effect` is the "move the existing control" equivalent of `reactive.isolate()` + `.widget` for
-plot-like widgets -- except here there's no camera/zoom state to preserve, just the user's place in the
-directory tree, which `show_hidden`/`filter_pattern` leave untouched. See
-[Updating in place](../../guide/updating-in-place/index.md) for the general pattern.
+Re-running the decorated function would tear down and rebuild the whole chooser, losing any in-flight dialog
+state, on every sidebar change. Driving `.widget`'s setters from a `@reactive.effect` instead leaves the user's
+place in the directory tree untouched. See [Updating in place](../../guide/updating-in-place/index.md) for the
+general pattern.
 
-**A startup-ordering trap, if you combine `select_default=True` with a Python-driven `reset()`:** a
-`@reactive.effect` that calls `.reset(path=...)` in response to an input runs once at startup too (Shiny effects
-always run their first pass immediately), which would immediately reapply `select_default`'s pick --
-clobbering whatever you seeded your mirrored `reactive.value` with, before the user ever touches the input.
-Gate the effect with `@reactive.event(input.jump, ignore_init=True)` so it only fires on an actual change. The
-gallery showcase below needs exactly this fix.
+A startup-ordering trap, if you combine `select_default=True` with a Python-driven `reset()`: an effect that
+calls `.reset(path=...)` in response to an input also runs once at startup, immediately reapplying
+`select_default`'s pick before the user ever touches the input. Gate the effect with
+`@reactive.event(input.jump, ignore_init=True)` so it only fires on an actual change.
 
 ## Linking widgets
 
-### Pick a directory, drive a listing
+### Drive a directory listing
 
 Set `show_only_dirs=True` and the listing shows only subdirectories; a single click on a row navigates into it
 -- there's no separate "open" gesture -- and confirming with Select/Change applies the *current* directory as
@@ -451,21 +422,17 @@ Initial state (the reactive value is seeded with the project root, so the listin
 ![Navigated into `data/`, confirmed](img/dir_listing_after.webp)
 
 The same shape works for a file count, a total size, a thumbnail grid, or a second chooser scoped to the one
-just picked. Combine it with "Updating in place" above -- bookmarks and filters steering one chooser, a single
-downstream view following along -- and a preview that adapts to the pick, and you get
-`showcase_file_inspector.py`, in the gallery below.
+just picked. Combine it with bookmarks and filters steering one chooser and a preview that adapts to the pick,
+and you get [showcase_file_inspector.py](gallery/showcase_file_inspector.py).
 
 ## Layout and sizing
 
-`FileChooser` is composed entirely of `@jupyter-widgets/controls` widgets (a `VBox` of a `Dropdown`, a `Select`,
-a `Text`, and `Button`s), so shinywidgets' general "input-like widget" rule applies: the output renders at its
-natural size and doesn't stretch to fill a fillable container, the same as a slider or checkbox would -- a
-default chooser keeps ipyfilechooser's own 500px width in a 600px-tall card, rather than growing to fill it.
+`FileChooser` renders at its natural size and doesn't stretch to fill a fillable container, the same as a
+slider or checkbox would -- a default chooser keeps its own 500px width even in a 600px-tall card.
 
 * To change the width, set it on the chooser itself: `FileChooser(layout=Layout(width="700px"))`. A
-  user-supplied `layout` always wins over the default -- and even a bare `FileChooser()` with no `layout` is
-  safe in a multi-session app, since shinywidgets keeps one session's layout from leaking into another's,
-  despite ipyfilechooser's own default `Layout` being a single shared object.
+  user-supplied `layout` always wins over the default, and a bare `FileChooser()` with no `layout` is safe to
+  use in a multi-session app -- one session's width never leaks into another's.
 * Don't set a height -- there's nothing to fill; the dialog's own listing already scrolls (`rows=` controls how
   many rows show before it does).
 * `output_widget("id", width=...)` also works if you'd rather size the output container than the widget itself,
@@ -480,8 +447,7 @@ Complete apps in the [gallery](../../gallery/index.qmd) that use ipyfilechooser:
 
 ## Learn more
 
-- [ipyfilechooser on GitHub](https://github.com/crahan/ipyfilechooser) -- source, issues, and the full
-  constructor reference (`filter_pattern` glob syntax, `dir_icon`, `rows`, and more).
-- Related guides: [itables](../itables/index.md) and [plotly](../plotly/index.md), used above to preview a
-  picked CSV; [render-widget](../../guide/any-widget/index.md) for the generic `@render_widget` this decorator
-  specializes.
+- [ipyfilechooser on GitHub](https://github.com/crahan/ipyfilechooser) -- source and the full constructor reference.
+- [itables](../itables/index.md) -- used above to preview a picked CSV.
+- [plotly](../plotly/index.md) -- used above to chart a picked CSV.
+- [render-widget](../../guide/any-widget/index.md) -- the generic `@render_widget` this decorator specializes.
