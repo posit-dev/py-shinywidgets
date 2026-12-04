@@ -415,7 +415,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ipycytoscape's selection model -- shift-drag box selection and multi-select -- as a one-line read of the current
 selection, with no need to loop over the graph's children yourself.
 
-Two things to set up first, both verified on current main: ipycytoscape makes nodes unselectable by
+Two things to set up first: ipycytoscape makes nodes unselectable by
 default (`Node.selectable` defaults to `False`, diverging from the JS default), so set `node.selectable = True` on
 each node; and box selection itself needs `CytoscapeWidget(..., auto_unselectify=False,
 box_selection_enabled=True)`.
@@ -467,7 +467,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 A click selects one node (or adds to the selection with `selection_type="additive"`); shift-drag box-selects a
 group; clicking the background clears everything. Don't try to *set* `node.selected` from Python to drive
-selection -- on current main, writing it toggles the node's *selectability* instead of its selection state, an
+selection -- writing it toggles the node's *selectability* instead of its selection state, an
 upstream mismatch between the Python trait and the JS property it's supposed to mirror. Use classes to highlight
 from Python instead (see "Coordinating multiple views" below).
 
@@ -810,7 +810,7 @@ hiding for anything you expect the user to toggle back and forth.
 
 ipycytoscape doesn't have a large-data mode: every node and edge is its own ipywidget (see
 ["Gotchas and limitations"](#gotchas-and-limitations)), so render time scales with element count --
-comfortable into the low thousands of nodes, slow well past that, verified on current `main`. For graphs in the
+comfortable into the low thousands of nodes, slow well past that. For graphs in the
 tens of thousands of nodes or more, reach for [ipysigma](../ipysigma/index.md#large-data) instead, which draws
 with the GPU (WebGL) rather than one widget per element -- the "draw it with the GPU in the browser" approach in
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data).

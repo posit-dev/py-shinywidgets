@@ -264,8 +264,8 @@ Two things to get right before building the patterns below:
 - **Decimate or downsample heavy volumes before contouring/exporting.** The CT scan in the isosurface example
   above is downsampled 3x per axis (`extract_subset`) before `contour()` -- the full-resolution volume produces
   an isosurface with ~20x more triangles for a visually similar result.
-- **Every re-render re-exports the scene.** Measured fresh against current `main` (pyvista 0.49.2,
-  trame-pyvista 0.3.x): a trivial unchanged mesh costs **~12 KB** to re-send (the scene data is small and the
+- **Every re-render re-exports the scene.** Measured against pyvista 0.49.2 and
+  trame-pyvista 0.3.x: a trivial unchanged mesh costs **~12 KB** to re-send (the scene data is small and the
   vtk.js runtime itself is sent once per browser session, not per render), while a 39k-triangle isosurface costs
   **~800 KB** per change -- roughly proportional to mesh size, same as before. There's no rate limiting of its
   own (unlike the accessors on other renderers), so a free-running slider ships one export per tick; gate heavy
@@ -509,7 +509,7 @@ There's no GPU-in-the-browser option here -- see "Reacting to user interaction" 
 large-data story is "summarize on the server," the same bucket as datashader and VegaFusion in
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data):
 decimate or downsample the mesh in Python *before* it's exported, since every re-render re-sends the whole
-scene. Measured fresh against current `main` (pyvista 0.49.2, trame-pyvista 0.3.x): a trivial unchanged mesh
+scene. Measured against pyvista 0.49.2 and trame-pyvista 0.3.x: a trivial unchanged mesh
 costs ~12 KB per re-render, a 39k-triangle isosurface ~800 KB -- see
 ["Performance: cache the mesh, gate expensive re-renders"](#performance-cache-the-mesh-gate-expensive-re-renders)
 above. If you need picking or genuinely streamed updates at scale instead, that's outside what this renderer

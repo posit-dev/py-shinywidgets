@@ -403,7 +403,7 @@ existing Bokeh model's image glyph directly, through HoloViews' own plotting pip
 - The repo's own Playwright test
   (`tests/playwright/render_holoviews_datashader/test_render_holoviews_datashader.py`) drives a real mouse-wheel
   zoom and a real drag-pan against a 200,000-point rasterized scatter and asserts the displayed image's extent
-  matches the server's latest aggregation. Both pass on current main (confirmed by running them directly).
+  matches the server's latest aggregation. Both pass.
 - This guide re-verified it independently at 1,000,000 and 10,000,000 points with real `page.mouse.wheel()`
   gestures: the image re-aggregates to the new region, with **zero console or server errors**, and the displayed
   point count (read from the full dataframe, not just the image) drops from the full count to just what's in

@@ -792,8 +792,7 @@ package.
 
 ## Gotchas and limitations
 
-- **`aggregate="mean"`/`"sum"`/`"median"` silently produce blank cells with a pandas DataFrame** (verified on
-  current main, reactable 0.1.6). reactable-py's pandas column-type detection always returns `"UNKNOWN"`
+- **`aggregate="mean"`/`"sum"`/`"median"` silently produce blank cells with a pandas DataFrame** (reactable 0.1.6). reactable-py's pandas column-type detection always returns `"UNKNOWN"`
   instead of inspecting the dtype (its polars detection is correct). The three gated aggregators (`mean`, `sum`,
   `median`) only run when a
   column's type is `"numeric"`; the type-agnostic ones (`count`, `max`, `min`, `unique`, `frequency`) work

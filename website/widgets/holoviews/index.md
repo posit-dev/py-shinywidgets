@@ -46,7 +46,7 @@ offline). **hvPlot is not included** -- add
 `pip install hvplot` yourself; it's such a common pairing that every example below uses it. If you use pure
 HoloViews without `import hvplot.pandas` (which registers the Bokeh extension as a side effect), call
 `hv.extension("bokeh")` once at the top of your app before calling `.opts()` -- otherwise `.opts()` raises
-`ValueError: No plotting extension is currently loaded` (verified on current main).
+`ValueError: No plotting extension is currently loaded`.
 [Datashader](../datashader/index.md)-rasterized plots and [GeoViews](../geoviews/index.md) maps also render through
 `@render_holoviews`; they get their own guides and are only mentioned in passing here.
 

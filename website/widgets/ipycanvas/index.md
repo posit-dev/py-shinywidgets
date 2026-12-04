@@ -507,8 +507,8 @@ def fixed_height():
 
 [`examples/15_layout_sizing.py`](examples/15_layout_sizing.py) -- measured all three paths in a real browser: the
 default fills and centers at 300x200; `height="150px"` shrinks to 225x150 (aspect preserved) and centers; and even
-`widget.layout.height = "120px"` (discouraged) now shrinks to 180x120 and centers correctly rather than
-stretching, on current main.
+`widget.layout.height = "120px"` (discouraged) shrinks to 180x120 and centers correctly rather than
+stretching.
 
 ![layout and sizing](img/layout_sizing.webp)
 

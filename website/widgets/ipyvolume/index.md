@@ -312,7 +312,7 @@ After a single drag, `camera()` has fired once with the new position:
 
 ![camera after](img/06_camera_after.webp)
 
-**Verified on current main:** `camera()` doesn't wait for an orbit to return something -- read it with no prior
+`camera()` doesn't wait for an orbit to return something -- read it with no prior
 interaction and it reports the figure's camera as constructed (`position = (0.00, 0.00, 2.00)` for the pylab
 default above), the same way pythreejs's `camera()` does. It only cancels (like `req(False)`) in the narrow case
 where `fig.camera` is explicitly set to `None`, which the pylab API never does on its own. Across a re-render it

@@ -824,8 +824,8 @@ with ui.layout_columns():
 ![fill vs. fixed height](img/layout.webp)
 
 A plot fills its output (card or page) unless it has a height of its own. One quirk worth knowing: jupyter-scatter's
-own default, `Scatter(..., height=240)`, is specifically treated as "no height" and still fills -- verified
-against current main: a plot built with `height=240` fills a 372px card, while `height=241` is honored as a fixed
+own default, `Scatter(..., height=240)`, is specifically treated as "no height" and still fills: a plot built
+with `height=240` fills a 372px card, while `height=241` is honored as a fixed
 241px plot. If you want a genuinely fixed 240px plot, ask for 241 (or anything else) instead. Once a plot has
 filled its output, Python can no longer resize it by setting `.widget.height` -- the browser's fit wins; choose
 the height at construction if you need a specific, unchanging size.

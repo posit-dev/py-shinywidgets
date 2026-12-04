@@ -1109,7 +1109,7 @@ bigger (clearly visible, for example, above and to the right of the single histo
 example). There's no `fill`-style auto-sizing for the plots themselves -- size them for the column width you
 expect.
 
-Two things do adapt automatically, verified on current main:
+Two things do adapt automatically:
 
 - **Narrow columns shrink plots.** Observable Plot applies `max-width: 100%`, so a 600px-wide plot in a 300px
   column measures 218x109 -- scaled down, not clipped. Plots never grow past their spec'd size, only shrink.

@@ -278,8 +278,7 @@ with ui.card(full_screen=True):
 | `camera()` | the live `pythreejs.Camera` (usually a `PerspectiveCamera`) | seeded value: the camera as constructed in Python (pythreejs doesn't sync it at mount; verified, never `None`) | re-seeded to the new scene's camera | not rate-limited |
 
 `camera()` fires on `position`, `quaternion`, or `zoom` changes -- once per `OrbitControls` drag, on mouse-up.
-Call it before any orbit and it reports the Python-constructed camera's starting pose, not an empty value (verified
-on current main); after a re-render it re-seeds to the *new* scene's camera the same way, since the camera is
+Call it before any orbit and it reports the Python-constructed camera's starting pose, not an empty value; after a re-render it re-seeds to the *new* scene's camera the same way, since the camera is
 inherent widget state, not a one-off interaction to preserve. The object it returns is the same mutable `Camera`
 instance across reads -- copy out the fields you want to keep, don't hold onto the object itself across a session.
 (`scene.read("camera")` is *not* a plain substitute here: `camera()` post-processes the raw synced value into the

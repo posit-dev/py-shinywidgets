@@ -458,7 +458,7 @@ is still the right tool, specifically because the state you want lives on an obj
 
 `reactive_read()` is built for ipywidget traits (it calls `.has_trait()` and `.observe()`); a Panel object has
 neither -- `reactive_read(table.value, "selection")` raises `AttributeError: 'Tabulator' object has no attribute
-'has_trait'`, verified directly on current `main`. `render_panel` also gets the generic `.read(name)` every
+'has_trait'`. `render_panel` also gets the generic `.read(name)` every
 renderer has, but it isn't useful here: `.read(name)` falls through to `reactive_read()` on `.widget`, the
 internal `jupyter_bokeh.BokehModel`, whose handful of traits don't reflect anything happening in the Panel object
 (see [Gotchas](#gotchas-and-limitations)) -- and it doesn't
@@ -734,7 +734,7 @@ underlying approaches compare.
 
 - **Panel templates aren't supported, with a cryptic error.** `pn.template.FastListTemplate(...)` (or any
   `BaseTemplate` subclass) raises `AttributeError: 'FastListTemplate' object has no attribute 'get_root'`,
-  verified on current `main`. This matches the `render_panel` docstring's advice ("Panel templates are full
+  This matches the `render_panel` docstring's advice ("Panel templates are full
   pages... use Shiny's page layouts instead").
 - **`reactive_read()` doesn't work on Panel objects, and `.widget` isn't useful either.** See
   [Beyond `param()`: `reactive_read()` and `.read()`](#beyond-param-reactive_read-and-read) in Reacting to user

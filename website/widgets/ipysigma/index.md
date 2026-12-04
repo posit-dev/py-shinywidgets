@@ -266,7 +266,7 @@ Before capturing, and after clicking "Capture PNG":
 ### Rate limiting
 
 `rate_policy`/`rate_delay` on `@render_ipysigma` rate-limit `.read()`/`reactive_read()` for *every* trait on
-that widget (not a per-trait setting), the same as every other renderer's `.read()` tier. Verified on current main:
+that widget (not a per-trait setting), the same as every other renderer's `.read()` tier.
 ipysigma's own camera sync is already coarse under normal use -- a continuous ~4-second drag with 60 intermediate
 mouse positions produced only 1-2 raw `camera_state` changes on the model, so a real pan/zoom rarely gives
 `rate_policy` much to smooth. It matters when something else produces a genuine burst of changes close together
@@ -300,7 +300,7 @@ burst and catches up once it settles:
 ## Updating the widget from Python
 
 ipysigma reads its constructor options once, when the graph is first drawn, and registers no listeners for
-later trait changes -- verified on current main: setting `graph.widget.selected_node = "5"` from an effect does
+later trait changes: setting `graph.widget.selected_node = "5"` from an effect does
 reach the browser's copy of the model (`graph.read("selected_node")` sees the new value), but nothing changes
 on screen, the same as the class docstring says. There's no in-place update path here, unlike widgets that
 mirror trait changes into their view (plotly, itables' `.update()`).

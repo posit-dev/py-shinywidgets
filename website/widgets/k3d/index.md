@@ -126,8 +126,8 @@ def cloud():
 
 ![a million points](img/02_point_cloud_scale.webp)
 
-A million points render and stay orbitable at interactive frame rates (verified on current main; SwiftShader
-software rendering, no GPU -- see Gotchas). `camera_auto_fit`'s default framing leaves generous margin around the
+A million points render and stay orbitable at interactive frame rates (SwiftShader
+software rendering, no GPU). `camera_auto_fit`'s default framing leaves generous margin around the
 data (`camera_reset(factor=1.5)`'s default); setting `plot.camera` explicitly, as above, composes a tighter shot.
 
 **A real terrain surface, colored by elevation.** `k3d.surface` turns a 2D height array into a 3D surface;
@@ -424,7 +424,7 @@ Before orbiting, and after a drag:
 ![camera before orbit](img/08_camera_accessor_before.webp)
 ![camera after orbit](img/08_camera_accessor_after.webp)
 
-**Verified on current main:** `camera()` never returns `None`. Before the browser's auto-fit reports (which, with
+`camera()` never returns `None`. Before the browser's auto-fit reports (which, with
 the default `camera_auto_fit=True`, happens within the same render pass the user sees), reading it cancels the
 calling context, the same way `req(False)` does; downstream outputs just wait, with no error. With
 `camera_auto_fit=False` and no explicit `plot.camera` assigned, it cancels forever -- seed `plot.camera` yourself
@@ -521,7 +521,7 @@ it's the same widget `camera()` reads from, just by name, with no post-processin
   PNG once the browser responds (verified: ~400KB for a simple scene, 2x `screenshot_scale` by default).
   There's no accessor for this because it's one-shot, not a stream.
 - **Menu-panel edits** -- toggling `gridVisible`/`cameraAutoFit`/etc. in K3D's own on-canvas panel syncs back:
-  `plot.read("grid_visible")` changes when a user toggles it there (verified on current main).
+  `plot.read("grid_visible")` changes when a user toggles it there.
 
 ### Rate limiting
 
@@ -603,7 +603,7 @@ with ui.layout_columns():
 ```
 
 The same 5 seconds of autoplay fires `.read("time")` about 200 times unthrottled vs. 11 times with
-`rate_delay=0.5` (re-measured on current main; the exact counts vary run to run with system load, but the
+`rate_delay=0.5` (the exact counts vary run to run with system load, but the
 ~18x gap between unthrottled and throttled is the point):
 
 ![rate limiting comparison](img/10_rate_limiting.webp)
@@ -918,7 +918,7 @@ K3D draws with the GPU (WebGL via three.js), so it's the "draw it with the GPU i
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data).
 `shader="flat"` billboard sprites (see [`examples/02_point_cloud_scale.py`](examples/02_point_cloud_scale.py) in
 "What you can build" above) are the fast path at scale: a million points stayed orbitable at interactive frame
-rates, verified on current `main` even under SwiftShader software rendering with no real GPU. K3D doesn't
+rates, even under SwiftShader software rendering with no real GPU. K3D doesn't
 decimate, chunk, or level-of-detail a cloud for you past that -- for tens of millions of points you'd thin the
 data in Python before handing it to `k3d.points()`.
 

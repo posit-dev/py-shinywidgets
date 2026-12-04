@@ -222,7 +222,7 @@ recover coordinates from it (via `customdata`, as `selected_rows()` does) instea
 `color=`, each color group is its own trace, so match rows via `customdata` (see `selected_rows()` below), not
 `point_index`.
 
-**Clearing semantics**, verified on current main: a double-click clears `clicked()`, but only when the second
+**Clearing semantics**: a double-click clears `clicked()`, but only when the second
 click of the double-click lands on empty plot background. If it lands on a marker, that click's own
 `plotly_click` event fires *after* the clear and repopulates `clicked()` with that point -- so double-clicking a
 point leaves `clicked()` unchanged, not `None`. A **deselect** (double-click after a box/lasso selection) does
@@ -233,7 +233,7 @@ template below, which calls this out in its UI).
 
 Since a double-click on the background both clears `clicked()` *and* pulses `double_clicked()`, reading
 `clicked()` alone can't tell a double-click-reset apart from a deselect -- read `double_clicked()` when you
-need to know specifically that the user double-clicked. One exception, verified on current main: with
+need to know specifically that the user double-clicked. One exception: with
 `dragmode="select"`/`"lasso"`, a background double-click deselects *without* pulsing `double_clicked()` --
 plotly.js only emits the reset event where it means resetting the view (see `double_clicked()` below for which
 subplot types that covers).
@@ -577,7 +577,7 @@ Click a bubble to highlight its bar, then double-click the background to reset i
 ![double-click before](img/double_clicked_before.webp)
 ![double-click after](img/double_clicked_after.webp)
 
-Verified on current main: double-clicking a cartesian plot's background (as above) fires `double_clicked()`,
+Double-clicking a cartesian plot's background (as above) fires `double_clicked()`,
 as does double-clicking a `scattermap`/mapbox-family or ternary chart -- the subplot types the docstring calls
 out as needing this accessor, since their view reset (map center/zoom, ternary axis extents) doesn't match
 `relayout()`'s `xaxis`/`yaxis` filter. The exception, called out in the docstring, is 3D: on current plotly,
@@ -802,7 +802,7 @@ Export -- the earlier lasso is still there:
 
 Every output also has `plot.read(name)`, which reads an accessor by name (`plot.read("selected")` is the same
 value as `plot.selected()`) and falls through to `reactive_read()` on the widget for any name that isn't an
-accessor. For plotly there isn't a non-accessor trait worth falling through to: verified on current main,
+accessor. For plotly there isn't a non-accessor trait worth falling through to:
 `reactive_read(fig.widget, "layout.xaxis.range")` raises `ValueError` ("not a widget trait") -- `layout` isn't
 a synced trait, it's a plotly.py wrapper object. `_widget_data`/`_widget_layout` are synced traits, but they
 don't change after the initial render, so reading them reactively never fires again. The private
@@ -881,7 +881,7 @@ The same slow drag fires `selecting()` 2 times debounced vs. 12 times with `rate
 
 Re-rendering (the render function reading a changed input) rebuilds the figure from scratch: zoom resets, and
 `selected()`/`brushed()`/`visible_traces()` re-seed to the new, unselected figure (see "Reacting to user
-interaction" above for which accessors keep their value instead). Verified on current main: the plot also
+interaction" above for which accessors keep their value instead). The plot also
 goes visibly blank for roughly a second while plotly.js reloads before the new figure paints (worse under
 load). Prefer re-rendering when the shape of the data genuinely changes (new/removed traces, a
 different chart type).
@@ -1171,7 +1171,7 @@ otherwise needs that config flag to resize on its own).
 
 Giving the figure its own `layout.height` opts it out of filling -- it renders at that fixed height instead.
 `@render_plotly(height="300px")` (or `output_widget(id, height="300px")`) also sizes the plot to that height
-directly, whether or not `fillable` is set -- verified on current main (`fillable` defaults to `False` once
+directly, whether or not `fillable` is set (`fillable` defaults to `False` once
 `height` is given, and either way the plot settles at exactly 300px, not plotly's own 360px fallback).
 
 ```{.python file="examples/18_layout_sizing.py"}
@@ -1218,7 +1218,7 @@ container resizes once `responsive` is set.
 - **A re-render blanks the plot for roughly a second** (plotly.js reloading its ~5MB code bundle) before the
   rebuilt figure appears; worse on a loaded machine. In-place updates (`.widget` + `batch_update`/
   `batch_animate`) have no such gap -- see "Updating the widget from Python".
-- **`double_clicked()` doesn't fire on a 3D scene.** Verified on current main: double-clicking a `scatter_3d`
+- **`double_clicked()` doesn't fire on a 3D scene.** Double-clicking a `scatter_3d`
   plot's background never dispatches `plotly_doubleclick` (confirmed with a direct JS listener; the gesture
   just registers as two tiny camera-orbit `relayout` events), so a 3D view reset isn't observable this way.
   It does fire as documented on cartesian, `scattermap`/mapbox, and ternary charts.

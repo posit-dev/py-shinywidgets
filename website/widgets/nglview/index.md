@@ -424,8 +424,8 @@ to NGL's default view, discarding any zoom, rotation, or pan the user has made, 
 to the browser. An in-place change (`.widget.add_representation(...)`, `.widget.frame = ...`,
 `.widget.clear_representations()`) keeps the camera exactly where the user left it and sends only the small
 message the change requires -- even though nglview makes many of these calls from its own background thread
-rather than the main one (confirmed working on current `main`; this needs `shiny>=1.9`, which is
-shinywidgets' own minimum pinned version, so it's automatic, not something to configure).
+rather than the main one (this needs `shiny>=1.9`, shinywidgets'
+own minimum pinned version, so it's automatic, not something to configure).
 
 ```{.python file="examples/09_inplace_vs_rerender.py"}
 import nglview
@@ -654,8 +654,7 @@ scrub once loaded.
 The viewer fills its container by default -- a `ui.card(full_screen=True)`, a sidebar, a column -- and tracks
 width (and height, if nothing claims it) as the container resizes, including on `full_screen` enter/exit and
 sidebar collapse. Three constructor-level overrides opt a viewer out of parts of that tracking, and shinywidgets
-honors all of them, verified against the shipped `tests/playwright/render_nglview` suite plus this guide's own
-examples:
+honors all of them:
 
 - `NGLWidget(height=...)` (or `show_file(..., height=...)`): the viewer keeps that height and stops filling,
   but its width still tracks the container.

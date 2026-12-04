@@ -300,7 +300,7 @@ browser-to-Python surface.
 
 ### Rate limiting
 
-Neither accessor declares a default rate policy, and verified on current main, `rate_policy`/`rate_delay` on
+Neither accessor declares a default rate policy, and `rate_policy`/`rate_delay` on
 `render_mols2grid()` don't actually change their behavior: a per-accessor limiter only exists if the accessor
 itself opts into one (neither does here, since each already fires at most once per discrete user gesture -- a
 checkbox toggle or a click -- so there's nothing to smooth). The two parameters do still rate-limit

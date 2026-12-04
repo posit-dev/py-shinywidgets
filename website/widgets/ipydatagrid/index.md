@@ -712,8 +712,7 @@ what's visible" approach from
 ## Layout and sizing
 
 Height behaves well: `output_widget(height=...)`, an explicit `DataGrid(layout={"height": ...})`, a fill card,
-`full_screen`, and a hidden-then-shown tab all size the grid correctly (verified against
-`tests/playwright/render_ipydatagrid`). Two things don't follow Shiny's usual fill behavior:
+`full_screen`, and a hidden-then-shown tab all size the grid correctly. Two things don't follow Shiny's usual fill behavior:
 
 - **Columns don't stretch to fill the container's width.** ipydatagrid keeps each column at its configured pixel
   width (`base_column_size`, default 64px), so a wide fill card shows a void to the right of a narrow table, with
