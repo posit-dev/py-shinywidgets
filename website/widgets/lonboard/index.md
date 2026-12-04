@@ -418,8 +418,7 @@ The `(lng, lat)` of the most recent click anywhere on the map -- including open 
 renders, whether or not anything has read it yet, so a click that happens before the first read
 still shows up in it. Clicking the same spot twice doesn't re-fire. Unlike the other three
 accessors, a re-render doesn't reset it: `clicked()` keeps reporting the previous click until the
-user clicks the new map (verified by clicking, forcing a re-render, and confirming the value
-survives).
+user clicks the new map.
 
 ### Beyond the accessors: `reactive_read`
 
@@ -499,15 +498,13 @@ Picking a point from each layer updates its own readout independently:
 (see [`view_state()`](#view_state) above). `render_lonboard`'s `rate_policy`/`rate_delay` kwargs
 adjust that default (and rate-limit `reactive_read()`/`.read()` on the map's other traits); they
 have no effect on `selected()`, `selected_bounds()`, or `clicked()` (or `selected_rows()`, which
-follows `selected()`), since none of those declares a default policy of its own (verified directly: constructing
-`render_lonboard(rate_policy="throttle", rate_delay=1.0)` and inspecting its internal accessor
-slots shows a limiter only on `view_state`'s).
+follows `selected()`), since none of those declares a default policy of its own.
 
 Pass `rate_delay=0` to remove shinywidgets' debounce -- but don't expect a visible change for real
 gestures. lonboard's own bundled JS already debounces its browser-to-Python `view_state` sync at
 ~300 ms (`debounce(t => t.save_changes(), 300)` in the installed `lonboard/static/index.js`), upstream of
 anything shinywidgets can see, so a pan/zoom gesture usually arrives in Python already collapsed to one
-message and the kwarg is a practical no-op either way -- measured side by side in
+message and the kwarg is a practical no-op either way -- see the side-by-side comparison in
 [Large data & performance](../../guide/performance/index.md#4-rate-limiting). `map.read("view_state")` and
 `map.view_state()` are the same read either way: `"view_state"` is a declared accessor name, so `read()`
 just calls the accessor.
@@ -936,8 +933,8 @@ lonboard's large-data mode is the renderer itself: GeoArrow-columnar data crosse
 draws it with WebGL, so pan, zoom, and restyle stay smooth regardless of point count -- the GPU-in-browser
 approach. The
 [Large data & performance article](../../guide/performance/index.md#2-big-data-choosing-the-right-widget)
-measured lonboard's own initial payload and render time at 10K/100K/1M points: 25.2 MB and 3.1 s at 1M, the
-fastest of the three scatter renderers compared there (plotly 8.8 s, jscatter 3.7 s). lonboard doesn't publish a
+compares lonboard's own initial payload and render time at 10K/100K/1M points against plotly and jscatter;
+lonboard is the fastest of the three at 1M points. lonboard doesn't publish a
 hard ceiling beyond that; a few million points is where client-side GeoArrow decode and bundle cost are worth
 profiling on your own data rather than assuming it will stay smooth. See
 [the three approaches](../../guide/performance/index.md#three-approaches-to-large-data) for how this compares

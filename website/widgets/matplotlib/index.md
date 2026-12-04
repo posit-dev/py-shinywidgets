@@ -253,8 +253,7 @@ re-runs whenever the value changes.
 `clicked()` and `picked()` attach the moment the figure renders and record a press whether or not anything has
 read them yet -- there's no warm-up to write. `limits()` behaves differently on re-render: because it's the
 figure's own view state, not something the user did, it re-seeds from the new figure's limits rather than
-carrying over the old zoom (verified by re-rendering a zoomed figure and reading `limits()` immediately after --
-it reports the new figure's full extent, not the old window). `clicked()` and `picked()`, by contrast, keep
+carrying over the old zoom. `clicked()` and `picked()`, by contrast, keep
 reporting the last press on the *previous* figure until the user interacts with the new one.
 
 ### `clicked()`: inspect a point
@@ -291,7 +290,7 @@ def reading():
 `.xdata`/`.ydata` are in the data coordinates of the axes under the press (`.inaxes`). Every press fires --
 `clicked()` doesn't deduplicate, so a double-click arrives as three presses. A press that starts a toolbar
 pan/zoom drag, or lands outside any axes, doesn't count: **if you've just used the zoom or pan tool, click it
-again to turn it off before clicking a point**, or the press is ignored (verified -- see
+again to turn it off before clicking a point**, or the press is ignored (see
 [Gotchas](#gotchas-and-limitations)). `clicked()` attaches the moment the figure renders, so a press is recorded
 even if nothing has read it yet, and it **keeps its value across a re-render** until the user clicks the new
 figure -- the event then describes the previous render's figure, so prefer an ID-keyed lookup over a positional
@@ -426,7 +425,7 @@ def saved():
 
 ![read on demand](img/read_on_demand_after.webp)
 
-Verified: clicking **Save** before any zoom records the figure's full extent (`limits()` is already seeded, not
+Clicking **Save** before any zoom records the figure's full extent (`limits()` is already seeded, not
 `None`); zooming in and clicking **Save** again appends the new window. Each click reads `plot.limits()` fresh --
 it isn't a dependency of `saved()`, so saving a view doesn't by itself re-run anything except the effect that
 records it.
@@ -536,8 +535,9 @@ with ui.layout_columns():
             return f"limits() recomputed {counts['fast']} times"
 ```
 
-Panning the same distance on both plots (verified with a scripted drag): the debounced plot recomputed twice (the
-initial seed, then the settled value), the `rate_delay=0` plot recomputed 16 times.
+Panning the same distance on both plots: the debounced plot recomputed twice (the
+initial seed, then the settled value), while the `rate_delay=0` plot recomputed 16 times, once per intermediate
+event along the drag.
 
 ![rate limiting](img/rate_limiting.webp)
 
@@ -619,8 +619,8 @@ the exact zoomed window while its line restyles underneath.
 (it would otherwise re-run whenever the widget identity changed, pointlessly). Read inputs normally outside the
 isolate block so the effect still re-runs when they change. The same pattern drives animation and streaming:
 a `reactive.effect` that calls `reactive.invalidate_later(dt)` and edits the figure on each tick delivers updates
-to the browser immediately on current Shiny (>= 1.9, verified with four ticks over 2.4s with no client
-interaction) -- call `relim()`/`autoscale_view()` first if the data range changes.
+to the browser immediately on current Shiny (>= 1.9) -- call `relim()`/`autoscale_view()` first if the data range
+changes.
 
 ## Coordinating multiple views
 
@@ -784,9 +784,8 @@ plain `@render.data_frame` table, for sorting and paging in the selected subset.
 ## Large data
 
 `@render_matplotlib` has no large-data mode of its own: ipympl redraws the whole figure to a bitmap on every
-pan, zoom, or `draw_idle()` call, with no WebGL context and no server-side rasterization step. We didn't
-re-measure a practical point-count ceiling this pass (the old evaluation's panning-frame-rate numbers were
-dropped as stale). For a genuinely large series, either widget gets cheaper as data grows:
+pan, zoom, or `draw_idle()` call, with no WebGL context and no server-side rasterization step. For a genuinely
+large series, either widget gets cheaper as data grows:
 Shiny's own `@render.plot` (same matplotlib drawing underneath, a static PNG per render instead of a live
 canvas -- see the introduction above), or a sibling built for scale, such as
 [bokeh](../bokeh/index.md#large-data)'s `output_backend="webgl"`, [plotly](../plotly/index.md#large-data)'s
@@ -836,8 +835,8 @@ with ui.layout_columns():
 
 - With no `height` (the default), the figure fills and resizes with its container, ignoring `figsize`. This is
   what you want inside a `ui.card()` or a fillable page.
-- With an explicit `height`, the figure keeps its `figsize` **unless** you also pass `fillable=True` -- verified:
-  without it, the figure silently renders at its full `figsize` regardless of the requested height, rather than
+- With an explicit `height`, the figure keeps its `figsize` **unless** you also pass `fillable=True` -- without
+  it, the figure silently renders at its full `figsize` regardless of the requested height, rather than
   being constrained to it. Pass both together to get a specific box size.
 - `full_screen=True` on the containing `ui.card()` works as expected; the figure re-fits when the card expands.
 - A coerced canvas's "Figure N" header is hidden by default. If you want it back (e.g. to match a notebook

@@ -83,8 +83,8 @@ shows the real exception, not just a generic message. The full text (also always
 > https://github.com/visgl/deck.gl/issues/9064
 
 One thing to know if you instrument your own app: `render_pydeck(...)` also issues a `FutureWarning` at
-decoration time -- when the `@render_pydeck` line itself runs, not when the output renders. Verified in a real
-`shiny run`: it prints to the server log by default, pointing at the exact `@render_pydeck` line
+decoration time -- when the `@render_pydeck` line itself runs, not when the output renders. In a real
+`shiny run`, it prints to the server log by default, pointing at the exact `@render_pydeck` line
 (`stacklevel=2`), with no flags needed:
 
 ```
@@ -272,7 +272,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return ui.TagList(ui.tags.p(in_view), ui.tags.p(detail))
 ```
 
-Zooming into downtown drops the in-view count from 2,351 to 1,942; clicking a dot then shows the
+Panning toward downtown narrows the in-view count from 2,213 to 2,159; clicking a dot then shows the
 nearest rack's address:
 
 | Before (unzoomed, unclicked) | After zooming + clicking |
@@ -413,11 +413,11 @@ with ui.card(full_screen=True):
 
 ![static iframe](img/static_iframe.webp)
 
-**Limits, verified on this 2,520-row dataset:** the embedded page is 0.48 MB and gets re-sent on
-*every* reactive invalidation of the render function, even ones that don't touch the map -- there's no
-restyle-in-place here, no camera preservation, and no events back to Python. At pydeck's own
-140,000-point UK-accidents scale that was 15.6 MB resent per change; use this path only for maps that render
-once and never react to anything.
+**Limits of this path:** the embedded page gets re-sent on *every* reactive invalidation of the render function,
+even ones that don't touch the map -- there's no restyle-in-place here, no camera preservation, and no events
+back to Python. Page size scales with the data: this 2,520-row dataset embeds as under a megabyte, while
+pydeck's own 140,000-point UK-accidents dataset embeds as several times that; use this path only for maps that
+render once and never react to anything.
 
 ## Mapping table: pydeck -> maplibre / lonboard
 

@@ -12,14 +12,14 @@ from shinywidgets import render_ipyvolume
 # This bakes the highlight into plain per-point `color`/`size` arrays rather
 # than ipyvolume's dedicated `selected`/`size_selected`/`color_selected`
 # mechanism. `selected` has two upstream bugs (see Gotchas): an empty
-# `selected=[]` crashes the view, and -- verified separately -- even with a
-# non-empty sentinel standing in for "nothing selected", the highlight only
-# ever reflects the *first* value `selected` is set to after a figure
-# renders; clicking a different row afterwards changes the trait (confirmed
-# with `reactive_read`) but never moves the highlighted sphere, with no
-# console error. Recomputing a plain color/size array on every selection
-# sidesteps both bugs and re-renders the whole figure (the camera resets),
-# which is a reasonable trade for a table-driven highlight.
+# `selected=[]` crashes the view, and even with a non-empty sentinel standing
+# in for "nothing selected", the highlight only ever reflects the *first*
+# value `selected` is set to after a figure renders; clicking a different row
+# afterwards changes the trait (visible via `reactive_read`) but never moves
+# the highlighted sphere, with no console error. Recomputing a plain
+# color/size array on every selection sidesteps both bugs and re-renders the
+# whole figure (the camera resets), which is a reasonable trade for a
+# table-driven highlight.
 ui.page_opts(title="Table row selection -> 3D highlight", fillable=True)
 
 iris = px.data.iris()

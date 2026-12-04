@@ -599,9 +599,9 @@ def raw_count():
 
 ![rate limiting](img/08_rate_limiting.webp)
 
-A 9-row drag (verified above) published `.selected()` twice (the initial seed plus one debounced value after the
-drag settled) while the equivalent `reactive_read()` fired ten times, once per pointer move. Because a companion
-view driven by `.selected()` no longer redraws *during* the drag by default, a heavy per-change rebuild (a fresh
+During a drag, `.selected()` publishes only when the pointer pauses for 250 ms, while the equivalent
+`reactive_read()` fires once per pointer move. Because a companion view driven by `.selected()` rarely redraws
+*during* the drag by default, a heavy per-change rebuild (a fresh
 `plotly` figure, say) is far less likely to stall the browser's own mouse tracking mid-gesture than it would be
 reading an un-rate-limited trait. Updating the companion view's data in place rather than rebuilding it from
 scratch is still the better pattern regardless -- it's cheaper and avoids a visible flash -- and is what
@@ -772,7 +772,7 @@ regardless of theme.
   and matplotlib renderers).
 - **No width auto-fill, no auto-height, no dark mode** -- see [Layout and sizing](#layout-and-sizing).
 - **Prefer updating a companion view in place over rebuilding it from scratch.** `.selected()` now debounces by
-  default, so a companion view driven by it only redraws once a drag settles, not on every pointer move -- a
+  default, so a companion view driven by it only redraws when a drag pauses, not on every pointer move -- a
   lighter trigger than before. Rebuilding a whole `plotly` figure on each change is still worth avoiding: it's
   slower and causes a visible flash. Update the companion figure's trace data in place instead (see
   [Rate limiting](#rate-limiting) and the showcase gallery app).

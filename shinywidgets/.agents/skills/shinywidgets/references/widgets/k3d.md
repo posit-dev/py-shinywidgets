@@ -55,8 +55,8 @@ def _recolor():
 - **Gate behind a user action**: a custom message or trait write made
   before a real user gesture may not visibly act — some of k3d's JS has
   browser autoplay-style restrictions, independent of shinywidgets.
-- 1M points stayed orbitable at interactive rates even on software
-  rendering in measured testing.
+- 1M points stay orbitable at interactive rates, even without GPU
+  acceleration.
 
 **More:** <https://shinywidgets.org/widgets/k3d/>
 

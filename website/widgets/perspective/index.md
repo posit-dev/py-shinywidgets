@@ -437,7 +437,7 @@ Closing the settings panel flips the `settings` trait:
 ![reactive_read after](img/reactive_read_after.webp)
 
 One quirk: right after a render, `grid.read("theme")` (equivalently, `reactive_read(grid.widget, "theme")`) can
-briefly read `None`, before the browser's first sync sets it (verified). The two named accessors
+briefly read `None`, before the browser's first sync sets it. The two named accessors
 don't have this problem -- they seed with a real value (`[]` or the config dict) the moment they're attached. If
 you read `theme` at startup, handle `None`.
 
@@ -729,8 +729,8 @@ Perspective's whole design is built for this: your DataFrame crosses the wire on
 the browser's own WebAssembly query engine; every pivot, filter, and group-by after that runs instantly
 client-side with no further round trip. `table.update()` (see
 ["Streaming updates"](#streaming-updates-with-tableupdate) above) pushes only new rows for a live feed, not a
-full resend. We didn't measure a specific row ceiling this pass; Perspective's own docs describe multi-million
-row datasets as the normal case for its WASM engine. It's a loose fit for "only send what's visible" (the
+full resend. Perspective's own docs describe multi-million row datasets as the normal case for its WASM engine.
+It's a loose fit for "only send what's visible" (the
 *view* you interact with is cheap because it's local, not because less data was shipped) -- see
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data) for the three
 approaches this roster uses.
@@ -772,12 +772,12 @@ with ui.card(full_screen=True, height="400px"):
   `table.replace(df)` raises `ValueError: Unknown input type ...` for pandas, polars, *and* pyarrow;
   only records, a dict of columns, or Arrow IPC bytes work. Use `.widget.clear()` followed by `.widget.update(df)`
   to swap out all rows instead.
-- **`grid.read("theme")` (or `reactive_read(widget, "theme")`) can read `None` immediately after render
-  (verified).** The trait has no value until the browser's first sync; the two accessors don't have this
+- **`grid.read("theme")` (or `reactive_read(widget, "theme")`) can read `None` immediately after render.**
+  The trait has no value until the browser's first sync; the two accessors don't have this
   problem because they seed synchronously at attach. If you read a cosmetic trait at startup (rather than
   through an accessor), handle `None`.
-- **Setting `columns_config` from Python replaces it outright; restoring it from the browser merges per column
-  (verified).** `widget.columns_config = {...}` overwrites the whole dict. But a user editing column formatting
+- **Setting `columns_config` from Python replaces it outright; restoring it from the browser merges per column.**
+  `widget.columns_config = {...}` overwrites the whole dict. But a user editing column formatting
   through the settings panel merges their change into the existing dict column-by-column, and there's no way to
   *remove* a column's config that way -- `restore(columns_config={})` does nothing if a column already has
   settings. Reset a column's styling by setting it to an explicit new value, not an empty dict.

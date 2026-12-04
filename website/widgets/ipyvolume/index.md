@@ -316,8 +316,7 @@ After a single drag, `camera()` has fired once with the new position:
 interaction and it reports the figure's camera as constructed (`position = (0.00, 0.00, 2.00)` for the pylab
 default above), the same way pythreejs's `camera()` does. It only cancels (like `req(False)`) in the narrow case
 where `fig.camera` is explicitly set to `None`, which the pylab API never does on its own. Across a re-render it
-re-seeds to the *new* figure's camera rather than keeping the old orbit (verified: re-rendering after an orbit
-drops the camera back to the construction-time default, not the orbited position) -- it's inherent widget state,
+re-seeds to the *new* figure's camera rather than keeping the old orbit -- it's inherent widget state,
 describing the camera that exists right now, not a one-off interaction to carry over to a figure that no longer
 exists. (`plot.read("camera")` is not a substitute for `plot.camera()`: it returns the raw synced snapshot, not
 the live `Camera` object -- use the named method.)
@@ -521,7 +520,7 @@ Before: default size and color, camera orbited to a custom position.
 ![in-place before](img/09_inplace_before.webp)
 
 After moving the size slider and switching the color: bigger, blue points, same camera position --
-confirmed by the readout at the bottom, which matches the value from before.
+the readout at the bottom still matches the value from before.
 
 ![in-place after](img/09_inplace_after.webp)
 
@@ -612,14 +611,14 @@ from shinywidgets import render_ipyvolume
 # This bakes the highlight into plain per-point `color`/`size` arrays rather
 # than ipyvolume's dedicated `selected`/`size_selected`/`color_selected`
 # mechanism. `selected` has two upstream bugs (see Gotchas): an empty
-# `selected=[]` crashes the view, and -- verified separately -- even with a
-# non-empty sentinel standing in for "nothing selected", the highlight only
-# ever reflects the *first* value `selected` is set to after a figure
-# renders; clicking a different row afterwards changes the trait (confirmed
-# with `reactive_read`) but never moves the highlighted sphere, with no
-# console error. Recomputing a plain color/size array on every selection
-# sidesteps both bugs and re-renders the whole figure (the camera resets),
-# which is a reasonable trade for a table-driven highlight.
+# `selected=[]` crashes the view, and even with a non-empty sentinel standing
+# in for "nothing selected", the highlight only ever reflects the *first*
+# value `selected` is set to after a figure renders; clicking a different row
+# afterwards changes the trait (visible via `reactive_read`) but never moves
+# the highlighted sphere, with no console error. Recomputing a plain
+# color/size array on every selection sidesteps both bugs and re-renders the
+# whole figure (the camera resets), which is a reasonable trade for a
+# table-driven highlight.
 ui.page_opts(title="Table row selection -> 3D highlight", fillable=True)
 
 iris = px.data.iris()

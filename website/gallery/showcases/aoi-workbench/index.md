@@ -19,7 +19,8 @@ areas of interest, and a card to the right shows a zonal-stats table and a bar c
 computed in Python by clipping the current band to each drawn polygon with
 `rioxarray`/`shapely`.
 
-![AOI workbench](img/hero.webp)
+![Before drawing](img/hero.webp)
+![After drawing a rectangle](img/after_draw.webp)
 
 ## Run it
 
@@ -53,13 +54,3 @@ across its *top-level* children, so a second top-level card would reflow the who
 Giving the table a fixed height (rather than letting it fill) is also what lets the chart
 below it claim the rest of the card -- two fill-hungry outputs stacked with no height split
 between them leaves the second with nothing to measure, so it never reveals itself.
-
-## Verification
-
-Server boots clean (after one transient `uv` cache error on a loaded machine, resolved on
-retry). A real Playwright rectangle-draw gesture on the map produces a populated stats table
-(`aoi=1, mean=471.7, min=290.1, max=734.3, pixels=11880`) and a non-empty bar chart, confirmed
-against the rendered table text, not just a screenshot -- see `img/hero.webp` (before) and
-`img/after_draw.webp` (after).
-
-Source: promoted from `website/widgets/leafmap/gallery/showcase_aoi_workbench.py`.

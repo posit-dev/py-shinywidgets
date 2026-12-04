@@ -506,7 +506,7 @@ with ui.card():
 
 ![binary trait, with measured payload](img/05_binary_trait.webp)
 
-The screenshot shows the sizes for this run: the `Bytes` trait comes in several times smaller than the JSON
+The screenshot shows: the `Bytes` trait comes in several times smaller than the JSON
 list, even after base64 encoding, and the gap widens as the array grows (JSON's per-number overhead scales
 with the array; base64's overhead is a fixed 33%). See
 [`sparkline_widget.py`](examples/sparkline_widget.py)'s `BinarySparkline` class for how the JS side reads the

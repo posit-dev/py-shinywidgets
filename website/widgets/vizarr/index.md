@@ -592,7 +592,7 @@ it reads a multiscale OME-Zarr pyramid and fetches only the chunks the current p
 by Viv. The practical limit is how those chunks reach the browser, not image size itself: a remote URL is fetched
 by the browser directly and scales to gigapixel stores; a local array is served through the Shiny session at
 about 33% more transit bytes, so it's the slower path for anything large -- see
-["Gotchas and limitations"](#gotchas-and-limitations) for the measured figure. Prefer a remote Zarr store over
+["Gotchas and limitations"](#gotchas-and-limitations) for details. Prefer a remote Zarr store over
 `add_image()` on a big local array when the image is large.
 
 ## Layout and sizing
@@ -607,7 +607,7 @@ yourself (`vizarr.Viewer(height="300px")`) opts out of filling, and an explicit 
   (the camera) is synced.
 - **Layers are append-only.** `add_image()` always adds a new layer; there's no Python-side call to remove or
   update one already shown. Changing an existing channel's look requires rebuilding the `Viewer` (a re-render).
-- **A re-render resets the camera, and a naive restore is racy.** We verified this directly: vizarr's deck.gl
+- **A re-render resets the camera, and a naive restore is racy.** vizarr's deck.gl
   view always re-fits itself to the whole image on mount and reports that *default* camera back to Python a
   moment later -- racing (and often beating) a `view_state` you set either before or immediately after
   construction. A correct fix requires waiting for that one-time default report per widget and then overriding it

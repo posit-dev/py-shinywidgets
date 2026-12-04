@@ -168,7 +168,7 @@ applies as the user sorts, searches, and pages.
 
 ![styling](img/05_styling.webp)
 
-A gotcha verified while building this: a numeric column with no `render` of its own hands `createdCell` itables'
+A gotcha worth knowing: a numeric column with no `render` of its own hands `createdCell` itables'
 internal `[display_string, raw_number]` pair rather than a plain number (a column with its own `render`, like
 `gdpPercap` above, isn't affected). Comparing that pair directly (`data < 60`) always comes out false. Index into
 it (`data[1]`) as shown.
@@ -376,12 +376,12 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-Four quick clicks: the accessor-driven counter climbs with every click; the `reactive_read()` counter, debounced
+A burst of clicks: the accessor-driven counter climbs with every click; the `reactive_read()` counter, debounced
 to 1 second, is still waiting out the window:
 
 ![rate limiting during burst](img/09_rate_limiting_during.webp)
 
-A second later, the debounce fires once and the counter catches up by exactly one:
+Once the debounce window elapses, it fires once and the counter catches up in a single step:
 
 ![rate limiting after debounce](img/09_rate_limiting_after.webp)
 

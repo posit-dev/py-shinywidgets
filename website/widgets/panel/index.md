@@ -245,8 +245,7 @@ with ui.card(full_screen=True):
 ![chat before](img/04_chat_before.webp)
 ![chat after](img/04_chat_after.webp)
 
-Typing a message and pressing send runs `canned_reply` inside the Shiny server and streams the reply back --
-verified with a real Playwright keystroke-and-click.
+Typing a message and pressing send runs `canned_reply` inside the Shiny server and streams the reply back.
 
 ### Bring your own JavaScript component
 
@@ -288,7 +287,7 @@ with ui.card():
 ![jscomponent before](img/05_jscomponent_before.webp)
 ![jscomponent after](img/05_jscomponent_after.webp)
 
-Three clicks took `model.count` from 0 to 3 -- a real Playwright click, not a simulated event. `JSComponent` (and
+`JSComponent` (and
 `pn.viewable.Viewer`) subclasses defined in your own app module now coerce correctly when returned directly;
 earlier shinywidgets releases required wrapping them in `pn.Column(...)`.
 
@@ -466,8 +465,7 @@ reach `param(name)` either. Always call `.param(name)` directly.
 
 `render_panel(rate_policy=..., rate_delay=...)` exist on the decorator (inherited from the same base class every
 `render_*` decorator shares) but have nothing to act on: `param(name)`'s default rate policy is fixed at "none"
-regardless of these kwargs (verified by reading `shinywidgets/_panel.py`'s `dynamic_accessor_spec()`, which
-doesn't set `rate_policy`). Use the parameter's own throttled variant where the library provides one (see above),
+regardless of these kwargs. Use the parameter's own throttled variant where the library provides one (see above),
 or a plain `time`-based guard in a manual `.param.watch()` callback for anything else.
 
 ## Updating the widget from Python
@@ -709,14 +707,14 @@ underlying approaches compare.
 ## Layout and sizing
 
 - **`sizing_mode="stretch_both"` (or `"stretch_width"`/`"scale_both"`/`"scale_height"`) is what lets a Panel
-  object fill its card.** Verified directly: `render_panel`'s fill behavior checks the rendered root's actual
+  object fill its card.** `render_panel`'s fill behavior checks the rendered root's actual
   `sizing_mode` (the same logic `render_bokeh` uses, since both produce a `jupyter_bokeh.BokehModel`) -- a plain
-  `pn.widgets.Tabulator(df)` with no `sizing_mode` keeps its intrinsic (~1150px) width even inside a
-  `full_screen=True` card, while the same table with `sizing_mode="stretch_both"` fills exactly the available
-  space.
+  `pn.widgets.Tabulator(df)` with no `sizing_mode` keeps its own intrinsic width (on the order of 1000px,
+  depending on the columns) even inside a `full_screen=True` card, while the same table with
+  `sizing_mode="stretch_both"` fills exactly the available space.
 - **Not every indicator sizes responsively.** `Dial`, `Number`, and `Progress` accept `sizing_mode`. `LinearGauge`,
   `Trend`, and `BooleanStatus` render blank with `sizing_mode="stretch_both"` and no explicit size in a plain
-  `ui.card()` (verified); give them explicit `width=`/`height=` instead. This is a Panel sizing quirk specific to
+  `ui.card()`; give them explicit `width=`/`height=` instead. This is a Panel sizing quirk specific to
   those SVG-based indicators, not a shinywidgets bug.
 - **Stacking more than one `ui.layout_columns()` under `ui.page_opts(fillable=True)`** needs the same care as any
   Shiny fill layout: give exactly one block (usually the tallest, most important one) room to grow, and pass

@@ -18,7 +18,7 @@ geoms, statistical transforms, scales, faceting, and a rich theming system, all 
 0.15 it also supports **compositions** -- arranging whole plots next to and above one another with `|` and `/`,
 the same operators patchwork popularized in R.
 
-Shiny for Python can already show a plotnine plot with the built-in `@render.plot`: it calls `.draw()` and sends
+Shiny can already show a plotnine plot with the built-in `@render.plot`: it calls `.draw()` and sends
 back a static PNG. `@render_plotnine` (`pip install 'shinywidgets[plotnine]'`) instead draws the plot once to a
 live [ipympl](https://matplotlib.org/ipympl/) canvas that stays on the server for as long as the output is
 displayed. That gets you a few things a static image can't: the matplotlib toolbar (zoom, pan, home, back/forward,
@@ -128,7 +128,7 @@ with ui.card(full_screen=True):
 `(scatter | box) / hist` lays the three plots out as one figure -- a scatter and a box plot side by side, a
 histogram underneath -- and `render_plotnine` treats the whole thing as a single widget: one toolbar, one resize
 target, re-laid out as a unit. `@render.plot` can't display this at all: it raises `@render.plot doesn't know to
-render objects of type '<class 'plotnine.composition._beside.Beside'>'` (verified). This is the most direct reason
+render objects of type '<class 'plotnine.composition._beside.Beside'>'`. This is the most direct reason
 to reach for `render_plotnine` over the static renderer when a dashboard panel needs more than one related plot.
 
 ### A toolbar for free: zoom, pan, home, download
@@ -219,8 +219,8 @@ count toward `clicked()`. A double-click arrives as three separate presses -- `M
 repeats are never deduplicated.
 
 `render_matplotlib` also has `picked()`; plotnine doesn't get it. plotnine's geoms reject matplotlib's `picker=`
-kwarg outright (`geom_point(picker=5)` raises `PlotnineError: Parameters {'picker'} ... are not understood`,
-verified), so no plotnine artist can ever be made pickable -- `picked()` would just never fire.
+kwarg outright (`geom_point(picker=5)` raises `PlotnineError: Parameters {'picker'} ... are not understood`),
+so no plotnine artist can ever be made pickable -- `picked()` would just never fire.
 
 ### `clicked()`: the nearest point, as a reactive value
 
@@ -446,7 +446,7 @@ def saved():
 
 ![read on demand](img/read_on_demand_after.webp)
 
-Verified: clicking **Save** before any zoom records the figure's full extent (`limits()` is already seeded, not
+Clicking **Save** before any zoom records the figure's full extent (`limits()` is already seeded, not
 `None`); zooming in and clicking **Save** again appends the new window.
 
 ### Beyond the accessors: `.read()` and `reactive_read()`
@@ -525,8 +525,9 @@ with ui.layout_columns():
 
 ![rate limiting](img/rate_limiting.webp)
 
-Panning the same distance on both plots (verified with a scripted drag): the debounced plot recomputed twice (the
-initial seed, then the settled value), the `rate_delay=0` plot recomputed 15 times. `rate_policy`/`rate_delay`
+Panning the same distance on both plots: the debounced plot recomputed twice (the
+initial seed, then the settled value), while the `rate_delay=0` plot recomputed 15 times, once per intermediate
+event along the drag. `rate_policy`/`rate_delay`
 also apply to `reactive_read()` on `.widget`, same as every renderer in this roster, but `limits()` is the only
 accessor here a rate policy actually changes.
 
@@ -694,7 +695,7 @@ plotnine internals: `figure.get_layout_engine().plot` is the actual drawn `ggplo
 figure, and its `.facet.layout.layout` is the data frame that assigns each facet a `PANEL` number *in the same
 order as `figure.axes`*. `figure.axes.index(event.inaxes)` gives you the row into that table, and from there
 the facet's data value (here, `drv`). This relies on an undocumented plotnine attribute path (`_mpl.layout_manager`
-in the module path), verified against plotnine 0.15.9 -- treat it as something to re-check against a plotnine
+in the module path, as of plotnine 0.15.9) -- treat it as something to re-check against a plotnine
 upgrade, not a stable public API.
 
 ### Zoom drives a second, independently-scaled plot
@@ -829,8 +830,8 @@ than useful).
 
 - **Zooming in close enough can leave an axis with no tick labels at all.** plotnine computes its axis breaks
   once, when it draws (a `FixedLocator`/`FixedFormatter` pair), so a toolbar zoom into a narrow enough window can
-  show only one tick, or none. Verified: zooming a 50-year unemployment series down to a 5-month window left a
-  single "1970-01-01" tick on screen. Fix it in an effect that reads `.widget`, after the render:
+  show only one tick, or none -- zooming a multi-decade series down to a narrow window can leave a single
+  date tick on screen. Fix it in an effect that reads `.widget`, after the render:
   <!-- snippet: skip -->
   ```python
   import matplotlib.dates as mdates
@@ -841,10 +842,11 @@ than useful).
   For a numeric (non-date) axis, use `matplotlib.ticker.MaxNLocator` and `ScalarFormatter` the same way. This is
   an upstream plotnine design choice (interactive zooming isn't part of its use case), not a shinywidgets bug.
 - **Click coordinates are in plotnine's transformed space, not necessarily your data's units.** Under
-  `scale_x_log10()`, `event.xdata` is `log10(x)` (confirmed: `10 ** event.xdata` recovers the original value, up
+  `scale_x_log10()`, `event.xdata` is `log10(x)` (`10 ** event.xdata` recovers the original value, up
   to axis padding); dates are matplotlib's own `num2date` epoch (days since an internal reference date, not your
   original `datetime`); discrete (categorical) scales use integer positions `1..n` in the category's displayed
-  order (confirmed against `ggplot(mpg, aes("class", "hwy"))`'s 7 classes, positions 1-7). `@render.plot`'s
+  order (e.g., `ggplot(mpg, aes("class", "hwy"))`'s classes get positions 1 through however many there are).
+  `@render.plot`'s
   built-in coordmap converts clicks to data values and facet names for you; `render_plotnine` does not, which is
   the main reason the click-to-row recipes above exist.
 - **A plotnine plot has no "update data" API**, unlike plotly's `FigureWidget` or bokeh's `ColumnDataSource`.

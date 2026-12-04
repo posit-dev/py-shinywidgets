@@ -127,7 +127,7 @@ Five different sub-tasks hide under "I need a map":
 | Raster data: GeoTIFF/COG/elevation on a map, no separate tile service | [localtileserver](../../widgets/localtileserver/index.md) | produces an ordinary `ipyleaflet.TileLayer`; no accessors of its own (it's a tile server, not a renderer); the only one engineered for safe deployment (per-session reverse proxy, guarded against path/SSRF abuse) |
 | Real cartographic (non-Mercator) projections | [geoviews](../../widgets/geoviews/index.md) | Cartopy projections through HoloViews/Bokeh; a server-side rasterization path (Datashader) for scaling past raw point rendering, same idempotent-subscriber caveat as holoviews |
 | Hand the user a full desktop-GIS authoring app | [geolibre](../../widgets/geolibre/index.md) | embeds the entire GeoLibre app (layer panel, styling, drawing, measuring) with two-way state sync; young and moves fast; blocking methods (`fly_to()`, `to_image()`) must run on a worker thread |
-| Hand the user a no-code geospatial analysis studio | [kepler.gl](../../widgets/keplergl/index.md) | auto-layers, filters, 3D hexbins, time playback, returns a reusable `config`; ships a ~12.9 MB JS bundle per fresh render, so in-place config updates matter more here than almost anywhere else in the roster |
+| Hand the user a no-code geospatial analysis studio | [kepler.gl](../../widgets/keplergl/index.md) | auto-layers, filters, 3D hexbins, time playback, returns a reusable `config`; ships a ~13 MB JS bundle per fresh render, so in-place config updates matter more here than almost anywhere else in the roster |
 
 > **Upstream bug, lonboard:** `GlobeView` permanently breaks `view_state()` sync (the browser sends
 > pitch/bearing, which `GlobeViewState` has no fields for; the sync throws, silently, and never
@@ -150,7 +150,7 @@ Three different strategies, not three competing widgets:
   color/size/opacity can combine on one chart.
 - **Aggregate on the server into a screen-sized image, and re-aggregate on every zoom.**
   [datashader](../../widgets/datashader/index.md) (via `render_holoviews`) is built for the case where
-  individual marks would be meaningless anyway -- the payload stays flat at about 6.9 MB whether
+  individual marks would be meaningless anyway -- the payload stays flat at roughly 7 MB whether
   you're plotting 100k or 10M points, where a plain scatter through the same renderer grows with the
   data and doesn't finish within 90 seconds at 10M. The cost: no true per-point picking, since a pixel can
   represent many points.
@@ -279,7 +279,7 @@ guess -- "not benchmarked" means no guide measured a ceiling, not that one doesn
 | Charts | [plotnine](../../widgets/plotnine/index.md) | 2 | no dedicated update API | exploration-sized | ggplot2-style plots, true plot compositions |
 | Charts | [bqplot](../../widgets/bqplot/index.md) | 3 | yes, tweened (`animation_duration`) | small-to-medium (fixed-pixel chrome) | charts that double as multi-point inputs |
 | Charts | [holoviews](../../widgets/holoviews/index.md) | 0 | yes (idempotent subscriber required) | not benchmarked | crossfilter dashboards via `link_selections` |
-| Charts | [datashader](../../widgets/datashader/index.md) | 0 (rides `render_holoviews`) | yes (flat payload) | flat ~6.9 MB payload at 100k/1M/10M points | aggregate 10M+ points server-side into an image |
+| Charts | [datashader](../../widgets/datashader/index.md) | 0 (rides `render_holoviews`) | yes (flat payload) | flat ~7 MB payload at 100k/1M/10M points | aggregate 10M+ points server-side into an image |
 | Charts | [jscatter](../../widgets/jscatter/index.md) | 2 | see guide | hundreds of thousands and up (300k in showcase) | simplest huge GPU scatter plot with lasso |
 | Charts | [obsplot](../../widgets/obsplot/index.md) | 0 | yes (`.widget.spec =`) | message size grows with data; aggregate first | Observable Plot's exact grammar and look |
 | Charts | [panel](../../widgets/panel/index.md) | 1 (`param(name)`, dynamic) | yes (set the Panel object's params, e.g. `.value =`) | not benchmarked | reuse Panel's component library as one Shiny output |
@@ -296,7 +296,7 @@ guess -- "not benchmarked" means no guide measured a ceiling, not that one doesn
 | Maps & geospatial | [maplibre](../../widgets/maplibre/index.md) | 3 | yes (restyle in place) | comfortable to a few hundred thousand features (140k demoed) | styled vector tiles, 3D/globe, deck.gl layers |
 | Maps & geospatial | [lonboard](../../widgets/lonboard/index.md) | 5 | yes (preserves zoom/camera) | tens/hundreds of thousands of GPU points, smooth | GPU map scale + data-driven styling |
 | Maps & geospatial | [geolibre](../../widgets/geolibre/index.md) | 0 | yes (two-way project-state sync) | not benchmarked (full app UI) | embedded desktop-GIS authoring app for end users |
-| Maps & geospatial | [kepler.gl](../../widgets/keplergl/index.md) | 0 | yes (matters more: ~12.9 MB bundle/render) | not benchmarked | no-code geospatial analysis studio, time playback |
+| Maps & geospatial | [kepler.gl](../../widgets/keplergl/index.md) | 0 | yes (matters more: ~13 MB bundle/render) | not benchmarked | no-code geospatial analysis studio, time playback |
 | Maps & geospatial | [geoviews](../../widgets/geoviews/index.md) | 0 | yes (idempotent subscriber required) | 200k points demoed raw vs. rasterized | real cartographic projections + Datashader scale path |
 | Maps & geospatial | [localtileserver](../../widgets/localtileserver/index.md) | 0 | yes (band/colormap/vmin-vmax restyle) | n/a -- raster tile server, not a feature-count renderer | local/remote raster (GeoTIFF/COG) on a map |
 | Maps & geospatial | [pydeck](../../widgets/pydeck/index.md) (deprecated) | 0 | n/a | historically 140k points before breaking | none -- migrate to maplibre or lonboard |
@@ -306,7 +306,7 @@ guess -- "not benchmarked" means no guide measured a ceiling, not that one doesn
 | 3D | [ipyvolume](../../widgets/ipyvolume/index.md) | 1 | yes | tens of thousands (GPU-instanced); unmaintained upstream | ray-marched volumetric rendering |
 | Scientific | [mols2grid](../../widgets/mols2grid/index.md) | 2 | see guide | tens of thousands of molecules approach the websocket limit | 2D chemistry grid, SMARTS substructure search |
 | Scientific | [nglview](../../widgets/nglview/index.md) | 0 | yes (`.frame` bidirectional) | streams only changed atom coordinates per frame | molecular structures and MD trajectories |
-| Scientific | [vitessce](../../widgets/vitessce/index.md) | 0 | yes, 3 measured cost tiers (23-132 requests) | n/a (dashboard, not point-count) | single-cell/spatial-omics coordinated dashboards |
+| Scientific | [vitessce](../../widgets/vitessce/index.md) | 0 | yes, cost scales across 3 tiers | n/a (dashboard, not point-count) | single-cell/spatial-omics coordinated dashboards |
 | Scientific | [vizarr](../../widgets/vizarr/index.md) | 0 | limited (camera restore races deck.gl on re-render) | gigapixel via multiscale pyramids | gigapixel multichannel bioimaging (OME-Zarr) |
 | Scientific | [niivue](../../widgets/niivue/index.md) | 1 | yes (preferred over re-render) | ~5 MB bundle + full volume reupload per full render | neuroimaging (clinical-grade WebGL2) |
 | Scientific | [ipyaladin](../../widgets/ipyaladin/index.md) | 4 | yes (`target`/`fov` follow Python) | not a point-count story | real navigable sky atlas (astronomy) |

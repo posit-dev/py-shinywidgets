@@ -279,8 +279,7 @@ child widgets with traits worth reading).
 ### `picked`: click an atom
 
 A click fires `picked` twice: once with `{}` immediately (NGL clears the previous pick before raising the new
-one), then with the real record. Verified by logging every change server-side: a single click on an atom
-produced `PICKED_EVENT: {}` followed by `PICKED_EVENT: {'atom1': {...}, 'component': 0}`. Code that reads
+one), then with the real record. Code that reads
 `picked` should treat `{}` as "nothing (yet)", which `picked.get("atom1")` does naturally. The atom record has
 `resname`, `resno`, `chainname`, `atomname`, `element`, `bfactor`, `x`/`y`/`z`, `index`, `serial`, and `name` (a
 composed label like `"[ASN]302:B.CA"`). Clicking empty space resets `picked` to `{}` too, so there's no separate
@@ -643,8 +642,8 @@ conformation all moved together:
 NGL draws with the GPU (WebGL), the "draw it with the GPU in the browser" approach -- see
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data)
 -- so a single large assembly's rendering cost is NGL's own (see the
-[upstream NGL docs](https://nglviewer.org/ngl/) for per-representation scale guidance; not re-measured here).
-The scale question this guide actually verified is trajectories: `show_mdtraj()` loads every frame's coordinates
+[upstream NGL docs](https://nglviewer.org/ngl/) for per-representation scale guidance).
+The scale question most relevant to a Shiny app is trajectories: `show_mdtraj()` loads every frame's coordinates
 once, and after that, scrubbing with `.widget.frame` (see ["Trajectory playback"](#trajectory-playback) above)
 streams only the new frame's positions -- not the whole structure again -- so long trajectories stay cheap to
 scrub once loaded.

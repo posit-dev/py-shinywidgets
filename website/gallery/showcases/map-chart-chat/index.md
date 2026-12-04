@@ -20,7 +20,8 @@ chart uses) and `fly_to` (moves the map to one of five named places, validated a
 fixed allow-list). Because the tool and the chart share one accessor, the chat's answer and
 the chart can never disagree.
 
-![Map + chart + chat](img/hero.webp)
+![Before asking](img/hero.webp)
+![After “fly to the west island”](img/after_fly_to.webp)
 
 ## Run it
 
@@ -57,19 +58,3 @@ outside Shiny's reactive graph whenever the LLM decides to invoke the tool. It s
 accurate `map.bounds()`: every accessor attaches its browser-side listener as soon as the widget
 renders and keeps recording interactions whether or not anything has read it yet, so there's no
 warm-up step and no risk of missing a gesture made before the first chat turn.
-
-## Verification
-
-Server boots clean with `--with chatlas --with anthropic` (both ephemeral overlays; neither
-is in the project's locked venv). Driven with Playwright + `shinychat.playwright.ChatController`,
-making real calls to `claude-haiku-5-5` via `ANTHROPIC_API_KEY`:
-
-- *"what's visible on the map right now?"* -> *"Used `summarize_view`. There are 249
-  car-share pods visible on the map right now. By time of day, that breaks down to: Night:
-  127, Morning: 38, Afternoon: 33, Evening: 51..."* -- matches the bar chart exactly.
-- *"fly to the west island"* -> *"Used `fly_to`. The map is now centered on the West Island
-  at zoom 12..."* -- map recentered, and the bar chart dropped to a single "evening" bar,
-  confirmed in `img/after_fly_to.webp`.
-
-Source: promoted from
-`website/guide/ai-exploration/examples/03_map_chart_chat.py`.

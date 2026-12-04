@@ -28,7 +28,8 @@ rings and lines on a dimmed map and list in the sidebar, each labeled with the s
 plain-language segment name ("Rural · older", "Affluent · low obesity") that the profile
 heatmap explains.
 
-![Which US counties are alike?](img/hero.webp)
+![Before clicking](img/before.webp)
+![After clicking a county](img/hero.webp)
 
 ## Run it
 
@@ -82,15 +83,3 @@ Source: [app.py](app.py)
   repositions all six markers and their labels. A second `Scattergeo` trace draws the
   connecting lines, independent of the segment-recolor effect, so clicking a county and
   clicking a k point never race each other.
-
-## Verification
-
-Driven end-to-end with Playwright in headless Chromium: clicking a silhouette point moved
-`k` from 5 to 6, recolored the map and reflowed the profile heatmap within ~1 s with no
-server error; clicking King County, WA selected it and its five closest matches
-(Broomfield County, CO; Middlesex County, MA; Alameda County, CA; Montgomery County, MD;
-Bergen County, NJ), dimming the base map and drawing a ring and a line to each, with all
-five listed in the sidebar; re-clicking a different k
-with that county still selected kept the same five twins while the segment label and map
-colors updated to the new clustering — confirming twins depend on feature-space distance,
-not on k. `website/_tools/smoke.py` passes with no server-log errors or page exceptions.

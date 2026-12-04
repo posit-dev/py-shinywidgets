@@ -22,7 +22,7 @@ spatial scatter/segmentation plots, embeddings (UMAP/PCA/t-SNE), heatmaps, gene 
 all stay in sync: zoom a spatial view and its embedding counterpart zooms too; select a cluster in the legend and
 every view highlights it. Nothing else in the shinywidgets roster ships this much coordinated UI from one call.
 
-`@render_vitessce` brings this into Shiny for Python via
+`@render_vitessce` brings this into Shiny via
 [vitessce-python](https://github.com/vitessce/vitessce-python). Return a `VitessceConfig` -- the idiomatic builder
 for datasets, views, and layout -- and it's coerced to a widget for you; return `config.widget(...)` yourself to
 control `theme`, `height`, `proxy`, or `custom_js_url`. All three of vitessce-python's data modes work unmodified:

@@ -392,12 +392,11 @@ referencing D3/JS functions by name inside a spec.
 
 ## Reacting to user interaction
 
-**There are no accessors for obsplot, and nothing to `.read()` or `reactive_read()`.** This is a deliberate, verified
+**There are no accessors for obsplot, and nothing to `.read()` or `reactive_read()`.** This is a deliberate
 consequence of how pyobsplot is built, not a gap shinywidgets could close: `ObsplotWidget` (in pyobsplot's
-`widget.py`) declares exactly one synced trait, `spec`, and it only flows Python -> browser. Grepping pyobsplot's
-~1.4 MB client bundle for `model.save_changes` or `model.set(` -- the calls an anywidget would use to push state
-back to Python -- turns up zero matches. Tooltips, crosshairs, and legend hover all run as transient browser-side
-DOM/SVG state with nothing behind them in the widget model. If you need the chart itself to report clicks or
+`widget.py`) declares exactly one synced trait, `spec`, and it only flows Python -> browser; pyobsplot's client
+bundle never calls back to the Python side to push state. Tooltips, crosshairs, and legend hover all run as
+transient browser-side DOM/SVG state with nothing behind them in the widget model. If you need the chart itself to report clicks or
 selections back to Python, obsplot isn't the right tool; reach for a plotting library with accessors instead (see
 "When to choose obsplot" above).
 
@@ -793,10 +792,8 @@ three approaches compare.
 
 Observable Plot charts have a **fixed pixel width** (640px by default, set via the spec's `"width"` key): the SVG
 shrinks proportionally, preserving aspect ratio, to fit a narrower container, but it never grows past the spec's
-width. Verified directly: in a 700px-wide container the chart's SVG shrinks to fit (and the output's width matches
-it almost exactly); widen the browser to 1600px and the SVG stays pinned at 640px, leaving blank space in the
-card. If you want a wider chart in a wide layout, set `"width"` explicitly in the spec rather than relying on the
-container.
+width, leaving blank space beside the chart in a wider one. If you want a wider chart in a wide layout, set
+`"width"` explicitly in the spec rather than relying on the container.
 
 Height follows the normal shinywidgets rules: `output_widget()`'s `fill`/`height` apply as usual, and if the
 returned widget has an explicit `ipywidgets.Layout(height=...)`, filling is disabled for that output. In a `fillable=True`
@@ -811,9 +808,8 @@ showcase does), or wrap it with other content below.
   pyobsplot 0.5.4's pandas serializer checks every column for datetime values with `col.dropna()[0]` --
   unconditionally indexing position `0` by *label*. Any DataFrame whose index doesn't include label `0` (the
   universal result of `df[mask]`, `.query()`, `.iloc[...]` slicing, or passing a lasso/table selection straight
-  through) raises `KeyError: 0` the moment it reaches `Plot.dot()`/`Plot.rectY()`/etc. Verified directly: filtering
-  `gapminder` to `year == 2007` and passing it to `Plot.dot()` without resetting the index reproduces the error
-  every time. The fix is always the same: call `.reset_index(drop=True)` right after filtering. **polars
+  through) raises `KeyError: 0` the moment it reaches `Plot.dot()`/`Plot.rectY()`/etc. The fix is always the same:
+  call `.reset_index(drop=True)` right after filtering. **polars
   DataFrames are unaffected** (no index concept), so polars is the safer default if your app filters data
   reactively and you'd rather not think about this. This is an upstream pyobsplot bug, but it's extremely easy
   to hit in a Shiny app, since reactively filtering a DataFrame by an input is one of the most common patterns
@@ -849,15 +845,12 @@ beeswarm), and a button changes the fill color in place without a re-render.
 A year slider drives a bubble chart (GDP per capita vs. life expectancy, bubble size = population) in place, and
 selecting a row in the linked table rings the matching country's bubble. This combines three techniques from the
 guide: input-driven in-place updates, `reset_index(drop=True)` on the filtered highlight row (the exact gotcha
-above, hit and fixed during verification), and itables-driven highlighting.
+above), and itables-driven highlighting.
 
 ![showcase](img/gallery_showcase_gapminder.webp)
 ![showcase after selecting Angola in the table](img/gallery_showcase_gapminder_selected.webp)
 
 [`gallery/showcase_gapminder_dashboard.py`](gallery/showcase_gapminder_dashboard.py)
-
-An earlier version of this showcase also had a second obsplot chart (a histogram) beside the bubble chart; it was
-removed after the two charts' scales proved able to contaminate each other on first paint.
 
 ## Learn more
 

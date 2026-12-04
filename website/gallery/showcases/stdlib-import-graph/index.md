@@ -20,7 +20,8 @@ the graph: red/halo for the focused module, orange for what it imports, blue for
 imports it. Node size is in-degree (how many other modules depend on it). The camera is
 carried across every re-render, so clicking around doesn't reset your pan/zoom.
 
-![Python stdlib import graph](img/hero.webp)
+![Before clicking](img/hero.webp)
+![After clicking os](img/after_select.webp)
 
 ## Run it
 
@@ -49,13 +50,3 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
 - `graph.read("camera_state")` -- read on every render and fed back into the
   next `Sigma(..., camera_state=cam)` construction, which is what makes re-renders preserve
   pan/zoom instead of resetting the view.
-
-## Verification
-
-No extra packages needed (pure stdlib + networkx + ipysigma). A real Playwright click on the
-"os" node changed the sidebar from `"import asyncio"` (28 modules, 1 importer) to
-`"import os"` (0 modules, 28 importers) -- confirming `selected_node` fires on a genuine
-click and the full round trip (click -> `.read()` -> sidebar selectize -> re-render ->
-recolored graph) works. See `img/hero.webp` and `img/after_select.webp`.
-
-Source: promoted from `website/widgets/ipysigma/gallery/showcase_stdlib_imports.py`.

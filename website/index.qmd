@@ -124,7 +124,7 @@ counter.read(<span class="str">"count"</span>)</pre></div><div class="b"><h3>You
 <section class="closing">
   <h2>Start with a widget you already use.</h2>
   <div class="install-big"><span>$</span> pip install shinywidgets</div>
-  <div class="ctas"><a class="btn primary" href="guide/first-app/index.html">Your first widget app</a><a class="btn ghost" href="gallery/index.html">Gallery</a><a class="btn ghost" href="https://shiny.posit.co/py/">Shiny for Python docs ↗</a></div>
+  <div class="ctas"><a class="btn primary" href="guide/first-app/index.html">Your first widget app</a><a class="btn ghost" href="gallery/index.html">Gallery</a><a class="btn ghost" href="https://shiny.posit.co/py/">Shiny docs ↗</a></div>
 </section>
 
 </div>

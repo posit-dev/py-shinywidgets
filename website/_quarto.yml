@@ -139,7 +139,7 @@ website:
   page-footer:
     left: "shinywidgets · MIT"
     right:
-      - text: "Shiny for Python docs ↗"
+      - text: "Shiny docs ↗"
         href: https://shiny.posit.co/py/
 
 # Header bar + Shinylive links on ```{.python file=...} example blocks.

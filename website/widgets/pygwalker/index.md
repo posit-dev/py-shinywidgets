@@ -103,8 +103,8 @@ def explorer():
 ![before: empty shelves](img/build_chart_before.webp)
 ![after: aggregated, colored scatter](img/build_chart_after.webp)
 
-Verified via the saved chart spec (`Ctrl/Cmd+S`, read back in Python -- see below): the shelves hold exactly
-`columns: [total_bill]`, `rows: [tip]`, `color: [smoker]`, matching what's on screen.
+The saved chart spec (`Ctrl/Cmd+S`, read back in Python -- see below) matches what's on screen: the shelves hold
+`columns: [total_bill]`, `rows: [tip]`, `color: [smoker]`.
 
 ### The Data tab
 
@@ -158,13 +158,9 @@ def explorer():
 
 ![a stacked bar chart over 1M rows, same cost as 244](img/scale_1M.webp)
 
-Measured with Playwright: opening the explorer and the first chart query
-cost **identical** bytes and time for 500, 50,000, and 1,000,000 rows --
-
-| | 500 / 50K / 1M rows (all identical) |
-|---|---|
-| Initial render (ESM bundle + schema) | ~10.16 MB, ~3.3 s to an interactive Field List |
-| One aggregated chart query (group by + sum) | ~1.2 KB sent, ~2 KB received, ~2.8 s wall time |
+Opening the explorer and running the first chart query costs about the same regardless of row count: the
+initial render ships PyGWalker's ~10 MB JavaScript bundle and schema once, and each aggregated chart query
+afterward sends back only a small query result, not the underlying rows.
 
 **One correction to a common assumption**: PyGWalker's own `walk()` (what `kernel_computation` vs.
 client-side usually refers to) is pinned to `kernel_computation=True` inside
@@ -268,13 +264,13 @@ chart on screen:
 ![before: nothing saved or exported yet](img/save_export_before.webp)
 ![after: saved spec (rows/columns/color) and exported, aggregated rows](img/save_export_after.webp)
 
-Verified: the exported table's `total_bill_sum`/`tip_sum` values (2897.43 / 451.77 for "No", 1930.34 / 279.81
+The exported table's `total_bill_sum`/`tip_sum` values (2897.43 / 451.77 for "No", 1930.34 / 279.81
 for "Yes") match the two points plotted in the chart on the left, confirming export sends the chart's
 *computed* data, not a dump of the input DataFrame.
 
 ### Beyond messages: nothing else to read
 
-No subsection needed here beyond what's above -- `reactive_read()` has nothing to watch (verified above),
+No subsection needed here beyond what's above -- `reactive_read()` has nothing to watch,
 and the current selection, filter, or sort inside a chart (as opposed to its saved spec) isn't observable
 from Python at all, only through the save/export round trip. If you need to react continuously as a user
 drags fields around (not just at save/export), PyGWalker can't do it; consider
@@ -294,7 +290,7 @@ changes often.
 
 The one piece of explorer state you can carry across a re-render is a **saved chart spec**: capture it via
 `update_spec` (above), then pass it back as `walk(df, spec=...)` next time. PyGWalker's own `get_spec_json`
-accepts the raw captured `visSpec` list as a JSON string directly (verified: each chart object in it already
+accepts the raw captured `visSpec` list as a JSON string directly (each chart object in it already
 carries the `visId` key `get_spec_json` checks for, so no extra wrapping is needed).
 
 ```{.python file="examples/05_filter_and_persist_spec.py"}
@@ -411,7 +407,7 @@ save/export round trip -- honest, not automatic, but still useful:
    ![build a chart, ready to export](img/linked_plotly_before.webp)
    ![export fills a plotly bar chart with the same aggregated rows](img/linked_plotly_after.webp)
 
-   Verified: `tip_sum by day` in the plotly chart (Sat ~260, Fri ~50, Sun ~250, Thur ~170) matches the
+   `tip_sum by day` in the plotly chart (Sat ~260, Fri ~50, Sun ~250, Thur ~170) matches the
    PyGWalker chart it was exported from.
 3. **Save a spec, show it as a shareable artifact.** Not demonstrated as a separate example (it's a one-line
    variant of pattern 1): write the captured `visSpec` to a file or database row from your `update_spec`
@@ -425,10 +421,9 @@ perspective's `filter()`). PyGWalker's only observable moments are save and expo
 
 See [Any size dataset, because DuckDB computes it](#any-size-dataset-because-duckdb-computes-it) above --
 PyGWalker's whole large-data story is that DuckDB runs the query in your Python process, so only the aggregated
-*result* crosses the wire. Measured directly, comparing 500/50,000/1,000,000-row versions of the same app: the
-initial render (ESM bundle + schema, no data) is byte-for-byte identical at every size (10,163,162 bytes), and
-building one aggregated chart costs about 1.2 KB sent / 2.0 KB received regardless of row count. This is the
-"summarize on the server" approach from
+*result* crosses the wire: the initial render (ESM bundle + schema, no data) costs the same regardless of row
+count, and building one aggregated chart sends back only a small query result, also regardless of row count.
+This is the "summarize on the server" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data). PyGWalker's DuckDB
 connections don't spill to disk, though, so a very large aggregation must fit in memory.
 
@@ -465,9 +460,6 @@ with ui.layout_columns(col_widths=[6, 6]):
 ```
 
 ![left: fills its card; right: explicit height="420px", scrolling](img/layout_sizing.webp)
-
-Both are confirmed by the existing Playwright suite (`tests/playwright/render_pygwalker`), which checks the
-fill-card height matches exactly and the explicit-height case has `scrollHeight > clientHeight`.
 
 ## Security
 

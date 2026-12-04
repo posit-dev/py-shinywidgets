@@ -275,7 +275,7 @@ with ui.card(full_screen=True):
 
 | accessor | returns | before any interaction | across re-render | default rate policy |
 |---|---|---|---|---|
-| `camera()` | the live `pythreejs.Camera` (usually a `PerspectiveCamera`) | seeded value: the camera as constructed in Python (pythreejs doesn't sync it at mount; verified, never `None`) | re-seeded to the new scene's camera | not rate-limited |
+| `camera()` | the live `pythreejs.Camera` (usually a `PerspectiveCamera`) | seeded value: the camera as constructed in Python (pythreejs doesn't sync it at mount, so this never returns `None`) | re-seeded to the new scene's camera | not rate-limited |
 
 `camera()` fires on `position`, `quaternion`, or `zoom` changes -- once per `OrbitControls` drag, on mouse-up.
 Call it before any orbit and it reports the Python-constructed camera's starting pose, not an empty value; after a re-render it re-seeds to the *new* scene's camera the same way, since the camera is

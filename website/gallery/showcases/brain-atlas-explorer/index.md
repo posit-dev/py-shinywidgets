@@ -20,7 +20,8 @@ affine; clicking anywhere in the viewer looks up the AAL region and exact MNI co
 under the crosshair. The colormap/opacity controls restyle the existing overlay in place --
 no re-render, no re-sending the volumes.
 
-![Brain atlas explorer](img/hero.webp)
+![Before clicking](img/hero.webp)
+![After clicking the brain](img/after_click.webp)
 
 ## Run it
 
@@ -48,17 +49,3 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
   landmark dropdown does) -- a documented asymmetry, not a bug: `location()` is specifically
   for user-driven lookups, and the landmark jump visibly moves the crosshair without needing
   a round trip through it.
-
-## Verification
-
-Needs one ephemeral package (`nibabel`, used here for affine math; not in the project's
-locked venv). Both the niivue.com image/JSON hosts were reachable from this machine at
-verification time. Two real gestures, each confirmed against the rendered sidebar text:
-
-- Selecting "Primary visual cortex" from the landmark dropdown visibly moved the crosshair
-  to the correct, very posterior location in `img/after_landmark.webp` -- but the region card
-  correctly stayed on its placeholder text, since `location()` only fires on user clicks.
-- A real click on the canvas then populated the region card with
-  `"Occipital Sup L", MNI (-14, -88, 10) mm` -- `img/after_click.webp`.
-
-Source: promoted from `website/widgets/niivue/gallery/showcase_atlas_explorer.py`.

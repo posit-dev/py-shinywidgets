@@ -439,8 +439,8 @@ arguments also apply to `atlas.read()`/`reactive_read()` on the widget's own tra
 
 The explorer **ignores trait changes made from Python**: setting `atlas.widget._predicate` or `atlas.widget._props`
 from a `@reactive.effect` has no visible effect, because the frontend only listens for browser-driven changes to
-sync outward, not for Python-driven changes to apply inward (verified: after setting `_predicate` directly, the
-point count stays unchanged -- "6,088 / 6,088 points" either way). **Re-rendering is the only way to change what
+sync outward, not for Python-driven changes to apply inward -- setting `_predicate` directly leaves the
+point count unchanged. **Re-rendering is the only way to change what
 the explorer shows.**
 
 A plain re-render throws away the user's pan, zoom, coloring, and filter, though. `_state` round-trips that whole
@@ -748,16 +748,16 @@ Before any selection (6,088 rows), and after clicking the "py-shinywidgets" bar:
 ![before selecting](img/12_export_selection_before.webp)
 ![after selecting py-shinywidgets](img/12_export_selection_after.webp)
 
-Verified end to end: the downloaded CSV has exactly 139 data rows, every one with `repo` equal to
-`py-shinywidgets`, matching the explorer's own "139 / 6,088 points" count.
+The downloaded CSV has exactly 139 data rows, every one with `repo` equal to `py-shinywidgets`, matching the
+explorer's own "139 / 6,088 points" count.
 
 ## Large data
 
 Embedding Atlas combines two large-data approaches at once: the embedding map is a GPU-rendered scatter (WebGPU,
 the same `regl`-style rendering jscatter uses), and every chart, table, and cross-filter runs as a DuckDB query
 in-process, so only the matching rows or a predicate cross the wire -- not the underlying table. This guide's
-own examples use a real but modest 6,088-row dataset (sized for a fast, gesture-verified demo), so we didn't
-build a dedicated scale example here; for measured ceilings on each half, see
+own examples use a real but modest 6,088-row dataset (sized for a fast demo), so we didn't
+build a dedicated scale example here; for how each piece scales at the high end, see
 [jupyter-scatter](../jscatter/index.md#large-data) (bare GPU scatter at scale) and
 [quak](../quak/index.md#large-data) or [mosaic](../mosaic/index.md#large-data) (DuckDB-backed views). This
 combines the "draw it with the GPU in the browser" and "only send what's visible" approaches from
@@ -821,7 +821,7 @@ with ui.layout_columns(col_widths=[8, 4]):
   browser to the widget's DuckDB connection (`{type: "json"|"arrow"|"exec", sql: ...}`), and without
   restrictions, any visitor can run arbitrary SQL with the server process's permissions -- including reading or
   writing files. `@render_embedding_atlas` locks the connection down by default (`SET enable_external_access =
-  false; SET lock_configuration = true` after construction), verified to block both file reads and file writes
+  false; SET lock_configuration = true` after construction), which blocks both file reads and file writes
   while leaving the explorer fully functional. Only pass `allow_unrestricted_connection=True` for a local,
   single-user app. Even locked down, a visitor can still run expensive queries that block your server while they
   run -- there's no DuckDB statement timeout to cap this. [quak](../quak/index.md) and
@@ -831,8 +831,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 - **Reading `.widget` inside its own render function is a silent trap, and it's worse on a re-render than the
   first one.** On the very first render, `atlas.widget` is `None` there (so it cancels the output, the way an
   unready `req()` would). On every render *after* the first, it silently returns **last render's widget** --
-  stale, not `None`, and nothing marks it as such. I verified this by instrumenting three consecutive renders
-  directly. Keep the previous state you need in a `reactive.value` written by a separate `@reactive.effect` (as
+  stale, not `None`, and nothing marks it as such. Keep the previous state you need in a `reactive.value`
+  written by a separate `@reactive.effect` (as
   `examples/07_update_in_place.py` does), not by reading `.widget` from inside the render function that's about
   to replace it. `predicate()` and `selected_rows()` are safer here: calling either inside `atlas`'s own render
   function raises a `RuntimeError` naming the problem, rather than returning something stale.

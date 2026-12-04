@@ -163,7 +163,7 @@ first frame and a full position write-back to Python on first render.
 
 ![scale](img/06_scale.webp)
 
-40 synthetic clusters, 20,000 nodes, ~40,000 edges, panned and zoomed smoothly in testing. The legend caps
+40 synthetic clusters, 20,000 nodes, ~40,000 edges, pan and zoom smoothly at this size. The legend caps
 categorical colors at 10 by default (`max_categorical_colors`) -- the other 30 clusters here render gray, which
 is correct behavior worth knowing about before you wonder where your colors went.
 
@@ -267,9 +267,9 @@ Before capturing, and after clicking "Capture PNG":
 
 `rate_policy`/`rate_delay` on `@render_ipysigma` rate-limit `.read()`/`reactive_read()` for *every* trait on
 that widget (not a per-trait setting), the same as every other renderer's `.read()` tier.
-ipysigma's own camera sync is already coarse under normal use -- a continuous ~4-second drag with 60 intermediate
-mouse positions produced only 1-2 raw `camera_state` changes on the model, so a real pan/zoom rarely gives
-`rate_policy` much to smooth. It matters when something else produces a genuine burst of changes close together
+ipysigma's own camera sync is already coarse under normal use -- a continuous drag typically produces only a
+couple of raw `camera_state` changes on the model, regardless of how many intermediate mouse positions occur,
+so a real pan/zoom rarely gives `rate_policy` much to smooth. It matters when something else produces a genuine burst of changes close together
 (the example below simulates one directly on the model to demonstrate it) or when the downstream computation a
 read triggers is expensive enough that even ipysigma's own cadence is too frequent.
 
@@ -290,9 +290,10 @@ with ui.layout_columns(col_widths=[6, 6]):
             return Sigma(G, sync_key="cam")
 ```
 
-20 rapid, distinct `camera_state` changes mirrored to both widgets (`sync_key` keeps their cameras identical):
-the unthrottled counter keeps pace; the throttled one, capped to one read per 2 seconds, falls behind during the
-burst and catches up once it settles:
+A normal drag rarely changes the camera fast enough to show the difference, so these screenshots drive a rapid
+burst of `camera_state` changes directly on the model, mirrored to both widgets by `sync_key`. The unthrottled
+counter keeps pace; the throttled one, capped to one read per 2 seconds, falls behind during the burst and
+catches up once it settles:
 
 ![rate limiting during burst](img/10_rate_limiting_during.webp)
 ![rate limiting after settling](img/10_rate_limiting_after.webp)
@@ -446,7 +447,7 @@ useful.
 ipysigma draws with the GPU (sigma.js/WebGL), the "draw it with the GPU in the browser" approach -- see
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data).
 See ["Scale: tens of thousands of nodes"](#scale-tens-of-thousands-of-nodes) above, under "What you can build":
-40 synthetic clusters, 20,000 nodes and ~40,000 edges panned and zoomed smoothly in testing, with precomputed
+40 synthetic clusters, 20,000 nodes and ~40,000 edges pan and zoom smoothly at this size, with precomputed
 `layout=` positions (skipping both the random-hairball first frame and a full position write-back to Python on
 first render). Past that scale, [ipycytoscape](../ipycytoscape/index.md#large-data) -- the sibling that renders
 one ipywidget per element -- is the one that falls over first, not this renderer.

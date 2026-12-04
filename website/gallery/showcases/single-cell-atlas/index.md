@@ -19,7 +19,8 @@ the other one's selection too -- true two-way linked brushing, kept in sync by m
 both plots in place (the 300k points cross the wire exactly once, at first render); two
 preset buttons drive the selection and camera from Python.
 
-![300,000 cells -- lasso to explore](img/hero.webp)
+![All cells](img/hero.webp)
+![Top 1% of CD3E cells](img/after_top.webp)
 
 ## Run it
 
@@ -46,14 +47,3 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
 - `umap.selected()` / `genes.selected()` -- the array of currently-selected point indices
   on each plot; read on both sides of the linking effect (`np.array_equal` guards against an
   infinite mirror loop) and by the composition panel.
-
-## Verification
-
-No extra packages needed (`jupyter-scatter` is already in the shared venv). A real Playwright
-click on **Find the top 1% CD3E cells** changed the selection count from "All 300,000 cells"
-to "3,000 cells selected (1.0%)" -- exactly 1% of 300,000, confirming the server-side
-`np.quantile` threshold and the client-side `selection` trait agree -- and the embedding
-visibly zoomed to the selected cluster while the marker-gene plot mirrored the same
-selection. See `img/hero.webp` and `img/after_top.webp`.
-
-Source: promoted from `website/widgets/jscatter/gallery/showcase_single_cell_atlas.py`.

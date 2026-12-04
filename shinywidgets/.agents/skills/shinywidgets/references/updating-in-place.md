@@ -9,9 +9,9 @@ toggle a layer, scrub a frame), mutate the *existing* widget from a
 `@reactive.effect` instead — don't make the render function depend on the
 input just to force a rebuild. Only the changed trait crosses the wire, and
 everything else (camera, zoom, pan, other in-progress selections) stays
-exactly where the user left it. Measured cost: a plotly marker-color update
-is 36.3 KB in place vs. 5.45 MB on re-render (146x); lonboard is 141.8 KB vs.
-6.19 MB (43x) — see `performance.md`.
+exactly where the user left it. Cost: a plotly marker-color update is tens of
+KB in place vs. several MB on re-render; lonboard shows the same gap — see
+`performance.md`.
 
 ## Writing back
 
@@ -70,9 +70,9 @@ state (if any) is worth carrying forward to soften the reset.
 
 ## When in-place doesn't save bytes
 
-Not every trait write is cheap. On an 819 KB GeoJSON choropleth, toggling
-ipyleaflet's `layer.visible` costs 444 bytes, but setting `layer.style` costs
-1.09 MB — almost exactly what a full re-render costs, because ipyleaflet's
+Not every trait write is cheap. On a GeoJSON choropleth, toggling
+ipyleaflet's `layer.visible` costs a few hundred bytes, but setting
+`layer.style` costs about as much as a full re-render, because ipyleaflet's
 `GeoJSON` rebuilds its entire `data` trait from scratch whenever `style`
 changes. "In-place" means "only the changed trait crosses the wire" only
 when the trait you're setting is actually small on the wire — verify before

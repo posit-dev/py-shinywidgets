@@ -871,10 +871,10 @@ with ui.layout_columns(col_widths=[8, 4]):
 ## Large data
 
 **`figure(output_backend="webgl")`** draws glyphs on the GPU instead of the default HTML canvas 2D context. It's
-a rendering-only switch: the two backends send the same `ColumnDataSource` data to the browser. Measured
-directly at 200,000 points, the two panels below sent effectively identical payloads (about 4.13 MB each, a
-0.001% difference) -- the same bytes either way, so `output_backend="webgl"` is purely about keeping pan/zoom
-smooth once the canvas backend starts to drop frames, not a way to shrink what crosses the wire:
+a rendering-only switch: the two backends send the same `ColumnDataSource` data to the browser, so at 200,000
+points the two panels below ship effectively identical payloads -- the same bytes either way, so
+`output_backend="webgl"` is purely about keeping pan/zoom smooth once the canvas backend starts to drop frames,
+not a way to shrink what crosses the wire:
 
 ```{.python file="examples/18_webgl_vs_canvas.py"}
 import numpy as np
@@ -911,10 +911,9 @@ with ui.layout_columns():
 
 ![webgl vs. canvas](img/18_webgl_vs_canvas.webp)
 
-Time to first render also favors WebGL at this scale, not just steady-state pan/zoom smoothness: measured with
-isolated single-panel copies of the two apps above (three runs each, median reported), the WebGL panel reached
-a stable, fully-drawn scatter in 5.1 s versus 7.4 s for the canvas panel -- about 30% faster, even though both
-ship the identical bytes measured above.
+Time to first render also favors WebGL at this scale, not just steady-state pan/zoom smoothness: the WebGL
+panel reaches a stable, fully-drawn scatter noticeably faster than the canvas panel, even though both ship the
+identical bytes described above.
 
 This is the "draw it with the GPU in the browser" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data). For data that
@@ -944,9 +943,9 @@ doesn't fit even on the GPU as raw points, see [datashader](../datashader/index.
 - **Build Bokeh models per session.** In Shiny Express, top-level code already runs once per session, so this is
   automatic. In Shiny Core, construct figures and sources inside `server()` (or the render function) -- a
   module-level figure is shared by every visitor, selections included.
-- **Raw `on_change`/`on_event` callbacks fire twice per browser-driven change.** Verified directly: a single
-  box-select gesture called a hand-written `source.selected.on_change("indices", ...)` callback twice (confirmed
-  with a counter). `selected()`, `selected_rows()`, `tapped()`, and `zoomed()` already dedupe this for you (one
+- **Raw `on_change`/`on_event` callbacks fire twice per browser-driven change.** A single box-select gesture
+  calls a hand-written `source.selected.on_change("indices", ...)` callback twice.
+  `selected()`, `selected_rows()`, `tapped()`, and `zoomed()` already dedupe this for you (one
   value per gesture); if you write your own raw callback instead (as in the Bokeh-widgets and draw-tool
   examples above), make it idempotent -- setting a `reactive.value` already is, incrementing a counter isn't.
 - **Accessors can't be read inside their own output's render function.** `plot.selected()` inside `plot`'s own

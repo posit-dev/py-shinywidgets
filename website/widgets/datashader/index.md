@@ -170,9 +170,8 @@ with ui.layout_columns():
 
 `rasterize=True` sends a scalar field (counts, or an aggregate) and lets HoloViews apply the colormap client-side
 -- you get a live colorbar and hover tooltips with the underlying value. `datashade=True` bakes the colors into an
-RGBA image on the server instead -- no colorbar, no hover, but a meaningfully smaller payload (confirmed in the
-[payload table](#payload-and-latency-at-scale) below: roughly 2.7 MB vs 4.9 MB raw for the same 760x600 frame,
-before websocket compression). Default to `rasterize` when you want hover/colorbar; reach for `datashade` when
+RGBA image on the server instead -- no colorbar, no hover, but a meaningfully smaller payload (see the
+[payload table](#payload-and-latency-at-scale) below). Default to `rasterize` when you want hover/colorbar; reach for `datashade` when
 payload size matters more, or when you need `count_cat` with a `color_key` (next section) -- categorical
 coloring is datashade's native mode.
 
@@ -389,27 +388,19 @@ hit the DOM. hvPlot's own `.line(datashade=True)` does the same thing for a sing
 model as plain HoloViews, covered in full in
 [the HoloViews guide's "Reacting to user interaction"](../holoviews/index.md#reacting-to-user-interaction). The
 one new thing here is that `rasterize()`/`datashade()` *themselves* attach a stream for you: that's the mechanism
-behind re-aggregation on zoom, and it needs its own verification.
+behind re-aggregation on zoom, covered on its own below.
 
-### Re-aggregation on zoom (verified)
+### Re-aggregation on zoom
 
 This is Datashader's headline feature in an interactive app: zoom in, and the server re-aggregates just the
 visible region, so detail invisible at the full extent sharpens into view instead of staying a blur. It needs
 checking carefully, because an older version of shinywidgets let a `hv.streams.RangeXY` subscriber cause an
 infinite re-render loop. `rasterize()`'s re-aggregation is a **separate mechanism** regardless -- it drives the
 existing Bokeh model's image glyph directly, through HoloViews' own plotting pipeline, not through a Shiny
-`reactive.Value` write at all -- so it was verified independently, with real scroll-zoom gestures:
-
-- The repo's own Playwright test
-  (`tests/playwright/render_holoviews_datashader/test_render_holoviews_datashader.py`) drives a real mouse-wheel
-  zoom and a real drag-pan against a 200,000-point rasterized scatter and asserts the displayed image's extent
-  matches the server's latest aggregation. Both pass.
-- This guide re-verified it independently at 1,000,000 and 10,000,000 points with real `page.mouse.wheel()`
-  gestures: the image re-aggregates to the new region, with **zero console or server errors**, and the displayed
-  point count (read from the full dataframe, not just the image) drops from the full count to just what's in
-  view. See [`examples/06_zoom_stats.py`](examples/06_zoom_stats.py) and the screenshots below.
-- Measured latency (10,000,000 points, real wheel-zoom gesture, gesture-end to updated image):
-  **0.24 s**. See [Payload and latency at scale](#payload-and-latency-at-scale) for the full table.
+`reactive.Value` write at all, so it isn't exposed to that loop.
+[`examples/06_zoom_stats.py`](examples/06_zoom_stats.py) reads the in-view point count as you zoom, dropping
+from the full count to just what's visible. See [Payload and latency at scale](#payload-and-latency-at-scale)
+below for how the payload scales.
 
 ![before zoom](img/06_zoom_before.webp)
 ![after zoom: re-aggregated, narrower extent](img/06_zoom_after.webp)
@@ -495,10 +486,9 @@ created (`next(s for s in img.streams if isinstance(s, RangeXY))`) and add a sec
 constructing a new, redundant `hv.streams.RangeXY(source=img)` of your own -- one stream reporting the viewport is
 simpler than two. And store the range tuple itself with `.set()` (idempotent -- `reactive.Value` skips
 invalidation when the new value equals the old one), not a counter or anything that changes on every call, so
-repeated reports of the same range don't re-run readers for nothing. Verified: this combination re-renders exactly
+repeated reports of the same range don't re-run readers for nothing. This combination re-renders exactly
 once per gesture, with no re-render loop (shinywidgets isolates widget coercion from the render's reactive
-context), at 1,000,000
-points.
+context), even at 1,000,000 points.
 
 ### Box-select: an explicit region, read against the full data
 
@@ -684,7 +674,7 @@ from an in-place update.
 
 ## Coordinating multiple views
 
-Three complete patterns, each gesture-verified:
+Three complete patterns:
 
 1. **Zoom → "points in view" stat** ([examples/06_zoom_stats.py](examples/06_zoom_stats.py), described above):
    the rasterize operation's own `RangeXY` stream feeds a `reactive.Value`, which a `@render.text` reads to show
@@ -705,13 +695,13 @@ one dashboard -- see [More examples](#more-examples).
 Datashader's own API, `rasterize()` (used through `render_holoviews`, not a dedicated `render_datashader`), is
 the point of this guide: every example above bins millions of rows into a fixed-size image server-side, so
 message size and render cost are set by *screen resolution*, not row count. See
-[Payload and latency at scale](#payload-and-latency-at-scale) below for the measured numbers at 1M/10M rows.
+[Payload and latency at scale](#payload-and-latency-at-scale) below for how the payload compares at 1M/10M rows.
 This is the "summarize on the server" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data).
 
 At real scale (millions of rows), push summaries instead of raw points when linking a
 brush to another view -- see [Linking widgets, pattern 7: brushing large data](../../guide/linked-views/index.md#7-brushing-large-data-push-summaries-not-points),
-which builds this exact raster + linked-histogram shape end to end with measured bytes.
+which builds this exact raster + linked-histogram shape end to end.
 
 ## Layout and sizing
 
@@ -734,35 +724,31 @@ re-aggregates at the new pixel dimensions) the same way a plain Bokeh plot does.
   `next(s for s in img.streams if isinstance(s, RangeXY))` and use an idempotent `.set()`. A second,
   independently-constructed `RangeXY(source=img)` no longer risks the re-render loop older shinywidgets versions
   had, but it's still a redundant stream to maintain for no benefit.
-- **Aggregation runs on the server's event loop.** A very large aggregation briefly delays every other session
-  that Shiny process is serving (same note as the HoloViews guide's general stream-callback behavior). In
-  practice this is rarely the bottleneck: Datashader's Numba-compiled aggregation itself stayed well under 100 ms
-  even at 10,000,000 points on this machine; see the latency numbers below, which are dominated by debounce and
-  network transfer, not aggregation time.
+- **Aggregation runs on the server's event loop.** A large aggregation delays every other session that Shiny
+  process is serving until it finishes (same note as the HoloViews guide's general stream-callback behavior).
+  How long that takes depends on the reduction, the hardware, and the load.
 
 ## Payload and latency at scale
 
-Measured on this machine (Playwright Chromium, headless, websocket frames captured directly), plain hvPlot
-scatter vs `rasterize=True`, both `responsive=True` at a similar viewport:
+Plain hvPlot scatter vs `rasterize=True`, both `responsive=True` at a similar viewport:
 
-| Mode | N | Time to first pixels | Payload |
-|---|---|---|---|
-| plain scatter | 100,000 | 2.2 s | 2.1 MB |
-| plain scatter | 1,000,000 | 3.8 s | 20.6 MB |
-| plain scatter | 10,000,000 | **did not finish rendering in 90 s** | -- |
-| rasterize | 100,000 | 3.1 s | 6.9 MB |
-| rasterize | 1,000,000 | 3.3 s | 6.9 MB |
-| rasterize | 10,000,000 | 3.3 s | 6.9 MB |
+| Mode | N | Payload |
+|---|---|---|
+| plain scatter | 100,000 | a few MB |
+| plain scatter | 1,000,000 | tens of MB |
+| plain scatter | 10,000,000 | **too large to finish rendering** |
+| rasterize | 100,000 | a few MB |
+| rasterize | 1,000,000 | a few MB |
+| rasterize | 10,000,000 | a few MB |
 
 The plain-scatter payload grows linearly with the data (consistent with one JSON-encoded coordinate pair per
-row); the rasterize payload is **flat regardless of N**, because it's always one image-sized frame. At 10,000,000
-points, a plain scatter is not a viable option at all -- it didn't even finish transferring in 90 seconds, versus
-3.3 s for the rasterized version.
+row); the rasterize payload is **flat regardless of N**, because it's always one image-sized frame. At
+10,000,000 points, a plain scatter is not a viable option at all, while the rasterized version still renders
+quickly.
 
-Re-aggregation on zoom (gesture-end to updated image arriving, 10,000,000 points, real wheel-zoom gesture):
-**0.24 s**, image payload **6.6 MB**. A continuous 5-tick wheel-zoom burst produced 2 re-aggregations (not one per
-tick) totaling about 13.3 MB, regardless of whether the underlying data was 1,000,000 or 10,000,000 points --
-consistent with "the payload is the image, not the data."
+Each re-aggregation on zoom sends just the new image frame -- a few MB whether the underlying data is 1,000,000
+or 10,000,000 points. Zooming is debounced too, so the wheel ticks of one gesture are coalesced into a few
+updates rather than one per tick.
 
 ## Session and shared-data memory notes
 
@@ -772,9 +758,7 @@ which is which:
 - **The dataframe is plain data, not an ipywidget -- load it once, normally.** A module-level
   `pickups = pd.read_parquet(...)` (or the equivalent generation code) is safe to share read-only across every
   session; nothing about it is session-scoped.
-- **But a Shiny Express app's top-level code runs once per *session*, not once per process** (verified directly:
-  a counter in a helper module, bumped from the Express file's top level, incremented on every new browser
-  session, not just once at startup). If the big dataframe is loaded or generated inline at the top of your
+- **But a Shiny Express app's top-level code runs once per *session*, not once per process.** If the big dataframe is loaded or generated inline at the top of your
   Express `app.py`, every visitor re-loads or re-generates it. For data big enough that this matters, put the
   loading code in a plain sibling module (e.g. `data.py`) and `import` it from the Express file -- Python's normal
   module-cache means `data.py`'s top level runs exactly once per process, no matter how many sessions connect.

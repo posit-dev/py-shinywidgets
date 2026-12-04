@@ -49,12 +49,3 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
   lonboard has no bounds trait).
 - `map.selected()` -- the clicked feature's row position in whichever GeoDataFrame was
   passed to the layer that was hit; used here to show a detail card.
-
-## Verification
-
-Smoke-tested in this environment: server boots clean, map and choropleth render over a real
-network fetch of the Natural Earth GeoJSON (confirmed reachable), and a real Playwright click
-on a city dot updates the "Selected city" card from `selected()` (verified against the
-rendered DOM text, not just a screenshot) -- see `img/hero.webp` and `img/after_click.webp`.
-
-Source: promoted from `website/widgets/lonboard/gallery/showcase_world_dashboard.py`.

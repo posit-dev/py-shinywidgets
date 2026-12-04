@@ -83,8 +83,8 @@ sluggish. The whole widget goes back to the browser and starts over, so every ch
 loses their zoom and selection each time.
 
 shinywidgets lets you update the widget that's already on screen instead, sending only what changed. The
-difference is large: recoloring a plotly chart's points in place sends 36 KB, while rebuilding the chart sends
-5.5 MB, because a rebuild resends plotly's JavaScript too.
+difference is large: recoloring a plotly chart's points in place sends tens of KB, while rebuilding the chart
+sends several MB, because a rebuild resends plotly's JavaScript too.
 
 [Updating in place](../updating-in-place/index.md) shows how, and
 [Large data & performance](../performance/index.md#1-re-render-vs-in-place-update) has the measurements.

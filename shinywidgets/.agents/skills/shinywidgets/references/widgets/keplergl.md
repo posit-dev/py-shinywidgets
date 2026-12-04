@@ -7,7 +7,7 @@ geospatial-analysis studio — auto-layers, filters, 3D hexbins, time
 playback — in a Shiny output, and get a reusable `config` back. Accepts a
 `pandas.DataFrame`/`geopandas.GeoDataFrame` (coerced to a `KeplerGl` widget
 with the data added as a dataset named `"data"`) or a `KeplerGl` widget
-directly. Ships a ~12.9 MB JS bundle per fresh render, so in-place config
+directly. Ships a ~13 MB JS bundle per fresh render, so in-place config
 updates matter more here than almost anywhere else in the roster.
 
 ## Quick start
@@ -47,8 +47,8 @@ with no debounce — so the trait stays muted unless declared. Debounced
 
 ## Updating in place
 
-Use `.widget` to mutate the rendered map — e.g. `.widget.data = ...` is
-roughly 1,500x smaller than re-sending the full bundle:
+Use `.widget` to mutate the rendered map — e.g. `.widget.data = ...` sends
+only the new rows (kilobytes, not megabytes) instead of re-sending the full bundle:
 
 ```python
 from shiny import reactive
@@ -61,7 +61,7 @@ def _update_data():
 
 ## Gotchas
 
-- Ships a large (~12.9 MB) JS bundle on every fresh render — prefer
+- Ships a large (~13 MB) JS bundle on every fresh render — prefer
   updating `.data`/`.config` in place over re-rendering whenever possible.
 - `config` nests kepler's own config under `config["config"]["mapState"]`
   when read via `leafmap.kepler.Map` (see `leafmap.md`).

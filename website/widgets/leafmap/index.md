@@ -327,7 +327,7 @@ Coordinates are `[lat, lng]` throughout, matching ipyleaflet (lonboard and the m
 raw marker's `location` while it's being dragged -- see that guide's example. `bounds()`/`zoom()`/`center()`/
 `drawn_features()` describe the map's own state, so a re-render re-seeds them from the fresh map; `clicked()` is
 something the *user* did, not something the map owns, so it's kept until the user clicks the new map -- the same
-behavior documented (and verified with a real re-render gesture) in
+behavior documented in
 [`../ipyleaflet/guide.md`](../ipyleaflet/index.md#clicks-clicked), since this is the identical accessor code.
 
 ### `bounds()`: driving a chart from the viewport
@@ -608,7 +608,7 @@ def _save_view():
 ![read on demand before](img/14_read_on_demand_before.webp)
 ![read on demand after](img/14_read_on_demand_after.webp)
 
-Verified: pan the map, draw a triangle with the default toolbar's polygon tool, click Save once -- the saved
+Pan the map, draw a triangle with the default toolbar's polygon tool, click Save once -- the saved
 entry has the panned-to center, the current zoom, and `shapes=1`, with nothing else in the app subscribed to
 `center()`/`zoom()`/`drawn_features()`.
 

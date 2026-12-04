@@ -242,8 +242,8 @@ def plot():
 
 Every other *3D* renderer in this roster (k3d, ipyvolume, pythreejs) ships at least one accessor, or a trait
 worth `reactive_read()`-ing.
-`render_pyvista` has neither, by design: the exported widget is a static HTML blob with no synced state (verified
-by inspecting the rendered widget -- its only trait is the raw HTML string itself). Camera moves, clicks, and
+`render_pyvista` has neither, by design: the exported widget is a static HTML blob with no synced state -- its
+only trait is the raw HTML string itself. Camera moves, clicks, and
 hovers happen entirely inside the iframe's own JavaScript and never reach the ipywidgets comm.
 
 What that leaves you with is the other direction: **Shiny inputs drive a re-render**, and anything you want to
@@ -264,12 +264,12 @@ Two things to get right before building the patterns below:
 - **Decimate or downsample heavy volumes before contouring/exporting.** The CT scan in the isosurface example
   above is downsampled 3x per axis (`extract_subset`) before `contour()` -- the full-resolution volume produces
   an isosurface with ~20x more triangles for a visually similar result.
-- **Every re-render re-exports the scene.** Measured against pyvista 0.49.2 and
-  trame-pyvista 0.3.x: a trivial unchanged mesh costs **~12 KB** to re-send (the scene data is small and the
-  vtk.js runtime itself is sent once per browser session, not per render), while a 39k-triangle isosurface costs
-  **~800 KB** per change -- roughly proportional to mesh size, same as before. There's no rate limiting of its
-  own (unlike the accessors on other renderers), so a free-running slider ships one export per tick; gate heavy
-  meshes behind `ui.input_action_button("update", ...)` instead of a continuous slider.
+- **Every re-render re-exports the scene.** A trivial unchanged mesh costs on the order of 10 KB to re-send (the
+  scene data is small, and the vtk.js runtime itself is sent once per browser session, not per render), while a
+  mesh with tens of thousands of triangles can cost closer to a megabyte per change -- cost scales roughly with
+  mesh size. There's no rate limiting of its own (unlike the accessors on other renderers), so a free-running
+  slider ships one export per tick; gate heavy meshes behind `ui.input_action_button("update", ...)` instead of a
+  continuous slider.
 
 ## Coordinating multiple views
 
@@ -447,7 +447,7 @@ function build a new `Plotter` and return it.
 
 One consequence worth designing around: **the camera resets on every re-render**, to whatever `view_isometric()`
 / `camera_position` the render function sets (or pyvista's default framing if it sets none) -- never to wherever
-the user last dragged it. Verified with a real drag:
+the user last dragged it:
 
 ```{.python file="examples/10_camera_presets.py"}
 import pyvista as pv
@@ -509,11 +509,10 @@ There's no GPU-in-the-browser option here -- see "Reacting to user interaction" 
 large-data story is "summarize on the server," the same bucket as datashader and VegaFusion in
 [Large data & performance's three approaches](../../guide/performance/index.md#three-approaches-to-large-data):
 decimate or downsample the mesh in Python *before* it's exported, since every re-render re-sends the whole
-scene. Measured against pyvista 0.49.2 and trame-pyvista 0.3.x: a trivial unchanged mesh
-costs ~12 KB per re-render, a 39k-triangle isosurface ~800 KB -- see
+scene -- see
 ["Performance: cache the mesh, gate expensive re-renders"](#performance-cache-the-mesh-gate-expensive-re-renders)
-above. If you need picking or genuinely streamed updates at scale instead, that's outside what this renderer
-does (see Gotchas).
+above for how that cost scales with mesh size. If you need picking or genuinely streamed updates at scale
+instead, that's outside what this renderer does (see Gotchas).
 
 ## Layout and sizing
 
@@ -555,8 +554,8 @@ with ui.layout_columns():
 
 - With no `height` (the default), the view fills its container -- card, sidebar, `full_screen`, fillable page --
   and tracks resizes. This is what the quick start and every example above relies on.
-- `render_pyvista(height="250px")` is respected exactly (verified: both the output container and the inner
-  iframe measure 250px tall), independent of the surrounding card's own height.
+- `render_pyvista(height="250px")` is respected exactly -- both the output container and the inner
+  iframe measure 250px tall -- independent of the surrounding card's own height.
 - If you pre-build the widget yourself (`trame_pyvista.jupyter.show_trame(pl, mode="html")`) instead of returning
   the `Plotter`, pass `width="100%", height="100%"` explicitly -- without them it keeps the plotter's pixel
   `window_size` and sits small in the corner of a filling container instead of stretching to fit.
