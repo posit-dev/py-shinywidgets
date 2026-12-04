@@ -334,8 +334,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"clicked()\n  {map.clicked()}"
 ```
 
-![accessors, before any interaction](img/07_accessors_before.webp)
-![accessors, after pan, click, and box-select](img/07_accessors_after.webp)
+![view_state() seeded; nothing else read yet](img/07_accessors_before.webp)
+![All four accessors report values](img/07_accessors_after.webp)
 
 ## Updating in place
 
@@ -414,8 +414,8 @@ def _update_color():
     layer.get_fill_color = fill_color()
 ```
 
-![restyle before](img/09_restyle_before.webp)
-![restyle after](img/09_restyle_after.webp)
+![Small, uniform pink points](img/09_restyle_before.webp)
+![Larger points, colored by population](img/09_restyle_after.webp)
 
 ### Flying the camera
 
@@ -462,8 +462,8 @@ def _fly_to_city():
     map.widget.fly_to(longitude=lon, latitude=lat, zoom=zoom, duration=1200)
 ```
 
-![fly to before](img/10_fly_to_before.webp)
-![fly to after](img/10_fly_to_after.webp)
+![World view, Tokyo selected](img/10_fly_to_before.webp)
+![Zoomed in on Nairobi](img/10_fly_to_after.webp)
 
 ## Linking widgets
 
@@ -554,8 +554,8 @@ def view_bounds(
 
 Panning and zooming recomputes the chart to match what's currently on screen.
 
-![viewport to chart, world view](img/11_viewport_to_chart_before.webp)
-![viewport to chart, zoomed to North America](img/11_viewport_to_chart_after.webp)
+![World view](img/11_viewport_to_chart_before.webp)
+![Zoomed to North America](img/11_viewport_to_chart_after.webp)
 
 ### Click for a detail card
 
@@ -608,8 +608,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![click to detail before](img/12_click_to_detail_card_before.webp)
-![click to detail after](img/12_click_to_detail_card_after.webp)
+![No city picked yet](img/12_click_to_detail_card_before.webp)
+![Warsaw's detail shown](img/12_click_to_detail_card_after.webp)
 
 ### Box-select into a table
 
@@ -653,8 +653,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             )
 ```
 
-![bbox to table before](img/13_bbox_to_table_before.webp)
-![bbox to table after](img/13_bbox_to_table_after.webp)
+![No box drawn yet](img/13_bbox_to_table_before.webp)
+![Box drawn over Europe and Africa](img/13_bbox_to_table_after.webp)
 
 ### Table row flies the map
 
@@ -707,8 +707,8 @@ def _fly_to_selected():
     map.widget.fly_to(longitude=row.LONGITUDE, latitude=row.LATITUDE, zoom=8, duration=1200)
 ```
 
-![table to fly to before](img/14_table_to_fly_to_before.webp)
-![table to fly to after](img/14_table_to_fly_to_after.webp)
+![World view, no city picked](img/14_table_to_fly_to_before.webp)
+![Flown to Mumbai](img/14_table_to_fly_to_after.webp)
 
 ## Accessor reference
 
@@ -866,8 +866,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 Picking a point from each layer updates its own readout independently:
 
-![reactive_read before](img/08_reactive_read_layer_before.webp)
-![reactive_read after](img/08_reactive_read_layer_after.webp)
+![No picks yet](img/08_reactive_read_layer_before.webp)
+![Paris and Brussels picked](img/08_reactive_read_layer_after.webp)
 
 ### Rate limiting
 
