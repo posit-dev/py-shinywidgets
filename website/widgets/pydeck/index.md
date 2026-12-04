@@ -16,9 +16,9 @@ image: "img/restyle_before.webp"
 [pydeck](https://deckgl.readthedocs.io/en/latest/) is the Python binding for
 [deck.gl](https://deck.gl)'s WebGL layer catalog (hexagon bins, arcs, heatmaps, 3D columns).
 `render_pydeck` is deprecated: pydeck 0.9 removed its Jupyter widget, so shinywidgets can no longer
-render a live `pydeck.Deck`. Your `pydeck.Layer` objects still work -- pass them to a
-[maplibre](../maplibre/index.md) map (the recommended path) or [lonboard](../lonboard/index.md) for
-very large data; this guide covers both, plus a static fallback for one-off maps.
+render a live `pydeck.Deck`. Your `pydeck.Layer` objects still work in a
+[maplibre](../maplibre/index.md) map (the recommended path). For very large data, rebuild them as
+[lonboard](../lonboard/index.md) layers. This guide covers both, plus a static fallback for one-off maps.
 
 ![hero](img/restyle_before.webp)
 

@@ -323,9 +323,9 @@ Re-returning a new value from the render function (even an unchanged one) re-ren
 resends that bundle, and it also discards any layers, colors, or filters the user built in kepler's
 side panel, since those live only in the old (now-replaced) widget instance.
 
-Updating `.widget.data` in place avoids both costs: it sends only the changed rows, keeps the same
+Updating `.widget.data` in place avoids both costs: it sends the new data without the bundle, keeps the same
 widget mounted in the browser, and preserves the user's styling, layers, filters, and camera
-position.
+position. Each update still sends the full replacement dataset, so its cost grows with the data.
 
 ```{.python file="examples/08_update_in_place.py"}
 import plotly.express as px

@@ -48,7 +48,7 @@ with no debounce — so the trait stays muted unless declared. Debounced
 ## Updating in place
 
 Use `.widget` to mutate the rendered map — e.g. `.widget.data = ...` sends
-only the new rows (kilobytes, not megabytes) instead of re-sending the full bundle:
+the full replacement data but not kepler.gl's ~13 MB bundle:
 
 ```python
 from shiny import reactive

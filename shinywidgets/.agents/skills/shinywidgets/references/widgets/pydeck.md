@@ -56,7 +56,8 @@ user left it); read state with the `view_state()`/`clicked()` accessors
 Other options:
 
 - **Large data**: [`render_lonboard`](lonboard.md) sends binary
-  data once and restyles layers without re-sending it.
+  data once and restyles layers without re-sending it; rebuild `pdk.Layer`s
+  as lonboard layers.
 - **Static maps only, no interaction needed back to Python**: `@render.ui`
   returning `deck.show()` (a 500px-tall iframe) or
   `ui.tags.iframe(srcdoc=deck.to_html(as_string=True), style="border:0;width:100%;height:100%;flex:1 1 auto")`
