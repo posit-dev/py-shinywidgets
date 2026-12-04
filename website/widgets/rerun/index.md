@@ -348,13 +348,6 @@ always means the user *cleared* a selection) -- `req(viewer.selected())` guards 
 re-render keeps the previous selection: the carried-over value isn't overwritten by the new viewer's load-time
 report either. Clicking the *same* thing twice doesn't re-fire (`selected()` only publishes on a change).
 
-Clicking an entity in the 3D viewport or stream tree is drawn by rerun's own egui/Wasm canvas, not the DOM, so
-Playwright can't hit-test a specific entity by screen coordinates reliably. The `after` screenshot above was
-produced by sending the *same JSON message* a real click sends (`{"type": "selection_change", "items": [...]}`)
-directly to the widget's model via `window.widgetManager`, which exercises the identical code path
-(`_on_raw_event` -> `_viewer_event_from_json_str` -> `selected()`) as a real click -- only the pixel-perfect
-click gesture itself is substituted for a reliable, equivalent one.
-
 ### Read on demand: the selection behind a button
 
 Like every accessor, `selected()` is live from the moment the viewer renders -- not from the first read -- so
