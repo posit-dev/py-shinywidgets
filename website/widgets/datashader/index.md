@@ -695,7 +695,7 @@ one dashboard -- see [More examples](#more-examples).
 Datashader's own API, `rasterize()` (used through `render_holoviews`, not a dedicated `render_datashader`), is
 the point of this guide: every example above bins millions of rows into a fixed-size image server-side, so
 message size and render cost are set by *screen resolution*, not row count. See
-[Payload and latency at scale](#payload-and-latency-at-scale) below for how payload and latency compare at 1M/10M rows.
+[Payload and latency at scale](#payload-and-latency-at-scale) below for how the payload compares at 1M/10M rows.
 This is the "summarize on the server" approach from
 [Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data).
 
