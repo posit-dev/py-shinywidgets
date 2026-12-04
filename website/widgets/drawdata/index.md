@@ -186,8 +186,8 @@ def _reset_hist():
     bar_generation.set(bar_generation() + 1)
 ```
 
-![Drawn, before Clear/Reset](img/06_clear_and_reset_before.webp)
-![After Clear/Reset](img/06_clear_and_reset_after.webp)
+![Scatter and bar both drawn](img/06_clear_and_reset_before.webp)
+![Both cleared](img/06_clear_and_reset_after.webp)
 
 ## Linking widgets
 
@@ -244,8 +244,8 @@ lines up visually with where you drew.
             return fig
 ```
 
-![classifier before](img/07_classifier_boundary_before.webp)
-![classifier after](img/07_classifier_boundary_after.webp)
+![Only one class drawn](img/07_classifier_boundary_before.webp)
+![Decision boundary fit across both classes](img/07_classifier_boundary_after.webp)
 
 The [gallery template](gallery/template_classifier_playground.py) adds a neighbor-count slider and a clear
 button to this pattern.
@@ -367,7 +367,7 @@ from a slider) assigns and colors clusters live.
 
 ![clustering](img/10_clustering_after.webp)
 
-## Accessor reference
+## Reading widget state
 
 `render_drawdata` declares no named accessor methods -- read a trait directly with `canvas.read("<trait>")`.
 Both widgets also expose non-reactive convenience properties -- `.data_as_pandas`, `.data_as_polars`, and
@@ -392,7 +392,7 @@ and reset sync immediately, so they're not affected. There's no way to force an 
 def state():
     # Each call to .read("data") re-runs this on every *synced* change to
     # "data" -- but the very first stroke of a session doesn't sync until a
-    # second one starts (see the guide's Accessor reference for why).
+    # second one starts (see the guide's "Reading widget state" section for why).
     data = canvas.read("data")
     batches = sorted({d["batch"] for d in data})
     return f"{len(data)} points synced to Python, across batches {batches}"
@@ -407,7 +407,7 @@ Unlike `ScatterWidget`, every pointer move during a drag writes a new value -- t
 lag. See [Updating in place](#updating-in-place) for why resetting a `BarWidget` needs a re-render rather than
 a trait write.
 
-## Tuning accessors
+## Tuning reads
 
 ### Reading on demand
 

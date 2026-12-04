@@ -18,7 +18,7 @@ with ui.card(full_screen=True):
 def state():
     # Each call to .read("data") re-runs this on every *synced* change to
     # "data" -- but the very first stroke of a session doesn't sync until a
-    # second one starts (see the guide's Accessor reference for why).
+    # second one starts (see the guide's "Reading widget state" section for why).
     data = canvas.read("data")
     batches = sorted({d["batch"] for d in data})
     return f"{len(data)} points synced to Python, across batches {batches}"
