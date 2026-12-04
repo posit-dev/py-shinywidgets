@@ -18,6 +18,8 @@ something or decide something. The page is not a record of how it was written or
 - State each fact once, where the reader first needs it. Don't restate it in a later section or in Gotchas.
 - For concepts shared by all widgets (reading on demand, rate limiting, `.read()`, re-render vs. in-place),
   link the concept guide in `website/guide/` and keep only what's specific to this widget.
+- Moving or merging text must not lose a fact: when two places say the same thing, keep one of them in prose.
+- Don't compare with other widgets' features inside the guide ("unlike plotly...", another guide's options).
 
 ## Section titles
 
@@ -34,7 +36,8 @@ Use these, in this order, dropping any that don't apply, so guides read alike:
 8. **Tuning accessors**: reading on demand, rate limiting, `.read()`; widget-specific points only
 9. **Large data**
 10. **Layout and sizing**
-11. **Gotchas**: verified, still-true items not already stated above; delete the section if empty
+11. **Gotchas**: verified, still-true pitfalls not already stated above; delete the section if empty. A
+    promise ("dark mode just works") isn't a gotcha: put it in the section it belongs to
 12. **In the gallery**
 13. **Learn more**
 
@@ -77,13 +80,22 @@ A look at what you can build. Click any of them to open the app, with its code, 
   also remove its screenshots; search the repo for the file names first (`website/_tools/make_landing_images.py`
   uses some screenshots).
 - Code blocks are byte-checked against their files by `website/_tools/check_docs.py`. Move whole blocks; don't
-  edit an example file unless it's wrong. A block can be an excerpt (a contiguous run of the file's lines).
+  edit an example file unless it's wrong. A block can be an excerpt (a contiguous run of the file's lines); keep
+  existing excerpts as they are, since the block's header already opens the full app.
 - An example whose code is mainly plain upstream API (chart types, styling) can live only in the Overview grid
   instead of inline.
 - Back-to-back images (one per line, no blank line between) render as tabs labeled by each image's
-  `![text]`. Write that text as a short tab label ("Before hovering" / "Hovering Afghanistan"), and drop the
-  lead-in sentence that only announced "before, and after".
+  `![text]`. Write that text as a short tab label naming the state shown, a few words ("Before hovering" /
+  "Hovering Afghanistan", not "After hovering"), and drop the lead-in sentence that only announced "before, and
+  after".
+- When an image is no longer shown on the page, delete it (search the repo for its name first).
 - A single image's `![text]` is alt text only, never shown. Anything the reader must know goes in prose.
+
+## Links and notes
+
+- Link other widget guides without an anchor; their headings change. Anchors into `website/guide/` pages are fine.
+- `NOTES.md` beside the page holds facts for future maintainers (what was measured, upstream findings, why a
+  section deviates). It is not a log of your edit.
 
 ## Apps beyond the page
 
@@ -95,10 +107,13 @@ A look at what you can build. Click any of them to open the app, with its code, 
 
 ## Voice
 
+- These rules apply to every sentence you keep from the old page, not only to new ones; inherited prose isn't
+  vetted.
 - Outcomes users can rely on and actions they can take; not the machinery (shims, monkey-patches, CSS
-  remapping, comm/protocol details, private traits, internal class names).
+  remapping, comm/protocol details, private traits, internal class names, payload sizes, why a version pin is
+  needed).
 - No process residue: test transcripts, numbers that only show a test ran, "verified on ...", "measured
   this pass". The evidence goes in the page's `NOTES.md`, which is never published.
 - No editorializing about upstream projects (maintenance status, release cadence).
-- Plain and concise. No hype, no bolded lead-in on every bullet, no "In this guide we'll...".
+- Plain and concise. No hype, no bolded lead-in on every bullet (Gotchas included), no "In this guide we'll...".
 - Say "Shiny", not "Shiny for Python".
