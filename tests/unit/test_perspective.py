@@ -66,6 +66,10 @@ def test_render_perspective_dataframes_are_private_to_their_widget(
     # so a DataFrame's table must not land on perspective's process-global server,
     # where every other session's viewer could list, read, and write it
     a, b = rw.render_perspective(), rw.render_perspective()
+    # Compare the global server's table list before and after rather than
+    # looking names up in it: perspective >= 5.11 names tables "untitled-N" per
+    # server, so a private table can share its name with an unrelated global one
+    global_before = perspective.GLOBAL_CLIENT.get_hosted_table_names()
     with session_context(widget_session):
         render(a, pd.DataFrame({"secret": [1, 2]}))
         render(b, pd.DataFrame({"other": [3]}))
@@ -75,8 +79,7 @@ def test_render_perspective_dataframes_are_private_to_their_widget(
     a_table, b_table = a.widget.table, b.widget.table
     assert a_table is not None and b_table is not None
     a_name, b_name = a_table.get_name(), b_table.get_name()
-    global_names = perspective.GLOBAL_CLIENT.get_hosted_table_names()
-    assert a_name not in global_names and b_name not in global_names
+    assert perspective.GLOBAL_CLIENT.get_hosted_table_names() == global_before
     a_client, b_client = a.widget.client, b.widget.client
     assert a_client is not None and b_client is not None
     assert a_client.get_hosted_table_names() == [a_name]
