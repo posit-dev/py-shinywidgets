@@ -484,19 +484,8 @@ to trusted or internal users.
 
 - **"Open in desktop" and uploading charts to Kanaries with a visitor's own token are disabled** (both would
   reach outside the app), so they fail with a generic "Internal server error".
-- **PyGWalker's "AI Agent" ad banner** ("Enable AI Agent for data analysis with pip install runcell") shows
-  regardless of `set_privacy("offline")` -- visible in every screenshot in this guide. It's dismissible per
-  page load but reappears on the next render. Not something shinywidgets can suppress; it's baked into the
-  shipped bundle.
-- **The save and export toasts are written for Jupyter, not Shiny**, and are a little confusing: saving shows
-  "spec params is not 'json_file', save is not supported" even though the spec *did* reach Python (the
-  `update_spec` message fires regardless); exporting tells you to read `walker.last_exported_dataframe` --
-  that variable doesn't exist in a Shiny app, use `pygwalker.GlobalVarManager.last_exported_dataframe` instead
-  (as this guide's examples do). Both toasts are harmless to ignore.
-- **The visualization tab's "Filters" shelf also displays every dimension used elsewhere in the chart** (with
-  a trash icon), as a shortcut to add a filter condition or remove the field entirely. It's easy to mistake
-  for an active filter; verified by reading the saved spec back (`"filters": []` even while, e.g., a Color
-  field shows there too).
+- **Export toasts point at a Jupyter-only variable.** `walker.last_exported_dataframe` doesn't exist in a
+  Shiny app -- read `pygwalker.GlobalVarManager.last_exported_dataframe` instead (as this guide's examples do).
 - **A polars DataFrame needs a recent pygwalker**; older releases don't support polars' dtype API, and
   `render_pygwalker` raises a clear `TypeError` telling you to pass `df.to_pandas()` instead.
 - **Never use the top-level `pygwalker.walk()` (or `import pygwalker as pyg; pyg.walk(df)`)** inside a Shiny
