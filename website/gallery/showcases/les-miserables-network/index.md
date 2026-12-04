@@ -53,7 +53,7 @@ Source: [app.py](app.py) · [Open in Shinylive](app.py){.sw-shinylive-link}
 - `network.selected_nodes()` -- the box-selected nodes' data dicts, debounced by default (a
   box-select toggles many children's `selected` trait in a burst). Replaced a hand-rolled loop
   that read `reactive_read(n, "selected")` on every child node widget directly; `selected_nodes()`
-  is the dedicated accessor for exactly this (new on current `main`).
+  is the dedicated accessor for exactly this.
 
 ## Verification
 

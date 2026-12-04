@@ -97,7 +97,7 @@ can't render maps. Pass pydeck.Layer objects to a maplibre Map's add_deck_layers
 It's a `FutureWarning`, not a `DeprecationWarning`, specifically so this shows up: Python's default warning
 filters hide `DeprecationWarning` outside the `__main__` module, and a Shiny app's module is never
 `__main__`. The `TypeError` above still fires when the output actually renders a `pydeck.Deck`; the warning is
-the earlier, decoration-time signal, and current main makes sure you'll actually see both.
+the earlier, decoration-time signal.
 
 ## Migration path A: maplibre (recommended default)
 
@@ -436,7 +436,7 @@ once and never react to anything.
 ## Gotchas and limitations
 
 - **The `TypeError` only fires on render, not at decoration time.** `@render_pydeck` itself succeeds (it
-  just emits the `FutureWarning` described above, which current main makes sure actually shows up in the
+  just emits the `FutureWarning` described above, which shows up in the
   server log); the error only appears once Shiny actually tries to render the output. A module-level
   `pdk.Deck()` built outside any render function does not raise.
 - **`clicked` is a location, not a picked feature, on both migration targets.** Neither maplibre's

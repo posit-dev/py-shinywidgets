@@ -668,8 +668,7 @@ kwarg, or `.opts(responsive=True)` for plain HoloViews) to make a plot fill its 
 
 Giving the output an explicit height works as expected -- `@render_holoviews(height="300px")` (or
 `output_widget(id, height="300px")` in Shiny Core) sizes a responsive plot to that height without needing
-`fillable=True` as well (verified on current main; an older report described a collapse-to-sliver bug here, which
-is fixed). `full_screen=True` on the enclosing `ui.card()` works the same as any other shinywidgets output.
+`fillable=True` as well. `full_screen=True` on the enclosing `ui.card()` works the same as any other shinywidgets output.
 
 Layouts (`+`) and overlays (`*`) made of responsive elements fill their container as a group; set
 `.opts(shared_axes=False)` if you don't want HoloViews to link every subplot's axes together (usually desired for

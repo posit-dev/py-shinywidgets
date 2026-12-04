@@ -364,11 +364,9 @@ def time():
 
 ![animation playing](img/07_animation.webp)
 
-The comment above matters in practice: calling `scene.start_auto_play()` directly inside the render function (before
-returning) used to send nothing at all, because the comm was still a placeholder at that point -- that's fixed.
-Verified on current main: the message is now delivered to the browser even from the render function (confirmed with
-a websocket capture), but k3d's JS registers its custom-message handler per view when the view connects, so a
-message that arrives before then is dropped silently and playback never starts. The render function (and a bare
+The comment above matters in practice: a `scene.start_auto_play()` call made inside the render function (before
+returning) is delivered to the browser, but k3d's JS registers its custom-message handler per view when the view
+connects, so a message that arrives before then is dropped silently and playback never starts. The render function (and a bare
 startup effect) is always that early. Once the view is up, any call works -- no user gesture needed; an effect
 delayed a few seconds with `reactive.invalidate_later()` starts playback fine. Buttons are simply the most robust
 form of "later". See Gotchas.
@@ -926,8 +924,7 @@ data in Python before handing it to `k3d.points()`.
 
 A plot fills its output by default. `k3d.plot(height=N)` (any `N` other than K3D's own default of 512) opts out of
 filling and renders at that fixed pixel height instead; so does an `ipywidgets.Layout(height="...")` assigned to
-`plot.layout` -- both are honored without clipping or overflow (verified on current main; this was previously
-broken -- see Gotchas for what changed).
+`plot.layout` -- both are honored without clipping or overflow.
 
 ```{.python file="examples/16_layout_sizing.py"}
 from __future__ import annotations

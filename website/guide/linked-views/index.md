@@ -1161,9 +1161,9 @@ with ui.layout_columns(col_widths=[6, 6]):
 ![mosaic to lonboard, before](img/15_mosaic_crossfilter_to_lonboard_before.webp)
 ![mosaic to lonboard, after brushing the revenue histogram](img/15_mosaic_crossfilter_to_lonboard_after.webp)
 
-`render_mosaic_widget`'s DuckDB connection is locked down by default on current `main`
-(#395: `enable_external_access=False` and friends, the same lockdown `render_quak`
-applies) -- browser-sent SQL can no longer read or write server files. Pass
+`render_mosaic_widget`'s DuckDB connection is locked down by default
+(`enable_external_access=False` and friends, the same lockdown `render_quak`
+applies) -- browser-sent SQL can't read or write server files. Pass
 `allow_unrestricted_connection=True` to opt out if you need the shared connection to
 reach outside data it was explicitly given.
 

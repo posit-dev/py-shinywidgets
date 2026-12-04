@@ -713,8 +713,7 @@ mode, or the surrounding card/sidebar) instead. `KeplerGl(height=400)` is indist
 library's own default and so still fills; pass a different height to opt out, or size the output
 explicitly.
 
-Fill, cards, `full_screen`, hidden tabs, and explicit pixel/vh/% heights are all covered by
-`tests/playwright/render_keplergl/test_render_keplergl.py` and pass on current `main`.
+Fill, cards, `full_screen`, hidden tabs, and explicit pixel/vh/% heights all size the map correctly.
 
 ## Gotchas and limitations
 

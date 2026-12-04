@@ -958,8 +958,7 @@ and it keeps that height instead of growing. Both paths are exercised in
 ![layout sizing](img/layout_sizing.webp)
 
 This matches `MapWidget(height=...)` semantics too: an explicit widget height is respected inside a filling card,
-and the default (`400`) is treated as unset so the map still fills. (This used to be broken; it's fixed on
-current `main`.)
+and the default (`400`) is treated as unset so the map still fills.
 
 ## Gotchas and limitations
 

@@ -874,8 +874,7 @@ these approaches compare in general.
   (e.g., leafmap's 600px) is treated as unset -- see the [leafmap guide](../leafmap/index.md) for that renderer's
   specifics.
 - Use `output_widget(height="300px")` (or `@render_ipyleaflet(height=...)` in Express) for a fixed size.
-  `output_widget(height="auto")`/`"fit-content"` are handled correctly (an older build of this renderer briefly
-  turned those into a 0-height map; that's fixed on current `main`).
+  `output_widget(height="auto")`/`"fit-content"` are handled correctly.
 - `full_screen=True` cards work as expected; Leaflet resizes to fill the expanded card.
 - A map in a hidden tab initializes at the correct size once the tab is shown (Shiny suspends the output while
   hidden), and resizing while hidden is tracked correctly.

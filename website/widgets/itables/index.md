@@ -541,7 +541,7 @@ In a filling layout (the default), the table fills its container: a flex layout 
 filters, and footer fixed while the row area scrolls. This needs DataTables' own scrolling body, so
 `render_itables` defaults `scrollY="100%"` unless you set `scrollY` yourself.
 
-Give the output **at least ~350px** of height. Verified on main: at 200px, the search box and footer alone eat
+Give the output **at least ~350px** of height: at 200px, the search box and footer alone eat
 most of the budget and the scrolling row area shrinks to a sliver (one row, mostly clipped); at 350px there's
 room for roughly five rows before scrolling kicks in. `height=` on `@render_itables` (or `output_widget(...,
 height=...)`) opts out of filling and uses that height as a fixed size with its own internal scroll, the same as
@@ -561,12 +561,9 @@ for that if you also set a short explicit height.
   the jQuery fix as `@render_itables`; use `@render_itables` for the typed `.selected()` accessor and the
   narrower `ImportError` message.
 
-Fixed, confirmed on current main:
-itables' bundled jQuery no longer clobbers Shiny's/bslib's global `$` (verified with bslib card resize,
-full-screen, `ui.input_dark_mode()`, and a page script using `$.fn.myPlugin`); `$.fn.dataTable.render.number(...)`
-and other JS option recipes that depend on DataTables' jQuery plugin now work via a compatibility shim; and
-dark mode (`ui.input_dark_mode()`) is legible (a CSS rule maps itables' DataTables theme variables onto
-Bootstrap's).
+itables' bundled jQuery doesn't clobber Shiny's/bslib's global `$`, `$.fn.dataTable.render.number(...)` and
+other JS option recipes that depend on DataTables' jQuery plugin work via a compatibility shim, and dark mode
+(`ui.input_dark_mode()`) is legible (a CSS rule maps itables' DataTables theme variables onto Bootstrap's).
 
 ## `@render_itables` vs. Shiny's `render.data_frame`
 
