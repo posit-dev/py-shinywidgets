@@ -135,8 +135,8 @@ clearing the ink never touches the background:
             canvas[1].clear()  # only the ink layer is erased
 ```
 
-![Background and ink layers](img/multicanvas_before.webp)
-![Ink layer cleared, background intact](img/multicanvas_after.webp)
+![Grid and ink layers drawn](img/multicanvas_before.webp)
+![Ink cleared, grid intact](img/multicanvas_after.webp)
 
 ### Pushing pixels with `put_image_data`
 
@@ -225,130 +225,8 @@ with ui.layout_columns(col_widths=(8, 4)):
 filling layout. Other outputs read `stroke_count()`/`last_point()` like any other reactive value (the `info()`
 output above).
 
-![Before drawing](img/mouse_events_before.webp)
-![After a drag](img/mouse_events_after.webp)
-
-### Keyboard events
-
-A canvas is focusable (`tabindex=0`): click it once, then `on_key_down(key, shift_key, ctrl_key, meta_key)` fires
-like any other keydown handler:
-
-```{.python file="examples/09_keyboard_recipe.py"}
-def on_key(key, shift_key, ctrl_key, meta_key):
-    last_key.set(key)
-    dx, dy = MOVES.get(key, (0, 0))
-    pos["x"] = min(max(pos["x"] + dx, 0), 290)
-    pos["y"] = min(max(pos["y"] + dy, 0), 210)
-    redraw()
-
-c.on_key_down(on_key)
-```
-
-![Before clicking the canvas](img/keyboard_before.webp)
-![After clicking and pressing arrow keys](img/keyboard_after.webp)
-
-### Reading pixels with `.read()`
-
-For one specific trait, reading it reactively works too: set `sync_image_data=True` on the constructor, and the
-browser pushes the composited bitmap back to Python as PNG bytes on the `image_data` trait.
-`canvas.read("image_data")` is the shortcut for this (the same as `reactive_read(canvas.widget, "image_data")`,
-since `render_ipycanvas` has no accessor for it -- see [Reacting to
-widgets](../../guide/reacting-to-widgets/index.md#beyond-the-accessors-read-and-reactive_read) for when each form
-applies). Drawing a stroke changes the synced `image_data` bytes, and `canvas.read("image_data")` picks up the
-change -- the bridge for anything that needs to *see* what was drawn, not just *where*: classifying a sketch,
-cropping a signature, saving a snapshot.
-
-<!-- snippet: skip -->
-```python
-c = Canvas(width=SIZE, height=SIZE, sync_image_data=True)
-...
-png_bytes = canvas.read("image_data")
-if png_bytes is not None:
-    img = Image.open(io.BytesIO(png_bytes))
-```
-
-No other ipycanvas trait is worth reading reactively: `width`/`height` are set by you, not the browser, and
-everything else is write-only draw state.
-
-### Rate limiting
-
-There's no built-in rate policy for raw callbacks (that's an accessor-only feature). `on_mouse_move` fires on
-every browser mousemove, with no batching or throttling of its own. Throttle yourself with a timestamp gate,
-keeping a cheap counter ungated if you want every event to register and a throttled one to drive expensive
-downstream work:
-
-```{.python file="examples/10_rate_limiting.py"}
-def on_move(x, y):
-    event_count.set(event_count() + 1)  # cheap, update every time
-    now = time.monotonic()
-    if now - _last_sample["t"] < THROTTLE_S:
-        return  # too soon since the last sample -- drop it
-    _last_sample["t"] = now
-    sampled_count.set(sampled_count() + 1)  # drives expensive work
-```
-
-[`examples/10_rate_limiting.py`](examples/10_rate_limiting.py) throttles the raw events down to a sample every
-100ms.
-
-![rate limiting](img/rate_limiting.webp)
-
-## Updating in place
-
-Draw on `.widget` from a `@reactive.effect` to update the canvas in place, without re-rendering the function that
-created it. This matters because re-rendering tears down and rebuilds the widget from scratch -- anything drawn
-outside the render function (mouse strokes, animation frames) is lost, since canvas content is draw commands, not
-widget state:
-
-```{.python file="examples/11_inplace_vs_rerender.py"}
-@reactive.effect
-def _update_square():
-    c = canvas.widget
-    if c is not None:
-        c.fill_style = input.color()
-        c.fill_rect(20, 20, 80, 80)
-
-
-@reactive.effect
-@reactive.event(input.rerender)
-def _force_rerender():
-    rerender_trigger.set(rerender_trigger() + 1)
-```
-
-![Strokes drawn, then color changed in place](img/inplace_after_color.webp)
-![After forcing a re-render](img/inplace_after_rerender.webp)
-
-The hand-drawn stroke survives the in-place color change but disappears after the forced re-render, while the
-square's color is still correctly reapplied. Neither effect above needs `reactive.isolate()`, since neither
-reads a value it also writes -- add it if you ever `.read()`/`reactive_read()` a trait inside the same effect
-that sets it, to avoid an infinite loop.
-
-### Animation loops
-
-Keep frequently-redrawn state (a grid, a particle list) as a plain mutable Python object rather than a
-`reactive.value`, and have every writer -- a click handler, a button effect, an `invalidate_later()` tick --
-redraw the widget directly afterwards. Because `.widget` stays live after render, an effect can step a
-simulation and redraw every frame, entirely from Python, with no client-side loop:
-
-```{.python file="examples/05_game_of_life.py"}
-    @reactive.effect
-    def _tick():
-        global grid
-        reactive.invalidate_later(0.15)
-        if not running():
-            return
-        grid = step(grid)
-        c = life.widget
-        if c is not None:
-            c.put_image_data(grid_to_rgba(grid), 0, 0)
-```
-
-![First frame](img/game_of_life_t0.webp)
-![A later generation](img/game_of_life_t1.webp)
-
-`examples/05_game_of_life.py` and the Game of Life gallery template both use this shape, keeping the grid outside
-`reactive.value` to avoid a feedback loop.
-
-## Linking widgets
+![Nothing drawn yet](img/mouse_events_before.webp)
+![One stroke drawn](img/mouse_events_after.webp)
 
 ### Click to place points
 
@@ -396,23 +274,50 @@ def _draw_points():
         c.fill_circle(x, y, 6)
 ```
 
-![Before any clicks](img/click_to_table_before.webp)
-![Points plotted from several clicks](img/click_to_table_after.webp)
+![No points clicked yet](img/click_to_table_before.webp)
+![Points placed, table filled](img/click_to_table_after.webp)
 
-### Table selection highlights the canvas
+### Keyboard events
 
-The reverse direction: a `render.DataGrid(selection_mode="row")` drives which point gets a highlight ring on the
-canvas, redrawn in an effect that reads `table.cell_selection()["rows"]`:
+A canvas is focusable (`tabindex=0`): click it once, then `on_key_down(key, shift_key, ctrl_key, meta_key)` fires
+like any other keydown handler:
 
-```{.python file="examples/13_coordinate_table_to_canvas.py"}
-@reactive.effect
-def _highlight_selected():
-    rows = table.cell_selection()["rows"]
-    redraw(rows[0] if rows else None)
+```{.python file="examples/09_keyboard_recipe.py"}
+def on_key(key, shift_key, ctrl_key, meta_key):
+    last_key.set(key)
+    dx, dy = MOVES.get(key, (0, 0))
+    pos["x"] = min(max(pos["x"] + dx, 0), 290)
+    pos["y"] = min(max(pos["y"] + dy, 0), 210)
+    redraw()
+
+c.on_key_down(on_key)
 ```
 
-![Before selecting a row](img/table_to_canvas_before.webp)
-![After selecting "Mizar"](img/table_to_canvas_after.webp)
+![Canvas not focused yet](img/keyboard_before.webp)
+![Focused, square moved with arrow keys](img/keyboard_after.webp)
+
+### Reading pixels with `.read()`
+
+For one specific trait, reading it reactively works too: set `sync_image_data=True` on the constructor, and the
+browser pushes the composited bitmap back to Python as PNG bytes on the `image_data` trait.
+`canvas.read("image_data")` is the shortcut for this (the same as `reactive_read(canvas.widget, "image_data")`,
+since `render_ipycanvas` has no accessor for it -- see [Reacting to
+widgets](../../guide/reacting-to-widgets/index.md#beyond-the-accessors-read-and-reactive_read) for when each form
+applies). Drawing a stroke changes the synced `image_data` bytes, and `canvas.read("image_data")` picks up the
+change -- the bridge for anything that needs to *see* what was drawn, not just *where*: classifying a sketch,
+cropping a signature, saving a snapshot.
+
+<!-- snippet: skip -->
+```python
+c = Canvas(width=SIZE, height=SIZE, sync_image_data=True)
+...
+png_bytes = canvas.read("image_data")
+if png_bytes is not None:
+    img = Image.open(io.BytesIO(png_bytes))
+```
+
+No other ipycanvas trait is worth reading reactively: `width`/`height` are set by you, not the browser, and
+everything else is write-only draw state.
 
 ### Classify a drawn digit
 
@@ -431,11 +336,106 @@ trained on handwritten digits classifies whatever you draw:
             return f"That looks like a {pred}"
 ```
 
-![Before drawing](img/digit_classifier_before.webp)
+![Nothing drawn yet](img/digit_classifier_before.webp)
 ![Drew a "1"](img/digit_classifier_one.webp)
 ![Drew a "0"](img/digit_classifier_zero.webp)
 
 [The digit sketchpad showcase](gallery/showcase_digit_sketchpad.py) adds confidence bars and a running tally.
+
+### Rate limiting
+
+There's no built-in rate policy for raw callbacks (that's an accessor-only feature). `on_mouse_move` fires on
+every browser mousemove, with no batching or throttling of its own. Throttle yourself with a timestamp gate,
+keeping a cheap counter ungated if you want every event to register and a throttled one to drive expensive
+downstream work:
+
+```{.python file="examples/10_rate_limiting.py"}
+def on_move(x, y):
+    event_count.set(event_count() + 1)  # cheap, update every time
+    now = time.monotonic()
+    if now - _last_sample["t"] < THROTTLE_S:
+        return  # too soon since the last sample -- drop it
+    _last_sample["t"] = now
+    sampled_count.set(sampled_count() + 1)  # drives expensive work
+```
+
+[`examples/10_rate_limiting.py`](examples/10_rate_limiting.py) throttles the raw events down to a sample every
+100ms.
+
+![rate limiting](img/rate_limiting.webp)
+
+## Updating in place
+
+Draw on `.widget` from a `@reactive.effect` to update the canvas in place, without re-rendering the function that
+created it. This matters because re-rendering tears down and rebuilds the widget from scratch -- anything drawn
+outside the render function (mouse strokes, animation frames) is lost, since canvas content is draw commands, not
+widget state:
+
+```{.python file="examples/11_inplace_vs_rerender.py"}
+@reactive.effect
+def _update_square():
+    c = canvas.widget
+    if c is not None:
+        c.fill_style = input.color()
+        c.fill_rect(20, 20, 80, 80)
+
+
+@reactive.effect
+@reactive.event(input.rerender)
+def _force_rerender():
+    rerender_trigger.set(rerender_trigger() + 1)
+```
+
+![Stroke kept, square recolored in place](img/inplace_after_color.webp)
+![Re-rendered, stroke lost](img/inplace_after_rerender.webp)
+
+The hand-drawn stroke survives the in-place color change but disappears after the forced re-render, while the
+square's color is still correctly reapplied. Neither effect above needs `reactive.isolate()`, since neither
+reads a value it also writes -- add it if you ever `.read()`/`reactive_read()` a trait inside the same effect
+that sets it, to avoid an infinite loop.
+
+### Animation loops
+
+Keep frequently-redrawn state (a grid, a particle list) as a plain mutable Python object rather than a
+`reactive.value`, and have every writer -- a click handler, a button effect, an `invalidate_later()` tick --
+redraw the widget directly afterwards. Because `.widget` stays live after render, an effect can step a
+simulation and redraw every frame, entirely from Python, with no client-side loop:
+
+```{.python file="examples/05_game_of_life.py"}
+    @reactive.effect
+    def _tick():
+        global grid
+        reactive.invalidate_later(0.15)
+        if not running():
+            return
+        grid = step(grid)
+        c = life.widget
+        if c is not None:
+            c.put_image_data(grid_to_rgba(grid), 0, 0)
+```
+
+![First frame](img/game_of_life_t0.webp)
+![A later generation](img/game_of_life_t1.webp)
+
+`examples/05_game_of_life.py` and the Game of Life gallery template both use this shape, keeping the grid outside
+`reactive.value` to avoid a feedback loop.
+
+## Linking widgets
+
+### Table selection highlights the canvas
+
+The reverse direction: a `render.DataGrid(selection_mode="row")` drives which point gets a highlight ring on the
+canvas, redrawn in an effect that reads `table.cell_selection()["rows"]`:
+
+```{.python file="examples/13_coordinate_table_to_canvas.py"}
+@reactive.effect
+def _highlight_selected():
+    rows = table.cell_selection()["rows"]
+    redraw(rows[0] if rows else None)
+```
+
+![Nothing selected](img/table_to_canvas_before.webp)
+!["Mizar" selected and ringed](img/table_to_canvas_after.webp)
 
 ## Large data
 
