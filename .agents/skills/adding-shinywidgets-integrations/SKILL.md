@@ -92,5 +92,6 @@ Turn the guide into `website/widgets/<slug>/`: `index.md` (front matter: `title`
 - Testing browser→Python sync with a plain `@reactive.effect` on a trait (never refires) instead of `reactive_read()`/`.observe()`.
 - Documenting accessor semantics from docstrings or design docs instead of verifying them live — both have been stale.
 - Padding thin libraries to hit section quotas; fewer sections is fine.
+- Stocking "Gotchas and limitations" with upstream bugs/API quirks, things you tripped over while writing examples, or anything that didn't reproduce — document our own layer's behavior (accessors, sizing, rate limits, re-render/comm semantics) and severe always-hit issues that have a concrete workaround; facts an example depends on belong in that example's walkthrough. An empty gotchas section is a good outcome — delete it.
 - Fixing upstream bugs inline instead of reporting them with a control repro; conflating harness artifacts with product bugs.
 - Adding the integration but forgetting the extra or `__all__` export, or shipping without rebuilding served artifacts (`cd js && yarn build`) when JS changed.
