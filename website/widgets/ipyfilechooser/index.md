@@ -528,14 +528,6 @@ Verified on current `main`:
   selection *programmatically*; the callback is reserved for user-confirmed picks. Seed/re-read your mirrored
   `reactive.value` manually in both cases (see "Reacting to user interaction" and the startup-ordering trap in
   "Updating the widget from Python").
-* **`.reset(path=...)` closes the dialog if it was open.** Driving the chooser to a new location from Python
-  collapses any in-progress browsing back to the collapsed "Select"/"Change" button state. Verified with
-  Playwright: the file listing is hidden immediately after a Python-triggered `reset()`.
-* **Directory navigation is a single click on the row; Select/Change only opens or confirms.** Clicking a folder
-  row navigates into it immediately; there's no separate "enter" gesture. This matches ipyfilechooser's own
-  Jupyter behavior exactly and isn't shinywidgets-specific, but it means "click a folder, then click Select"
-  confirms *the current directory* (useful with `show_only_dirs=True`), not "navigate into that folder and keep
-  browsing."
 * **A shared default `Layout` at import time, fixed by shinywidgets.** `FileChooser.__init__` defaults
   `layout=Layout(width='500px')`, a single object constructed once when `ipyfilechooser.filechooser` is imported
   -- outside any Shiny session, and shared by every default-constructed chooser unless something intervenes.
