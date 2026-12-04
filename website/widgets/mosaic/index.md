@@ -208,8 +208,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return render.DataGrid(df)
 ```
 
-![Before brushing](img/10_linked_stats_table_before.webp)
-![After brushing the Gentoo cluster](img/10_linked_stats_table_after.webp)
+![All 342 selected](img/10_linked_stats_table_before.webp)
+![83 selected, Gentoo brushed](img/10_linked_stats_table_after.webp)
 
 ## Updating in place
 
@@ -394,8 +394,8 @@ with ui.layout_columns(col_widths=[6, 6]):
                     w.layers[0].get_fill_color = colors
 ```
 
-![Before brushing](img/11_linked_map_before.webp)
-![After brushing low-revenue stores](img/11_linked_map_after.webp)
+![Unbrushed map](img/11_linked_map_before.webp)
+![Low-revenue stores highlighted](img/11_linked_map_after.webp)
 
 Guard against the trivial case: `params()` is `{}` before any brush, and an unfiltered `data()` then returns every
 row, which would otherwise paint the whole map bright on load. Checking the predicate's truthiness first (as
@@ -462,8 +462,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.bar(counts, x="species", y="n", color="species", title="Selected, by species")
 ```
 
-![Before brushing](img/12_linked_barchart_before.webp)
-![After brushing long flippers](img/12_linked_barchart_after.webp)
+![Unbrushed bar chart](img/12_linked_barchart_before.webp)
+![Long-flipper subset](img/12_linked_barchart_after.webp)
 
 ## Accessor reference
 
@@ -526,8 +526,8 @@ with ui.card():
         return str(dashboard.params())
 ```
 
-![Before brushing](img/06_params_accessor_before.webp)
-![After brushing](img/06_params_accessor_after.webp)
+![Empty params dict](img/06_params_accessor_before.webp)
+![Brushed params dict](img/06_params_accessor_after.webp)
 
 `predicate` is the selection's clauses already ANDed together and ready to drop into a `WHERE` clause; `value` is
 the latest raw value only (here, the two x bounds of the drag). Before any interaction this is `{}`, not `None`,
@@ -596,8 +596,8 @@ with ui.card():
         return f"{n} penguins selected, average body mass {avg_mass} g"
 ```
 
-![Before brushing](img/07_data_accessor_before.webp)
-![After brushing](img/07_data_accessor_after.webp)
+![Unfiltered aggregate](img/07_data_accessor_before.webp)
+![Brushed aggregate](img/07_data_accessor_after.webp)
 
 `table=` can be omitted when the spec's `data` entries plus the frames you passed to `data=` name exactly one
 table, as here; with more than one source table, pass the one you want (`dashboard.data("penguins")`), or the
@@ -697,7 +697,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield dashboard.data(filter_by="flipper").df().to_csv(index=False)
 ```
 
-![Before any interaction](img/13_export_filtered_before.webp)
+![No selections yet](img/13_export_filtered_before.webp)
 ![Gentoo toggled off, flipper range brushed](img/13_export_filtered_after.webp)
 
 The downloaded CSV still has every species in it: `filter_by="flipper"` picked only the brush, ignoring the
@@ -872,8 +872,8 @@ with ui.card(full_screen=True):
         return MosaicWidget(spec, data={"flights": flights})
 ```
 
-![Before brushing](img/03_scale_raster_before.webp)
-![After brushing](img/03_scale_raster_after.webp)
+![Unbrushed raster](img/03_scale_raster_before.webp)
+![Brushed region](img/03_scale_raster_after.webp)
 
 Dragging a box on the raster filters the histogram down to just the rows inside it, with no perceptible lag.
 
