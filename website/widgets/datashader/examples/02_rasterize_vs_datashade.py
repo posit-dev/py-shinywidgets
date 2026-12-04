@@ -1,6 +1,6 @@
 # rasterize=True sends a scalar field with a live colorbar and hover values;
 # datashade=True bakes the colors into an RGBA image server-side instead --
-# no colorbar or hover, but a smaller payload (see the guide's payload table).
+# no colorbar or hover, but a smaller payload.
 import numpy as np
 import pandas as pd
 import hvplot.pandas  # noqa: F401

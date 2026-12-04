@@ -11,25 +11,14 @@ description: "Build Observable Plot's concise, grammar-of-graphics charts in Shi
 image: "img/hero.webp"
 ---
 
-[Observable Plot](https://observablehq.com/plot/) is a free, open-source JavaScript charting library from
-[Observable](https://observablehq.com), the same team behind D3 (Plot is built on top of D3, by D3's original
-author Mike Bostock). Its pitch is a concise grammar: you declare **marks** (dot, line, bar, area, rect, ...) and
-**transforms** (`binX`, `groupY`, `dodge`, `hexbin`, and more) over your raw rows, and Plot infers scales, axes,
-legends, and margins for you. The result is terser than hand-rolled D3 and more composable than a fixed chart-type
-API -- closer in spirit to ggplot2's layered grammar than to a typical JavaScript charting library.
-
-[pyobsplot](https://juba.github.io/pyobsplot/) is a Python wrapper that mirrors Plot's JavaScript API one-to-one:
-`Plot.dot(...)`, `Plot.binX(...)`, and friends are Python functions that build a JSON-serializable specification,
-which pyobsplot then renders in the browser with the real Observable Plot library (not a reimplementation). The
-`@render_obsplot` decorator takes whatever `Plot.plot({...})` returns -- an `ObsplotWidget` -- and displays it as a
-Shiny output: it handles layout sizing (the chart fills its container unless the spec sets an explicit width), and
-it makes `.widget.spec` assignable so you can redraw the chart from a `@reactive.effect` without a full Shiny
-re-render. Choose obsplot when you want Plot's exact look and the breadth of its mark/transform vocabulary (facets,
-hexbin, dodge, regression, density -- see "What you can build" below); choose [altair](../altair/index.md) for a
-more Pythonic, chainable spec-building API with the same grammar-of-graphics lineage, or
-[plotnine](../plotnine/index.md) if your team already thinks in ggplot2.
+[Observable Plot](https://observablehq.com/plot/) is a concise charting grammar: declare marks (dot, line, bar,
+...) and transforms (`binX`, `groupY`, `hexbin`, ...) over your rows, and it works out scales, axes, and legends.
+[pyobsplot](https://juba.github.io/pyobsplot/) brings the same API to Python, and `@render_obsplot` shows the
+result.
 
 ![hero](img/hero.webp)
+
+*Palmer penguins, flipper length vs. body mass, colored by species. [Try the app](examples/01_quickstart.py).*
 
 ## Installation
 
@@ -45,8 +34,6 @@ produces a chart `@render_obsplot` can display; the other formats (`"html"`, `"s
 ## Quick start
 
 A scatter plot of the Palmer penguins, colored by species, with a tooltip on hover (`"tip": True` on the mark):
-
-![quick start](img/01_quickstart.webp)
 
 ```{.python file="examples/01_quickstart.py"}
 from __future__ import annotations
@@ -87,18 +74,36 @@ with ui.card(full_screen=True):
         )
 ```
 
-## What you can build
+![quick start](img/01_quickstart.webp)
 
-Plot's transforms do real statistical and layout work in the browser, so you hand it raw rows rather than
-pre-aggregated summaries. These six snippets are the library's core vocabulary; all use real gapminder or penguins
-data.
+## Overview
 
-### A histogram without pre-binning (`binX` + `rectY`)
+A look at what you can build. Click any of them to open the app, with its code, in Shinylive.
 
-`Plot.binX` groups continuous values into bins and `Plot.rectY` draws the bars; `fill: "continent"` stacks each bin
-by group automatically.
+::: {.sw-tour}
+[![](img/gallery_showcase_gapminder.webp) A gapminder explorer with a linked table](gallery/showcase_gapminder_dashboard.py)
+[![](img/10_year_after.webp) Scrubbing a year without re-rendering](examples/10_year_slider_bubble.py)
+[![](img/11_lasso_after.webp) Filtering a histogram by lasso](examples/11_lasso_filter_linked.py)
+[![](img/12_table_after.webp) A table selection highlights a point](examples/12_table_row_highlight.py)
+[![](img/08_select_after.webp) Switching between chart types](examples/08_select_input_spec.py)
+[![](img/gallery_template_penguins_after.webp) A penguin-view-switcher template](gallery/template_penguins_explorer.py)
+[![](img/03_facets.webp) Small multiples for free](examples/03_facets.py)
+[![](img/06_hexbin.webp) 2D density for overplotted scatters](examples/06_hexbin.py)
+[![](img/05_dodge_beeswarm.webp) A beeswarm with no overlap](examples/05_dodge_beeswarm.py)
+[![](img/02_histogram.webp) A histogram without pre-binning](examples/02_histogram.py)
+[![](img/04_groupY_bars.webp) Aggregating without leaving Python](examples/04_groupY_bars.py)
+[![](img/07_tip_after.webp) A rich hover card](examples/07_tip.py)
+:::
 
-![histogram](img/02_histogram.webp)
+## Marks and transforms
+
+Each of the following is a plain Observable Plot option -- nothing Shiny-specific yet. All use real gapminder or
+penguins data.
+
+### Histograms without pre-binning
+
+`Plot.binX` groups continuous values into bins and `Plot.rectY` draws the bars; `fill: "continent"` stacks each
+bin by group automatically:
 
 ```{.python file="examples/02_histogram.py"}
 from __future__ import annotations
@@ -112,8 +117,8 @@ from shinywidgets import render_obsplot
 ui.page_opts(title="binX + rectY: a histogram from raw rows", fillable=True)
 
 gapminder = px.data.gapminder()
-# Filtering a pandas DataFrame leaves a non-contiguous index; pyobsplot 0.5.4
-# chokes on that (see the Gotchas section), so reset it before plotting.
+# Filtering a pandas DataFrame leaves a non-contiguous index; pyobsplot
+# chokes on that (see Gotchas), so reset it before plotting.
 gapminder_2007 = gapminder[gapminder["year"] == 2007].reset_index(drop=True)
 
 with ui.card(full_screen=True):
@@ -138,12 +143,12 @@ with ui.card(full_screen=True):
         )
 ```
 
-### Small multiples for free (facets)
+![histogram](img/02_histogram.webp)
+
+### Small multiples for free
 
 Add an `"fx"` (or `"fy"`) channel to any mark and Plot facets automatically -- no separate `facet()` call, no
-manual subplot loop.
-
-![facets](img/03_facets.webp)
+manual subplot loop:
 
 ```{.python file="examples/03_facets.py"}
 from __future__ import annotations
@@ -187,12 +192,12 @@ with ui.card(full_screen=True):
         )
 ```
 
-### Aggregate without leaving Python (`groupY` + `barX`)
+![facets](img/03_facets.webp)
 
-`Plot.groupY` computes the mean (or count, median, ...) per category in the browser; you still only ship the raw
-rows.
+### Aggregating without leaving Python
 
-![groupY bars](img/04_groupY_bars.webp)
+`Plot.groupY` computes the mean (or count, median, ...) per category in the browser; you still only ship the
+raw rows:
 
 ```{.python file="examples/04_groupY_bars.py"}
 from __future__ import annotations
@@ -236,12 +241,12 @@ with ui.card(full_screen=True):
         )
 ```
 
-### A beeswarm with no overlap (`dodge`)
+![groupY bars](img/04_groupY_bars.webp)
 
-`Plot.dodgeY` nudges overlapping dots apart along y so every data point stays visible -- the classic beeswarm, with
-no manual jitter.
+### A beeswarm with no overlap
 
-![dodge beeswarm](img/05_dodge_beeswarm.webp)
+`Plot.dodgeY` nudges overlapping dots apart along y so every data point stays visible -- the classic beeswarm,
+with no manual jitter:
 
 ```{.python file="examples/05_dodge_beeswarm.py"}
 from __future__ import annotations
@@ -280,12 +285,12 @@ with ui.card(full_screen=True):
         )
 ```
 
-### 2D density for overplotted scatters (`hexbin`)
+![dodge beeswarm](img/05_dodge_beeswarm.webp)
 
-Plotting every country-year at once would be an unreadable blob of overlapping dots; `Plot.hexbin` aggregates into
-hexagonal cells colored by count.
+### Density for overplotted scatters
 
-![hexbin](img/06_hexbin.webp)
+Plotting every country-year at once would be an unreadable blob of overlapping dots; `Plot.hexbin` aggregates
+into hexagonal cells colored by count:
 
 ```{.python file="examples/06_hexbin.py"}
 from __future__ import annotations
@@ -322,14 +327,13 @@ with ui.card(full_screen=True):
         )
 ```
 
-### A rich hover card, not just an (x, y) (`tip` + `pointer`)
+![hexbin](img/06_hexbin.webp)
 
-The quick start used the `"tip": True` shorthand on a mark. For full control, pair an explicit `Plot.tip` mark with
-`Plot.pointer` (which finds the nearest data point to the cursor) and a `"channels"` dict naming exactly which
-fields to show -- useful when the tooltip should surface columns that aren't otherwise plotted.
+### Rich hover cards
 
-![tip before](img/07_tip_before.webp)
-![tip after hover](img/07_tip_after.webp)
+The quick start used the `"tip": True` shorthand on a mark. For full control, pair an explicit `Plot.tip` mark
+with `Plot.pointer` (which finds the nearest data point to the cursor) and a `"channels"` dict naming exactly
+which fields to show -- useful when the tooltip should surface columns that aren't otherwise plotted:
 
 ```{.python file="examples/07_tip.py"}
 from __future__ import annotations
@@ -384,32 +388,26 @@ with ui.card(full_screen=True):
         )
 ```
 
+![Nothing hovered yet](img/07_tip_before.webp)
+![Hover card with full detail](img/07_tip_after.webp)
+
 Two authoring styles are worth knowing about as you go beyond these examples: most of the time you build a spec
-entirely from Python dicts and `Plot.xyz(...)` calls (as above), but pyobsplot also exports `js("...")` to drop down
-to a raw JavaScript expression (e.g., a custom scale function or color interpolator) when something isn't exposed
-as a Python-friendly option. `d3` and `Math` are available the same way (`d3.interpolateViridis`, etc.) for
-referencing D3/JS functions by name inside a spec.
+entirely from Python dicts and `Plot.xyz(...)` calls (as above), but pyobsplot also exports `js("...")` to drop
+down to a raw JavaScript expression (e.g., a custom scale function or color interpolator) when something isn't
+exposed as a Python-friendly option. `d3` and `Math` are available the same way (`d3.interpolateViridis`, etc.)
+for referencing D3/JS functions by name inside a spec.
 
-## Reacting to user interaction
+## Reacting to interaction
 
-**There are no accessors for obsplot, and nothing to `.read()` or `reactive_read()`.** This is a deliberate
-consequence of how pyobsplot is built, not a gap shinywidgets could close: `ObsplotWidget` (in pyobsplot's
-`widget.py`) declares exactly one synced trait, `spec`, and it only flows Python -> browser; pyobsplot's client
-bundle never calls back to the Python side to push state. Tooltips, crosshairs, and legend hover all run as
-transient browser-side DOM/SVG state with nothing behind them in the widget model. If you need the chart itself to report clicks or
-selections back to Python, obsplot isn't the right tool; reach for a plotting library with accessors instead (see
-"When to choose obsplot" above).
+obsplot has no accessors, and nothing to `.read()` or `reactive_read()`: `ObsplotWidget` has exactly one synced
+trait, `spec`, and it only flows Python -> browser. Tooltips, crosshairs, and legend hover all run as transient
+browser-side state with nothing behind them in the widget model. If you need the chart to report clicks or
+selections back to Python, pair it with a widget that can -- see [Linking widgets](#linking-widgets).
 
-That reframes this section: instead of an accessor reference, here's how to make an obsplot chart *respond* to the
-rest of your app, and how to let *other* widgets' interactivity drive an obsplot chart.
+### Driving the spec from inputs
 
-### Driving the spec from Shiny inputs
-
-The simplest way to make a chart interactive is to let it read `input.*()` and rebuild its spec -- a normal Shiny
-re-render, no different from any other output:
-
-![select before](img/08_select_before.webp)
-![select after choosing density contours](img/08_select_after.webp)
+The simplest way to make a chart interactive is to let it read `input.*()` and rebuild its spec -- a normal
+Shiny re-render, no different from any other output:
 
 ```{.python file="examples/08_select_input_spec.py"}
 from __future__ import annotations
@@ -466,47 +464,23 @@ with ui.card(full_screen=True):
         )
 ```
 
-### Pairing Plot with an interactive widget
+![Scatter view](img/08_select_before.webp)
+![Density contours view](img/08_select_after.webp)
 
-Since obsplot itself can't report a selection, pair it with a widget that can. A common pattern: another renderer's
-accessor (e.g., `render_plotly`'s `.selected_rows()`, or `render_itables`'s `.selected_rows()`) picks out a subset
-of rows, and a `@reactive.effect` redraws the obsplot chart from that subset by assigning `.widget.spec`. The full,
-runnable versions of this pattern -- plotly lasso selection filtering a histogram, and table row selection
-highlighting a point -- are in "Coordinating multiple views" below, since they're really the same technique as
-"Updating the widget from Python" applied across two widgets.
+## Updating in place
 
-### Beyond the accessors: `.read()`
+The decorated function exposes `.widget`, the live `ObsplotWidget` instance, with a writable `.spec` trait:
+assigning a new spec to `my_plot.widget.spec` redraws the chart in place, without re-running the render function
+or involving Shiny's output machinery at all.
 
-Not applicable here -- see the explanation above. There's exactly one trait (`spec`), it's write-only from Python's
-perspective, and reading it back (with `.read("spec")` or `reactive_read(plot.widget, "spec")`) would just echo
-whatever Python last set.
-
-### Rate limiting
-
-Not applicable: `rate_policy`/`rate_delay` govern accessor and `.read()`/`reactive_read()` rate limiting, and
-obsplot has neither.
-
-## Updating the widget from Python
-
-Every example above but the first two re-renders (the whole output rebuilds when an input changes). The decorated
-function also exposes `.widget`, the live `ObsplotWidget` instance, with a writable `.spec` trait: assigning a new
-spec to `my_plot.widget.spec` redraws the chart in place, without re-running the render function or involving
-Shiny's output machinery at all.
-
-This matters more for obsplot than for most widgets: pyobsplot
-bundles about 1.4 MB of JavaScript, and *a normal re-render resends that whole bundle to the browser*. An
-in-place `.widget.spec =` assignment skips that entirely -- it's a
-small update, not a multi-megabyte asset -- and it also means the output never flashes Shiny's
-"recalculating" (dimmed/spinner) state. There's no camera, zoom, or selection state to preserve in a static SVG
-chart (that's the usual reason to prefer in-place updates for other widgets), so here the benefit is purely
-performance and visual smoothness, not state preservation.
+This matters more for obsplot than for most widgets: pyobsplot ships a sizeable JavaScript bundle, and a normal
+re-render resends that whole bundle to the browser. An in-place `.widget.spec =` assignment skips that entirely,
+and the output never flashes Shiny's "recalculating" (dimmed/spinner) state. There's no camera, zoom, or
+selection state to preserve in a static SVG chart, so here the benefit is purely performance and visual
+smoothness, not state preservation.
 
 The clearest way to see the difference is to compare a button that re-renders against one that doesn't, with a
 visible render counter:
-
-![in-place before](img/09_inplace_before.webp)
-![after clicking "turn red" -- count unchanged](img/09_inplace_after_recolor.webp)
-![after clicking "rebuild" -- count incremented, color reset](img/09_inplace_after_rerender.webp)
 
 ```{.python file="examples/09_inplace_vs_rerender.py"}
 from __future__ import annotations
@@ -552,21 +526,21 @@ with ui.card(full_screen=True):
 @reactive.event(input.recolor)
 def _():
     # No re-render: pyobsplot redraws the same widget instance with the new
-    # spec, so the ~1.4 MB anywidget JS bundle isn't resent and the output
-    # never flashes its "recalculating" state.
+    # spec, so the anywidget JS bundle isn't resent and the output never
+    # flashes its "recalculating" state.
     chart.widget.spec = spec("red")
 ```
 
+![One render so far, black line](img/09_inplace_before.webp)
+![Still one render, red line](img/09_inplace_after_recolor.webp)
+![Two renders, color reset to black](img/09_inplace_after_rerender.webp)
+
 Note the `reactive.isolate()` around the counter read-then-set inside `chart()`: without it, `render_count.get()`
 would register a dependency on its own output, and `render_count.set()` would immediately invalidate it again --
-an infinite re-render loop. This is a generic Shiny counter-pattern gotcha, not specific to obsplot, but it's easy
-to trip over the first time you wire up a render counter like this.
+an infinite re-render loop.
 
 A more realistic use of in-place updates: a year slider that redraws a gapminder bubble chart on every tick,
 instead of re-rendering (and re-sending the JS bundle) each time:
-
-![year slider at 1952](img/10_year_before.webp)
-![year slider dragged to 2007](img/10_year_after.webp)
 
 ```{.python file="examples/10_year_slider_bubble.py"}
 from __future__ import annotations
@@ -618,19 +592,19 @@ def _():
     bubble.widget.spec = spec_for_year(input.year())
 ```
 
-## Coordinating multiple views
+![Slider at 1952](img/10_year_before.webp)
+![Slider at 2007](img/10_year_after.webp)
+
+## Linking widgets
 
 These two patterns pair obsplot with a widget that *does* have accessors, so a gesture in one view updates an
 obsplot chart in place.
 
-### Lasso-select in Plotly, filter an Observable Plot histogram
+### Filtering a histogram by lasso
 
 `render_plotly`'s `.selected_rows(df)` accessor returns the rows behind a box or lasso selection (see the
-[plotly guide](../plotly/index.md) for the accessor's full semantics). A `@reactive.effect` reads it and reassigns
-the obsplot histogram's spec to the filtered data -- no re-render on either side.
-
-![before selection](img/11_lasso_before.webp)
-![after lassoing a cluster of high-income countries](img/11_lasso_after.webp)
+[plotly guide](../plotly/index.md) for the accessor's full semantics). A `@reactive.effect` reads it and
+reassigns the obsplot histogram's spec to the filtered data -- no re-render on either side:
 
 ```{.python file="examples/11_lasso_filter_linked.py"}
 from __future__ import annotations
@@ -685,22 +659,20 @@ with ui.layout_columns():
 def _():
     rows = scatter.selected_rows(gapminder_2007)
     # selected_rows() keeps the original pandas index of the selected rows,
-    # which pyobsplot 0.5.4 can't serialize unless it starts at 0 (see the
-    # Gotchas section) -- reset it before handing the frame to Plot.
+    # which pyobsplot can't serialize unless it starts at 0 (see Gotchas) --
+    # reset it before handing the frame to Plot.
     data = rows.reset_index(drop=True) if len(rows) else gapminder_2007
     hist.widget.spec = hist_spec(data)
 ```
 
-(Pairs with: [plotly](../plotly/index.md).)
+![Full histogram, nothing lassoed](img/11_lasso_before.webp)
+![Lassoed a high-income cluster](img/11_lasso_after.webp)
 
-### Table row selection highlights a point
+### A table selection highlights a point
 
 `render_itables`'s `.selected_rows()` returns the positions of selected rows (see the
 [itables guide](../itables/index.md)). Here, selecting a country in the table draws a second, ringed `Plot.dot`
-mark on top of the matching bubble.
-
-![before selecting a row](img/12_table_before.webp)
-![after selecting Angola -- it's ringed in the plot](img/12_table_after.webp)
+mark on top of the matching bubble:
 
 ```{.python file="examples/12_table_row_highlight.py"}
 from __future__ import annotations
@@ -768,95 +740,51 @@ def _():
     plot.widget.spec = spec(country)
 ```
 
-(Pairs with: [itables](../itables/index.md).)
+![No country selected](img/12_table_before.webp)
+![Angola highlighted](img/12_table_after.webp)
 
 Both patterns follow the same recipe: read another widget's accessor inside a `@reactive.effect`, compute a new
-spec, and assign it to `my_chart.widget.spec`. Never read an accessor inside the obsplot render function itself if
-you want in-place updates -- that would make the function depend on the accessor and re-render (rebuilding the
-whole widget) every time it changes, which is the one thing this pattern is designed to avoid.
+spec, and assign it to `my_chart.widget.spec`. Never read an accessor inside the obsplot render function itself
+if you want in-place updates -- that would make the function depend on the accessor and re-render (rebuilding
+the whole widget) every time it changes, which is the one thing this pattern is designed to avoid.
 
 ## Large data
 
-obsplot has no large-data mode: pandas/polars DataFrames in the spec are serialized to Arrow IPC and sent with
-the widget state in full, not lazily (see [Gotchas and limitations](#gotchas-and-limitations)) -- so the payload
-grows with your row count. Aggregate in Python first (a `groupby`, a `head`), or let Observable Plot's own
-`binX`/`groupY` transforms aggregate in the browser from a frame you've already trimmed, rather than shipping
-millions of raw rows. For data that genuinely needs to stay in the millions, a widget built for scale is a
-better fit for the dense view: [datashader](../datashader/index.md) for a density raster or
-[jscatter](../jscatter/index.md#large-data) for a GPU scatter, each driving obsplot (or vice versa) through the
-same [Coordinating multiple views](#coordinating-multiple-views) pattern above. See
-[Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data) for how the
-three approaches compare.
+obsplot has no large-data mode: pandas/polars DataFrames in the spec are serialized and sent with the widget
+state in full, not lazily, so the payload grows with your row count. Aggregate in Python first (a `groupby`, a
+`head`), or let Observable Plot's own `binX`/`groupY` transforms aggregate in the browser from a frame you've
+already trimmed, rather than shipping millions of raw rows. For data that genuinely needs to stay in the
+millions, a widget built for scale is a better fit for the dense view: [datashader](../datashader/index.md) for
+a density raster or [jscatter](../jscatter/index.md#large-data) for a GPU scatter, each driving obsplot (or vice
+versa) through the same [Linking widgets](#linking-widgets) pattern above. See
+[Large data & performance](../../guide/performance/index.md#three-approaches-to-large-data) for how the three
+approaches compare.
 
 ## Layout and sizing
 
-Observable Plot charts have a **fixed pixel width** (640px by default, set via the spec's `"width"` key): the SVG
-shrinks proportionally, preserving aspect ratio, to fit a narrower container, but it never grows past the spec's
-width, leaving blank space beside the chart in a wider one. If you want a wider chart in a wide layout, set
-`"width"` explicitly in the spec rather than relying on the container.
+Observable Plot charts have a **fixed pixel width** (640px by default, set via the spec's `"width"` key): the
+SVG shrinks proportionally, preserving aspect ratio, to fit a narrower container, but it never grows past the
+spec's width, leaving blank space beside the chart in a wider one. If you want a wider chart in a wide layout,
+set `"width"` explicitly in the spec rather than relying on the container.
 
 Height follows the normal shinywidgets rules: `output_widget()`'s `fill`/`height` apply as usual, and if the
-returned widget has an explicit `ipywidgets.Layout(height=...)`, filling is disabled for that output. In a `fillable=True`
-card taller than the chart's own (fixed) height, the chart aligns to the top and leaves the rest of the card
-blank -- seen directly in the facets example's screenshot. If you want the chart to look intentional rather than
-stranded in a tall card, give the card a `height=` that roughly matches the chart's own height (as the gallery
-showcase does), or wrap it with other content below.
+returned widget has an explicit `ipywidgets.Layout(height=...)`, filling is disabled for that output. In a
+`fillable=True` card taller than the chart's own (fixed) height, the chart aligns to the top and leaves the
+rest of the card blank. If you want the chart to look intentional rather than stranded in a tall card, give the
+card a `height=` that roughly matches the chart's own height (as the gallery showcase does), or wrap it with
+other content below.
 
-## Gotchas and limitations
+## Gotchas
 
-- **Filtered pandas DataFrames need `reset_index(drop=True)`.** This is the single most important thing to know.
-  pyobsplot 0.5.4's pandas serializer checks every column for datetime values with `col.dropna()[0]` --
-  unconditionally indexing position `0` by *label*. Any DataFrame whose index doesn't include label `0` (the
-  universal result of `df[mask]`, `.query()`, `.iloc[...]` slicing, or passing a lasso/table selection straight
-  through) raises `KeyError: 0` the moment it reaches `Plot.dot()`/`Plot.rectY()`/etc. The fix is always the same:
-  call `.reset_index(drop=True)` right after filtering. **polars
-  DataFrames are unaffected** (no index concept), so polars is the safer default if your app filters data
-  reactively and you'd rather not think about this. This is an upstream pyobsplot bug, but it's extremely easy
-  to hit in a Shiny app, since reactively filtering a DataFrame by an input is one of the most common patterns
-  there is.
-- **No accessors, no `.read()`/`reactive_read()` traits, ever.** Covered above, repeated here because it's the first thing
-  users will look for. The widget's only synced trait, `spec`, is Python-to-browser only, so there is nothing to
-  read back.
-- **The JS bundle is large and resent on every re-render.** pyobsplot ships about 1.4 MB of JavaScript, and a
-  normal Shiny re-render causes anywidget to resend it to the browser -- there's no per-session caching across
-  renders. For a chart that updates frequently (a slider, a live feed), use `.widget.spec =` in-place updates (see
-  above) instead of making the render function depend on the changing input.
-- **Large datasets mean large messages.** pandas/polars DataFrames in the spec are serialized to Arrow IPC and sent
-  with the widget state (not lazily). Aggregate in Python (or let `binX`/`groupY`/etc. aggregate in the browser)
-  rather than shipping millions of raw rows.
-- **A default-width chart in a tall `fillable=True` card leaves blank space below it** (see Layout and sizing).
-  This is inherent to Plot's fixed-height SVGs, not a bug, but it's easy to not notice until you look at the
-  rendered page.
-
-## More examples
-
-### Template: penguin view switcher
-
-A small, adaptable starting point: a dropdown rebuilds the plot spec (scatter, scatter + tip, density contours,
-beeswarm), and a button changes the fill color in place without a re-render.
-
-![template](img/gallery_template_penguins.webp)
-![template after shuffling the accent color](img/gallery_template_penguins_after.webp)
-
-[`gallery/template_penguins_explorer.py`](gallery/template_penguins_explorer.py)
-
-### Showcase: gapminder explorer
-
-A year slider drives a bubble chart (GDP per capita vs. life expectancy, bubble size = population) in place, and
-selecting a row in the linked table rings the matching country's bubble. This combines three techniques from the
-guide: input-driven in-place updates, `reset_index(drop=True)` on the filtered highlight row (the exact gotcha
-above), and itables-driven highlighting.
-
-![showcase](img/gallery_showcase_gapminder.webp)
-![showcase after selecting Angola in the table](img/gallery_showcase_gapminder_selected.webp)
-
-[`gallery/showcase_gapminder_dashboard.py`](gallery/showcase_gapminder_dashboard.py)
+- A filtered pandas DataFrame raises `KeyError: 0` when plotted. Call `.reset_index(drop=True)` right after
+  filtering, or use polars, which has no index.
 
 ## Learn more
 
 - [Observable Plot documentation](https://observablehq.com/plot/) -- the full mark and transform reference.
-- [pyobsplot documentation](https://juba.github.io/pyobsplot/) -- the Python API, installation, and
-  format/export options (`html`, `svg`, `png`).
-- [Observable Plot "what is Plot"](https://observablehq.com/plot/what-is-plot) -- the library's design philosophy.
-- Related guides in this roster: [altair](../altair/index.md), [plotnine](../plotnine/index.md),
-  [plotly](../plotly/index.md), [itables](../itables/index.md).
+- [pyobsplot documentation](https://juba.github.io/pyobsplot/) -- the Python API and format/export options.
+- [altair](../altair/index.md) -- a more Pythonic, chainable spec-building API with the same grammar-of-graphics
+  lineage.
+- [plotnine](../plotnine/index.md) -- for a ggplot2-style API.
+- [plotly](../plotly/index.md) -- for charts with built-in accessors reporting clicks and selections.
+- [itables](../itables/index.md) -- the table side of the linked-view pattern above.

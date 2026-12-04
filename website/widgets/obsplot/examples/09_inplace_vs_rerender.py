@@ -41,6 +41,6 @@ with ui.card(full_screen=True):
 @reactive.event(input.recolor)
 def _():
     # No re-render: pyobsplot redraws the same widget instance with the new
-    # spec, so the ~1.4 MB anywidget JS bundle isn't resent and the output
-    # never flashes its "recalculating" state.
+    # spec, so the anywidget JS bundle isn't resent and the output never
+    # flashes its "recalculating" state.
     chart.widget.spec = spec("red")
