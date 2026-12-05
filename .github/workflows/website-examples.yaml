@@ -10,7 +10,6 @@ on:
       - "tests/**/*"
       - "Makefile"
       - "pyproject.toml"
-      - "uv.lock"
       - ".github/workflows/website-examples.yaml"
   pull_request:
     paths:
@@ -20,7 +19,6 @@ on:
       - "tests/**/*"
       - "Makefile"
       - "pyproject.toml"
-      - "uv.lock"
       - ".github/workflows/website-examples.yaml"
   workflow_dispatch:
 
