@@ -670,7 +670,7 @@ def _():
 
 ### A table selection highlights a point
 
-`render_itables`'s `.selected_rows()` returns the positions of selected rows (see the
+`render_itables`'s `.selected()` returns the positions of selected rows (see the
 [itables guide](../itables/index.md)). Here, selecting a country in the table draws a second, ringed `Plot.dot`
 mark on top of the matching bubble:
 
@@ -735,7 +735,7 @@ with ui.layout_columns():
 
 @reactive.effect
 def _():
-    rows = table.selected_rows()
+    rows = table.selected()
     country = gapminder_2007.iloc[rows[0]]["country"] if rows else None
     plot.widget.spec = spec(country)
 ```

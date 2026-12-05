@@ -58,6 +58,6 @@ with ui.layout_columns():
 
 @reactive.effect
 def _():
-    rows = table.selected_rows()
+    rows = table.selected()
     country = gapminder_2007.iloc[rows[0]]["country"] if rows else None
     plot.widget.spec = spec(country)
