@@ -11,7 +11,7 @@ from shiny.run import ShinyAppProc
 # Same private helper shiny's own pytest plugin (create_app_fixture) uses; it
 # handles port search, readiness waiting, and subprocess teardown.
 from shiny.run._run import shiny_app_gen
-from tests.examples.discovery import Example, discover_examples
+from tests.examples.discovery import Example, discover_examples, uses_big_esm_package
 
 
 @dataclass(frozen=True)
@@ -31,7 +31,6 @@ _OVERLAY_ENV = "SHINYWIDGETS_EXAMPLES_OVERLAY"
 # that budget under CI-grade CPU contention, intermittently failing widget
 # init. Mirrors ANYWIDGET_INIT_XFAIL in tests/playwright/conftest.py:
 # non-strict, and lifts itself once anywidget 0.11.1+ is installed.
-_BIG_ESM_PACKAGES = ("lonboard", "keplergl")
 _ANYWIDGET_INIT_XFAIL = pytest.mark.xfail(
     Version(importlib.metadata.version("anywidget")) < Version("0.11.1"),
     reason="anywidget <0.11.1 can fail widget init under CPU contention (manzt/anywidget#1032)",
@@ -48,7 +47,7 @@ def _params() -> list:
             if override.overlay != os.environ.get(_OVERLAY_ENV):
                 skip_reason = f"needs the {override.overlay} dependency overlay"
         marks = [pytest.mark.skip(reason=skip_reason)] if skip_reason else []
-        if any(pkg in example.rel for pkg in _BIG_ESM_PACKAGES):
+        if uses_big_esm_package(example):
             marks.append(_ANYWIDGET_INIT_XFAIL)
         params.append(pytest.param(example, id=example.rel, marks=marks))
     return params

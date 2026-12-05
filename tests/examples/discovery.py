@@ -8,6 +8,7 @@ explicitly (core); everything else must carry a `not_app` manifest entry.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -21,6 +22,26 @@ EXAMPLE_GLOBS = (
 MANIFEST_PATH = Path(__file__).parent / "manifest.yml"
 
 APP_MARKERS = ("from shiny.express", "App(")
+
+# Widget packages whose multi-MB inline _esm can trip anywidget's init
+# budget; tests/examples applies a version-conditioned xfail to examples
+# rendering them (see _ANYWIDGET_INIT_XFAIL there).
+BIG_ESM_PACKAGES = ("lonboard", "keplergl")
+
+_PACKAGES_RE = "|".join(BIG_ESM_PACKAGES)
+_BIG_ESM_USAGE_RE = re.compile(
+    rf"(?:from|import)\s+(?:{_PACKAGES_RE})\b|\brender_(?:{_PACKAGES_RE})\b"
+)
+
+
+def uses_big_esm_package(example: Example) -> bool:
+    # Path alone misses examples that render these packages without naming
+    # them (e.g. lifetimes/08_*.py renders lonboard), so scan the source
+    # for imports/renderer usage too.
+    if any(pkg in example.rel for pkg in BIG_ESM_PACKAGES):
+        return True
+    return bool(_BIG_ESM_USAGE_RE.search(example.path.read_text(encoding="utf-8")))
+
 
 _OVERRIDE_KEYS = {
     "not_app",
