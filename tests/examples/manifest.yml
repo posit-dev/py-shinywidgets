@@ -191,13 +191,96 @@
 "website/guide/linked-views/examples/20_mosaic_brush_in_widget.py":
   skip: needs gaia-5m.parquet, which is deliberately not committed (see data/README.md)
 
-# The entire niivue.com/demos/images host 404s upstream (every niivue example
-# uses it; the others only fetch client-side, so the widget still attaches,
-# but their canvases likely render empty -- a page-level content fix is
-# needed, tracked separately). This one fetches aal.json server-side at
-# import, so the app can't boot at all.
+# --- niivue: upstream demo-data host is dead ----------------------------------
+# Every niivue example loads its volumes from niivue.com/demos/images, which
+# 404s for every file (mni152.nii.gz, pcasl.nii.gz, aal.*, BrainMesh.*,
+# narps-*) since niivue moved to the mono repo. Some files exist on the
+# replacement host (niivue.github.io/niivue-demo-images, e.g. mni152.nii.gz)
+# but aal/BrainMesh/narps don't, so the page needs a data-host migration
+# beyond this PR. 09 additionally fetches aal.json server-side at import, so
+# it can't boot at all.
+"website/widgets/niivue/examples/01_quickstart.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/02_slice_types.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/03_stat_overlay.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/04_mesh.py":
+  skip: loads meshes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/06_frame4d.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/07_location_accessor.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/08_rate_limiting.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
 "website/widgets/niivue/examples/09_atlas_label.py":
-  skip: fetches aal.json from niivue.com/demos/images at import; that host 404s upstream
+  skip: fetches aal.json server-side at import from niivue.com/demos/images, which 404s upstream
+"website/widgets/niivue/examples/12_save_location.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+
+# --- More third-party phone-home/telemetry noise ------------------------------
+# aladin-lite pings a usage logger on every init; the endpoint is flaky (the
+# deep suite skips the related HiPS outage class entirely --
+# aladin_hips_outage_as_skip in tests/playwright/conftest.py)
+
+# pygwalker phones home for an update check on load; the endpoint doesn't
+# allow CORS from our origin, logging console errors and failing the request
+
+"website/widgets/ipyaladin/examples/01_quickstart.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/02_navigate_from_input.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/03_survey_colormap_switch.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/04_catalog_overlay.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/05_footprints_moc.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/06_clicked_object.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/07_selected.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/08_whats_in_view.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/09_rate_limiting.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/10_update_in_place_vs_rerender.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/11_jscatter_stars_on_sky.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/12_layout.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/13_save_view.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/pygwalker/examples/01_quickstart.py":
+  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/02_build_a_chart.py":
+  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/03_save_and_export.py":
+  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/04_scale.py":
+  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/05_filter_and_persist_spec.py":
+  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/06_linked_export_to_plotly.py":
+  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/07_layout_sizing.py":
+  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_404s: ["check_updates"]
+
+# maplibre's luma.gl runtime logs this known-benign message intermittently
+# under CI CPU contention (see KEPLERGL_ALLOWED_ERRORS in
+# tests/playwright/conftest.py)
+"website/widgets/maplibre/examples/11_rate_limiting.py":
+  allowed_errors: ["luma.gl: This version of luma.gl has already been initialized"]
+"website/widgets/maplibre/examples/17_layout_sizing.py":
+  allowed_errors: ["luma.gl: This version of luma.gl has already been initialized"]
 
 # --- CI-environment console noise --------------------------------------------
 # Chromium's headless Linux build (CI) has no WebGPU, so embedding-atlas's
