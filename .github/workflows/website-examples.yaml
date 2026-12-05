@@ -57,6 +57,13 @@ jobs:
       - name: Install dependencies
         run: uv sync --python 3.12 --all-groups
 
+      # The guardrail is part of the unit suite, which py-check only runs for
+      # non-website changes -- run it here too so a website-only PR can't add
+      # an example file without a manifest entry (or a stale entry) unnoticed
+      - name: Run manifest guardrail
+        if: matrix.shard == 0
+        run: uv run pytest tests/unit/test_examples_manifest.py -q
+
       - name: Run website example smoke tests (shard ${{ matrix.shard }}/6)
         # Healthy shards should finish in ~5 minutes; kill stragglers quickly
         timeout-minutes: 10

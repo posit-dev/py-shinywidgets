@@ -59,6 +59,11 @@ def load_manifest(path: Path = MANIFEST_PATH) -> dict[str, Override]:
         unknown = set(entry) - _OVERRIDE_KEYS
         if unknown:
             raise ValueError(f"{rel}: unknown manifest keys: {sorted(unknown)}")
+        for key in ("allowed_errors", "allowed_404s"):
+            if key in entry and not isinstance(entry[key], list):
+                raise ValueError(f"{rel}: {key} must be a list")
+        if "no_widget" in entry and not isinstance(entry["no_widget"], bool):
+            raise ValueError(f"{rel}: no_widget must be a boolean")
         overrides[rel] = Override(
             not_app=entry.get("not_app"),
             skip=entry.get("skip"),

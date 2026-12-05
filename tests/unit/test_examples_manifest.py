@@ -62,3 +62,15 @@ def test_load_manifest_rejects_unknown_keys(tmp_path) -> None:
     manifest.write_text('"website/widgets/x/examples/a.py":\n  bogus: true\n')
     with pytest.raises(ValueError, match="bogus"):
         load_manifest(manifest)
+
+
+def test_load_manifest_rejects_wrong_value_types(tmp_path) -> None:
+    manifest = tmp_path / "manifest.yml"
+    # A scalar string would silently become a tuple of characters
+    manifest.write_text('"website/widgets/x/examples/a.py":\n  allowed_errors: oops\n')
+    with pytest.raises(ValueError, match="allowed_errors"):
+        load_manifest(manifest)
+    # A quoted "false" is truthy
+    manifest.write_text('"website/widgets/x/examples/a.py":\n  no_widget: "false"\n')
+    with pytest.raises(ValueError, match="no_widget"):
+        load_manifest(manifest)
