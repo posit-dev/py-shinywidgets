@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 
 import pytest
@@ -17,12 +18,17 @@ class RunningExample:
     example: Example
 
 
+# Overlay runs (make test-examples-reactable/-leafmap/-vizarr) set this so
+# their examples' manifest skips don't apply; the shared run honors them.
+_INCLUDE_SKIPPED = os.environ.get("SHINYWIDGETS_EXAMPLES_INCLUDE_SKIPPED") == "1"
+
+
 def _params() -> list:
     params = []
     for example in discover_examples():
         marks = (
             [pytest.mark.skip(reason=example.override.skip)]
-            if example.override.skip
+            if example.override.skip and not _INCLUDE_SKIPPED
             else []
         )
         params.append(pytest.param(example, id=example.rel, marks=marks))

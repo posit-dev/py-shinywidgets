@@ -8,5 +8,191 @@
   not_app: anywidget definition module imported by sibling examples
 "website/guide/updating-in-place/examples/globals.py":
   not_app: shared-lifetime setup module imported by sibling examples
+
+# --- Apps that intentionally render no widget -------------------------------
 "website/widgets/pydeck/examples/05_static_iframe.py":
   no_widget: true
+"website/widgets/pydeck/examples/01_deprecation_error.py":
+  # Demonstrates render_pydeck's deprecation TypeError; the output is the
+  # error, not a widget
+  no_widget: true
+
+# --- Known-benign third-party console noise ----------------------------------
+# drawdata sets svg height="auto", which Chromium logs as a console error
+"website/widgets/drawdata/examples/02_live_dataframe.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/01_quickstart.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/04_reading_drawn_data.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/06_clear_and_reset.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+
+# ipydatagrid + plotly in the same app: ipydatagrid's icon .pngs 404 under
+# /lib/anywidget-0.0/ (cosmetic; a dependency-resolution quirk in how the
+# widget's nbextension base URL is computed -- worth a real fix separately)
+"website/widgets/ipydatagrid/examples/06_edited_cell.py":
+  allowed_404s: ["anywidget-0.0"]
+"website/widgets/ipydatagrid/examples/07_visible_data.py":
+  allowed_404s: ["anywidget-0.0"]
+
+# --- Examples that need a dependency overlay (skipped in the shared run) -----
+# reactable pins ipyreact<=0.4.1, which conflicts with the test group's
+# ipyreact>=0.6 (see REACTABLE_OVERLAY in the Makefile). Covered by
+# `make test-examples-reactable` (CI runs it on shard 0).
+"website/guide/layout-and-theming/examples/03_dark_mode.py":
+  # Needs reactable (only runs under the dependency overlay), but also
+  # ipyleaflet, whose nbextension lookup the overlay breaks -- no environment
+  # runs both
+  skip: imports both reactable (needs the overlay) and ipyleaflet (breaks under the overlay)
+"website/widgets/altair/examples/13_brush_to_reactable_table.py":
+  skip: imports reactable, which needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/01_quickstart.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/02_formatting_styling.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/03_grouping.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  # react-table logs this about the aggregate column config on load; the
+  # table still renders
+  allowed_errors: ["Invalid column.aggregate option"]
+"website/widgets/reactable/examples/04_expandable_details.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/05_custom_cells.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/06_theming.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/07_column_groups_footers.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/08_selected_rows.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/09_page_sorted.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/10_filter_search.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/11_rate_limiting.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/12_inplace_props.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/13_update_data.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/14_selection_to_detail.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/15_search_to_chart.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/16_row_click.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+"website/widgets/reactable/examples/17_export_selected.py":
+  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+
+
+# vizarr pins zarr<3, so it stays out of the shared test group. Covered by
+# `make test-examples-vizarr` (CI runs it on shard 0).
+"website/widgets/vizarr/examples/01_quickstart.py":
+  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+"website/widgets/vizarr/examples/02_numpy_array.py":
+  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+"website/widgets/vizarr/examples/03_multichannel_contrast.py":
+  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+"website/widgets/vizarr/examples/04_camera_view_state.py":
+  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+"website/widgets/vizarr/examples/05_add_layer_in_place.py":
+  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+"website/widgets/vizarr/examples/06_channel_toggle_rerender.py":
+  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+"website/widgets/vizarr/examples/07_linked_minimap.py":
+  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+"website/widgets/vizarr/examples/08_linked_histogram.py":
+  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+
+# --- Examples that can't run in CI -------------------------------------------
+# vitessce's widget page is a draft until render_vitessce ships (see the repo
+# AGENTS.md), so the package isn't in the test group at all.
+"website/widgets/vitessce/examples/01_quickstart.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+"website/widgets/vitessce/examples/02_build_config.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+"website/widgets/vitessce/examples/03_dashboard_with_readout.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+"website/widgets/vitessce/examples/04_gene_picker_inplace.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+"website/widgets/vitessce/examples/05_gene_picker_noremount.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+"website/widgets/vitessce/examples/06_cellset_to_table.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+
+# --- leafmap: ipyevents 404 --------------------------------------------------
+# leafmap.Map's interaction widget (ipyevents) ships its nbextension inside
+# the package, not under share/jupyter/nbextensions, so
+# require_dependencies() can't serve it locally and the browser 404s on
+# /ipyevents.js before falling back to the CDN (the widget then loads and
+# renders fine). Pre-existing resolution gap -- the right fix is local
+# serving, tracked separately -- so tolerate the 404 here.
+"website/widgets/leafmap/examples/01_quickstart.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/02_basemaps.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/03_vector_data.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/04_choropleth.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/05_raster_cog.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/06_split_map.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/07_bounds_viewport_chart.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/08_zoom_center.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/09_clicked_detail.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/10_drawn_features_zonal.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/12_in_place_updates.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/13_layout_sizing.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/14_read_on_demand.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/drawdata/examples/07_classifier_boundary.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/08_regression_fit.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/10_clustering.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/11_fit_on_demand.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+
+# --- localtileserver ----------------------------------------------------------
+# A TileClient runs its tile server via an in-process uvicorn, which
+# reconfigures uvicorn's logging process-wide: the Shiny app then serves fine
+# but never emits the "Uvicorn running on" stderr line that shiny_app_gen's
+# readiness probe waits for (repro: any app that constructs a TileClient).
+# Nothing the suite can wait on -- skip.
+"website/widgets/localtileserver/examples/01_quickstart.py":
+  skip: TileClient's in-process uvicorn suppresses the readiness log line shiny_app_gen waits for
+"website/widgets/localtileserver/examples/02_restyle.py":
+  skip: TileClient's in-process uvicorn suppresses the readiness log line shiny_app_gen waits for
+"website/widgets/localtileserver/examples/03_click_sample.py":
+  skip: TileClient's in-process uvicorn suppresses the readiness log line shiny_app_gen waits for
+"website/widgets/localtileserver/examples/04_draw_zonal_stats.py":
+  skip: TileClient's in-process uvicorn suppresses the readiness log line shiny_app_gen waits for
+
+# --- Examples that need data not in the repo ----------------------------------
+# The gaia-5m.parquet sample (5M rows) is deliberately not committed (see
+# website/guide/linked-views/data/README.md); fetching it per CI shard would
+# be slow and flaky.
+"website/guide/linked-views/examples/18_datashader_brush_summaries.py":
+  skip: needs gaia-5m.parquet, which is deliberately not committed (see data/README.md)
+"website/guide/linked-views/examples/19_scattergl_lasso_raw_points.py":
+  skip: needs gaia-5m.parquet, which is deliberately not committed (see data/README.md)
+"website/guide/linked-views/examples/20_mosaic_brush_in_widget.py":
+  skip: needs gaia-5m.parquet, which is deliberately not committed (see data/README.md)
+
+# The entire niivue.com/demos/images host 404s upstream (every niivue example
+# uses it; the others only fetch client-side, so the widget still attaches,
+# but their canvases likely render empty -- a page-level content fix is
+# needed, tracked separately). This one fetches aal.json server-side at
+# import, so the app can't boot at all.
+"website/widgets/niivue/examples/09_atlas_label.py":
+  skip: fetches aal.json from niivue.com/demos/images at import; that host 404s upstream

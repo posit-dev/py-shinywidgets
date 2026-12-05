@@ -1,4 +1,4 @@
-.PHONY: help clean clean-build clean-pyc clean-test setup check-format check-types check-tests check check-tox build format coverage check-build test test-unit test-reactable test-playwright test-playwright-reactable test-playwright-coverage test-examples test-all-local coverage-ci coverage-combine coverage-html dist install pyright docs docs-preview docs-check
+.PHONY: help clean clean-build clean-pyc clean-test setup check-format check-types check-tests check check-tox build format coverage check-build test test-unit test-reactable test-playwright test-playwright-reactable test-playwright-coverage test-examples test-examples-reactable test-examples-vizarr test-all-local coverage-ci coverage-combine coverage-html dist install pyright docs docs-preview docs-check
 
 .DEFAULT_GOAL := help
 
@@ -100,6 +100,17 @@ test-playwright: ## run Playwright regression tests
 test-examples: ## smoke-test every website example app in a browser
 	uv run playwright install chromium
 	$(PYTEST_EXAMPLES) $(PYTEST_EXAMPLES_ARGS)
+
+# Examples that need a dependency overlay are skipped in the shared run (see
+# tests/examples/manifest.yml); the INCLUDE_SKIPPED env var lifts those skips
+# for these -k-filtered overlay runs.
+test-examples-reactable: ## smoke-test reactable website examples (needs the overlay; see REACTABLE_OVERLAY)
+	uv run playwright install chromium
+	SHINYWIDGETS_EXAMPLES_INCLUDE_SKIPPED=1 uv run $(REACTABLE_OVERLAY) pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples" -k "reactable or 03_dark_mode" $(PYTEST_EXAMPLES_ARGS)
+
+test-examples-vizarr: ## smoke-test vizarr website examples (needs the overlay; vizarr pins zarr<3)
+	uv run playwright install chromium
+	SHINYWIDGETS_EXAMPLES_INCLUDE_SKIPPED=1 uv run --with vizarr pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples" -k vizarr $(PYTEST_EXAMPLES_ARGS)
 
 test-reactable: ## run reactable unit tests (needs the overlay; see REACTABLE_OVERLAY)
 	$(PYTEST_REACTABLE)

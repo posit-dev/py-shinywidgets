@@ -62,3 +62,13 @@ jobs:
         timeout-minutes: 10
         # Retry failures twice, matching the py-playwright job's flake posture
         run: make test-examples PYTEST_EXAMPLES_ARGS="--num-shards 6 --shard-id ${{ matrix.shard }} -n 3 --reruns 2 --reruns-delay 5"
+
+      # reactable and vizarr can't join the shared test group (ipyreact and
+      # zarr<3 pins respectively), so their examples run with dependency
+      # overlays, once (shard 0)
+      - name: Run overlay example smoke tests
+        if: matrix.shard == 0
+        timeout-minutes: 10
+        run: |
+          make test-examples-reactable PYTEST_EXAMPLES_ARGS="-n 3 --reruns 2 --reruns-delay 5"
+          make test-examples-vizarr PYTEST_EXAMPLES_ARGS="-n 3 --reruns 2 --reruns-delay 5"
