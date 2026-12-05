@@ -196,15 +196,17 @@ def test_embedding_atlas_browser_sql_cannot_touch_server_files(
 
     secret = tmp_path / "secret.csv"
     secret.write_text("x\nserver-only\n")
-    reply = page.evaluate(BROWSER_SQL_JS, ["json", f"SELECT * FROM '{secret}'"])
+    reply = page.evaluate(BROWSER_SQL_JS, ["arrow", f"SELECT * FROM '{secret}'"])
     assert "Permission Error" in reply.get("error", "")
 
     # ... nor undo the lockdown
     reply = page.evaluate(BROWSER_SQL_JS, ["exec", "SET enable_external_access = true"])
     assert "error" in reply
 
-    # The explorer's own queries keep working
+    # The explorer's own queries keep working (it queries with the "arrow"
+    # command, whose reply payload is an Arrow IPC buffer; the render test
+    # verifies the data itself end-to-end)
     reply = page.evaluate(
-        BROWSER_SQL_JS, ["json", "SELECT count(*) AS n FROM embedding_atlas"]
+        BROWSER_SQL_JS, ["arrow", "SELECT count(*) AS n FROM embedding_atlas"]
     )
-    assert reply["result"] == [{"n": len(docs)}]
+    assert "error" not in reply and reply["type"] == "arrow"
