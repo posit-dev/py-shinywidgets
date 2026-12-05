@@ -1,0 +1,325 @@
+# Per-example overrides for the website example smoke suite.
+# Keys are repo-relative paths of files under website/{widgets,guide}/*/examples/.
+# Guardrail: tests/unit/test_examples_manifest.py requires every example file
+# to be either discovered as an app or explained here.
+"website/guide/any-widget/examples/13_detached_task_context.py":
+  not_app: standalone script (`python file.py`), not a Shiny app
+"website/guide/any-widget/examples/sparkline_widget.py":
+  not_app: anywidget definition module imported by sibling examples
+"website/guide/updating-in-place/examples/globals.py":
+  not_app: shared-lifetime setup module imported by sibling examples
+"website/guide/performance/examples/lifetimes/globals.py":
+  not_app: shared-lifetime setup module imported by sibling examples
+
+# --- Apps that intentionally render no widget -------------------------------
+"website/widgets/pydeck/examples/05_static_iframe.py":
+  # Renders a static iframe, not a widget -- wait for the iframe itself
+  wait_selector: "iframe"
+"website/widgets/pydeck/examples/01_deprecation_error.py":
+  # Demonstrates render_pydeck's deprecation TypeError; the output is the
+  # error, not a widget
+  no_widget: true
+  allow_output_error: true
+
+# --- Known-benign third-party console noise ----------------------------------
+# drawdata sets svg height="auto", which Chromium logs as a console error
+"website/widgets/drawdata/examples/02_live_dataframe.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/01_quickstart.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/04_reading_drawn_data.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/06_clear_and_reset.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+
+# ipydatagrid + plotly in the same app: ipydatagrid's icon .pngs 404 under
+# /lib/anywidget-0.0/ (cosmetic; a dependency-resolution quirk in how the
+# widget's nbextension base URL is computed -- worth a real fix separately)
+"website/widgets/ipydatagrid/examples/06_edited_cell.py":
+  allowed_404s: ["anywidget-0.0"]
+"website/widgets/ipydatagrid/examples/07_visible_data.py":
+  allowed_404s: ["anywidget-0.0"]
+
+# --- Examples that need a dependency overlay (skipped in the shared run) -----
+# `overlay: <name>` skips the example unless SHINYWIDGETS_EXAMPLES_OVERLAY
+# names that overlay (see the test-examples-* Makefile targets; CI runs them
+# on shard 0). reactable pins ipyreact<=0.4.1, conflicting with the test
+# group's ipyreact>=0.6 (see REACTABLE_OVERLAY in the Makefile).
+"website/guide/layout-and-theming/examples/03_dark_mode.py":
+  # Needs reactable (only runs under the dependency overlay), but also
+  # ipyleaflet, whose nbextension lookup the overlay breaks -- no environment
+  # runs both
+  skip: imports both reactable (needs the overlay) and ipyleaflet (breaks under the overlay)
+"website/widgets/altair/examples/13_brush_to_reactable_table.py":
+  overlay: reactable
+"website/widgets/reactable/examples/01_quickstart.py":
+  overlay: reactable
+"website/widgets/reactable/examples/02_formatting_styling.py":
+  overlay: reactable
+"website/widgets/reactable/examples/03_grouping.py":
+  overlay: reactable
+  # react-table logs this about the aggregate column config on load; the
+  # table still renders
+  allowed_errors: ["Invalid column.aggregate option"]
+"website/widgets/reactable/examples/04_expandable_details.py":
+  overlay: reactable
+"website/widgets/reactable/examples/05_custom_cells.py":
+  overlay: reactable
+"website/widgets/reactable/examples/06_theming.py":
+  overlay: reactable
+"website/widgets/reactable/examples/07_column_groups_footers.py":
+  overlay: reactable
+"website/widgets/reactable/examples/08_selected_rows.py":
+  overlay: reactable
+"website/widgets/reactable/examples/09_page_sorted.py":
+  overlay: reactable
+"website/widgets/reactable/examples/10_filter_search.py":
+  overlay: reactable
+"website/widgets/reactable/examples/11_rate_limiting.py":
+  overlay: reactable
+"website/widgets/reactable/examples/12_inplace_props.py":
+  overlay: reactable
+"website/widgets/reactable/examples/13_update_data.py":
+  overlay: reactable
+"website/widgets/reactable/examples/14_selection_to_detail.py":
+  overlay: reactable
+"website/widgets/reactable/examples/15_search_to_chart.py":
+  overlay: reactable
+"website/widgets/reactable/examples/16_row_click.py":
+  overlay: reactable
+"website/widgets/reactable/examples/17_export_selected.py":
+  overlay: reactable
+
+
+# vizarr pins zarr<3, so it stays out of the shared test group.
+"website/widgets/vizarr/examples/01_quickstart.py":
+  # The sample dataset (minio-dev.openmicroscopy.org .../6001240.zarr) 404s
+  # upstream -- the example needs a new data source, not just a smoke-test
+  # allowance. Not overlay-lifted: it stays skipped in every run.
+  skip: its IDR sample zarr 404s upstream (needs a new dataset)
+"website/widgets/vizarr/examples/02_numpy_array.py":
+  overlay: vizarr
+"website/widgets/vizarr/examples/03_multichannel_contrast.py":
+  overlay: vizarr
+"website/widgets/vizarr/examples/04_camera_view_state.py":
+  overlay: vizarr
+"website/widgets/vizarr/examples/05_add_layer_in_place.py":
+  overlay: vizarr
+"website/widgets/vizarr/examples/06_channel_toggle_rerender.py":
+  overlay: vizarr
+"website/widgets/vizarr/examples/07_linked_minimap.py":
+  overlay: vizarr
+"website/widgets/vizarr/examples/08_linked_histogram.py":
+  overlay: vizarr
+
+# --- Examples that can't run in CI -------------------------------------------
+# vitessce's widget page is a draft until render_vitessce ships (see the repo
+# AGENTS.md), so the package isn't in the test group at all.
+"website/widgets/vitessce/examples/01_quickstart.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+"website/widgets/vitessce/examples/02_build_config.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+"website/widgets/vitessce/examples/03_dashboard_with_readout.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+"website/widgets/vitessce/examples/04_gene_picker_inplace.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+"website/widgets/vitessce/examples/05_gene_picker_noremount.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+"website/widgets/vitessce/examples/06_cellset_to_table.py":
+  skip: widget page is a draft until render_vitessce ships; vitessce isn't installed in the test env
+
+# --- leafmap: ipyevents 404 --------------------------------------------------
+# leafmap.Map's interaction widget (ipyevents) ships its nbextension inside
+# the package, not under share/jupyter/nbextensions, so
+# require_dependencies() can't serve it locally and the browser 404s on
+# /ipyevents.js before falling back to the CDN (the widget then loads and
+# renders fine). Pre-existing resolution gap -- the right fix is local
+# serving, tracked separately -- so tolerate the 404 here.
+"website/widgets/leafmap/examples/01_quickstart.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/02_basemaps.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/03_vector_data.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/04_choropleth.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/05_raster_cog.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/06_split_map.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/07_bounds_viewport_chart.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/08_zoom_center.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/09_clicked_detail.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/10_drawn_features_zonal.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/12_in_place_updates.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/13_layout_sizing.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/leafmap/examples/14_read_on_demand.py":
+  allowed_404s: ["ipyevents.js"]
+"website/widgets/drawdata/examples/07_classifier_boundary.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/08_regression_fit.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/10_clustering.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+"website/widgets/drawdata/examples/11_fit_on_demand.py":
+  allowed_errors: ["<svg> attribute height: Expected length"]
+
+# --- localtileserver ----------------------------------------------------------
+# A TileClient runs its tile server via an in-process uvicorn, which
+# reconfigures uvicorn's logging process-wide: the Shiny app then serves fine
+# but never emits the "Uvicorn running on" stderr line that shiny_app_gen's
+# readiness probe waits for (repro: any app that constructs a TileClient).
+# Nothing the suite can wait on -- skip.
+"website/widgets/localtileserver/examples/01_quickstart.py":
+  skip: TileClient's in-process uvicorn suppresses the readiness log line shiny_app_gen waits for
+"website/widgets/localtileserver/examples/02_restyle.py":
+  skip: TileClient's in-process uvicorn suppresses the readiness log line shiny_app_gen waits for
+"website/widgets/localtileserver/examples/03_click_sample.py":
+  skip: TileClient's in-process uvicorn suppresses the readiness log line shiny_app_gen waits for
+"website/widgets/localtileserver/examples/04_draw_zonal_stats.py":
+  skip: TileClient's in-process uvicorn suppresses the readiness log line shiny_app_gen waits for
+
+# --- Examples that need data not in the repo ----------------------------------
+# The gaia-5m.parquet sample (5M rows) is deliberately not committed (see
+# website/guide/linked-views/data/README.md); fetching it per CI shard would
+# be slow and flaky.
+"website/guide/linked-views/examples/18_datashader_brush_summaries.py":
+  skip: needs gaia-5m.parquet, which is deliberately not committed (see data/README.md)
+"website/guide/linked-views/examples/19_scattergl_lasso_raw_points.py":
+  skip: needs gaia-5m.parquet, which is deliberately not committed (see data/README.md)
+"website/guide/linked-views/examples/20_mosaic_brush_in_widget.py":
+  skip: needs gaia-5m.parquet, which is deliberately not committed (see data/README.md)
+
+# --- niivue: upstream demo-data host is dead ----------------------------------
+# Every niivue example loads its volumes from niivue.com/demos/images, which
+# 404s for every file (mni152.nii.gz, pcasl.nii.gz, aal.*, BrainMesh.*,
+# narps-*) since niivue moved to the mono repo. Some files exist on the
+# replacement host (niivue.github.io/niivue-demo-images, e.g. mni152.nii.gz)
+# but aal/BrainMesh/narps don't, so the page needs a data-host migration
+# beyond this PR. 09 additionally fetches aal.json server-side at import, so
+# it can't boot at all.
+"website/widgets/niivue/examples/01_quickstart.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/02_slice_types.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/03_stat_overlay.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/04_mesh.py":
+  skip: loads meshes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/06_frame4d.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/07_location_accessor.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/08_rate_limiting.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+"website/widgets/niivue/examples/09_atlas_label.py":
+  skip: fetches aal.json server-side at import from niivue.com/demos/images, which 404s upstream
+"website/widgets/niivue/examples/12_save_location.py":
+  skip: loads volumes from niivue.com/demos/images, which 404s for every file upstream
+
+# --- More third-party phone-home/telemetry noise ------------------------------
+# aladin-lite pings a usage logger on every init; the endpoint is flaky (the
+# deep suite skips the related HiPS outage class entirely --
+# aladin_hips_outage_as_skip in tests/playwright/conftest.py)
+
+# pygwalker phones home for an update check on load; the endpoint doesn't
+# allow CORS from our origin, logging console errors and failing the request
+
+"website/widgets/ipyaladin/examples/01_quickstart.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/02_navigate_from_input.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/03_survey_colormap_switch.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/04_catalog_overlay.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/05_footprints_moc.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/06_clicked_object.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/07_selected.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/08_whats_in_view.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/09_rate_limiting.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/10_update_in_place_vs_rerender.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/11_jscatter_stars_on_sky.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/12_layout.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/ipyaladin/examples/13_save_view.py":
+  allowed_404s: ["AladinLiteLogger"]
+"website/widgets/pygwalker/examples/01_quickstart.py":
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/02_build_a_chart.py":
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/03_save_and_export.py":
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/04_scale.py":
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/05_filter_and_persist_spec.py":
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/06_linked_export_to_plotly.py":
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
+  allowed_404s: ["check_updates"]
+"website/widgets/pygwalker/examples/07_layout_sizing.py":
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
+  allowed_404s: ["check_updates"]
+
+# maplibre's luma.gl runtime logs this known-benign message intermittently
+# under CI CPU contention (see KEPLERGL_ALLOWED_ERRORS in
+# tests/playwright/conftest.py)
+"website/widgets/maplibre/examples/11_rate_limiting.py":
+  allowed_errors: ["luma.gl: This version of luma.gl has already been initialized"]
+"website/widgets/maplibre/examples/17_layout_sizing.py":
+  allowed_errors: ["luma.gl: This version of luma.gl has already been initialized"]
+
+# --- CI-environment console noise --------------------------------------------
+# Chromium's headless Linux build (CI) has no WebGPU, so embedding-atlas's
+# embedding view logs these on every load (the deep Playwright suite filters
+# the same substring -- see tests/playwright/embedding_atlas_accessors).
+"website/guide/performance/examples/16_bigdata_embedding_atlas.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/01_quickstart.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/02_compute_projection.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/03_auto_labels.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/04_images.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/05_predicate_query.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/06_selection_table.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/07_update_in_place.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/08_predicate_to_plotly.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/09_selection_to_cards.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/10_selection_summary_stub.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/11_layout.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/12_export_selection.py":
+  allowed_errors: ["WebGPU"]
+
+# lonboard's luma.gl runtime logs this known-benign message intermittently
+# under CI CPU contention (same message as KEPLERGL_ALLOWED_ERRORS in
+# tests/playwright/conftest.py)
+"website/guide/performance/examples/10_ratelimit_lonboard.py":
+  allowed_errors: ["luma.gl: This version of luma.gl has already been initialized"]

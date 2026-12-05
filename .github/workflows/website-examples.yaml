@@ -1,0 +1,84 @@
+name: website-examples.yaml
+
+on:
+  push:
+    branches: ["main", "rc-*"]
+    paths:
+      - "shinywidgets/**/*"
+      - "js/**/*"
+      - "website/**/*"
+      - "tests/**/*"
+      - "Makefile"
+      - "pyproject.toml"
+      - ".github/workflows/website-examples.yaml"
+  pull_request:
+    paths:
+      - "shinywidgets/**/*"
+      - "js/**/*"
+      - "website/**/*"
+      - "tests/**/*"
+      - "Makefile"
+      - "pyproject.toml"
+      - ".github/workflows/website-examples.yaml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  UV_VERSION: "0.13.x"
+
+# Smoke-boots every website widget/guide example in a browser. Runs in its own
+# workflow (parallel to py-check's jobs) so the repo's ~5-minute CI wall-clock
+# is unchanged as long as shards stay within the 10-minute job timeout.
+jobs:
+  py-examples:
+    runs-on: ubuntu-latest
+    # Shard steps are individually bounded (10 min each); bound the whole
+    # job too so a stuck install can't hold a runner
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6.1.0
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          cache-suffix: examples
+
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+
+      - name: Install dependencies
+        run: uv sync --python 3.12 --all-groups
+
+      # The guardrail is part of the unit suite, which py-check only runs for
+      # non-website changes -- run it here too so a website-only PR can't add
+      # an example file without a manifest entry (or a stale entry) unnoticed
+      - name: Run manifest guardrail
+        if: matrix.shard == 0
+        run: uv run pytest tests/unit/test_examples_manifest.py -q
+
+      - name: Run website example smoke tests (shard ${{ matrix.shard }}/6)
+        # Healthy shards should finish in ~5 minutes; kill stragglers quickly
+        timeout-minutes: 10
+        # Retry failures twice, matching the py-playwright job's flake posture
+        run: make test-examples PYTEST_EXAMPLES_ARGS="--num-shards 6 --shard-id ${{ matrix.shard }} -n 3 --reruns 2 --reruns-delay 5"
+
+      # reactable and vizarr can't join the shared test group (ipyreact and
+      # zarr<3 pins respectively), so their examples run with dependency
+      # overlays, once (shard 0)
+      - name: Run overlay example smoke tests
+        if: matrix.shard == 0
+        timeout-minutes: 10
+        run: |
+          make test-examples-reactable PYTEST_EXAMPLES_ARGS="-n 3 --reruns 2 --reruns-delay 5"
+          make test-examples-vizarr PYTEST_EXAMPLES_ARGS="-n 3 --reruns 2 --reruns-delay 5"

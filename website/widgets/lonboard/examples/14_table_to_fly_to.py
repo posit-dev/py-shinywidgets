@@ -35,7 +35,7 @@ with ui.layout_columns(col_widths=[5, 7]):
 
 @reactive.effect
 def _fly_to_selected():
-    rows = req(table.selected_rows())
+    rows = req(table.selected())
     row = cities().iloc[rows[0]]
     # table drives the map: selecting a row flies the camera there, without
     # re-sending the 20 points or losing any in-place styling
