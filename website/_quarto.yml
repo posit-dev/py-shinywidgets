@@ -27,7 +27,7 @@ website:
   site-url: https://shinywidgets.org/
   page-navigation: true
   llms-txt: true
-  # Draft pages (vitessce, until render_vitessce ships) are not rendered at all.
+  # Draft pages are not rendered at all.
   draft-mode: gone
   search:
     location: navbar
@@ -124,6 +124,7 @@ website:
                 - widgets/mols2grid/index.md
                 - widgets/nglview/index.md
                 - widgets/vizarr/index.md
+                - widgets/vitessce/index.md
                 - widgets/niivue/index.md
                 - widgets/ipyaladin/index.md
                 - widgets/rerun/index.md
@@ -193,7 +194,7 @@ quartodoc:
     - title: 3D
       contents: [render_k3d, render_pythreejs, render_pyvista, render_ipyvolume]
     - title: Scientific
-      contents: [render_mols2grid, render_nglview, render_vizarr, render_niivue, render_ipyaladin, render_rerun]
+      contents: [render_mols2grid, render_nglview, render_vizarr, render_vitessce, render_niivue, render_ipyaladin, render_rerun]
     - title: Networks
       contents: [render_ipycytoscape, render_ipysigma]
     - title: "Input & drawing"
