@@ -91,7 +91,10 @@
 # vizarr pins zarr<3, so it stays out of the shared test group. Covered by
 # `make test-examples-vizarr` (CI runs it on shard 0).
 "website/widgets/vizarr/examples/01_quickstart.py":
-  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+  # vizarr itself needs the overlay, AND this example's sample dataset
+  # (minio-dev.openmicroscopy.org .../6001240.zarr) 404s upstream -- it needs
+  # a new data source, not just a smoke-test allowance
+  skip: overlay-only AND its IDR sample zarr 404s upstream (needs a new dataset)
 "website/widgets/vizarr/examples/02_numpy_array.py":
   skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
 "website/widgets/vizarr/examples/03_multichannel_contrast.py":
@@ -323,4 +326,6 @@
 # contention with anywidget <0.11.1 (manzt/anywidget#1032; the deep suite
 # xfails the same class of failure via ANYWIDGET_INIT_XFAIL)
 "website/guide/linked-views/examples/12_lonboard_plotly_bidirectional.py":
+  allowed_errors: ["[anywidget] Failed to initialize model"]
+"website/widgets/lonboard/examples/11_viewport_to_chart.py":
   allowed_errors: ["[anywidget] Failed to initialize model"]
