@@ -23,7 +23,13 @@ def test_every_example_file_is_app_or_manifested() -> None:
         if (
             not app
             and ov is not None
-            and (ov.skip or ov.no_widget or ov.allowed_errors or ov.allowed_404s)
+            and (
+                ov.skip
+                or ov.no_widget
+                or ov.allowed_errors
+                or ov.allowed_404s
+                or ov.overlay
+            )
         ):
             problems.append(f"{rel}: app-only override keys on a not_app file")
     assert not problems, "\n".join(problems)

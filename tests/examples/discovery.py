@@ -27,6 +27,7 @@ _OVERRIDE_KEYS = {
     "allowed_404s",
     "wait_selector",
     "allow_output_error",
+    "overlay",
 }
 
 
@@ -44,6 +45,10 @@ class Override:
     # .shiny-output-error (e.g. the render_pydeck deprecation demo)
     wait_selector: str | None = None
     allow_output_error: bool = False
+    # overlay: name of the dependency overlay this example needs (e.g.
+    # "reactable"); skipped in the shared run, run by the matching
+    # SHINYWIDGETS_EXAMPLES_OVERLAY overlay run
+    overlay: str | None = None
 
 
 @dataclass(frozen=True)
@@ -80,6 +85,8 @@ def load_manifest(path: Path = MANIFEST_PATH) -> dict[str, Override]:
                 raise ValueError(f"{rel}: {key} must be a boolean")
         if "wait_selector" in entry and not isinstance(entry["wait_selector"], str):
             raise ValueError(f"{rel}: wait_selector must be a string")
+        if "overlay" in entry and not isinstance(entry["overlay"], str):
+            raise ValueError(f"{rel}: overlay must be a string")
         overrides[rel] = Override(
             not_app=entry.get("not_app"),
             skip=entry.get("skip"),
@@ -88,6 +95,7 @@ def load_manifest(path: Path = MANIFEST_PATH) -> dict[str, Override]:
             allowed_404s=tuple(entry.get("allowed_404s", ())),
             wait_selector=entry.get("wait_selector"),
             allow_output_error=bool(entry.get("allow_output_error", False)),
+            overlay=entry.get("overlay"),
         )
     return overrides
 

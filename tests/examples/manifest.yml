@@ -39,76 +39,76 @@
   allowed_404s: ["anywidget-0.0"]
 
 # --- Examples that need a dependency overlay (skipped in the shared run) -----
-# reactable pins ipyreact<=0.4.1, which conflicts with the test group's
-# ipyreact>=0.6 (see REACTABLE_OVERLAY in the Makefile). Covered by
-# `make test-examples-reactable` (CI runs it on shard 0).
+# `overlay: <name>` skips the example unless SHINYWIDGETS_EXAMPLES_OVERLAY
+# names that overlay (see the test-examples-* Makefile targets; CI runs them
+# on shard 0). reactable pins ipyreact<=0.4.1, conflicting with the test
+# group's ipyreact>=0.6 (see REACTABLE_OVERLAY in the Makefile).
 "website/guide/layout-and-theming/examples/03_dark_mode.py":
   # Needs reactable (only runs under the dependency overlay), but also
   # ipyleaflet, whose nbextension lookup the overlay breaks -- no environment
   # runs both
   skip: imports both reactable (needs the overlay) and ipyleaflet (breaks under the overlay)
 "website/widgets/altair/examples/13_brush_to_reactable_table.py":
-  skip: imports reactable, which needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/01_quickstart.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/02_formatting_styling.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/03_grouping.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
   # react-table logs this about the aggregate column config on load; the
   # table still renders
   allowed_errors: ["Invalid column.aggregate option"]
 "website/widgets/reactable/examples/04_expandable_details.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/05_custom_cells.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/06_theming.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/07_column_groups_footers.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/08_selected_rows.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/09_page_sorted.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/10_filter_search.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/11_rate_limiting.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/12_inplace_props.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/13_update_data.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/14_selection_to_detail.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/15_search_to_chart.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/16_row_click.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 "website/widgets/reactable/examples/17_export_selected.py":
-  skip: reactable needs the dependency overlay (see REACTABLE_OVERLAY); covered by `make test-examples-reactable`
+  overlay: reactable
 
 
-# vizarr pins zarr<3, so it stays out of the shared test group. Covered by
-# `make test-examples-vizarr` (CI runs it on shard 0).
+# vizarr pins zarr<3, so it stays out of the shared test group.
 "website/widgets/vizarr/examples/01_quickstart.py":
-  # vizarr itself needs the overlay, AND this example's sample dataset
-  # (minio-dev.openmicroscopy.org .../6001240.zarr) 404s upstream -- it needs
-  # a new data source, not just a smoke-test allowance
-  skip: overlay-only AND its IDR sample zarr 404s upstream (needs a new dataset)
+  # The sample dataset (minio-dev.openmicroscopy.org .../6001240.zarr) 404s
+  # upstream -- the example needs a new data source, not just a smoke-test
+  # allowance. Not overlay-lifted: it stays skipped in every run.
+  skip: its IDR sample zarr 404s upstream (needs a new dataset)
 "website/widgets/vizarr/examples/02_numpy_array.py":
-  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+  overlay: vizarr
 "website/widgets/vizarr/examples/03_multichannel_contrast.py":
-  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+  overlay: vizarr
 "website/widgets/vizarr/examples/04_camera_view_state.py":
-  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+  overlay: vizarr
 "website/widgets/vizarr/examples/05_add_layer_in_place.py":
-  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+  overlay: vizarr
 "website/widgets/vizarr/examples/06_channel_toggle_rerender.py":
-  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+  overlay: vizarr
 "website/widgets/vizarr/examples/07_linked_minimap.py":
-  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+  overlay: vizarr
 "website/widgets/vizarr/examples/08_linked_histogram.py":
-  skip: vizarr pins zarr<3, so it stays out of the shared test group; covered by `make test-examples-vizarr`
+  overlay: vizarr
 
 # --- Examples that can't run in CI -------------------------------------------
 # vitessce's widget page is a draft until render_vitessce ships (see the repo
@@ -321,11 +321,3 @@
 # tests/playwright/conftest.py)
 "website/guide/performance/examples/10_ratelimit_lonboard.py":
   allowed_errors: ["luma.gl: This version of luma.gl has already been initialized"]
-
-# lonboard's multi-MB anywidget _esm can fail to initialize under CI CPU
-# contention with anywidget <0.11.1 (manzt/anywidget#1032; the deep suite
-# xfails the same class of failure via ANYWIDGET_INIT_XFAIL)
-"website/guide/linked-views/examples/12_lonboard_plotly_bidirectional.py":
-  allowed_errors: ["[anywidget] Failed to initialize model"]
-"website/widgets/lonboard/examples/11_viewport_to_chart.py":
-  allowed_errors: ["[anywidget] Failed to initialize model"]

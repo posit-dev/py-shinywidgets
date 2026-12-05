@@ -102,15 +102,15 @@ test-examples: ## smoke-test every website example app in a browser
 	$(PYTEST_EXAMPLES) $(PYTEST_EXAMPLES_ARGS)
 
 # Examples that need a dependency overlay are skipped in the shared run (see
-# tests/examples/manifest.yml); the INCLUDE_SKIPPED env var lifts those skips
-# for these -k-filtered overlay runs.
+# tests/examples/manifest.yml); SHINYWIDGETS_EXAMPLES_OVERLAY lifts the skip
+# for entries whose `overlay:` names that overlay.
 test-examples-reactable: ## smoke-test reactable website examples (needs the overlay; see REACTABLE_OVERLAY)
 	uv run playwright install chromium
-	SHINYWIDGETS_EXAMPLES_INCLUDE_SKIPPED=1 uv run $(REACTABLE_OVERLAY) pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples" -k reactable $(PYTEST_EXAMPLES_ARGS)
+	SHINYWIDGETS_EXAMPLES_OVERLAY=reactable uv run $(REACTABLE_OVERLAY) pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples" -k reactable $(PYTEST_EXAMPLES_ARGS)
 
 test-examples-vizarr: ## smoke-test vizarr website examples (needs the overlay; vizarr pins zarr<3)
 	uv run playwright install chromium
-	SHINYWIDGETS_EXAMPLES_INCLUDE_SKIPPED=1 uv run --with vizarr pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples" -k vizarr $(PYTEST_EXAMPLES_ARGS)
+	SHINYWIDGETS_EXAMPLES_OVERLAY=vizarr uv run --with vizarr pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples" -k vizarr $(PYTEST_EXAMPLES_ARGS)
 
 test-reactable: ## run reactable unit tests (needs the overlay; see REACTABLE_OVERLAY)
 	$(PYTEST_REACTABLE)
