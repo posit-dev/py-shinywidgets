@@ -198,3 +198,46 @@
 # import, so the app can't boot at all.
 "website/widgets/niivue/examples/09_atlas_label.py":
   skip: fetches aal.json from niivue.com/demos/images at import; that host 404s upstream
+
+# --- CI-environment console noise --------------------------------------------
+# Chromium's headless Linux build (CI) has no WebGPU, so embedding-atlas's
+# embedding view logs these on every load (the deep Playwright suite filters
+# the same substring -- see tests/playwright/embedding_atlas_accessors).
+"website/guide/performance/examples/16_bigdata_embedding_atlas.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/01_quickstart.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/02_compute_projection.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/03_auto_labels.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/04_images.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/05_predicate_query.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/06_selection_table.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/07_update_in_place.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/08_predicate_to_plotly.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/09_selection_to_cards.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/10_selection_summary_stub.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/11_layout.py":
+  allowed_errors: ["WebGPU"]
+"website/widgets/embedding-atlas/examples/12_export_selection.py":
+  allowed_errors: ["WebGPU"]
+
+# lonboard's luma.gl runtime logs this known-benign message intermittently
+# under CI CPU contention (same message as KEPLERGL_ALLOWED_ERRORS in
+# tests/playwright/conftest.py)
+"website/guide/performance/examples/10_ratelimit_lonboard.py":
+  allowed_errors: ["luma.gl: This version of luma.gl has already been initialized"]
+
+# lonboard's multi-MB anywidget _esm can fail to initialize under CI CPU
+# contention with anywidget <0.11.1 (manzt/anywidget#1032; the deep suite
+# xfails the same class of failure via ANYWIDGET_INIT_XFAIL)
+"website/guide/linked-views/examples/12_lonboard_plotly_bidirectional.py":
+  allowed_errors: ["[anywidget] Failed to initialize model"]
