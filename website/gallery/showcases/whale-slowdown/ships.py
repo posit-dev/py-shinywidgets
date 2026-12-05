@@ -81,7 +81,6 @@ def slowpokes(
 
 
 def highlight_sample(rel: duckdb.DuckDBPyRelation, n: int = MAX_HIGHLIGHT) -> pd.DataFrame:
-    row = rel.query("sel", "SELECT count(*) FROM sel").fetchone()
-    assert row is not None
-    sample = f"USING SAMPLE {int(n)} ROWS" if row[0] > n else ""
+    (count,) = rel.query("sel", "SELECT count(*) FROM sel").fetchall()[0]
+    sample = f"USING SAMPLE {int(n)} ROWS" if count > n else ""
     return rel.query("sel", f"SELECT lon, lat, sog FROM sel {sample}").df()

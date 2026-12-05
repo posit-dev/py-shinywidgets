@@ -44,7 +44,7 @@ with ui.layout_columns(col_widths=[8, 4]):
         def stat():
             where = atlas.predicate()
             clause = f"WHERE {where}" if where else ""
-            (n,) = con.sql(f"SELECT count(*) FROM rows {clause}").fetchone()
+            (n,) = con.sql(f"SELECT count(*) FROM rows {clause}").fetchall()[0]
             return f"{n:,} of {len(df):,} rows"
 
         @render.data_frame

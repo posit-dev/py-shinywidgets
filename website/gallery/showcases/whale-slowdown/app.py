@@ -197,8 +197,8 @@ def server(input: Any, output: Any, session: Any) -> None:
 
     @reactive.calc
     def n_selected() -> int:
-        row = selected().aggregate("count(*)").fetchone()
-        return int(row[0]) if row else 0
+        (n,) = selected().aggregate("count(*)").fetchall()[0]
+        return int(n)
 
     @render.ui
     def caption():

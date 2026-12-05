@@ -333,7 +333,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             clause = f"WHERE {where}" if where else ""
             n, reactions, comments = con.sql(
                 f"SELECT count(*), avg(reactions), avg(comments) FROM issues {clause}"
-            ).fetchone()
+            ).fetchall()[0]
             return f"{n:,} issues · {reactions:.2f} avg reactions · {comments:.2f} avg comments"
 ```
 
