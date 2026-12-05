@@ -119,3 +119,4 @@ the installed version, and on a mismatch prefer the library's own docs.
 | drawdata | `render_drawdata` | `shinywidgets[drawdata]` | Draw a dataset with your mouse | `references/widgets/drawdata.md` |
 | ipycanvas | `render_ipycanvas` | `shinywidgets[ipycanvas]` | Draw on a live HTML canvas, read mouse/keyboard events back | `references/widgets/ipycanvas.md` |
 | ipyfilechooser | `render_ipyfilechooser` | `shinywidgets[ipyfilechooser]` | Browse/pick server-side files, sandboxed to a directory | `references/widgets/ipyfilechooser.md` |
+| ipywebrtc | `render_ipywebrtc` | `shinywidgets[ipywebrtc]` | Camera/microphone capture — snapshots, video, audio to Python as bytes | `references/widgets/ipywebrtc.md` |
