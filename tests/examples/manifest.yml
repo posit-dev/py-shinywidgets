@@ -1,0 +1,12 @@
+# Per-example overrides for the website example smoke suite.
+# Keys are repo-relative paths of files under website/{widgets,guide}/*/examples/.
+# Guardrail: tests/unit/test_examples_manifest.py requires every example file
+# to be either discovered as an app or explained here.
+"website/guide/any-widget/examples/13_detached_task_context.py":
+  not_app: standalone script (`python file.py`), not a Shiny app
+"website/guide/any-widget/examples/sparkline_widget.py":
+  not_app: anywidget definition module imported by sibling examples
+"website/guide/updating-in-place/examples/globals.py":
+  not_app: shared-lifetime setup module imported by sibling examples
+"website/widgets/pydeck/examples/05_static_iframe.py":
+  no_widget: true

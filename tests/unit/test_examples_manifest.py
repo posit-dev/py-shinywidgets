@@ -1,0 +1,64 @@
+from __future__ import annotations
+
+import pytest
+
+from tests.examples.discovery import (
+    REPO_ROOT,
+    example_files,
+    is_app_source,
+    load_manifest,
+)
+
+
+def test_every_example_file_is_app_or_manifested() -> None:
+    overrides = load_manifest()
+    problems: list[str] = []
+    for rel in example_files():
+        ov = overrides.get(rel)
+        app = is_app_source(REPO_ROOT / rel)
+        if app and ov is not None and ov.not_app is not None:
+            problems.append(f"{rel}: marked not_app but looks like an app")
+        if not app and (ov is None or ov.not_app is None):
+            problems.append(f"{rel}: not an app; add a not_app manifest entry")
+        if (
+            not app
+            and ov is not None
+            and (ov.skip or ov.no_widget or ov.allowed_errors or ov.allowed_404s)
+        ):
+            problems.append(f"{rel}: app-only override keys on a not_app file")
+    assert not problems, "\n".join(problems)
+
+
+def test_manifest_entries_reference_existing_files() -> None:
+    existing = set(example_files())
+    stale = [rel for rel in load_manifest() if rel not in existing]
+    assert not stale, f"manifest entries for missing files: {stale}"
+
+
+def test_manifest_reasons_are_nonempty() -> None:
+    bad = [
+        rel
+        for rel, ov in load_manifest().items()
+        if (ov.not_app is not None and not ov.not_app.strip())
+        or (ov.skip is not None and not ov.skip.strip())
+    ]
+    assert not bad, f"manifest entries with empty reasons: {bad}"
+
+
+def test_is_app_source(tmp_path) -> None:
+    express = tmp_path / "express.py"
+    express.write_text("from shiny.express import ui\n")
+    core = tmp_path / "core.py"
+    core.write_text("from shiny import App, ui\napp = App(ui.page_fluid(), None)\n")
+    helper = tmp_path / "helper.py"
+    helper.write_text("import traitlets\n\nVALUE = 1\n")
+    assert is_app_source(express)
+    assert is_app_source(core)
+    assert not is_app_source(helper)
+
+
+def test_load_manifest_rejects_unknown_keys(tmp_path) -> None:
+    manifest = tmp_path / "manifest.yml"
+    manifest.write_text('"website/widgets/x/examples/a.py":\n  bogus: true\n')
+    with pytest.raises(ValueError, match="bogus"):
+        load_manifest(manifest)
