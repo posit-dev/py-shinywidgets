@@ -7,13 +7,9 @@ upstream: https://vitessce.io
 hero: img/hero.webp
 tagline: Coordinated single-cell and spatial-omics dashboards -- spatial views, embeddings, heatmaps, and cell-set legends -- as one Shiny output that's also a Shiny input.
 accessors: []
-status: "PR #374 (unreleased)"
 description: "Coordinated single-cell and spatial-omics dashboards -- spatial views, embeddings, heatmaps, and cell-set legends -- as one Shiny output that's also a Shiny input."
 image: "img/hero.webp"
-draft: true
 ---
-
-> **This guide documents `render_vitessce`, an unmerged renderer proposed in [PR #374](https://github.com/posit-dev/py-shinywidgets/pull/374). It is not on `main` and not part of a release yet.**
 
 [Vitessce](https://vitessce.io) is the standard coordinated multi-view viewer for single-cell and spatial-omics
 data, built and maintained by the [HIDIVE Lab](https://hidivelab.org/) (Harvard Medical School) for the HuBMAP and

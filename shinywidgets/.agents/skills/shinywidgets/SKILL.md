@@ -101,6 +101,7 @@ the installed version, and on a mismatch prefer the library's own docs.
 | mols2grid | `render_mols2grid` | `shinywidgets[mols2grid]` | A searchable grid of 2D chemical structures | `references/widgets/mols2grid.md` |
 | NGLView | `render_nglview` | `shinywidgets[nglview]` | A WebGL molecular structure/trajectory viewer | `references/widgets/nglview.md` |
 | vizarr | `render_vizarr` | `shinywidgets[vizarr]` | Pan/zoom gigapixel multichannel bioimages (OME-Zarr) | `references/widgets/vizarr.md` |
+| Vitessce | `render_vitessce` | `shinywidgets[vitessce]` | Coordinated single-cell/spatial-omics dashboards as a Shiny input | `references/widgets/vitessce.md` |
 | NiiVue | `render_niivue` | `shinywidgets[niivue]` | A clinical-grade WebGL2 neuroimaging viewer | `references/widgets/niivue.md` |
 | ipyaladin | `render_ipyaladin` | `shinywidgets[ipyaladin]` | A real-sky atlas that pans, zooms, and clicks | `references/widgets/ipyaladin.md` |
 | Rerun | `render_rerun` | `shinywidgets[rerun]` | Stream multimodal, time-indexed data (3D, images, plots) | `references/widgets/rerun.md` |
