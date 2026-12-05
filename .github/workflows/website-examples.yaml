@@ -34,6 +34,9 @@ env:
 jobs:
   py-examples:
     runs-on: ubuntu-latest
+    # Shard steps are individually bounded (10 min each); bound the whole
+    # job too so a stuck install can't hold a runner
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       matrix:

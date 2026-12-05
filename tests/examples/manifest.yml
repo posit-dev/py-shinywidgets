@@ -8,6 +8,8 @@
   not_app: anywidget definition module imported by sibling examples
 "website/guide/updating-in-place/examples/globals.py":
   not_app: shared-lifetime setup module imported by sibling examples
+"website/guide/performance/examples/lifetimes/globals.py":
+  not_app: shared-lifetime setup module imported by sibling examples
 
 # --- Apps that intentionally render no widget -------------------------------
 "website/widgets/pydeck/examples/05_static_iframe.py":

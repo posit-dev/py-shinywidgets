@@ -14,7 +14,10 @@ from pathlib import Path
 import yaml
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-EXAMPLE_GLOBS = ("website/widgets/*/examples/*.py", "website/guide/*/examples/*.py")
+EXAMPLE_GLOBS = (
+    "website/widgets/*/examples/**/*.py",
+    "website/guide/*/examples/**/*.py",
+)
 MANIFEST_PATH = Path(__file__).parent / "manifest.yml"
 
 APP_MARKERS = ("from shiny.express", "App(")
