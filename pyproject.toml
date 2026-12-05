@@ -282,6 +282,7 @@ test = [
   "ipycanvas",
   "ipycytoscape",
   "ipydatagrid>=1.2.0",
+  "ipydeck",
   "ipyfilechooser",
   "ipyleaflet>=0.20.0",
   "ipysigma",
@@ -304,6 +305,9 @@ test = [
   # Python 3.15+ yet, so lonboard can't be installed there
   "lonboard; python_version < '3.15'",
   "maplibre[anywidget]",
+  # mapwidget and ipydeck aren't shinywidgets integrations (the any-widget
+  # guide's third-party examples use them via the generic render_widget)
+  "mapwidget",
   "mols2grid>=2.2.0,<3",
   "nglview",
   "pandas",
