@@ -22,6 +22,9 @@ later, from a button or a chat handler. This article is where those shared rules
 documents its own accessors in detail, and the companion [cheat sheet](cheatsheet.md) lists every accessor on
 every renderer.
 
+**Experimental**: accessor names, return shapes, and which accessors are opt-in may change in a future
+release without a deprecation cycle.
+
 ## The mental model: accessors are inputs that remember
 
 Every accessor follows the same rules, regardless of which widget or gesture it reports:
