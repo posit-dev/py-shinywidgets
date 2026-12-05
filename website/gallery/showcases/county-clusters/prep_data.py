@@ -70,8 +70,9 @@ def write_supplement_geojson() -> None:
 
     The Census endpoint doesn't send CORS headers (so the app can't fetch it
     at runtime in the browser) -- commit a normalized copy instead: an `id`
-    per feature to match the plotly file, and 5-decimal coordinates (~1 m),
-    which shrinks the download by roughly half.
+    per feature to match the plotly file, 5-decimal coordinates (~1 m), which
+    shrinks the download by roughly half, and rings rewound to the d3-geo
+    convention (see orient_rings).
     """
     if SUPPLEMENT_GEOJSON.exists():
         return
@@ -86,11 +87,35 @@ def write_supplement_geojson() -> None:
         feature["geometry"]["coordinates"] = round_coords(
             feature["geometry"]["coordinates"]
         )
+        orient_rings(feature["geometry"])
     tmp = SUPPLEMENT_GEOJSON.with_suffix(".tmp")
     with open(tmp, "w") as f:
         json.dump(gj, f, separators=(",", ":"))
     tmp.rename(SUPPLEMENT_GEOJSON)
     print(f"{len(gj['features'])} supplemental county shapes -> {SUPPLEMENT_GEOJSON}")
+
+
+def orient_rings(geometry: dict) -> None:
+    """Rewind rings to the d3-geo convention: clockwise exteriors, CCW holes.
+
+    The Census file is RFC 7946 compliant (counterclockwise exteriors), but
+    plotly.js choropleths render with d3-geo, which treats a CCW exterior
+    ring as the polygon's *complement* -- each feature fills everything on
+    the map except its own footprint.
+    """
+    polygons = (
+        geometry["coordinates"]
+        if geometry["type"] == "MultiPolygon"
+        else [geometry["coordinates"]]
+    )
+    for polygon in polygons:
+        for i, ring in enumerate(polygon):
+            if (signed_area(ring) > 0) == (i == 0):
+                ring.reverse()
+
+
+def signed_area(ring: list) -> float:
+    return sum(x1 * y2 - x2 * y1 for (x1, y1), (x2, y2) in zip(ring, ring[1:])) / 2
 
 
 def round_coords(coords: object, digits: int = 5) -> object:
