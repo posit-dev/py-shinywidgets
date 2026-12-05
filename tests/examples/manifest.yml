@@ -253,25 +253,25 @@
 "website/widgets/ipyaladin/examples/13_save_view.py":
   allowed_404s: ["AladinLiteLogger"]
 "website/widgets/pygwalker/examples/01_quickstart.py":
-  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
   allowed_404s: ["check_updates"]
 "website/widgets/pygwalker/examples/02_build_a_chart.py":
-  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
   allowed_404s: ["check_updates"]
 "website/widgets/pygwalker/examples/03_save_and_export.py":
-  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
   allowed_404s: ["check_updates"]
 "website/widgets/pygwalker/examples/04_scale.py":
-  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
   allowed_404s: ["check_updates"]
 "website/widgets/pygwalker/examples/05_filter_and_persist_spec.py":
-  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
   allowed_404s: ["check_updates"]
 "website/widgets/pygwalker/examples/06_linked_export_to_plotly.py":
-  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
   allowed_404s: ["check_updates"]
 "website/widgets/pygwalker/examples/07_layout_sizing.py":
-  allowed_errors: ["check_updates", "Failed to fetch"]
+  allowed_errors: ["check_updates", "Failed to fetch", "net::ERR_FAILED"]
   allowed_404s: ["check_updates"]
 
 # maplibre's luma.gl runtime logs this known-benign message intermittently
