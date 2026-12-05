@@ -4,8 +4,8 @@ from collections.abc import Iterator
 from typing import List
 
 import pytest
+import shinywidgets
 import shinywidgets._pythreejs as sp
-import shinywidgets._render_widget as rw
 from shiny import Session
 from shiny.session import session_context
 from shiny.types import SilentException
@@ -79,7 +79,7 @@ def test_camera_removal_cancels_readers() -> None:
 
     fig = ipv.Figure()
     fig.camera  # materialize the (lazy) default camera
-    r = rw.render_ipyvolume()
+    r = shinywidgets.render_ipyvolume()
     r._widget = fig  # stands in for _render()
     r._accessors.on_render(fig)
     context = Context()
@@ -98,7 +98,7 @@ def test_renderer_camera_returns_the_live_camera() -> None:
 
     fig = ipv.Figure()
     fig.camera  # materialize the (lazy) default camera
-    r = rw.render_ipyvolume()
+    r = shinywidgets.render_ipyvolume()
     with pytest.raises(SilentException):
         r.camera()  # cancels before the first render
     r._widget = fig  # stands in for _render()
@@ -118,7 +118,7 @@ def test_pythreejs_camera_follows_orbit_state() -> None:
     scene = pythreejs.Scene()
     camera = pythreejs.PerspectiveCamera(position=[0, 0, 5])
     renderer = pythreejs.Renderer(scene=scene, camera=camera)
-    r = rw.render_pythreejs()
+    r = shinywidgets.render_pythreejs()
     r._widget = renderer  # stands in for _render()
     r._accessors.on_render(renderer)
     assert r.camera() is camera  # the live camera, seeded as not-yet-orbited
@@ -136,7 +136,7 @@ def test_equal_pose_camera_replacement_still_invalidates() -> None:
 
     fig = ipv.Figure()
     old = fig.camera  # materialize the (lazy) default camera
-    r = rw.render_ipyvolume()
+    r = shinywidgets.render_ipyvolume()
     r._widget = fig  # stands in for _render()
     r._accessors.on_render(fig)
 
@@ -172,7 +172,7 @@ def test_pythreejs_camera_follows_a_rerender_in_the_same_pose() -> None:
         return pythreejs.Renderer(scene=pythreejs.Scene(), camera=camera)
 
     first, second = renderer(), renderer()
-    r = rw.render_pythreejs()
+    r = shinywidgets.render_pythreejs()
     seen = reads_across_rerender(r, first, second, r.camera)
     assert len(seen) == 2
     assert seen[0] is first.camera
@@ -183,7 +183,7 @@ def test_ipyvolume_camera_follows_a_rerender_in_the_same_pose() -> None:
     import ipyvolume as ipv
 
     first, second = ipv.Figure(), ipv.Figure()
-    r = rw.render_ipyvolume()
+    r = shinywidgets.render_ipyvolume()
     seen = reads_across_rerender(r, first, second, r.camera)
     assert len(seen) == 2
     assert seen[0] is first.camera

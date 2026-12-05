@@ -6,7 +6,7 @@ from typing import Any
 
 import networkx as nx
 import pytest
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_ipysigma as rw
 import shinywidgets._render_widget_base as rwb
 from ipysigma import Sigma
 from shiny import Session

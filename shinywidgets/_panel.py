@@ -13,7 +13,7 @@ from ._accessors import AccessorSpec, Emit
 if TYPE_CHECKING:
     from jupyter_bokeh import BokehModel
 
-    from ._render_widget import render_panel
+    from ._render.render_panel import render_panel
 
 # Accessor slot names are prefixed so a parameter named like a declared
 # accessor (or "value", which AccessorSpec reserves) can't collide with one

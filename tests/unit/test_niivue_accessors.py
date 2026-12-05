@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import List
 
 import shinywidgets._niivue as sn
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_niivue as rw
 from shiny import Session
 from shiny.session import session_context
 

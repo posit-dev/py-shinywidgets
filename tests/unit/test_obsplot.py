@@ -5,7 +5,7 @@ import asyncio
 import ipywidgets as widgets
 import pytest
 import shinywidgets
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_obsplot as rw
 from shiny.session import session_context
 from shinywidgets._as_widget import as_widget
 
@@ -17,7 +17,6 @@ SPEC = {"marks": [Plot.ruleY([0])]}
 
 
 def test_render_obsplot_is_exported() -> None:
-    assert "render_obsplot" in rw.__all__
     assert "render_obsplot" in shinywidgets.__all__
     assert shinywidgets.render_obsplot is rw.render_obsplot
 

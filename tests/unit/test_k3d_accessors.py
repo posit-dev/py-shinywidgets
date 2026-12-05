@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import pytest
 import shinywidgets._k3d as sk
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_k3d as rw
 from shiny import Session
 from shiny.session import session_context
 

@@ -226,7 +226,7 @@ def anchors(page: Page, base: str) -> list[str]:
 
 
 SOURCE_LINK = re.compile(
-    r"^https://github\.com/posit-dev/py-shinywidgets/blob/main/shinywidgets/_render_widget\.py#L\d+-L\d+$"
+    r"^https://github\.com/posit-dev/py-shinywidgets/blob/main/shinywidgets/_render/render_plotly\.py#L\d+-L\d+$"
 )
 
 

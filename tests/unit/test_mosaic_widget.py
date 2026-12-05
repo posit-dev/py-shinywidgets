@@ -5,7 +5,7 @@ import asyncio
 import ipywidgets as widgets
 import pytest
 import shinywidgets
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_mosaic_widget as rw
 from shiny.session import session_context
 
 pytest.importorskip("mosaic_widget")
@@ -15,7 +15,6 @@ SPEC = {"plot": [{"mark": "dot", "data": {"from": "t"}, "x": "x", "y": "y"}]}
 
 
 def test_render_mosaic_widget_is_exported() -> None:
-    assert "render_mosaic_widget" in rw.__all__
     assert "render_mosaic_widget" in shinywidgets.__all__
     assert shinywidgets.render_mosaic_widget is rw.render_mosaic_widget
 

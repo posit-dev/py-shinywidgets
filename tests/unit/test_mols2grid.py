@@ -10,7 +10,7 @@ import ipywidgets as widgets
 import mols2grid
 import pandas as pd
 import pytest
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_mols2grid as rw
 from mols2grid.molgrid import MolGrid
 from mols2grid.widget import MolGridWidget
 from shiny import Session

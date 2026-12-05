@@ -10,7 +10,7 @@ from types import ModuleType
 
 import pytest
 import shinywidgets
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_nglview as rw
 from ipywidgets import Widget
 from shiny import Session, reactive
 from shiny.reactive import Context

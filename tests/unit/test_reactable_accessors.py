@@ -125,9 +125,9 @@ def test_text_streams_debounce_but_clicks_dont() -> None:
 SHARED_BEFORE = dict(sw.SHARED_WIDGETS)
 
 pytest.importorskip("reactable")
-import shinywidgets._render_widget as rw  # noqa: E402
+import shinywidgets._render.render_reactable as rw  # noqa: E402
 from reactable import Reactable  # noqa: E402
-from shinywidgets._render_widget import render_reactable  # noqa: E402
+from shinywidgets._render.render_reactable import render_reactable  # noqa: E402
 
 
 @pytest.fixture(scope="module", autouse=True)

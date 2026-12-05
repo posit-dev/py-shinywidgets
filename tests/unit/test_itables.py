@@ -6,7 +6,7 @@ import sys
 
 import pytest
 import shinywidgets
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_itables as rw
 import shinywidgets._render_widget_base as rwb
 from ipywidgets import Widget
 from shiny import Session, reactive
@@ -31,7 +31,6 @@ def render(renderer: rw.render_itables, session: Session) -> dict:
 def test_render_itables_is_exported_render_widget_base() -> None:
     assert shinywidgets.render_itables is rw.render_itables
     assert "render_itables" in shinywidgets.__all__
-    assert "render_itables" in rw.__all__
 
 
 def test_pandas_dataframe_is_coerced_to_itable(widget_session: Session) -> None:

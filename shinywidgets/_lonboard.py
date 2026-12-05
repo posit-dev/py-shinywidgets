@@ -15,6 +15,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, Any, Callable, Dict, Iterable
 
 from ._accessors import AccessorSpec, Emit, has_current_context
+from ._shinywidgets import reactive_read
 
 if TYPE_CHECKING:
     import geopandas
@@ -49,10 +50,6 @@ def pick_frame(
     in-place changes on a long-lived map re-read the picked row.
     """
     if has_current_context():
-        # Local import: ._shinywidgets imports ._render_widget, which
-        # imports this module
-        from ._shinywidgets import reactive_read
-
         reactive_read(widget, "layers")
         for layer in widget.layers:
             if layer.has_trait("pickable"):
@@ -70,8 +67,6 @@ def pick_frame(
             'layer\'s pick yourself with `reactive_read(layer, "selected_index")`.'
         )
     if has_current_context() and layers[0].has_trait("table"):
-        from ._shinywidgets import reactive_read
-
         reactive_read(layers[0], "table")
     table = getattr(layers[0], "table", None)
     if table is None:

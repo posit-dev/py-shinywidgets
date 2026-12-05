@@ -3,8 +3,8 @@ from __future__ import annotations
 from typing import List, Optional
 
 import pytest
+import shinywidgets
 import shinywidgets._matplotlib as sm
-import shinywidgets._render_widget as rw
 from matplotlib.backend_bases import MouseButton, MouseEvent, PickEvent
 from matplotlib.figure import Figure
 from shiny import Session
@@ -98,7 +98,7 @@ def test_limits_seeds_and_follows_zooms(canvas) -> None:
 
 def test_renderer_methods_read_through_the_accessors(canvas) -> None:
     _, ax, _, cv = canvas
-    r = rw.render_matplotlib()
+    r = shinywidgets.render_matplotlib()
     r._widget = cv  # stands in for _render()
     r._accessors.on_render(cv)
     assert r.clicked() is None
@@ -113,12 +113,14 @@ def test_plotnine_shares_the_matplotlib_specs() -> None:
     # Same ipympl canvas, so plotnine shares matplotlib's specs (minus
     # picked(): plotnine geoms reject the picker= kwarg, so there's no way
     # to make a plotnine artist pickable through its API)
-    assert rw.render_plotnine._accessor_specs == (sm.CLICKED, sm.LIMITS)
+    assert shinywidgets.render_plotnine._accessor_specs == (sm.CLICKED, sm.LIMITS)
     assert (
-        rw.render_plotnine._accessor_specs[0] is rw.render_matplotlib._accessor_specs[0]
+        shinywidgets.render_plotnine._accessor_specs[0]
+        is shinywidgets.render_matplotlib._accessor_specs[0]
     )
     assert (
-        rw.render_plotnine._accessor_specs[1] is rw.render_matplotlib._accessor_specs[2]
+        shinywidgets.render_plotnine._accessor_specs[1]
+        is shinywidgets.render_matplotlib._accessor_specs[2]
     )
 
 

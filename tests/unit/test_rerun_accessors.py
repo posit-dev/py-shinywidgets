@@ -5,7 +5,7 @@ import sys
 from typing import List
 
 import pytest
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_rerun as rw
 import shinywidgets._rerun as sr
 from shiny import Session
 from shiny.session import session_context

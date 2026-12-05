@@ -23,7 +23,7 @@ Judge every integration against these four pillars. All four must be verified in
 
 ### 1. Renderer and coercion
 
-- Subclass `render_widget_base[ValueT, WidgetT]` in `shinywidgets/_render_widget.py`; put library-specific helpers in `shinywidgets/_<lib>.py`. Add the class to `__all__` in `_render_widget.py` and to the import + `__all__` in `shinywidgets/__init__.py`.
+- Subclass `render_widget_base[ValueT, WidgetT]` in a new `shinywidgets/_render/render_<lib>.py`; put library-specific helpers in `shinywidgets/_<lib>.py`. Import the class in `shinywidgets/__init__.py` and add it to `__all__` there.
 - If users naturally produce a non-widget object (e.g. `plotly.Figure`), add coercion in `_as_widget.py` (`as_widget()`).
 - Add a matching extra to `[project.optional-dependencies]` in `pyproject.toml` (and to the test/dev dependency groups that mirror the extras), and point the docstring + install-error messages at `pip install 'shinywidgets[<extra>]'`. Check whether the README documents per-integration extras (it had a table historically) and update it if so.
 - JS dependencies load through `require_dependencies()` (nbextension lookup, CDN fallback). A widget subclassed in the user's app module must still resolve its JS — check this if the library encourages subclassing.

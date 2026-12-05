@@ -9,7 +9,7 @@ import numpy as np
 import pandas as pd
 import pyarrow as pa
 import pytest
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_keplergl as rw
 from shiny import Session
 from shiny.session import session_context
 from shinywidgets._render_widget_base import set_layout_defaults

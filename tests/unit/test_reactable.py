@@ -5,7 +5,7 @@ from collections.abc import Iterator
 
 import pytest
 import shinywidgets
-import shinywidgets._render_widget as rw
+import shinywidgets._render.render_reactable as rw
 import shinywidgets._render_widget_base as rwb
 import shinywidgets._shinywidgets as sw
 from shiny.session import session_context
@@ -62,7 +62,6 @@ def render_one(
 
 
 def test_render_reactable_is_exported() -> None:
-    assert "render_reactable" in rw.__all__
     assert "render_reactable" in shinywidgets.__all__
     assert shinywidgets.render_reactable is rw.render_reactable
 

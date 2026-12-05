@@ -4,15 +4,19 @@ import sys
 import warnings
 
 import pytest
-import shinywidgets._render_widget as rw
+import shinywidgets
+import shinywidgets._render.render_bokeh as render_bokeh_module
+import shinywidgets._render.render_holoviews as render_holoviews_module
+import shinywidgets._render.render_panel as render_panel_module
 import shinywidgets._render_widget_base as rwb
 from htmltools import HTMLDependency, div
 from ipywidgets import Layout
 from shiny.session import session_context
+from shinywidgets._render.render_quak import restrict_quak_connection
 
 
 def test_render_embedding_atlas_is_render_widget_base() -> None:
-    renderer = rw.render_embedding_atlas()
+    renderer = shinywidgets.render_embedding_atlas()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
@@ -21,7 +25,7 @@ def test_render_embedding_atlas_renders_widget_as_is(widget_session) -> None:
     import pandas as pd
     from embedding_atlas.widget import EmbeddingAtlasWidget
 
-    r = rw.render_embedding_atlas()
+    r = shinywidgets.render_embedding_atlas()
     created = []
 
     @r
@@ -44,7 +48,7 @@ def test_render_embedding_atlas_respects_widget_layout_height(widget_session) ->
     import pandas as pd
     from embedding_atlas.widget import EmbeddingAtlasWidget
 
-    r = rw.render_embedding_atlas()
+    r = shinywidgets.render_embedding_atlas()
 
     @r
     def _():  # noqa: ANN202
@@ -97,7 +101,7 @@ def test_render_embedding_atlas_restricts_connection_by_default(widget_session) 
         return widget
 
     widget = _render_embedding_atlas_widget(
-        rw.render_embedding_atlas(), make_widget, widget_session
+        shinywidgets.render_embedding_atlas(), make_widget, widget_session
     )
 
     # Without the lockdown, any visitor could send SQL that reads/writes server
@@ -122,7 +126,7 @@ def test_render_embedding_atlas_allow_unrestricted_connection(widget_session) ->
         return EmbeddingAtlasWidget(df, x="x", y="y")
 
     widget = _render_embedding_atlas_widget(
-        rw.render_embedding_atlas(allow_unrestricted_connection=True),
+        shinywidgets.render_embedding_atlas(allow_unrestricted_connection=True),
         make_widget,
         widget_session,
     )
@@ -156,7 +160,7 @@ def test_render_embedding_atlas_respects_author_locked_connection(
 
     with pytest.warns(UserWarning, match="enable_external_access"):
         widget = _render_embedding_atlas_widget(
-            rw.render_embedding_atlas(), make_widget, widget_session
+            shinywidgets.render_embedding_atlas(), make_widget, widget_session
         )
 
     assert _duckdb_settings(
@@ -168,59 +172,57 @@ def test_render_embedding_atlas_respects_author_locked_connection(
 
 
 def test_render_bqplot_is_render_widget_base() -> None:
-    renderer = rw.render_bqplot()
+    renderer = shinywidgets.render_bqplot()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_ipyaladin_is_render_widget_base() -> None:
-    renderer = rw.render_ipyaladin()
+    renderer = shinywidgets.render_ipyaladin()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_k3d_is_render_widget_base() -> None:
-    renderer = rw.render_k3d()
+    renderer = shinywidgets.render_k3d()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_ipycanvas_is_render_widget_base() -> None:
-    renderer = rw.render_ipycanvas()
+    renderer = shinywidgets.render_ipycanvas()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_ipyvolume_is_render_widget_base() -> None:
-    renderer = rw.render_ipyvolume()
+    renderer = shinywidgets.render_ipyvolume()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_itables_is_render_widget_base() -> None:
-    renderer = rw.render_itables()
+    renderer = shinywidgets.render_itables()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_ipydatagrid_is_render_widget_base() -> None:
-    renderer = rw.render_ipydatagrid()
+    renderer = shinywidgets.render_ipydatagrid()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_ipyfilechooser_is_render_widget_base() -> None:
-    renderer = rw.render_ipyfilechooser()
+    renderer = shinywidgets.render_ipyfilechooser()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_ipyfilechooser_exported_from_package() -> None:
     import shinywidgets
 
-    assert shinywidgets.render_ipyfilechooser is rw.render_ipyfilechooser
+    assert shinywidgets.render_ipyfilechooser is shinywidgets.render_ipyfilechooser
     assert "render_ipyfilechooser" in shinywidgets.__all__
-    assert "render_ipyfilechooser" in rw.__all__
 
 
 def test_render_ipydatagrid_exported_from_package() -> None:
     import shinywidgets
 
-    assert shinywidgets.render_ipydatagrid is rw.render_ipydatagrid
+    assert shinywidgets.render_ipydatagrid is shinywidgets.render_ipydatagrid
     assert "render_ipydatagrid" in shinywidgets.__all__
-    assert "render_ipydatagrid" in rw.__all__
 
 
 def test_render_ipydatagrid_coerces_dataframe(widget_session) -> None:
@@ -229,7 +231,7 @@ def test_render_ipydatagrid_coerces_dataframe(widget_session) -> None:
     from ipydatagrid import DataGrid
 
     df = pd.DataFrame({"a": [1, 2, 3], "b": ["x", "y", "z"]})
-    r = rw.render_ipydatagrid()
+    r = shinywidgets.render_ipydatagrid()
 
     @r
     def _():  # noqa: ANN202
@@ -255,7 +257,7 @@ def test_render_ipydatagrid_coerces_dataframe_subclass(widget_session) -> None:
     class SubFrame(pd.DataFrame):
         pass
 
-    r = rw.render_ipydatagrid()
+    r = shinywidgets.render_ipydatagrid()
 
     @r
     def _():  # noqa: ANN202
@@ -274,7 +276,7 @@ def test_render_ipydatagrid_passes_datagrid_through(widget_session) -> None:
 
     with session_context(widget_session):
         grid = DataGrid(pd.DataFrame({"a": [1]}), selection_mode="cell")
-        r = rw.render_ipydatagrid()
+        r = shinywidgets.render_ipydatagrid()
 
         @r
         def _():  # noqa: ANN202
@@ -288,7 +290,7 @@ def test_render_ipydatagrid_rejects_unsupported_value(widget_session) -> None:
     class Unsupported:
         pass
 
-    r = rw.render_ipydatagrid()
+    r = shinywidgets.render_ipydatagrid()
 
     @r
     def _():  # noqa: ANN202
@@ -306,7 +308,7 @@ def test_render_ipydatagrid_missing_package_error(
     import pandas as pd
 
     monkeypatch.setitem(sys.modules, "ipydatagrid", None)
-    r = rw.render_ipydatagrid()
+    r = shinywidgets.render_ipydatagrid()
 
     @r
     def _():  # noqa: ANN202
@@ -320,34 +322,34 @@ def test_render_ipydatagrid_missing_package_error(
 
 
 def test_render_ipysigma_is_render_widget_base() -> None:
-    renderer = rw.render_ipysigma()
+    renderer = shinywidgets.render_ipysigma()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_ipycytoscape_is_render_widget_base() -> None:
-    renderer = rw.render_ipycytoscape()
+    renderer = shinywidgets.render_ipycytoscape()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_keplergl_is_render_widget_base() -> None:
-    renderer = rw.render_keplergl()
+    renderer = shinywidgets.render_keplergl()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_lonboard_is_render_widget_base() -> None:
-    renderer = rw.render_lonboard()
+    renderer = shinywidgets.render_lonboard()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_ipyleaflet_is_render_widget_base() -> None:
-    renderer = rw.render_ipyleaflet()
+    renderer = shinywidgets.render_ipyleaflet()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_ipyleaflet_renders_map_and_exposes_widget(widget_session) -> None:
     ipyleaflet = pytest.importorskip("ipyleaflet")
 
-    r = rw.render_ipyleaflet()
+    r = shinywidgets.render_ipyleaflet()
 
     @r
     def _():  # noqa: ANN202
@@ -361,7 +363,7 @@ def test_render_ipyleaflet_renders_map_and_exposes_widget(widget_session) -> Non
 
 def test_render_ipyleaflet_fills_unless_map_height_is_set(widget_session) -> None:
     ipyleaflet = pytest.importorskip("ipyleaflet")
-    r = rw.render_ipyleaflet()
+    r = shinywidgets.render_ipyleaflet()
 
     with session_context(widget_session):
 
@@ -381,52 +383,52 @@ def test_render_ipyleaflet_fills_unless_map_height_is_set(widget_session) -> Non
 
 
 def test_render_maplibre_is_render_widget_base() -> None:
-    renderer = rw.render_maplibre()
+    renderer = shinywidgets.render_maplibre()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_jscatter_is_render_widget_base() -> None:
-    renderer = rw.render_jscatter()
+    renderer = shinywidgets.render_jscatter()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_pygwalker_is_render_widget_base() -> None:
-    renderer = rw.render_pygwalker()
+    renderer = shinywidgets.render_pygwalker()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_matplotlib_is_render_widget_base() -> None:
-    renderer = rw.render_matplotlib()
+    renderer = shinywidgets.render_matplotlib()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_nglview_is_render_widget_base() -> None:
-    renderer = rw.render_nglview()
+    renderer = shinywidgets.render_nglview()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_perspective_is_render_widget_base() -> None:
-    renderer = rw.render_perspective()
+    renderer = shinywidgets.render_perspective()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_pythreejs_is_render_widget_base() -> None:
-    renderer = rw.render_pythreejs()
+    renderer = shinywidgets.render_pythreejs()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_pyvista_is_render_widget_base() -> None:
-    renderer = rw.render_pyvista()
+    renderer = shinywidgets.render_pyvista()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_quak_is_render_widget_base() -> None:
-    renderer = rw.render_quak()
+    renderer = shinywidgets.render_quak()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_reactable_is_render_widget_base() -> None:
-    renderer = rw.render_reactable()
+    renderer = shinywidgets.render_reactable()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
@@ -434,7 +436,7 @@ def test_render_quak_coerces_dataframe(widget_session) -> None:
     quak = pytest.importorskip("quak")
     pd = pytest.importorskip("pandas")
 
-    r = rw.render_quak()
+    r = shinywidgets.render_quak()
 
     @r
     def _():  # noqa: ANN202
@@ -452,7 +454,7 @@ def test_render_quak_coerces_arrow_table(widget_session) -> None:
     quak = pytest.importorskip("quak")
     pa = pytest.importorskip("pyarrow")
 
-    r = rw.render_quak()
+    r = shinywidgets.render_quak()
 
     @r
     def _():  # noqa: ANN202
@@ -467,7 +469,7 @@ def test_render_quak_passes_widget_through(widget_session) -> None:
     quak = pytest.importorskip("quak")
     pa = pytest.importorskip("pyarrow")
 
-    r = rw.render_quak()
+    r = shinywidgets.render_quak()
     created = []
 
     @r
@@ -484,7 +486,7 @@ def test_render_quak_passes_widget_through(widget_session) -> None:
 def test_render_quak_rejects_unsupported_value(widget_session) -> None:
     pytest.importorskip("quak")
 
-    r = rw.render_quak()
+    r = shinywidgets.render_quak()
 
     @r
     def _():  # noqa: ANN202
@@ -498,7 +500,7 @@ def test_render_quak_rejects_unsupported_value(widget_session) -> None:
 def test_render_quak_missing_quak_package(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(sys.modules, "quak", None)
 
-    r = rw.render_quak()
+    r = shinywidgets.render_quak()
     with pytest.raises(ImportError, match=r"pip install 'shinywidgets\[quak\]'"):
         r._as_widget(object())
 
@@ -520,7 +522,7 @@ def test_render_quak_restricts_connection_by_default(
     secret = tmp_path / "secret.csv"
     secret.write_text("a\n1\n")
 
-    r = rw.render_quak()
+    r = shinywidgets.render_quak()
 
     @r
     def _():  # noqa: ANN202
@@ -547,7 +549,7 @@ def test_render_quak_raises_when_connection_attr_missing(widget_session) -> None
     # If quak renames `_conn`, fail loudly rather than render unrestricted
     with session_context(widget_session):
         with pytest.raises(RuntimeError, match="allow_unrestricted_connection"):
-            rw.restrict_quak_connection(IntSlider())  # type: ignore[arg-type]
+            restrict_quak_connection(IntSlider())  # type: ignore[arg-type]
 
 
 def test_render_quak_rejects_a_non_quak_widget(widget_session) -> None:  # noqa: ANN001
@@ -556,7 +558,7 @@ def test_render_quak_rejects_a_non_quak_widget(widget_session) -> None:  # noqa:
 
     # Any widget used to pass through; without a `_conn` it can't be locked
     # down, so it now raises instead of rendering unrestricted
-    r = rw.render_quak()
+    r = shinywidgets.render_quak()
     with session_context(widget_session):
         with pytest.raises(RuntimeError, match="allow_unrestricted_connection"):
             r._as_widget(IntSlider())  # type: ignore[arg-type]
@@ -571,7 +573,7 @@ def test_render_quak_allow_unrestricted_connection(
     secret = tmp_path / "secret.csv"
     secret.write_text("a\n1\n")
 
-    r = rw.render_quak(allow_unrestricted_connection=True)
+    r = shinywidgets.render_quak(allow_unrestricted_connection=True)
 
     @r
     def _():  # noqa: ANN202
@@ -600,7 +602,7 @@ def test_render_quak_respects_author_locked_connection(widget_session) -> None:
     # respected (left untouched), but the incomplete lockdown earns a warning
     con.execute("SET lock_configuration = true")
 
-    r = rw.render_quak()
+    r = shinywidgets.render_quak()
 
     @r
     def _():  # noqa: ANN202
@@ -619,7 +621,7 @@ def test_render_widget_warns_for_unrestricted_quak_widget(widget_session) -> Non
     quak = pytest.importorskip("quak")
     pa = pytest.importorskip("pyarrow")
 
-    r = rw.render_widget()
+    r = shinywidgets.render_widget()
 
     @r
     def _():  # noqa: ANN202
@@ -638,7 +640,7 @@ def test_render_widget_warns_for_unrestricted_quak_widget(widget_session) -> Non
 def test_render_widget_warns_for_unrestricted_mosaic_widget(widget_session) -> None:
     mosaic_widget = pytest.importorskip("mosaic_widget")
 
-    r = rw.render_widget()
+    r = shinywidgets.render_widget()
 
     @r
     def _():  # noqa: ANN202
@@ -658,7 +660,7 @@ def test_render_widget_warns_for_unrestricted_embedding_atlas_widget(
     import pandas as pd
     from embedding_atlas.widget import EmbeddingAtlasWidget
 
-    r = rw.render_widget()
+    r = shinywidgets.render_widget()
 
     @r
     def _():  # noqa: ANN202
@@ -682,7 +684,7 @@ def test_render_widget_no_warning_for_self_locked_connection(widget_session) -> 
     con.execute("SET enable_external_access = false")
     con.execute("SET lock_configuration = true")
 
-    r = rw.render_widget()
+    r = shinywidgets.render_widget()
 
     @r
     def _():  # noqa: ANN202
@@ -702,7 +704,7 @@ def test_lockdown_preserves_pending_connection_result(widget_session) -> None:
     con = duckdb.connect()
     con.execute("CREATE TABLE df AS SELECT 1 AS a")
 
-    r = rw.render_quak()
+    r = shinywidgets.render_quak()
 
     @r
     def _():  # noqa: ANN202
@@ -728,7 +730,7 @@ def test_render_widget_warning_preserves_pending_connection_result(
     con = duckdb.connect()
     con.execute("CREATE TABLE df AS SELECT 1 AS a")
 
-    r = rw.render_widget()
+    r = shinywidgets.render_widget()
 
     @r
     def _():  # noqa: ANN202
@@ -748,7 +750,7 @@ def test_render_widget_warns_for_nested_sql_widget(widget_session) -> None:
     pa = pytest.importorskip("pyarrow")
     from ipywidgets import VBox
 
-    r = rw.render_widget()
+    r = shinywidgets.render_widget()
 
     @r
     def _():  # noqa: ANN202
@@ -772,7 +774,7 @@ def test_render_widget_warns_for_partially_locked_connection(widget_session) -> 
     # likely-accidental misconfig earns the warning
     con.execute("SET lock_configuration = true")
 
-    r = rw.render_widget()
+    r = shinywidgets.render_widget()
 
     @r
     def _():  # noqa: ANN202
@@ -786,7 +788,7 @@ def test_render_widget_warns_for_partially_locked_connection(widget_session) -> 
 def test_render_widget_no_warning_for_plain_widget(widget_session) -> None:
     from ipywidgets import IntSlider
 
-    r = rw.render_widget()
+    r = shinywidgets.render_widget()
 
     @r
     def _():  # noqa: ANN202
@@ -799,12 +801,12 @@ def test_render_widget_no_warning_for_plain_widget(widget_session) -> None:
 
 
 def test_render_mosaic_widget_is_render_widget_base() -> None:
-    renderer = rw.render_mosaic_widget()
+    renderer = shinywidgets.render_mosaic_widget()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
 def test_render_plotnine_is_render_widget_base() -> None:
-    renderer = rw.render_plotnine()
+    renderer = shinywidgets.render_plotnine()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
@@ -812,7 +814,7 @@ def test_render_plotly_accepts_figure_config_tuple(widget_session) -> None:
     pytest.importorskip("plotly")
     import plotly.graph_objects as go
 
-    r = rw.render_plotly()
+    r = shinywidgets.render_plotly()
 
     @r
     def _():  # noqa: ANN202
@@ -833,7 +835,7 @@ def test_render_plotly_accepts_figurewidget_config_tuple(widget_session) -> None
     pytest.importorskip("plotly")
     import plotly.graph_objects as go
 
-    r = rw.render_plotly()
+    r = shinywidgets.render_plotly()
     created = []
 
     @r
@@ -857,7 +859,7 @@ def test_render_plotly_config_tuple_overrides_shinywidgets_defaults(
     pytest.importorskip("plotly")
     import plotly.graph_objects as go
 
-    r = rw.render_plotly()
+    r = shinywidgets.render_plotly()
 
     @r
     def _():  # noqa: ANN202
@@ -912,7 +914,7 @@ def test_render_plotly_malformed_tuple_errors(widget_session) -> None:
     pytest.importorskip("plotly")
     import plotly.graph_objects as go
 
-    r = rw.render_plotly()
+    r = shinywidgets.render_plotly()
 
     @r
     def _():  # noqa: ANN202
@@ -927,7 +929,7 @@ def test_render_plotly_plain_figure_still_works(widget_session) -> None:
     pytest.importorskip("plotly")
     import plotly.graph_objects as go
 
-    r = rw.render_plotly()
+    r = shinywidgets.render_plotly()
 
     @r
     def _():  # noqa: ANN202
@@ -947,9 +949,9 @@ def test_render_bokeh_auto_output_ui_appends_bokeh_dependency(monkeypatch) -> No
     )
 
     monkeypatch.setattr(rwb, "output_widget", lambda *args, **kwargs: div())
-    monkeypatch.setattr(rw, "_bokeh_dependency", lambda: sentinel)
+    monkeypatch.setattr(render_bokeh_module, "_bokeh_dependency", lambda: sentinel)
 
-    renderer = rw.render_bokeh()
+    renderer = shinywidgets.render_bokeh()
     renderer.output_id = "plot"
 
     res = renderer.auto_output_ui()
@@ -967,9 +969,10 @@ def test_render_panel_and_hvplot_auto_output_ui_append_bokeh_dependency(
     )
 
     monkeypatch.setattr(rwb, "output_widget", lambda *args, **kwargs: div())
-    monkeypatch.setattr(rw, "_bokeh_dependency", lambda: sentinel)
+    for module in (render_panel_module, render_holoviews_module):
+        monkeypatch.setattr(module, "_bokeh_dependency", lambda: sentinel)
 
-    for cls in (rw.render_panel, rw.render_holoviews):
+    for cls in (shinywidgets.render_panel, shinywidgets.render_holoviews):
         renderer = cls()
         renderer.output_id = "plot"
 
@@ -979,7 +982,7 @@ def test_render_panel_and_hvplot_auto_output_ui_append_bokeh_dependency(
 
 
 def test_render_leafmap_is_render_widget_base() -> None:
-    renderer = rw.render_leafmap()
+    renderer = shinywidgets.render_leafmap()
     assert isinstance(renderer, rwb.render_widget_base)
 
 
@@ -991,7 +994,7 @@ def _leafmap_backend_map(base, module: str, **kwargs):
 
 def test_render_leafmap_treats_leafmaps_default_height_as_unset(widget_session) -> None:
     ipyleaflet = pytest.importorskip("ipyleaflet")
-    r = rw.render_leafmap()
+    r = shinywidgets.render_leafmap()
 
     with session_context(widget_session):
         # leafmap.Map sets Layout.height to 600px itself, which is leafmap's
@@ -1028,7 +1031,7 @@ def test_render_leafmap_maplibre_backend_default_height_is_unset(
     pytest.importorskip("maplibre")
     from maplibre.ipywidget import MapWidget
 
-    r = rw.render_leafmap()
+    r = shinywidgets.render_leafmap()
 
     with session_context(widget_session):
 
