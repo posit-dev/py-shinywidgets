@@ -5,15 +5,15 @@ extra: shinywidgets[pygwalker]
 category: Data exploration
 upstream: https://docs.kanaries.net/pygwalker
 hero: img/quickstart.webp
-tagline: Give users a Tableau-style drag-and-drop explorer over any pandas DataFrame, computed server-side.
+tagline: Give users a Tableau-style drag-and-drop explorer over any pandas or polars DataFrame, computed server-side.
 accessors: []
-description: "Give users a Tableau-style drag-and-drop explorer over any pandas DataFrame, computed server-side."
+description: "Give users a Tableau-style drag-and-drop explorer over any pandas or polars DataFrame, computed server-side."
 image: "img/quickstart.webp"
 ---
 
-[PyGWalker](https://docs.kanaries.net/pygwalker) (from [Kanaries](https://kanaries.net)) turns a pandas
-DataFrame into a Tableau-style exploration UI: drag fields onto shelves to build bar, line, scatter, and
-other charts, switch to a searchable data table, and save or export whatever you build -- no chart code
+[PyGWalker](https://docs.kanaries.net/pygwalker) (from [Kanaries](https://kanaries.net)) turns a pandas or
+polars DataFrame into a Tableau-style exploration UI: drag fields onto shelves to build bar, line, scatter,
+and other charts, switch to a searchable data table, and save or export whatever you build -- no chart code
 required.
 
 Every chart is computed in your Python process and only the result is sent to the browser, so it costs about
@@ -157,9 +157,13 @@ Opening the explorer and running the first chart query costs about the same rega
 initial render ships PyGWalker's JavaScript bundle and schema once, and each aggregated chart query
 afterward sends back only a small query result, not the underlying rows.
 
-PyGWalker's own `walk()` is pinned to `kernel_computation=True` inside `pygwalker.api.anywidget.walk()` --
-passing `kernel_computation=False` yourself raises `TypeError: ... got multiple values for keyword argument
-'kernel_computation'`. There's no client-side mode through this renderer.
+**Where the computation happens is a choice, and the default is the right one.** `render_pygwalker` builds
+its widget with `pygwalker.api.anywidget.walk()`'s default, server-side ("kernel") computation, which is what
+makes the scale-invariance above possible. If you build the widget yourself, `walk(df, computation="browser")`
+instead embeds every row of `df` in the page and computes charts in the browser -- which sends your whole
+dataset to every visitor, so reserve it for small, non-sensitive data. (PyGWalker's older
+`kernel_computation=` argument can't be used here -- `walk()` already sets it, so passing it raises a
+`TypeError` -- use `computation=` instead.)
 
 ## Reacting to interaction
 
@@ -427,8 +431,6 @@ suited to trusted or internal users.
   generic "Internal server error".
 - Export toasts point at a Jupyter-only variable: `walker.last_exported_dataframe` doesn't exist in a Shiny
   app. Read `pygwalker.GlobalVarManager.last_exported_dataframe` instead.
-- A polars DataFrame needs a recent pygwalker, or `render_pygwalker` raises a `TypeError` telling you to pass
-  `df.to_pandas()` instead.
 - Never use the top-level `pygwalker.walk()` (or `import pygwalker as pyg; pyg.walk(df)`) inside a Shiny
   render function: outside Jupyter it starts a blocking HTTP server instead of returning a widget. Use
   `pygwalker.api.anywidget.walk()` instead, which you should call directly when you need `spec=`,

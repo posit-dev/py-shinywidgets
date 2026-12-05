@@ -3,8 +3,8 @@
 ## Overview
 
 `pip install 'shinywidgets[pygwalker]'`. Give users a
-Tableau-style drag-and-drop explorer over any pandas (or polars, with a
-recent pygwalker) DataFrame, computed server-side — cost stays flat whether
+Tableau-style drag-and-drop explorer over any pandas or polars DataFrame,
+computed server-side — cost stays flat whether
 the frame has 500 or 1,000,000 rows. Accepts a plain DataFrame (coerced
 automatically) or a widget from `pygwalker.api.anywidget.walk()` (use this
 to pass options like `theme_key`). **Don't use top-level `pygwalker.walk()`**
@@ -48,9 +48,11 @@ PyGWalker's large JS bundle. Avoid unnecessary re-renders.
 - **Security**: browser-sent SQL is sandboxed to the widget's own data, but
   an expensive query blocks every session while it runs. Best for trusted
   users.
-- polars DataFrames need a recent pygwalker — older releases raise a
-  `TypeError` pointing at `df.to_pandas()`.
+- **Keep computation server-side**: `walk(df, computation="browser")` embeds
+  every row of `df` in the page, sending the whole dataset to every visitor.
+  The default (used for a plain DataFrame) computes in Python. Don't pass
+  the older `kernel_computation=` — `walk()` already sets it and raises.
 
 **More:** <https://shinywidgets.org/widgets/pygwalker/>
 
-Written against `pygwalker` 0.x.
+Written against `pygwalker` 0.6.x.
