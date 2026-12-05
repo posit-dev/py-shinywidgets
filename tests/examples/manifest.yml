@@ -11,11 +11,13 @@
 
 # --- Apps that intentionally render no widget -------------------------------
 "website/widgets/pydeck/examples/05_static_iframe.py":
-  no_widget: true
+  # Renders a static iframe, not a widget -- wait for the iframe itself
+  wait_selector: "iframe"
 "website/widgets/pydeck/examples/01_deprecation_error.py":
   # Demonstrates render_pydeck's deprecation TypeError; the output is the
   # error, not a widget
   no_widget: true
+  allow_output_error: true
 
 # --- Known-benign third-party console noise ----------------------------------
 # drawdata sets svg height="auto", which Chromium logs as a console error

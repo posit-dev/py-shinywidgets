@@ -19,7 +19,15 @@ MANIFEST_PATH = Path(__file__).parent / "manifest.yml"
 
 APP_MARKERS = ("from shiny.express", "App(")
 
-_OVERRIDE_KEYS = {"not_app", "skip", "no_widget", "allowed_errors", "allowed_404s"}
+_OVERRIDE_KEYS = {
+    "not_app",
+    "skip",
+    "no_widget",
+    "allowed_errors",
+    "allowed_404s",
+    "wait_selector",
+    "allow_output_error",
+}
 
 
 @dataclass(frozen=True)
@@ -31,6 +39,11 @@ class Override:
     no_widget: bool = False
     allowed_errors: tuple[str, ...] = ()
     allowed_404s: tuple[str, ...] = ()
+    # wait_selector: wait for this CSS selector instead of a widget view
+    # (widget-less apps). allow_output_error: the app intentionally renders a
+    # .shiny-output-error (e.g. the render_pydeck deprecation demo)
+    wait_selector: str | None = None
+    allow_output_error: bool = False
 
 
 @dataclass(frozen=True)
@@ -62,14 +75,19 @@ def load_manifest(path: Path = MANIFEST_PATH) -> dict[str, Override]:
         for key in ("allowed_errors", "allowed_404s"):
             if key in entry and not isinstance(entry[key], list):
                 raise ValueError(f"{rel}: {key} must be a list")
-        if "no_widget" in entry and not isinstance(entry["no_widget"], bool):
-            raise ValueError(f"{rel}: no_widget must be a boolean")
+        for key in ("no_widget", "allow_output_error"):
+            if key in entry and not isinstance(entry[key], bool):
+                raise ValueError(f"{rel}: {key} must be a boolean")
+        if "wait_selector" in entry and not isinstance(entry["wait_selector"], str):
+            raise ValueError(f"{rel}: wait_selector must be a string")
         overrides[rel] = Override(
             not_app=entry.get("not_app"),
             skip=entry.get("skip"),
             no_widget=bool(entry.get("no_widget", False)),
             allowed_errors=tuple(entry.get("allowed_errors", ())),
             allowed_404s=tuple(entry.get("allowed_404s", ())),
+            wait_selector=entry.get("wait_selector"),
+            allow_output_error=bool(entry.get("allow_output_error", False)),
         )
     return overrides
 

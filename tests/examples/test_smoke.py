@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from playwright.sync_api import Page
+from playwright.sync_api import Page, expect
 from tests.examples.conftest import RunningExample
 from tests.playwright.conftest import assert_no_unexpected_errors, collect_errors
 
@@ -22,14 +22,50 @@ VIEW_ATTACHED_JS = """() =>
 def test_example_boots_and_renders(page: Page, running_example: RunningExample) -> None:
     override = running_example.example.override
     errors, failed_requests = collect_errors(page)
+
+    # collect_errors only sees HTTP responses; transport-level failures
+    # (DNS, connection refused) produce none. ERR_ABORTED is excluded: it
+    # fires for ordinary cancelled requests (e.g. navigated-away prefetches).
+    transport_failures: list[str] = []
+    page.on(
+        "requestfailed",
+        lambda req: (
+            transport_failures.append(req.url)
+            if "ERR_ABORTED" not in (req.failure or "")
+            else None
+        ),
+    )
+
     page.goto(running_example.proc.url)
 
-    if not override.no_widget:
+    if override.wait_selector is not None:
+        expect(page.locator(override.wait_selector).first).to_be_visible(
+            timeout=WIDGET_TIMEOUT_MS
+        )
+    elif not override.no_widget:
         page.wait_for_function(VIEW_ATTACHED_JS, timeout=WIDGET_TIMEOUT_MS)
+
+    # Widget init errors and failed requests can land just after the view
+    # attaches (or, for no_widget apps, after first paint)
+    page.wait_for_timeout(1000)
+
+    # A Python render error surfaces as a .shiny-output-error div, not a
+    # console error, and a working sibling widget would let it pass otherwise
+    if not override.allow_output_error:
+        expect(page.locator(".shiny-output-error")).to_have_count(0)
 
     assert_no_unexpected_errors(
         errors,
         failed_requests,
         allowed_404s=override.allowed_404s,
         allowed_errors=override.allowed_errors,
+    )
+
+    unexpected_transport = [
+        url
+        for url in transport_failures
+        if not any(allowed in url for allowed in override.allowed_404s)
+    ]
+    assert not unexpected_transport, (
+        f"transport-level request failures: {unexpected_transport}"
     )
