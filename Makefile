@@ -106,7 +106,7 @@ test-examples: ## smoke-test every website example app in a browser
 # for these -k-filtered overlay runs.
 test-examples-reactable: ## smoke-test reactable website examples (needs the overlay; see REACTABLE_OVERLAY)
 	uv run playwright install chromium
-	SHINYWIDGETS_EXAMPLES_INCLUDE_SKIPPED=1 uv run $(REACTABLE_OVERLAY) pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples" -k "reactable or 03_dark_mode" $(PYTEST_EXAMPLES_ARGS)
+	SHINYWIDGETS_EXAMPLES_INCLUDE_SKIPPED=1 uv run $(REACTABLE_OVERLAY) pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples" -k reactable $(PYTEST_EXAMPLES_ARGS)
 
 test-examples-vizarr: ## smoke-test vizarr website examples (needs the overlay; vizarr pins zarr<3)
 	uv run playwright install chromium
