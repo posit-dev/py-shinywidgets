@@ -13,7 +13,7 @@ from shinywidgets import render_mols2grid, render_plotly
 
 
 def load_molecules() -> pd.DataFrame:
-    df = mols2grid.sdf_to_dataframe(mols2grid.datafiles.SOLUBILITY_SDF)
+    df = mols2grid.read_mols_to_df(mols2grid.datafiles.SOLUBILITY_SDF)
     df = df[["SMILES", "ID", "SOL"]].rename(columns={"SOL": "LogS"})
     df["MW"] = [
         round(Descriptors.MolWt(m), 1) if (m := Chem.MolFromSmiles(s)) else None
