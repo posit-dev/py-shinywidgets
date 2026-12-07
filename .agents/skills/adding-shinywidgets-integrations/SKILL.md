@@ -82,6 +82,7 @@ Turn the guide into `website/widgets/<slug>/`: `index.md` (front matter: `title`
 
 - Add the page to the Widgets sidebar group in `website/_quarto.yml` and the `render_<x>` function to the matching quartodoc `contents:` list; a new sidebar group also needs a matching category card in `website/index.qmd` (`make docs` fails the build when the groups and cards don't match).
 - `website/_tools/check_docs.py` must report nothing (snippets match example files byte-for-byte; links resolve). Bump the hardcoded sidebar-link count in `website/_tools/check_site.py` (checked by `make docs-check`).
+- Every `examples/*.py` you add is booted in a browser by the website-example smoke suite (`tests/examples/`, `make test-examples`) and must render a widget with no browser console errors. An example that can't run in CI (network, credentials, renders no widget) or that logs a known-benign error needs a `tests/examples/manifest.yml` entry — the guardrail in `tests/unit/test_examples_manifest.py` fails the build until every example file is either tested or explained there.
 - Code blocks name their file: ` ```{.python file="examples/x.py"} `. Reshoot screenshots rather than reusing stale ones.
 - The bundled agent skill ships a matching reference: add `shinywidgets/.agents/skills/shinywidgets/references/widgets/<slug>.md` (end it with a `Written against \`<pkg>\` N.x.` stamp) and a roster row in that skill's `SKILL.md` Widgets table. `tests/unit/test_agent_skill.py` fails until both exist.
 

@@ -268,6 +268,23 @@ test = [
   # cartopy 0.25 has no Python 3.14 wheels. Drop the pin and the markers once
   # geoviews supports cartopy>=0.26 (which has 3.14 wheels).
   "cartopy<0.26; python_version < '3.14'",
+  "anthropic",
+  "bokeh_sampledata",
+  "chatlas",
+  "querychat",
+  "nibabel",
+  "mdtraj",
+  "mocpy",
+  "scikit-learn",
+  # leafmap stays out of the shared group only via its extra because of
+  # plotlymap's plotly<7 need; the examples don't use plotlymap, so the
+  # group can carry leafmap with the group's plotly
+  "leafmap",
+  "rioxarray",
+  "mapclassify",
+  # leafmap[raster] examples (05_raster_cog, 10_drawn_features_zonal)
+  "localtileserver",
+  "scipy",
   "datashader",
   "drawdata>=0.5",
   # duckdb (a dependency of embedding-atlas, mosaic-widget, pygwalker, and
@@ -282,6 +299,7 @@ test = [
   "ipycanvas",
   "ipycytoscape",
   "ipydatagrid>=1.2.0",
+  "ipydeck",
   "ipyfilechooser",
   "ipyleaflet>=0.20.0",
   "ipysigma",
@@ -304,6 +322,9 @@ test = [
   # Python 3.15+ yet, so lonboard can't be installed there
   "lonboard; python_version < '3.15'",
   "maplibre[anywidget]",
+  # mapwidget and ipydeck aren't shinywidgets integrations (the any-widget
+  # guide's third-party examples use them via the generic render_widget)
+  "mapwidget",
   "mols2grid>=2.2.0,<3",
   "nglview",
   "pandas",

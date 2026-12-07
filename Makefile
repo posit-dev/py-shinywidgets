@@ -1,4 +1,4 @@
-.PHONY: help clean clean-build clean-pyc clean-test setup check-format check-types check-tests check check-tox build format coverage check-build test test-unit test-reactable test-playwright test-playwright-reactable test-playwright-coverage test-all-local coverage-ci coverage-combine coverage-html dist install pyright docs docs-preview docs-check
+.PHONY: help clean clean-build clean-pyc clean-test setup check-format check-types check-tests check check-tox build format coverage check-build test test-unit test-reactable test-playwright test-playwright-reactable test-playwright-coverage test-examples test-examples-reactable test-examples-vizarr test-all-local coverage-ci coverage-combine coverage-html dist install pyright docs docs-preview docs-check
 
 .DEFAULT_GOAL := help
 
@@ -8,6 +8,7 @@ PYTHON_PATHS := shinywidgets tests
 PYRIGHT_PATHS := shinywidgets tests/__init__.py tests/unit/test_version_metadata.py
 PYTEST_UNIT := uv run pytest -c "$(REPO_ROOT)/pytest.ini" --confcutdir "$(REPO_ROOT)"
 PYTEST_PLAYWRIGHT := uv run pytest -c "$(REPO_ROOT)/tests/playwright/playwright-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/playwright" "$(REPO_ROOT)/tests/playwright"
+PYTEST_EXAMPLES := uv run pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples"
 # reactable can't join the shared test/dev groups (importing it builds a
 # process-global ipyreact Module widget that order-sensitive FakeSession unit
 # tests don't expect), it imports great_tables without declaring it, and it
@@ -95,6 +96,21 @@ test-unit: ## run unit tests only (explicit config/cutoff)
 test-playwright: ## run Playwright regression tests
 	uv run playwright install chromium
 	$(PYTEST_PLAYWRIGHT) $(PYTEST_PLAYWRIGHT_ARGS)
+
+test-examples: ## smoke-test every website example app in a browser
+	uv run playwright install chromium
+	$(PYTEST_EXAMPLES) $(PYTEST_EXAMPLES_ARGS)
+
+# Examples that need a dependency overlay are skipped in the shared run (see
+# tests/examples/manifest.yml); SHINYWIDGETS_EXAMPLES_OVERLAY lifts the skip
+# for entries whose `overlay:` names that overlay.
+test-examples-reactable: ## smoke-test reactable website examples (needs the overlay; see REACTABLE_OVERLAY)
+	uv run playwright install chromium
+	SHINYWIDGETS_EXAMPLES_OVERLAY=reactable uv run $(REACTABLE_OVERLAY) pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples" -k reactable $(PYTEST_EXAMPLES_ARGS)
+
+test-examples-vizarr: ## smoke-test vizarr website examples (needs the overlay; vizarr pins zarr<3)
+	uv run playwright install chromium
+	SHINYWIDGETS_EXAMPLES_OVERLAY=vizarr uv run --with vizarr pytest -c "$(REPO_ROOT)/tests/examples/examples-pytest.ini" --confcutdir "$(REPO_ROOT)/tests/examples" "$(REPO_ROOT)/tests/examples" -k vizarr $(PYTEST_EXAMPLES_ARGS)
 
 test-reactable: ## run reactable unit tests (needs the overlay; see REACTABLE_OVERLAY)
 	$(PYTEST_REACTABLE)

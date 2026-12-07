@@ -82,7 +82,7 @@ with ui.card(full_screen=True, height="500px"):
     @render_obsplot
     def bubble():
         data = year_rows()
-        rows = table.selected_rows()
+        rows = table.selected()
         highlight = data.iloc[rows[0]]["country"] if rows else None
         return Plot.plot(bubble_spec(data, highlight))
 

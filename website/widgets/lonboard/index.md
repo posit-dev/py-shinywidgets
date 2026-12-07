@@ -561,7 +561,7 @@ def _fly_to_city():
 
 ### Table row flies the map
 
-Interaction isn't one-way. An `itables` row selection (`table.selected_rows()`) drives
+Interaction isn't one-way. An `itables` row selection (`table.selected()`) drives
 `map.widget.fly_to(...)` -- the map is the one being updated here, in place, with its existing
 styling and the other table's selection state untouched.
 
@@ -603,7 +603,7 @@ with ui.layout_columns(col_widths=[5, 7]):
 
 @reactive.effect
 def _fly_to_selected():
-    rows = req(table.selected_rows())
+    rows = req(table.selected())
     row = cities().iloc[rows[0]]
     # table drives the map: selecting a row flies the camera there, without
     # re-sending the 20 points or losing any in-place styling
