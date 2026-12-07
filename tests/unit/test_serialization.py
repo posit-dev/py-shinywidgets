@@ -2,9 +2,15 @@ import decimal
 import json
 from datetime import date, datetime, timezone
 
+import numpy as np
 import pytest
 import shinywidgets._serialization as ser
 from shinywidgets._serialization import json_default, json_packer
+
+
+def _stdlib_pack(obj: object) -> str:
+    """The pre-orjson packer, used to pin cases where output must not change."""
+    return json.dumps(obj, default=json_default, ensure_ascii=False, allow_nan=False)
 
 
 def test_json_default_datetime_aware_utc_endswith_z() -> None:
@@ -51,6 +57,64 @@ def test_json_packer_returns_str_and_round_trips() -> None:
     assert json.loads(packed) == {"a": 1}
 
 
-def test_json_packer_rejects_nan() -> None:
-    with pytest.raises(ValueError):
-        json_packer({"x": float("nan")})
+@pytest.mark.parametrize(
+    "value",
+    [
+        datetime(2020, 1, 2, 3, 4, 5, tzinfo=timezone.utc),
+        date(2020, 1, 2),
+        b"hi",
+        np.float64(1.5),
+        np.int64(7),
+        decimal.Decimal("1.5"),
+        (1, 2, 3),
+    ],
+    ids=["datetime_utc", "date", "bytes", "np.float64", "np.int64", "Decimal", "tuple"],
+)
+def test_json_packer_matches_stdlib_output_for_pinned_cases(value: object) -> None:
+    """These cases must keep producing the same JSON (apart from whitespace) now
+    that orjson does the encoding, since the JS side relies on the exact shape
+    (e.g. bytes as base64 with a trailing newline, datetimes with a `Z` suffix)."""
+    new = json_packer(value)
+    old = _stdlib_pack(value)
+    assert new.replace(" ", "") == old.replace(" ", "")
+
+
+def test_json_packer_naive_datetime_matches_stdlib_output(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(ser, "tzlocal", lambda: timezone.utc)
+    dt = datetime(2020, 1, 2, 3, 4, 5)
+
+    with pytest.warns(DeprecationWarning):
+        new = json_packer(dt)
+    with pytest.warns(DeprecationWarning):
+        old = _stdlib_pack(dt)
+
+    assert new.replace(" ", "") == old.replace(" ", "")
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        {1: "a"},  # non-str dict key
+        2**64,  # int beyond orjson's 64-bit range
+        "\ud800",  # lone surrogate
+    ],
+    ids=["non_str_key", "big_int", "lone_surrogate"],
+)
+def test_json_packer_falls_back_to_stdlib_for_values_orjson_rejects(
+    value: object,
+) -> None:
+    """orjson rejects these even though stdlib json accepts them; the packer
+    must fall back and produce the same output as before."""
+    new = json_packer(value)
+    old = _stdlib_pack(value)
+    assert new == old
+
+
+def test_json_packer_nan_and_inf_become_null() -> None:
+    """Unlike the old stdlib-only packer (allow_nan=False raised ValueError),
+    the orjson path encodes non-finite floats as JSON null, matching Jupyter's
+    behavior when orjson is installed."""
+    packed = json_packer({"a": float("nan"), "b": float("inf"), "c": float("-inf")})
+    assert json.loads(packed) == {"a": None, "b": None, "c": None}

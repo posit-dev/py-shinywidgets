@@ -82,6 +82,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * There's now a `shinywidgets[geoviews]` extra for the [GeoViews guide](https://shinywidgets.org/widgets/geoviews/)'s install line; it combines the `holoviews` extra with `geoviews` and the `cartopy<0.26` pin geoviews currently needs.
 
+* Widgets render and update faster, especially with large figures or data: preparing a 100k-point Plotly scatter for the browser takes about 8 ms instead of 83 ms. A `NaN` or infinite float in a widget's state is now sent as `null` instead of raising an error.
+
 ### Breaking changes
 
 * shinywidgets now requires ipywidgets 8.1 or newer, and the bundled JavaScript widget manager was upgraded to `@jupyter-widgets/html-manager` 1.0. Together these fix many long-standing issues with ipywidgets 8 (see the bug fixes below). (#237, #259)

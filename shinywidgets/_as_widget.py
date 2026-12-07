@@ -969,8 +969,8 @@ def as_widget_reactable(x: object) -> Widget:
 
     # Reactable is a props dataclass, not a widget: to_widget() materializes the
     # ipyreact widget (a single synced `props` trait). Missing values in the data
-    # arrive as NaN floats, which fail widget-state serialization
-    # (allow_nan=False), so they're sanitized to nulls here.
+    # arrive as NaN floats, which mean a missing value here, so they're
+    # sanitized to nulls explicitly rather than left to the packer.
     # (pyright sees Reactable as `object` since reactable isn't installed here)
     widget = x.to_widget()  # pyright: ignore[reportAttributeAccessIssue]
     widget.props = cast(Dict[str, Any], sanitize_json_floats(widget.props))

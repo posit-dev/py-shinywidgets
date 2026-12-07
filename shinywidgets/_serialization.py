@@ -6,24 +6,29 @@ from binascii import b2a_base64
 from datetime import date, datetime
 from typing import Iterable
 
+import orjson
 from dateutil.tz import tzlocal
 
 
-# Same as `from jupyter_client.session import json_packer` (i.e., Jupyter's
-# default JSON serializer), except this returns a string not bytes, and doesn't
-# do cleaning/exception handling (which is no longer necessary now that json_default
-# handles bytes https://github.com/ipython/ipykernel/pull/708)
-#
-# N.B. the serializer inside jupyter_client.session.Session is customizable, but
-# it seems like we can avoid supporting that, and thus avoid a bunch of run-time
-# sanity checks.
+# Like jupyter_client.session's orjson_packer (jupyter_client >= 8.8), with a
+# stdlib json fallback for the handful of values orjson rejects that stdlib
+# accepts (non-str dict keys, ints beyond 64 bits, lone surrogates). Returns a
+# string, not bytes, since that's what Shiny's custom-message channel sends.
+# OPT_PASSTHROUGH_DATETIME keeps datetimes going through json_default (which
+# treats naive datetimes as local time), rather than jupyter_client's
+# OPT_NAIVE_UTC | OPT_UTC_Z, which would treat them as UTC instead.
 def json_packer(obj: object) -> str:
-    return json.dumps(
-        obj,
-        default=json_default,
-        ensure_ascii=False,
-        allow_nan=False,
-    )
+    try:
+        return orjson.dumps(
+            obj, default=json_default, option=orjson.OPT_PASSTHROUGH_DATETIME
+        ).decode()
+    except orjson.JSONEncodeError:
+        return json.dumps(
+            obj,
+            default=json_default,
+            ensure_ascii=False,
+            allow_nan=False,
+        )
 
 
 def json_default(obj: object) -> object:
