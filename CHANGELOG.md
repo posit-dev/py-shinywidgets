@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * shinywidgets now requires shiny 1.9.0 or newer. With it, widget updates made from a background thread (e.g., nglview's, or your own `threading.Thread`) reach the browser right away instead of waiting for the next unrelated input. (#377)
 * shinywidgets now requires plotly 5.12 or newer for plotly widgets. With an older plotly, you now get an error explaining how to upgrade instead of a blank output. (#332)
 * `render_plotly` no longer sends plotly.py's per-point click/hover/selection reports to Python unless the app uses them — they fired on every interaction with an entry per point, whether or not anything read them (#479, #488). Trace callbacks (`on_click()`, `on_hover()`, etc.) registered inside the render function are detected automatically and keep working. To turn plotly.py's native events on app-wide (e.g. to read `.widget.data[i].selectedpoints`, or for callbacks registered outside the render function), use the new `shinywidgets.config(native_events=True)` setting (or the `SHINYWIDGETS_NATIVE_EVENTS=1` environment variable).
+* A `datetime` without a timezone in a widget's state is now sent to the browser as UTC, as Jupyter does, instead of as the server's local time. To keep the old meaning, attach a timezone (e.g. `dt.astimezone()` for local time).
 
 ### Deprecated
 

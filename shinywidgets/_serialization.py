@@ -10,17 +10,20 @@ import orjson
 from dateutil.tz import tzlocal
 
 
-# Like jupyter_client.session's orjson_packer (jupyter_client >= 8.8), with a
-# stdlib json fallback for the handful of values orjson rejects that stdlib
-# accepts (non-str dict keys, ints beyond 64 bits, lone surrogates). Returns a
-# string, not bytes, since that's what Shiny's custom-message channel sends.
-# OPT_PASSTHROUGH_DATETIME keeps datetimes going through json_default (which
-# treats naive datetimes as local time), rather than jupyter_client's
-# OPT_NAIVE_UTC | OPT_UTC_Z, which would treat them as UTC instead.
+# Matches jupyter_client.session's orjson_packer (Jupyter's default packer
+# since jupyter_client 8.8), including its fallback to stdlib json for the
+# values orjson rejects (non-str dict keys, ints beyond 64 bits, lone
+# surrogates). Unlike Jupyter's fallback, ours doesn't run the deprecated
+# json_clean() step, so e.g. NaN in a fallback payload raises instead of
+# becoming the string "nan". json_default also handles Decimal (#138), which
+# Jupyter's doesn't. Returns a string, not bytes, since that's what
+# Shiny's custom-message channel sends.
 def json_packer(obj: object) -> str:
     try:
         return orjson.dumps(
-            obj, default=json_default, option=orjson.OPT_PASSTHROUGH_DATETIME
+            obj,
+            default=json_default,
+            option=orjson.OPT_NAIVE_UTC | orjson.OPT_UTC_Z,
         ).decode()
     except orjson.JSONEncodeError:
         return json.dumps(
@@ -40,7 +43,7 @@ def json_default(obj: object) -> object:
         return obj.isoformat()
 
     if isinstance(obj, bytes):
-        return b2a_base64(obj).decode("ascii")
+        return b2a_base64(obj, newline=False).decode("ascii")
 
     if isinstance(obj, Iterable):
         return list(
