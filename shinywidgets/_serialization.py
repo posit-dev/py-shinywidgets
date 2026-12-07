@@ -11,21 +11,16 @@ from dateutil.tz import tzlocal
 
 
 # Like jupyter_client.session's orjson_packer (jupyter_client >= 8.8), with a
-# stdlib json fallback for the values orjson rejects that stdlib accepts (ints
-# beyond 64 bits, lone surrogates). The fallback still raises on NaN/inf, as
-# the pre-orjson packer did. Returns a string, not bytes, since that's what
-# Shiny's custom-message channel sends.
-# OPT_NON_STR_KEYS stringifies keys the way stdlib does, so int-keyed dicts
-# (e.g. pandas `to_dict()`) stay on the orjson path and get NaN -> null.
+# stdlib json fallback for the handful of values orjson rejects that stdlib
+# accepts (non-str dict keys, ints beyond 64 bits, lone surrogates). Returns a
+# string, not bytes, since that's what Shiny's custom-message channel sends.
 # OPT_PASSTHROUGH_DATETIME keeps datetimes going through json_default (which
 # treats naive datetimes as local time), rather than jupyter_client's
 # OPT_NAIVE_UTC | OPT_UTC_Z, which would treat them as UTC instead.
 def json_packer(obj: object) -> str:
     try:
         return orjson.dumps(
-            obj,
-            default=json_default,
-            option=orjson.OPT_PASSTHROUGH_DATETIME | orjson.OPT_NON_STR_KEYS,
+            obj, default=json_default, option=orjson.OPT_PASSTHROUGH_DATETIME
         ).decode()
     except orjson.JSONEncodeError:
         return json.dumps(
