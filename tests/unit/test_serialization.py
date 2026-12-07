@@ -93,14 +93,24 @@ def test_json_packer_naive_datetime_matches_stdlib_output(
     assert new.replace(" ", "") == old.replace(" ", "")
 
 
+def test_json_packer_non_str_keys_match_stdlib_output() -> None:
+    value = {2: "a", 1.5: "b", False: "c", None: "d"}
+    assert json_packer(value).replace(" ", "") == _stdlib_pack(value).replace(" ", "")
+
+
+def test_json_packer_nan_with_non_str_keys_becomes_null() -> None:
+    """e.g. pandas `df.to_dict()` with an integer index and missing values."""
+    packed = json_packer({"x": {0: 1.0, 1: float("nan")}})
+    assert json.loads(packed) == {"x": {"0": 1.0, "1": None}}
+
+
 @pytest.mark.parametrize(
     "value",
     [
-        {1: "a"},  # non-str dict key
         2**64,  # int beyond orjson's 64-bit range
         "\ud800",  # lone surrogate
     ],
-    ids=["non_str_key", "big_int", "lone_surrogate"],
+    ids=["big_int", "lone_surrogate"],
 )
 def test_json_packer_falls_back_to_stdlib_for_values_orjson_rejects(
     value: object,
