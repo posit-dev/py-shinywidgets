@@ -6,24 +6,32 @@ from binascii import b2a_base64
 from datetime import date, datetime
 from typing import Iterable
 
+import orjson
 from dateutil.tz import tzlocal
 
 
-# Same as `from jupyter_client.session import json_packer` (i.e., Jupyter's
-# default JSON serializer), except this returns a string not bytes, and doesn't
-# do cleaning/exception handling (which is no longer necessary now that json_default
-# handles bytes https://github.com/ipython/ipykernel/pull/708)
-#
-# N.B. the serializer inside jupyter_client.session.Session is customizable, but
-# it seems like we can avoid supporting that, and thus avoid a bunch of run-time
-# sanity checks.
+# Matches jupyter_client.session's orjson_packer (Jupyter's default packer
+# since jupyter_client 8.8), including its fallback to stdlib json for the
+# values orjson rejects (non-str dict keys, ints beyond 64 bits, lone
+# surrogates). Unlike Jupyter's fallback, ours doesn't run the deprecated
+# json_clean() step, so e.g. NaN in a fallback payload raises instead of
+# becoming the string "nan". json_default also handles Decimal (#138), which
+# Jupyter's doesn't. Returns a string, not bytes, since that's what
+# Shiny's custom-message channel sends.
 def json_packer(obj: object) -> str:
-    return json.dumps(
-        obj,
-        default=json_default,
-        ensure_ascii=False,
-        allow_nan=False,
-    )
+    try:
+        return orjson.dumps(
+            obj,
+            default=json_default,
+            option=orjson.OPT_NAIVE_UTC | orjson.OPT_UTC_Z,
+        ).decode()
+    except orjson.JSONEncodeError:
+        return json.dumps(
+            obj,
+            default=json_default,
+            ensure_ascii=False,
+            allow_nan=False,
+        )
 
 
 def json_default(obj: object) -> object:
@@ -35,7 +43,7 @@ def json_default(obj: object) -> object:
         return obj.isoformat()
 
     if isinstance(obj, bytes):
-        return b2a_base64(obj).decode("ascii")
+        return b2a_base64(obj, newline=False).decode("ascii")
 
     if isinstance(obj, Iterable):
         return list(

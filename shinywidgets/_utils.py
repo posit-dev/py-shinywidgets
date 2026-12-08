@@ -61,11 +61,11 @@ def sanitize_json_floats(x: object) -> object:
     """
     Replace non-finite floats (NaN, +/-inf) with None, recursively.
 
-    Widget state is serialized with ``allow_nan=False`` (see _serialization.py),
-    so a NaN anywhere in a synced trait is a hard error at send time. Widget
+    `json_packer` (see _serialization.py) now encodes NaN/+-inf as JSON
+    `null` itself, so this is no longer required to avoid an error. It's
+    still used to make that substitution explicit and deliberate for widget
     packages that pass data-frame contents through as plain floats (e.g.
-    reactable's ``props["data"]``) can carry NaNs for missing values; Jupyter
-    tolerates them (its parser accepts the NaN literal), but we don't.
+    reactable's ``props["data"]``), where NaN means a missing value.
     """
     if isinstance(x, float):
         return x if math.isfinite(x) else None

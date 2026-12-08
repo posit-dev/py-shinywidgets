@@ -7,9 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Breaking changes
+
+* shinywidgets now requires ipywidgets 8.1 or newer, and the bundled JavaScript widget manager was upgraded to `@jupyter-widgets/html-manager` 1.0. Together these fix many long-standing issues with ipywidgets 8 (see the bug fixes below). (#237, #259)
+* shinywidgets now requires shiny 1.9.0 or newer. With it, widget updates made from a background thread (e.g., nglview's, or your own `threading.Thread`) reach the browser right away instead of waiting for the next unrelated input. (#377)
+* shinywidgets now requires plotly 5.12 or newer for plotly widgets. With an older plotly, you now get an error explaining how to upgrade instead of a blank output. (#332)
+* `render_plotly` no longer sends plotly.py's per-point click/hover/selection reports to Python unless the app uses them — they fired on every interaction with an entry per point, whether or not anything read them (#479, #488). Trace callbacks (`on_click()`, `on_hover()`, etc.) registered inside the render function are detected automatically and keep working. To turn plotly.py's native events on app-wide (e.g. to read `.widget.data[i].selectedpoints`, or for callbacks registered outside the render function), use the new `shinywidgets.config(native_events=True)` setting (or the `SHINYWIDGETS_NATIVE_EVENTS=1` environment variable).
+* A `datetime` without a timezone in a widget's state is now sent to the browser as UTC, as Jupyter does, instead of as the server's local time. To keep the old meaning, attach a timezone (e.g. `dt.astimezone()` for local time).
+
+### Deprecated
+
+* `@render_pydeck` is deprecated: pydeck 0.9 removed its Jupyter widget, so no pydeck release that works with ipywidgets 8 can render through it. Returning a `pydeck.Deck` now raises an error that explains the alternatives. To keep using pydeck layers reactively, pass `pydeck.Layer` objects to a maplibre map's `add_deck_layers()` and render it with `@render_maplibre` (see `examples/pydeck/app.py`). For large data, consider `@render_lonboard`. For a static map, return `deck.show()` from shiny's `@render.ui`. (#187)
+* `bokeh_dependency()` is deprecated, since Bokeh's assets now load automatically. Remove the call from your UI.
+
 ### New features
 
 * shinywidgets now ships an [Agent Skill](https://agentskills.io) that teaches coding agents (Claude, etc.) how to use the package: rendering widgets, reading selections/clicks back as reactive accessors, updating a widget in place, choosing a widget for a task, pairing an LLM chat with widgets, and more — plus a reference for each supported widget library. Install it into a project with `uvx library-skills -s shinywidgets` (add `--claude` for Claude Code).
+
 * Added more than 30 new `@render_*` decorators, bringing many more visualization and widget ecosystems into Shiny. Unless noted, each output fills its container in filling layouts and respects an explicit `output_widget(height=...)`, and the methods listed are reactive accessors (see the next item). Install each one's dependencies with its extra, e.g., `pip install 'shinywidgets[holoviews]'` (see the README for the full list).
   * `@render_bqplot` for [bqplot](https://bqplot.github.io/bqplot/) figures, including those built with `bqplot.pyplot`. Figures follow Shiny's light/dark theme. Accessors: `selected()`, `brush()`, and `selected_rows()` (the selected rows of a data frame at a mark's selected positions, ready for a table or download). (#278)
   * `@render_drawdata` for [drawdata](https://github.com/koaning/drawdata) drawing canvases. Users draw a dataset (or sculpt histogram bars), and Python sees every stroke via `reactive_read(widget, "data")`. See `examples/drawdata`. (#278)
@@ -72,27 +86,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * Added `shared_lifetime()`, an experimental context manager for building one widget that every session displays. Any user's interaction changes it for everyone. (#348)
 
-* ipyleaflet layers from [localtileserver](https://github.com/banesullivan/localtileserver)'s `get_leaflet_tile_layer()` now load in deployed apps (e.g., Posit Connect, shinyapps.io) with no extra code (requires localtileserver >= 1.0.0). Only rasters the app itself requested are readable. Set `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` to opt out. See `examples/localtileserver/`.
-
-* Bokeh assets now load automatically, including for plots that use [extension models](https://docs.bokeh.org/en/latest/docs/user_guide/advanced/extensions.html) and apps mounted under a URL prefix. You no longer need `bokeh_dependency()` in your UI. (#88, #210, #255, #256)
-
 * `@render_plotly` now accepts a Dash-style `(figure, config)` return value, where `config` is a dict of [Plotly.js config options](https://plotly.com/javascript/configuration-options/) (e.g., `{"displayModeBar": False}`). (#173)
-
-* `@render_plotly` (and `@render_widget`) now warn when given a figure with animation frames, which `FigureWidget` silently drops. The warning points to a `@render.ui` + `fig.to_html()` workaround. (#156)
 
 * There's now a `shinywidgets[geoviews]` extra for the [GeoViews guide](https://shinywidgets.org/widgets/geoviews/)'s install line; it combines the `holoviews` extra with `geoviews` and the `cartopy<0.26` pin geoviews currently needs.
 
-### Breaking changes
+### Improvements
 
-* shinywidgets now requires ipywidgets 8.1 or newer, and the bundled JavaScript widget manager was upgraded to `@jupyter-widgets/html-manager` 1.0. Together these fix many long-standing issues with ipywidgets 8 (see the bug fixes below). (#237, #259)
-* shinywidgets now requires shiny 1.9.0 or newer. With it, widget updates made from a background thread (e.g., nglview's, or your own `threading.Thread`) reach the browser right away instead of waiting for the next unrelated input. (#377)
-* shinywidgets now requires plotly 5.12 or newer for plotly widgets. With an older plotly, you now get an error explaining how to upgrade instead of a blank output. (#332)
-* `render_plotly` no longer sends plotly.py's per-point click/hover/selection reports to Python unless the app uses them — they fired on every interaction with an entry per point, whether or not anything read them (#479, #488). Trace callbacks (`on_click()`, `on_hover()`, etc.) registered inside the render function are detected automatically and keep working. To turn plotly.py's native events on app-wide (e.g. to read `.widget.data[i].selectedpoints`, or for callbacks registered outside the render function), use the new `shinywidgets.config(native_events=True)` setting (or the `SHINYWIDGETS_NATIVE_EVENTS=1` environment variable).
+* Widgets render and update faster, especially with large figures or data: preparing a 100k-point Plotly scatter for the browser takes about 8 ms instead of 83 ms. A `NaN` or infinite float in a widget's state is now sent as `null` instead of raising an error.
 
-### Deprecated
+* Bokeh assets now load automatically, including for plots that use [extension models](https://docs.bokeh.org/en/latest/docs/user_guide/advanced/extensions.html) and apps mounted under a URL prefix. You no longer need `bokeh_dependency()` in your UI. (#88, #210, #255, #256)
 
-* `@render_pydeck` is deprecated: pydeck 0.9 removed its Jupyter widget, so no pydeck release that works with ipywidgets 8 can render through it. Returning a `pydeck.Deck` now raises an error that explains the alternatives. To keep using pydeck layers reactively, pass `pydeck.Layer` objects to a maplibre map's `add_deck_layers()` and render it with `@render_maplibre` (see `examples/pydeck/app.py`). For large data, consider `@render_lonboard`. For a static map, return `deck.show()` from shiny's `@render.ui`. (#187)
-* `bokeh_dependency()` is deprecated, since Bokeh's assets now load automatically. Remove the call from your UI.
+* Error messages for objects that can't be rendered as widgets are clearer. Subclasses of supported types (e.g., `leafmap.deck.Map`) get their base package's guidance, unsupported builtins (e.g., a string) get the intended `TypeError` instead of an `AttributeError`, and messages no longer include huge object reprs. (#287)
+
+* ipyleaflet layers from [localtileserver](https://github.com/banesullivan/localtileserver)'s `get_leaflet_tile_layer()` now load in deployed apps (e.g., Posit Connect, shinyapps.io) with no extra code (requires localtileserver >= 1.0.0). Only rasters the app itself requested are readable. Set `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` to opt out. See `examples/localtileserver/`.
+
+* `@render_plotly` (and `@render_widget`) now warn when given a figure with animation frames, which `FigureWidget` silently drops. The warning points to a `@render.ui` + `fig.to_html()` workaround. (#156)
 
 ### Bug fixes
 
@@ -124,7 +132,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * An output that once rendered a filling widget no longer keeps stretching later widgets that have their own height. (#300)
 * An ipyleaflet map with many markers no longer turns gray and loses its markers when re-rendered. (#215, #237)
 * Fonts used by widget CSS, such as FontAwesome icons, no longer fail to load. (#237)
-* Error messages for objects that can't be rendered as widgets are clearer. Subclasses of supported types (e.g., `leafmap.deck.Map`) get their base package's guidance, unsupported builtins (e.g., a string) get the intended `TypeError` instead of an `AttributeError`, and messages no longer include huge object reprs. (#287)
 * Reading `.widget` or `.value` inside the output's own render function now raises an error instead of silently returning the previous render's widget or value.
 * With shinywidgets imported, constructing a `pydeck.Deck` outside a Shiny session (e.g., at module level) no longer raises "shinywidgets requires that all ipywidgets be constructed within an active Shiny session".
 * ipydatagrid grids (and other widgets that detect JupyterLab's theme) now follow the app's light/dark color mode instead of always rendering light. Toggling the mode re-themes grids rendered after the toggle; grids already on screen keep their palette, an ipydatagrid limitation. (#439)

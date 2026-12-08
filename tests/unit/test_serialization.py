@@ -1,10 +1,17 @@
 import decimal
 import json
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
+import numpy as np
 import pytest
 import shinywidgets._serialization as ser
+from jupyter_client.session import orjson_packer as jupyter_packer
 from shinywidgets._serialization import json_default, json_packer
+
+
+def _stdlib_pack(obj: object) -> str:
+    """The stdlib fallback inside json_packer."""
+    return json.dumps(obj, default=json_default, ensure_ascii=False, allow_nan=False)
 
 
 def test_json_default_datetime_aware_utc_endswith_z() -> None:
@@ -31,7 +38,7 @@ def test_json_default_datetime_naive_warns_and_uses_local_tz(
 
 def test_json_default_date_bytes_iterable_and_numbers() -> None:
     assert json_default(date(2020, 1, 2)) == "2020-01-02"
-    assert json_default(b"hi") == "aGk=\n"
+    assert json_default(b"hi") == "aGk="
 
     gen = (x for x in [1, 2])
     assert json_default(gen) == [1, 2]
@@ -51,6 +58,65 @@ def test_json_packer_returns_str_and_round_trips() -> None:
     assert json.loads(packed) == {"a": 1}
 
 
-def test_json_packer_rejects_nan() -> None:
-    with pytest.raises(ValueError):
-        json_packer({"x": float("nan")})
+@pytest.mark.parametrize(
+    "value",
+    [
+        datetime(2020, 1, 2, 3, 4, 5),
+        datetime(2020, 1, 2, 3, 4, 5, 123456, tzinfo=timezone.utc),
+        datetime(2020, 1, 2, 3, 4, 5, tzinfo=timezone(timedelta(hours=5))),
+        date(2020, 1, 2),
+        b"hi",
+        np.float64(1.5),
+        np.int64(7),
+        (1, 2, 3),
+        {"a": [1.5, None, "x"], "b": {"c": True}},
+        {"a": float("nan"), "b": float("inf")},
+    ],
+    ids=[
+        "datetime_naive",
+        "datetime_utc",
+        "datetime_offset",
+        "date",
+        "bytes",
+        "np.float64",
+        "np.int64",
+        "tuple",
+        "nested",
+        "non_finite",
+    ],
+)
+def test_json_packer_matches_jupyter(value: object) -> None:
+    assert json_packer(value) == jupyter_packer(value).decode()
+
+
+def test_json_packer_naive_datetime_is_utc() -> None:
+    assert json_packer(datetime(2020, 1, 2, 3, 4, 5)) == '"2020-01-02T03:04:05Z"'
+
+
+def test_json_packer_encodes_decimal_unlike_jupyter() -> None:
+    """Jupyter can't serialize Decimal; we send it as a float (#138)."""
+    assert json_packer(decimal.Decimal("1.5")) == "1.5"
+
+
+@pytest.mark.parametrize(
+    "value",
+    [
+        {1: "a"},  # non-str dict key
+        2**64,  # int beyond orjson's 64-bit range
+        "\ud800",  # lone surrogate
+    ],
+    ids=["non_str_key", "big_int", "lone_surrogate"],
+)
+def test_json_packer_falls_back_to_stdlib_for_values_orjson_rejects(
+    value: object,
+) -> None:
+    """orjson rejects these even though stdlib json accepts them; the packer
+    must fall back and produce the same output as before."""
+    new = json_packer(value)
+    old = _stdlib_pack(value)
+    assert new == old
+
+
+def test_json_packer_nan_and_inf_become_null() -> None:
+    packed = json_packer({"a": float("nan"), "b": float("inf"), "c": float("-inf")})
+    assert json.loads(packed) == {"a": None, "b": None, "c": None}
