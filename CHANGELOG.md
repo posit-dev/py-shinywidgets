@@ -5,7 +5,7 @@ All notable changes to shinywidgets will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-07
 
 ### Breaking changes
 
@@ -17,16 +17,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Deprecated
 
-* `@render_pydeck` is deprecated: pydeck 0.9 removed its Jupyter widget, so no pydeck release that works with ipywidgets 8 can render through it. Returning a `pydeck.Deck` now raises an error that explains the alternatives. To keep using pydeck layers reactively, pass `pydeck.Layer` objects to a maplibre map's `add_deck_layers()` and render it with `@render_maplibre` (see `examples/pydeck/app.py`). For large data, consider `@render_lonboard`. For a static map, return `deck.show()` from shiny's `@render.ui`. (#187)
+* `@render_pydeck` is deprecated: pydeck 0.9 removed its Jupyter widget, so no pydeck release that works with ipywidgets 8 can render through it. Returning a `pydeck.Deck` now raises an error that explains the alternatives. To keep using pydeck layers reactively, pass `pydeck.Layer` objects to a maplibre map's `add_deck_layers()` and render it with `@render_maplibre` (see the [pydeck guide](https://shinywidgets.org/widgets/pydeck/)). For large data, consider `@render_lonboard`. For a static map, return `deck.show()` from shiny's `@render.ui`. (#187)
 * `bokeh_dependency()` is deprecated, since Bokeh's assets now load automatically. Remove the call from your UI.
 
 ### New features
 
 * shinywidgets now ships an [Agent Skill](https://agentskills.io) that teaches coding agents (Claude, etc.) how to use the package: rendering widgets, reading selections/clicks back as reactive accessors, updating a widget in place, choosing a widget for a task, pairing an LLM chat with widgets, and more — plus a reference for each supported widget library. Install it into a project with `uvx library-skills -s shinywidgets` (add `--claude` for Claude Code).
 
-* Added more than 30 new `@render_*` decorators, bringing many more visualization and widget ecosystems into Shiny. Unless noted, each output fills its container in filling layouts and respects an explicit `output_widget(height=...)`, and the methods listed are reactive accessors (see the next item). Install each one's dependencies with its extra, e.g., `pip install 'shinywidgets[holoviews]'` (see the README for the full list).
+* Added more than 30 new `@render_*` decorators, bringing many more visualization and widget ecosystems into Shiny. Unless noted, each output fills its container in filling layouts and respects an explicit `output_widget(height=...)`, and the methods listed are reactive accessors (see the next item). Install each one's dependencies with its extra, e.g., `pip install 'shinywidgets[holoviews]'` (each widget's [guide](https://shinywidgets.org/) shows its install command).
   * `@render_bqplot` for [bqplot](https://bqplot.github.io/bqplot/) figures, including those built with `bqplot.pyplot`. Figures follow Shiny's light/dark theme. Accessors: `selected()`, `brush()`, and `selected_rows()` (the selected rows of a data frame at a mark's selected positions, ready for a table or download). (#278)
-  * `@render_drawdata` for [drawdata](https://github.com/koaning/drawdata) drawing canvases. Users draw a dataset (or sculpt histogram bars), and Python sees every stroke via `reactive_read(widget, "data")`. See `examples/drawdata`. (#278)
+  * `@render_drawdata` for [drawdata](https://github.com/koaning/drawdata) drawing canvases. Users draw a dataset (or sculpt histogram bars), and Python sees every stroke via `reactive_read(widget, "data")`. See the [drawdata guide](https://shinywidgets.org/widgets/drawdata/). (#278)
   * `@render_embedding_atlas` for [Embedding Atlas](https://apple.github.io/embedding-atlas/) explorers (Python 3.11+). Accessors: `selected_rows()`, `predicate()`. (#278, #294)
   * `@render_geolibre` for the [GeoLibre](https://geolibre.app) GIS workbench. Project changes (e.g., `add_geojson()`, `set_center()`) update the live map in place, `on_click()` and `reactive_read(widget, "project")` bring interactions back to Python, and it works deployed, including layers read from the server's disk. (#341, #360)
   * `@render_holoviews` for [HoloViews](https://holoviews.org), [hvPlot](https://hvplot.holoviz.org), and [geoviews](https://geoviews.org) objects, including [datashader](https://datashader.org) plots that re-aggregate as you zoom and pan. Pass `responsive=True` to make plots fill their container. (#87, #250, #253, #278)
@@ -78,9 +78,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
   `@render_plotly` has `clicked()`, `hover()`, `selected()`, `brushed()`, `relayout()`, `double_clicked()`, `legend_clicked()`, and `visible_traces()`. `@render_altair` has `selected(name)` and `selected_rows(name)`. `@render_bokeh` has `selected()`, `selected_rows()`, `tapped()`, and `zoomed()`. Many of the new renderers have their own (see above). Accessors keep their value across re-renders. Continuous streams, such as a selection while the user drags, are debounced by 250 ms by default; adjust this with the decorator's `rate_policy` and `rate_delay` parameters. Accessors whose payloads can grow without bound or stream continuously — plotly's `selected()`, `selecting()`, `brushing()`, and `hover()` — are opt-in: pass `listen_to=["selected"]` (etc.) to the renderer, and reading one you didn't declare raises an error pointing at `listen_to`. Plotly's `selected()`/`selecting()` frames report `trace_index`, `point_index`, and `customdata`, without `x`/`y` columns (you already have the coordinates in your data, so selection messages stay small). `.read(name)` reads an accessor, or any widget trait, by name. (#379, #437, #443, #459)
 
-* Added `shinywidgets.config()`, a single front door for app-wide settings — currently `native_events` (see the breaking change below) and the CDN settings (`cdn`, `cdn_only`, `extension_warning`). Every setting can also be set with a `SHINYWIDGETS_*` environment variable, which remains the deployment-time alternative.
+* Added `shinywidgets.config()`, a single front door for app-wide settings — currently `native_events` (see the breaking change above) and the CDN settings (`cdn`, `cdn_only`, `extension_warning`). Every setting can also be set with a `SHINYWIDGETS_*` environment variable, which remains the deployment-time alternative.
 
-* Added per-renderer extras, so you can install a decorator's widget dependencies in one command (e.g., `pip install 'shinywidgets[plotly]'` or `'shinywidgets[maplibre,bokeh]'`). See the README for the full list.
+* Added per-renderer extras, so you can install a decorator's widget dependencies in one command (e.g., `pip install 'shinywidgets[plotly]'` or `'shinywidgets[maplibre,bokeh]'`). Each widget's [guide](https://shinywidgets.org/) shows its install command.
 
 * Added `session_lifetime()`, a context manager for building widgets that outlive the current render, e.g., one cached widget per dataset that is shown again when the user switches back. (#258)
 
@@ -98,7 +98,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * Error messages for objects that can't be rendered as widgets are clearer. Subclasses of supported types (e.g., `leafmap.deck.Map`) get their base package's guidance, unsupported builtins (e.g., a string) get the intended `TypeError` instead of an `AttributeError`, and messages no longer include huge object reprs. (#287)
 
-* ipyleaflet layers from [localtileserver](https://github.com/banesullivan/localtileserver)'s `get_leaflet_tile_layer()` now load in deployed apps (e.g., Posit Connect, shinyapps.io) with no extra code (requires localtileserver >= 1.0.0). Only rasters the app itself requested are readable. Set `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` to opt out. See `examples/localtileserver/`.
+* ipyleaflet layers from [localtileserver](https://github.com/banesullivan/localtileserver)'s `get_leaflet_tile_layer()` now load in deployed apps (e.g., Posit Connect, shinyapps.io) with no extra code (requires localtileserver >= 1.0.0). Only rasters the app itself requested are readable. Set `SHINYWIDGETS_LOOPBACK_PROXY_DISABLE=1` to opt out. See the [localtileserver guide](https://shinywidgets.org/widgets/localtileserver/).
 
 * `@render_plotly` (and `@render_widget`) now warn when given a figure with animation frames, which `FigureWidget` silently drops. The warning points to a `@render.ui` + `fig.to_html()` workaround. (#156)
 

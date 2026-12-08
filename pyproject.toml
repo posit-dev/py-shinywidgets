@@ -7,7 +7,7 @@ license = { text = "MIT" }
 dynamic = ["version"]
 authors = [{ name = "Carson Sievert", email = "carson@posit.co" }]
 classifiers = [
-  "Development Status :: 2 - Pre-Alpha",
+  "Development Status :: 5 - Production/Stable",
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
   "Natural Language :: English",
