@@ -66,7 +66,7 @@ jobs:
       # Previews don't deploy to Pages, so skip the artifact there.
       - name: Upload GitHub Pages artifact
         if: inputs.deploy-context == 'production'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: "./website/_site"
 
