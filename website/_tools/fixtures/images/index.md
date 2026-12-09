@@ -9,5 +9,5 @@ A standalone image:
 
 A before/after pair:
 
-![clicked before](img/before.webp)
+![clicked before](img/before.webp){fig-alt="Scatter plot with nothing selected yet"}
 ![clicked after](img/after.webp)

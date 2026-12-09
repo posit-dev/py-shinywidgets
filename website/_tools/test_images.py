@@ -31,8 +31,9 @@ def test_image_text_is_not_a_visible_caption(soup: BeautifulSoup) -> None:
 
 
 def test_image_text_becomes_alt_text(soup: BeautifulSoup) -> None:
-    alts = [img.get("alt") for img in soup.select("main img, body img")]
-    assert alts == ["quickstart", "clicked before", "clicked after"]
+    standalone = soup.select_one("main img, body img")
+    assert standalone is not None
+    assert standalone.get("alt") == "quickstart"
 
 
 def test_back_to_back_images_become_tabs(soup: BeautifulSoup) -> None:
@@ -40,4 +41,12 @@ def test_back_to_back_images_become_tabs(soup: BeautifulSoup) -> None:
     assert len(tabsets) == 1
     labels = [a.get_text(strip=True) for a in tabsets[0].select(".nav-link")]
     assert labels == ["clicked before", "clicked after"]
-    assert [img.get("alt") for img in tabsets[0].select("img")] == labels
+
+
+def test_tab_keeps_explicit_fig_alt(soup: BeautifulSoup) -> None:
+    tabsets = soup.select(".panel-tabset")
+    imgs = tabsets[0].select("img")
+    assert [img.get("alt") for img in imgs] == [
+        "Scatter plot with nothing selected yet",
+        "clicked after",
+    ]
