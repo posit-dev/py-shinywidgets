@@ -1,5 +1,6 @@
 ---
 title: Altair
+pagetitle: "Altair in Shiny for Python"
 decorator: render_altair
 extra: shinywidgets[altair]
 category: Charts

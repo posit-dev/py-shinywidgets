@@ -4,6 +4,7 @@ summary: >
   What to check when a widget doesn't show up: its library isn't installed, or its JavaScript couldn't load.
 widgets: [mols2grid]
 hero: img/js_blocked.webp
+image: img/js_blocked.webp
 description: "What to check when a widget doesn't show up: its library isn't installed, or its JavaScript couldn't load."
 ---
 

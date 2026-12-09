@@ -1,5 +1,6 @@
 ---
 title: mols2grid
+pagetitle: "mols2grid in Shiny for Python"
 decorator: render_mols2grid
 extra: shinywidgets[mols2grid]
 category: Scientific

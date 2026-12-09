@@ -5,6 +5,7 @@ summary: >
   exploring and answer on the plot itself.
 widgets: [plotly, itables, ipyleaflet]
 hero: img/02_highlight_after.webp
+image: img/02_highlight_after.webp
 description: "Give an AI model tools that read and change your widgets, so it can see what you're exploring and answer on the plot itself."
 shinylive-requirements: [chatlas, ipyleaflet, pandas, plotly, querychat, shinychat, shinywidgets]
 ---

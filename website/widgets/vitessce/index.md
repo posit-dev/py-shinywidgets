@@ -1,5 +1,6 @@
 ---
 title: Vitessce
+pagetitle: "Vitessce in Shiny for Python"
 decorator: render_vitessce
 extra: shinywidgets[vitessce]
 category: Scientific

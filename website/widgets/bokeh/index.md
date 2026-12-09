@@ -1,5 +1,6 @@
 ---
 title: Bokeh
+pagetitle: "Bokeh in Shiny for Python"
 decorator: render_bokeh
 extra: shinywidgets[bokeh]
 category: Charts

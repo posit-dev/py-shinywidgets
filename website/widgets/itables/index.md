@@ -1,5 +1,6 @@
 ---
 title: ITables
+pagetitle: "ITables in Shiny for Python"
 decorator: render_itables
 extra: shinywidgets[itables]
 category: Tables & grids

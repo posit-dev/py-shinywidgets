@@ -1,5 +1,6 @@
 ---
 title: quak
+pagetitle: "quak in Shiny for Python"
 decorator: render_quak
 extra: shinywidgets[quak]
 category: Data exploration

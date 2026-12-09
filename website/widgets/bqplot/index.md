@@ -1,5 +1,6 @@
 ---
 title: bqplot
+pagetitle: "bqplot in Shiny for Python"
 decorator: render_bqplot
 extra: shinywidgets[bqplot]
 category: Charts

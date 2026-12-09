@@ -1,5 +1,6 @@
 ---
 title: NiiVue
+pagetitle: "NiiVue in Shiny for Python"
 decorator: render_niivue
 extra: shinywidgets[niivue]
 category: Scientific

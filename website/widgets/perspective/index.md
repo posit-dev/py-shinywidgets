@@ -1,5 +1,6 @@
 ---
 title: Perspective
+pagetitle: "Perspective in Shiny for Python"
 decorator: render_perspective
 extra: shinywidgets[perspective]
 category: Tables & grids

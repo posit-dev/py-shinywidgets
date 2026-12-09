@@ -1,5 +1,6 @@
 ---
 title: localtileserver
+pagetitle: "localtileserver in Shiny for Python"
 decorator: render_ipyleaflet / render_leafmap
 extra: shinywidgets[ipyleaflet]
 category: Maps & geospatial

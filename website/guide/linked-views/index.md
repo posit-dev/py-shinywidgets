@@ -8,6 +8,7 @@ widgets: [plotly, itables, jscatter, lonboard, ipyleaflet, maplibre, geolibre, i
   altair, bqplot, mosaic, matplotlib, ipydatagrid, quak, embedding-atlas, perspective, reactable,
   datashader, holoviews]
 hero: img/12_lonboard_plotly_bidirectional_after_chart_click.webp
+image: img/12_lonboard_plotly_bidirectional_after_chart_click.webp
 description: "Patterns for making two or more widgets react to the same gesture -- a lasso becomes a table row, a click becomes a detail card, a pan becomes a filtered chart -- by wiring them through Shiny's reactive graph instead of to each other."
 shinylive-requirements: [altair, geolibre, geopandas, holoviews, ipycytoscape, ipyleaflet, itables, jscatter, lonboard, maplibre, matplotlib, mosaic_widget, networkx, numpy, pandas, param, plotly, requests, shinywidgets]
 ---

@@ -3,7 +3,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from _renderer import first_paragraph, resolve_roles  # noqa: E402
+from _renderer import first_paragraph, plain_text, resolve_roles  # noqa: E402
 
 MEMBERS = {"hover": "shinywidgets.render_plotly.hover"}
 EXPORTED = {"reactive_read", "render_plotly"}
@@ -48,3 +48,13 @@ def test_first_paragraph_joins_wrapped_lines():
 
 def test_first_paragraph_of_empty_text():
     assert first_paragraph("") == ""
+
+
+def test_plain_text_keeps_link_text():
+    out = plain_text("Render a [plotly](https://plotly.com/python/) figure.")
+    assert out == "Render a plotly figure."
+
+
+def test_plain_text_drops_code_and_roles():
+    out = plain_text("Read :func:`~shinywidgets.reactive_read` into an `ipywidgets.Widget`.")
+    assert out == "Read reactive_read() into an ipywidgets.Widget."

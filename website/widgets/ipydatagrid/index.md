@@ -1,5 +1,6 @@
 ---
 title: ipydatagrid
+pagetitle: "ipydatagrid in Shiny for Python"
 decorator: render_ipydatagrid
 extra: shinywidgets[ipydatagrid]
 category: Tables & grids

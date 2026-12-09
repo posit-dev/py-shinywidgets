@@ -8,6 +8,7 @@ Each object page reads: monospace title + kind badge, italic one-line summary, a
 
 from __future__ import annotations
 
+import json
 import re
 from typing import Union
 
@@ -20,6 +21,7 @@ from quartodoc import ast as qast
 import shinywidgets
 
 REPO = "https://github.com/posit-dev/py-shinywidgets/blob/main"
+MD_LINK = re.compile(r"\[([^\]]+)\]\([^)]*\)")
 ROLE = re.compile(r":(?:py:)?(meth|func|class|attr|obj|data):`(~?)([\w.]+)`")
 EXPORTED = set(shinywidgets.__all__)
 
@@ -43,8 +45,13 @@ class Renderer(MdRenderer):
         # An explicit title keeps the kind badge (part of the H1) out of the sidebar,
         # breadcrumbs, and window title; the H1 itself stays as the visible heading.
         if len(el.contents) == 1:
-            name = el.contents[0].name
-            return f'---\ntitle: "{name}"\ntitle-block-style: none\n---\n\n{body}'
+            obj = el.contents[0]
+            doc = resolve_alias(obj.obj).docstring
+            # The page's search-result and link-preview text (pages without a summary
+            # fall back to reference/_metadata.yml's).
+            summary = plain_text(first_paragraph(doc.value)) if doc is not None else ""
+            description = f"\ndescription: {json.dumps(summary)}" if summary else ""
+            return f'---\ntitle: "{obj.name}"{description}\ntitle-block-style: none\n---\n\n{body}'
         return body
 
     # Object pages
@@ -141,6 +148,12 @@ class Renderer(MdRenderer):
 def first_paragraph(text: str) -> str:
     """A docstring's first paragraph as one line: the object's summary."""
     return " ".join(text.strip().partition("\n\n")[0].split())
+
+
+def plain_text(markdown: str) -> str:
+    """A docstring summary as plain text: link text kept, code marks and roles dropped."""
+    text = resolve_roles(markdown, {}, set())
+    return MD_LINK.sub(r"\1", text).replace("`", "")
 
 
 def resolve_roles(text: str, page_members: dict[str, str], exported: set[str]) -> str:

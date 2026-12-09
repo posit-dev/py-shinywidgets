@@ -1,3 +1,8 @@
+---
+pagetitle: Accessor cheat sheet
+description: Every shinywidgets accessor, by renderer -- what it returns, its value before any interaction, and what happens on re-render.
+---
+
 # Accessor cheat sheet
 
 Every accessor attaches the

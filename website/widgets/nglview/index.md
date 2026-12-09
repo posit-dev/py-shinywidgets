@@ -1,5 +1,6 @@
 ---
 title: NGLView
+pagetitle: "NGLView in Shiny for Python"
 decorator: render_nglview
 extra: shinywidgets[nglview]
 category: Scientific

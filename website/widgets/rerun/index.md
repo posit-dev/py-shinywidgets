@@ -1,5 +1,6 @@
 ---
 title: Rerun
+pagetitle: "Rerun in Shiny for Python"
 decorator: render_rerun
 extra: shinywidgets[rerun]
 category: Scientific

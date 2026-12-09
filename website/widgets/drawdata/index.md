@@ -1,5 +1,6 @@
 ---
 title: drawdata
+pagetitle: "drawdata in Shiny for Python"
 decorator: render_drawdata
 extra: shinywidgets[drawdata]
 category: Input & drawing

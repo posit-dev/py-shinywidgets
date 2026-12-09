@@ -1,5 +1,6 @@
 ---
 title: Matplotlib
+pagetitle: "Matplotlib in Shiny for Python"
 decorator: render_matplotlib
 extra: shinywidgets[matplotlib]
 category: Charts

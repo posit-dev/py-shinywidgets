@@ -1,6 +1,7 @@
 ---
 # The title comes from CHANGELOG.md's own H1; a front-matter title would add a second one.
 pagetitle: Changelog
+description: What's new, changed, and fixed in each shinywidgets release.
 ---
 
 {{< include ../CHANGELOG.md >}}

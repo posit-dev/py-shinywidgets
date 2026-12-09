@@ -8,6 +8,7 @@ summary: >
   at once.
 widgets: [plotly, ipyleaflet, lonboard, k3d, bokeh, itables, mosaic, matplotlib]
 hero: img/01_writing_back_after.webp
+image: img/01_writing_back_after.webp
 description: "How to change a widget that's already on screen without rebuilding it: writing back to `.widget` from a `@reactive.effect`, the self-trigger loop `reactive.isolate()` exists to prevent, what every renderer's own \"Updating the widget from Python\" section teaches, when an in-place update doesn't actually save bytes, and the three lifetimes a widget can have -- scoped to one render, cached for a session, or shared by every user at once."
 shinylive-requirements: [ipyleaflet, shinywidgets]
 ---

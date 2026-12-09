@@ -1,5 +1,6 @@
 ---
 title: jupyter-scatter
+pagetitle: "jupyter-scatter in Shiny for Python"
 decorator: render_jscatter
 extra: shinywidgets[jscatter]
 category: Charts

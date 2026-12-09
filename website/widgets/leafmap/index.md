@@ -1,5 +1,6 @@
 ---
 title: leafmap
+pagetitle: "leafmap in Shiny for Python"
 decorator: render_leafmap
 extra: shinywidgets[leafmap]
 category: Maps & geospatial

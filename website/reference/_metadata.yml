@@ -1,1 +1,2 @@
 body-classes: sw-ref
+description: "API reference for shinywidgets, the package that renders Jupyter widgets in Shiny for Python apps."

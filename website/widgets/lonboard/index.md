@@ -1,5 +1,6 @@
 ---
 title: lonboard
+pagetitle: "lonboard in Shiny for Python"
 decorator: render_lonboard
 extra: shinywidgets[lonboard]
 category: Maps & geospatial

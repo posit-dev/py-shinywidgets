@@ -1,4 +1,4 @@
-# shinywidgets
+# shinywidgets <a href="https://shinywidgets.org/"><img src="https://shinywidgets.org/assets/logo.svg" align="right" height="138" alt="shinywidgets website" /></a>
 
 Render [Jupyter Widgets](https://ipywidgets.readthedocs.io/en/stable/) inside a
 [Shiny](https://shiny.posit.co/py/) app.

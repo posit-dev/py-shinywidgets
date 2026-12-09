@@ -1,5 +1,6 @@
 ---
 title: Observable Plot
+pagetitle: "Observable Plot in Shiny for Python"
 decorator: render_obsplot
 extra: shinywidgets[obsplot]
 category: Charts

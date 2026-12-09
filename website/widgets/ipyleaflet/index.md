@@ -1,5 +1,6 @@
 ---
 title: ipyleaflet
+pagetitle: "ipyleaflet in Shiny for Python"
 decorator: render_ipyleaflet
 extra: shinywidgets[ipyleaflet]
 category: Maps & geospatial

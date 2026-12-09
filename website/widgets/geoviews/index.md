@@ -1,5 +1,6 @@
 ---
 title: GeoViews
+pagetitle: "GeoViews in Shiny for Python"
 decorator: render_holoviews
 extra: shinywidgets[geoviews]
 category: Maps & geospatial

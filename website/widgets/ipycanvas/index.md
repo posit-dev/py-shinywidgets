@@ -1,5 +1,6 @@
 ---
 title: ipycanvas
+pagetitle: "ipycanvas in Shiny for Python"
 decorator: render_ipycanvas
 extra: shinywidgets[ipycanvas]
 category: Input & drawing
