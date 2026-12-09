@@ -86,7 +86,7 @@ app = App(app_ui, server)
 
 Before any selection, and after lassoing the cluster of high-income, high-life-expectancy countries:
 
-![before lassoing](img/01_core_before.webp)
+![before lassoing](img/01_core_before.webp){fig-alt="Shiny Core version of the scatter plot with an empty Selected countries table beside it, before any lasso selection"}
 ![after lassoing: the table is filtered and the selected points turn orange, in place](img/01_core_after.webp)
 
 Nothing about this is Core-specific -- `plot.selected_rows(df)` returns an empty frame until the user selects

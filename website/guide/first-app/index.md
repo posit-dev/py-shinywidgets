@@ -57,7 +57,7 @@ def plot():
     return fig
 ```
 
-![rendered scatter](img/01_render.webp)
+![Bubble chart of GDP per capita vs. life expectancy for 141 countries, sized by population and colored by continent](img/01_render.webp)
 
 That's a complete app: one bubble per country, sized by population and colored by continent. Nothing reads
 the user's interaction yet -- that's the next step.
@@ -119,7 +119,7 @@ with ui.layout_columns():
 Before any selection, the table card is empty. Lasso the rich, high-life-expectancy cluster in the
 upper-right and it fills in:
 
-![before selecting](img/02_before.webp)
+![before selecting](img/02_before.webp){fig-alt="Scatter plot of countries beside an empty Selected countries table, before any lasso selection is made"}
 ![after lassoing a cluster of countries](img/02_after.webp)
 
 `plot.selected_rows()` is one of eleven accessors on `@render_plotly` -- `clicked()`, `hover()`, `relayout()`

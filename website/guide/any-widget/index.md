@@ -55,7 +55,7 @@ with ui.card():
         return f"slider.read('value') = {slider.read('value')}"
 ```
 
-![quick start](img/01_quickstart.webp)
+![An ipywidgets IntSlider rendered at its natural size, with a readout below showing its value read via .read()](img/01_quickstart.webp)
 
 Any `ipywidgets.Widget` subclass -- including every anywidget and ipyreact widget, since they're built on the
 same base class -- works with zero changes. `slider.read('value')` is a shortcut for
@@ -109,7 +109,7 @@ with ui.card():
         return f"x.value = {reactive_read(x, 'value')}"
 ```
 
-![plain ipywidgets composition](img/02_plain_composition.webp)
+![Two linked sliders and a label computing x + y, composed entirely in ipywidgets, with a reactive_read() of the x slider shown below](img/02_plain_composition.webp)
 
 The two sliders stay in sync with the label entirely through their own `.observe()` callback -- no Shiny
 reactivity involved -- while `reactive_read()` on a *child* widget (`panel.widget.children[0]`) still lets Shiny
@@ -448,12 +448,12 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Double-clicking the line sends a message to Python, counted on the right:
 
-![double-click message received](img/04_messages_after_dblclick.webp)
+![A sparkline beside a panel reporting 20 clicks via trait and 1 double-click message received after double-clicking the line](img/04_messages_after_dblclick.webp)
 
 Clicking "Flash the line" sends a message the other way; the screenshot below was taken mid-flash (the line
 brightens for 200ms, driven entirely by the browser-side `setTimeout`):
 
-![Python-triggered flash, mid-animation](img/04_messages_flash.webp)
+![Same sparkline mid-flash after clicking the Python-triggered button, with its line briefly brightened by a CSS filter](img/04_messages_flash.webp)
 
 **A message sent before a widget's comm is fully open isn't lost.** A `widget.send(...)` issued that early --
 including from inside the render function that builds the widget, or from a bare `@reactive.effect` with no
@@ -810,7 +810,7 @@ with ui.card():
 
 Before and after one click:
 
-![before click](img/10_ipyreact_before.webp)
+![before click](img/10_ipyreact_before.webp){fig-alt="A JSX confetti button reading '0 times confetti', with the counter readout below showing 0"}
 ![after click, confetti mid-animation](img/10_ipyreact_after.webp)
 
 `ipyreact.ValueWidget` is a real `ipywidgets.ValueWidget` subclass, so `button.read("value")` works exactly
@@ -1024,7 +1024,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Before any interaction, and after dragging across a falling section of the line:
 
-![before brushing](img/11_brush_before.webp)
+![before brushing](img/11_brush_before.webp){fig-alt="A sparkline with an empty 'Rows inside the brushed range' table beside it, before any drag"}
 ![brushed range highlighted on the chart and filtered into the table](img/11_brush_after.webp)
 
 The brushed range drives two things at once: the table on the right (a derived view), and the *same* widget's
@@ -1073,7 +1073,7 @@ with ui.layout_columns(col_widths=[5, 7]):
 
 Before selecting a row, and after selecting row 10 (a local peak in the series):
 
-![before selection](img/12_table_before.webp)
+![before selection](img/12_table_before.webp){fig-alt="A data table with no row selected, beside a plain sparkline with nothing highlighted"}
 ![row 10 selected; the same point highlighted on the sparkline](img/12_table_after.webp)
 
 This is the reverse pairing: a *built-in* Shiny output (`render.data_frame`'s own `cell_selection()`) drives a
@@ -1209,7 +1209,7 @@ A minimal, from-scratch starting point: a click-counter heatmap (an 8x8 grid of 
 wired to a reset button (Python -> JS, in place) and a `heatmap.read(...)` readout (JS -> Python). Meant to be
 copied and adapted for a new custom widget.
 
-![template before interaction](img/gallery_template_before.webp)
+![template before interaction](img/gallery_template_before.webp){fig-alt="An 8x8 grid of empty cells beside a readout showing zero total clicks and no last cell, before any click"}
 ![template after clicking 4 distinct cells](img/gallery_template_after.webp)
 
 **[`gallery/showcase_mapwidget_engines.py`](gallery/showcase_mapwidget_engines.py) -- three map engines, one widget** (~110 lines)

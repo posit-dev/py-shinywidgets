@@ -81,7 +81,7 @@ with ui.layout_columns():
 
 Pan and zoom the map and both panels update together, with identical values:
 
-![mental model](img/01_mental_model_after.webp)
+![Two panels show the same panned and zoomed ipyleaflet map: one reads map.zoom()/map.center(), the other the raw reactive_read() values, both identical](img/01_mental_model_after.webp)
 
 For a plain state trait like `zoom`, the two are nearly equivalent: an accessor is just a named, documented
 wrapper around `reactive_read()`. Use the accessor where one exists -- `reactive_read()` (and its friend
@@ -193,7 +193,7 @@ with ui.layout_columns():
 
 Before any interaction, three panels already show something; only k3d's camera is still cancelling:
 
-![before any interaction](img/02_states_before.webp)
+![Four widgets before any interaction: k3d's camera panel is blank, ipyleaflet and bokeh report None and an empty list, and altair already shows a seeded, empty selection](img/02_states_before.webp)
 
 Interacting with each widget settles all four into their touched state:
 
@@ -276,12 +276,12 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Click, zoom, and pan the map -- `clicked()` reports the click, `zoom()`/`center()` report the new viewport:
 
-![before re-render](img/08_across_rerenders_before.webp)
+![A panned and zoomed map alongside its clicked() coordinates and the matching zoom and center values](img/08_across_rerenders_before.webp)
 
 After "Re-render", `clicked()` is unchanged while `zoom()`/`center()` snap back to the map's
 construction-time values:
 
-![after re-render](img/08_across_rerenders_after.webp)
+![After clicking Re-render, the map resets to its construction-time zoom and center while clicked() still shows the earlier click's coordinates](img/08_across_rerenders_after.webp)
 
 **The caveat worth remembering**: a kept value can describe the *previous* render's widget, not the one on
 screen now. If a re-render swaps in new data, a retained payload's positional field -- a point index, a row
@@ -623,7 +623,7 @@ One slow drag on each plot shows the difference: the plotly panels diverge sharp
 far less often) because `selecting()` has a default debounce, but the two k3d panels land on the same count regardless of
 `rate_delay`, because `camera()` has none -- k3d's own upstream throttle is the only thing limiting it:
 
-![rate limiting](img/04_rate_limiting_after.webp)
+![Four fire counts after one slow drag: plotly's debounced selecting() fires 3 times vs. 8 with rate_delay=0, while both k3d panels fire camera() 7 times regardless of rate_delay](img/04_rate_limiting_after.webp)
 
 An accessor with no default debounce streams every raw update straight through, which can stall the browser
 if a heavy redraw reads it directly. Most no-default accessors in the [cheat sheet](cheatsheet.md) stay that

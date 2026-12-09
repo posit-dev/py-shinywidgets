@@ -777,7 +777,7 @@ link(weight_mpg, hp_mpg)
 link(hp_mpg, weight_mpg)
 ```
 
-![jscatter bidirectional, before](img/11_jscatter_bidirectional_before.webp)
+![jscatter bidirectional, before](img/11_jscatter_bidirectional_before.webp){fig-alt="Two linked jupyter-scatter plots, weight vs. MPG and horsepower vs. MPG, with no lasso drawn in either yet"}
 ![jscatter bidirectional, after lassoing the weight/MPG plot](img/11_jscatter_bidirectional_after.webp)
 
 `np.array_equal` is the whole safety mechanism: without it, each plot setting the
@@ -897,7 +897,7 @@ def _highlight_chart():
 
 Clicking a pod on the map highlights it red on both widgets:
 
-![lonboard-plotly broker, before](img/12_lonboard_plotly_bidirectional_before.webp)
+![lonboard-plotly broker, before](img/12_lonboard_plotly_bidirectional_before.webp){fig-alt="A lonboard pod map next to a plotly scatter of the same pods, with nothing clicked in either view yet"}
 ![lonboard-plotly broker, after clicking the map](img/12_lonboard_plotly_bidirectional_after_map_click.webp)
 
 ...and clicking a *different* pod in the plotly scatter plot moves the highlight on
@@ -984,7 +984,7 @@ The bar chart under the scatter plot is pure Vega-Lite (`transform_filter` recom
 in the browser on every frame of the drag); the average-mpg line below it is pure Shiny,
 because averaging isn't something Vega-Lite's grammar can express:
 
-![altair crossfilter, before](img/13_altair_crossfilter_before.webp)
+![altair crossfilter, before](img/13_altair_crossfilter_before.webp){fig-alt="An Altair scatter plot of horsepower vs. miles per gallon with no brush drawn yet, above a bar chart of car counts by origin"}
 ![altair crossfilter, after brushing](img/13_altair_crossfilter_after.webp)
 
 ### mosaic: in-widget crossfilter, plus a Shiny-side aggregate table
@@ -1333,7 +1333,7 @@ user drags, not just once at release. Same `hv.DynamicMap`/`hv.streams.Params` i
 ([HoloViews guide](../../widgets/holoviews/index.md) for `render_holoviews` itself, which has no
 accessors of its own). Neither figure is rebuilt, so the sky map's zoom survives every brush.
 
-![before brushing](img/18_datashader_brush_summaries_before.webp)
+![before brushing](img/18_datashader_brush_summaries_before.webp){fig-alt="A rasterized sky map of 5 million Gaia stars next to magnitude and parallax histograms covering the full, unbrushed range"}
 ![after brushing the magnitude histogram to 18-20](img/18_datashader_brush_summaries_after.webp)
 
 ### The anti-pattern: lasso raw points at scale
@@ -1405,7 +1405,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return sample.loc[sample.index.isin(pts["customdata"]), cols]
 ```
 
-![before lassoing](img/19_scattergl_lasso_raw_points_before.webp)
+![before lassoing](img/19_scattergl_lasso_raw_points_before.webp){fig-alt="A scattergl plot of 1,000,000 raw Gaia points next to an empty lassoed-stars table, before any lasso is drawn"}
 ![after lassoing part of the galactic plane](img/19_scattergl_lasso_raw_points_after.webp)
 
 ### The same idea inside the widget: Mosaic
@@ -1418,7 +1418,7 @@ Mosaic's own crossfilter grammar -- same idiom as the
 [mosaic guide's raster example](../../widgets/mosaic/index.md#a-million-row-raster),
 scaled up 5x with the interactor moved onto the histograms.
 
-![before brushing](img/20_mosaic_brush_in_widget_before.webp)
+![before brushing](img/20_mosaic_brush_in_widget_before.webp){fig-alt="A Mosaic density heatmap with two histograms below it, all unbrushed and showing the full dataset"}
 ![after brushing the magnitude histogram](img/20_mosaic_brush_in_widget_after.webp)
 
 ### Measured

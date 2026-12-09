@@ -84,7 +84,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 Before any clicks, the map is zoomed to street level and no markers exist:
 
-![before any clicks](img/01_writing_back_before.webp)
+![A street-level map of Portland with no markers yet, and a counter card reading "0 marker(s) added"](img/01_writing_back_before.webp)
 
 Three clicks later, three markers sit on the *same* `Map` instance, at the exact same zoom level -- nothing
 about the view was touched:

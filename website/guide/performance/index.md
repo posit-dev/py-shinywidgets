@@ -219,7 +219,7 @@ def _rerender():
 
 Zooming in on each map before clicking either button shows what the bytes difference buys you:
 
-![plotly zoomed in](img/01_plotly_zoomed.webp)
+![A plotly scatter plot zoomed into one region, before clicking either the in-place update or re-render button](img/01_plotly_zoomed.webp)
 
 After **in-place** color update, still zoomed to the identical range:
 
@@ -234,7 +234,7 @@ lonboard tells the identical story with camera state instead of axis ranges -- z
 before either button, still at "2 km" after in-place, back to the map's default "5 km" fit-to-data view after
 re-render:
 
-![lonboard zoomed in](img/02_lonboard_zoomed.webp)
+![lonboard zoomed in](img/02_lonboard_zoomed.webp){fig-alt="A lonboard map zoomed into one tile, before clicking either the in-place update or re-render button"}
 ![lonboard after in-place, camera preserved](img/02_lonboard_after_inplace.webp)
 ![lonboard after re-render, camera reset to default extent](img/02_lonboard_after_rerender.webp)
 
@@ -388,14 +388,14 @@ def plot():
 the browser:
 
 ![plotly scattergl, 100k points](img/04_bigdata_plotly_100k.webp)
-![jscatter, 100k points](img/05_bigdata_jscatter_100k.webp)
-![lonboard, 100k points](img/06_bigdata_lonboard_100k.webp)
+![jscatter, 100k points](img/05_bigdata_jscatter_100k.webp){fig-alt="A jupyter-scatter plot of 100,000 points rendered as a dense circular cloud, panned and zoomed interactively"}
+![lonboard, 100k points](img/06_bigdata_lonboard_100k.webp){fig-alt="A lonboard map of 100,000 points rendered as a dense gray scatter over the same region, panned and zoomed interactively"}
 
 100,000 points again, but the two new rows -- a rasterized image (datashader) instead of individual marks, and
 embedding-atlas's GPU map plus its auto-generated table:
 
 ![datashader rasterize, 100k points](img/15_bigdata_datashader_100k.webp)
-![embedding-atlas, 100k points](img/16_bigdata_embedding_atlas_100k.webp)
+![embedding-atlas, 100k points](img/16_bigdata_embedding_atlas_100k.webp){fig-alt="An embedding-atlas scatter and auto-generated table of 100,000 points, rendered and explorable at the same scale"}
 
 [`examples/15_bigdata_datashader.py`](examples/15_bigdata_datashader.py),
 [`examples/16_bigdata_embedding_atlas.py`](examples/16_bigdata_embedding_atlas.py)

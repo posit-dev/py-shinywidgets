@@ -406,8 +406,8 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Asking "just the countries in the Americas with gdp per capita over 20000":
 
-![before](img/04_querychat_before.webp)
-![after](img/04_querychat_after.webp)
+![before](img/04_querychat_before.webp){fig-alt="Querychat sidebar with no filter applied yet; the scatter plot shows all countries in gray and the table lists all 142 rows"}
+![after](img/04_querychat_after.webp){fig-alt="After asking querychat to filter, the sidebar shows the SQL it generated; two Americas countries are highlighted red on the plot and listed in the table"}
 
 The scatter plot updates in place, so your zoom or pan survives each new question; the
 table just re-renders.
