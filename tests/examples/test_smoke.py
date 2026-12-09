@@ -18,14 +18,6 @@ VIEW_ATTACHED_JS = """() =>
   Array.from(document.querySelectorAll('.shiny-ipywidget-output'))
     .some((el) => el.childElementCount > 0)"""
 
-# anywidget logs this when a widget's ESM takes over 2s (hard-coded) to load,
-# e.g. altair's JupyterChart fetching vega-embed from esm.sh on a slow CDN
-# response. The view still renders once the ESM arrives, and a genuinely
-# broken ESM logs its own error, so this message alone is CDN latency noise.
-# manzt/anywidget#1032 removes the timeout; drop this once a release ships it
-# (it's not in 0.11.0).
-ALLOWED_ERRORS = ("[anywidget] Failed to initialize model.",)
-
 
 def test_example_boots_and_renders(page: Page, running_example: RunningExample) -> None:
     override = running_example.example.override
@@ -66,7 +58,7 @@ def test_example_boots_and_renders(page: Page, running_example: RunningExample) 
         errors,
         failed_requests,
         allowed_404s=override.allowed_404s,
-        allowed_errors=ALLOWED_ERRORS + override.allowed_errors,
+        allowed_errors=override.allowed_errors,
     )
 
     unexpected_transport = [

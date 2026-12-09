@@ -11,7 +11,7 @@ from shiny.run import ShinyAppProc
 # Same private helper shiny's own pytest plugin (create_app_fixture) uses; it
 # handles port search, readiness waiting, and subprocess teardown.
 from shiny.run._run import shiny_app_gen
-from tests.examples.discovery import Example, discover_examples, uses_big_esm_package
+from tests.examples.discovery import Example, discover_examples, uses_slow_esm_package
 
 
 @dataclass(frozen=True)
@@ -27,13 +27,14 @@ _OVERLAY_ENV = "SHINYWIDGETS_EXAMPLES_OVERLAY"
 
 # anywidget <0.11.1 rejects a model's init after a hard-coded 2s and then
 # drops all subsequent state updates (manzt/anywidget#1030, fixed by
-# manzt/anywidget#1032). lonboard's and keplergl's multi-MB inline _esm trip
-# that budget under CI-grade CPU contention, intermittently failing widget
-# init. Mirrors ANYWIDGET_INIT_XFAIL in tests/playwright/conftest.py:
-# non-strict, and lifts itself once anywidget 0.11.1+ is installed.
+# manzt/anywidget#1032). SLOW_ESM_PACKAGES' _esm can trip that budget (under
+# CI-grade CPU contention, or a slow esm.sh response for altair),
+# intermittently failing widget init. Mirrors ANYWIDGET_INIT_XFAIL in
+# tests/playwright/conftest.py: non-strict, and lifts itself once anywidget
+# 0.11.1+ is installed.
 _ANYWIDGET_INIT_XFAIL = pytest.mark.xfail(
     Version(importlib.metadata.version("anywidget")) < Version("0.11.1"),
-    reason="anywidget <0.11.1 can fail widget init under CPU contention (manzt/anywidget#1032)",
+    reason="anywidget <0.11.1 can fail widget init when _esm loads slowly (manzt/anywidget#1032)",
     strict=False,
 )
 
@@ -47,7 +48,7 @@ def _params() -> list:
             if override.overlay != os.environ.get(_OVERLAY_ENV):
                 skip_reason = f"needs the {override.overlay} dependency overlay"
         marks = [pytest.mark.skip(reason=skip_reason)] if skip_reason else []
-        if uses_big_esm_package(example):
+        if uses_slow_esm_package(example):
             marks.append(_ANYWIDGET_INIT_XFAIL)
         params.append(pytest.param(example, id=example.rel, marks=marks))
     return params

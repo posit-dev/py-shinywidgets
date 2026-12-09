@@ -23,24 +23,25 @@ MANIFEST_PATH = Path(__file__).parent / "manifest.yml"
 
 APP_MARKERS = ("from shiny.express", "App(")
 
-# Widget packages whose multi-MB inline _esm can trip anywidget's init
-# budget; tests/examples applies a version-conditioned xfail to examples
-# rendering them (see _ANYWIDGET_INIT_XFAIL there).
-BIG_ESM_PACKAGES = ("lonboard", "keplergl")
+# Widget packages whose _esm can take longer than anywidget's 2s init budget
+# to load: lonboard's and keplergl's are multi-MB inline bundles, and altair's
+# imports vega-embed from esm.sh. tests/examples applies a version-conditioned
+# xfail to examples rendering them (see _ANYWIDGET_INIT_XFAIL there).
+SLOW_ESM_PACKAGES = ("lonboard", "keplergl", "altair")
 
-_PACKAGES_RE = "|".join(BIG_ESM_PACKAGES)
-_BIG_ESM_USAGE_RE = re.compile(
+_PACKAGES_RE = "|".join(SLOW_ESM_PACKAGES)
+_SLOW_ESM_USAGE_RE = re.compile(
     rf"(?:from|import)\s+(?:{_PACKAGES_RE})\b|\brender_(?:{_PACKAGES_RE})\b"
 )
 
 
-def uses_big_esm_package(example: Example) -> bool:
+def uses_slow_esm_package(example: Example) -> bool:
     # Path alone misses examples that render these packages without naming
     # them (e.g. lifetimes/08_*.py renders lonboard), so scan the source
     # for imports/renderer usage too.
-    if any(pkg in example.rel for pkg in BIG_ESM_PACKAGES):
+    if any(pkg in example.rel for pkg in SLOW_ESM_PACKAGES):
         return True
-    return bool(_BIG_ESM_USAGE_RE.search(example.path.read_text(encoding="utf-8")))
+    return bool(_SLOW_ESM_USAGE_RE.search(example.path.read_text(encoding="utf-8")))
 
 
 _OVERRIDE_KEYS = {
