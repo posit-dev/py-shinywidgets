@@ -19,7 +19,7 @@ cartographic projection. It renders through the same `@render_holoviews` decorat
 clicks and pan/zoom, and the same layout rules. This guide covers only what's geographic -- read
 [the HoloViews guide](../holoviews/index.md) first for everything else.
 
-![Synthetic earthquake belts near Japan and the Americas, colored by depth, filtered to magnitude 4 and up with a minimum-magnitude slider](img/07_inplace_before.webp)
+![Dense synthetic earthquake points colored by depth along the Japan and Kuril trench on a dark basemap, with the minimum magnitude slider at 4](img/07_inplace_before.webp)
 
 *A dark-basemap earthquake map, zoomed into Japan. [Try the app](examples/07_inplace_filter.py).*
 
@@ -613,8 +613,8 @@ def _():
     pipe.send({"lon": lons[mask], "lat": lats[mask], "mag": mag[mask], "depth": depth[mask]})
 ```
 
-![Zoomed into Japan, magnitude 4](img/07_inplace_before.webp){fig-alt="A map of synthetic earthquake points colored by depth, in curved bands, below a Minimum magnitude slider set to 4."}
-![Same zoom, magnitude 5.5](img/07_inplace_after.webp){fig-alt="The same map at the same zoom after raising the minimum magnitude slider to 5.5, leaving fewer earthquake points."}
+![Zoomed into Japan, magnitude 4](img/07_inplace_before.webp){fig-alt="Dark basemap zoomed to Japan and Korea, covered in dense synthetic earthquake points colored by depth, with the Minimum magnitude slider at 4."}
+![Same zoom, magnitude 5.5](img/07_inplace_after.webp){fig-alt="The same Japan map and axis ranges after raising the Minimum magnitude slider to 5.5, leaving only about a hundred larger earthquake points."}
 
 The viewport (axis range) is identical in both screenshots; only the points changed. Attach
 `Tap`/`BoundsXY`/`RangeXY` to the `DynamicMap` object itself (`hv.streams.Tap(source=dmap)`), not to the element

@@ -244,8 +244,8 @@ with ui.card(full_screen=True):
 
 Wrapping the initial read in `reactive.isolate()` keeps the render function from re-running on every slider move:
 
-![Threshold at 20, several cars highlighted](img/10_params_inplace_update_before.webp){fig-alt="A scatter plot of cars by horsepower and miles per gallon with a 'Highlight above (mpg)' slider, where cars above the threshold are drawn in red and the rest in gray."}
-![Threshold at 45, no cars highlighted](img/10_params_inplace_update_after.webp){fig-alt="The same scatter plot with the slider moved to its high end, so no cars pass the threshold and every point is gray."}
+![Threshold at 30, many cars highlighted](img/10_params_inplace_update_before.webp){fig-alt="A scatter plot of cars by horsepower and miles per gallon with the Highlight above slider at 30, so cars above 30 mpg are drawn in red and the rest in gray."}
+![Threshold at 45, one car highlighted](img/10_params_inplace_update_after.webp){fig-alt="The same scatter plot with the slider moved to 45, so only the single car above 45 mpg stays red and every other point is gray."}
 
 Use in-place param updates when you're restyling an existing chart (thresholds, highlighted categories, a bound
 range). Re-render (just read the input in the `@render_altair` function itself) when the structure changes --

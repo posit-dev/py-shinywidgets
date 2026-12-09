@@ -5,11 +5,11 @@ decorator: render_panel
 extra: shinywidgets[panel]
 category: Charts
 upstream: https://panel.holoviz.org
-hero: img/hero.webp
+hero: img/gallery_showcase_after.webp
 tagline: Drop any Panel component -- Tabulator, chat, indicators, a custom JS widget -- into a Shiny app, with its Python callbacks running inside the Shiny server, no Panel server required.
 accessors: [param]
 description: "Drop any Panel component -- Tabulator, chat, indicators, a custom JS widget -- into a Shiny app, with its Python callbacks running inside the Shiny server, no Panel server required."
-image: "img/hero.webp"
+image: "img/gallery_showcase_after.webp"
 ---
 
 [Panel](https://panel.holoviz.org) is HoloViz's component library, built on [Bokeh](https://bokeh.org).
@@ -18,7 +18,7 @@ component -- as one Shiny output, with its Python callbacks running inside the S
 server to stand up. It has one accessor, `param(name)`, which reads any parameter of the rendered object the
 way `input.my_slider()` reads a Shiny input.
 
-![A themed Tabulator table of countries with color-coded life-expectancy progress bars and formatted currency columns](img/hero.webp)
+![Fleet dashboard with a CPU gauge, a memory number tile, a server table with one row selected, and a chat panel answering a question](img/gallery_showcase_after.webp)
 
 *A themed Tabulator table, indicators, and a chat interface answering questions about the data, in one
 dashboard. [Try the app](gallery/showcase_fleet_dashboard.py).*
@@ -577,7 +577,7 @@ def _():
 ```
 
 ![Nothing selected](img/11_detail_before.webp){fig-alt="Country table with no row selected; the detail card beside it shows a placeholder 'Select a row, 0.0 yrs'"}
-![Brazil selected](img/11_detail_after.webp){fig-alt="United States selected in the table; the detail card updates in place to show its life expectancy, 78.2 years"}
+![United States selected](img/11_detail_after.webp){fig-alt="United States selected in the table; the detail card updates in place to show its life expectancy, 78.2 years"}
 
 `selectable=1` (an integer, not `True`) caps the Tabulator at a single selected row -- useful whenever "click
 one row for detail" is the interaction you want, rather than multi-select.

@@ -608,8 +608,8 @@ def _refilter():
 The map was panned and zoomed to the Northeast before either control was touched. Switching the ramp and raising
 the filter restyles the same view, camera untouched:
 
-![Panned to the Northeast](img/update_in_place_before.webp){fig-alt="A map of US states shaded in an orange-red sequential ramp, below a Color ramp dropdown and a Minimum density shown slider set to 0."}
-![Diverging ramp, high density only](img/update_in_place_after.webp){fig-alt="The same map recolored with a diverging ramp and a raised minimum density filter, so only high-density states remain, with the camera unchanged."}
+![Panned to the Northeast](img/update_in_place_before.webp){fig-alt="A map panned and zoomed to the Northeast, with states shaded in an orange-red sequential ramp, below a Color ramp dropdown and a Minimum density slider set to 0."}
+![Diverging ramp, high density only](img/update_in_place_after.webp){fig-alt="The same Northeast view with the diverging blue-red ramp and minimum density set to 200, leaving only the densest states shaded and the camera unchanged."}
 
 ### Filtering without losing the viewport
 
