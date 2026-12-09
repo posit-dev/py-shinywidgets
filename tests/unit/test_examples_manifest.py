@@ -3,13 +3,13 @@ from __future__ import annotations
 import pytest
 
 from tests.examples.discovery import (
-    BIG_ESM_PACKAGES,
     REPO_ROOT,
+    SLOW_ESM_PACKAGES,
     discover_examples,
     example_files,
     is_app_source,
     load_manifest,
-    uses_big_esm_package,
+    uses_slow_esm_package,
 )
 
 
@@ -54,20 +54,25 @@ def test_manifest_reasons_are_nonempty() -> None:
     assert not bad, f"manifest entries with empty reasons: {bad}"
 
 
-def test_uses_big_esm_package_detection() -> None:
-    # lonboard-rendering examples the path check alone would miss must still
-    # be detected (they need the anywidget-init xfail in tests/examples).
+def test_uses_slow_esm_package_detection() -> None:
+    # Examples rendering these packages that the path check alone would miss
+    # must still be detected (they need the anywidget-init xfail in tests/examples).
     detected = {
         ex.rel
         for ex in discover_examples()
-        if uses_big_esm_package(ex)
-        and not any(pkg in ex.rel for pkg in BIG_ESM_PACKAGES)
+        if uses_slow_esm_package(ex)
+        and not any(pkg in ex.rel for pkg in SLOW_ESM_PACKAGES)
     }
     assert detected == {
         "website/guide/choosing-a-widget/examples/03_maps_location_vs_feature_pick.py",
         "website/widgets/mosaic/examples/11_linked_map.py",
         "website/guide/performance/examples/lifetimes/08_lifetimes_memory_persession.py",
         "website/guide/performance/examples/lifetimes/09_lifetimes_memory_shared.py",
+        "website/guide/choosing-a-widget/examples/01_selection_three_libraries.py",
+        "website/guide/layout-and-theming/examples/03_dark_mode.py",
+        "website/guide/reacting-to-widgets/examples/02_not_rendered_none_state.py",
+        "website/widgets/drawdata/examples/09_compare_distributions.py",
+        "website/widgets/drawdata/examples/10_clustering.py",
     }
 
 

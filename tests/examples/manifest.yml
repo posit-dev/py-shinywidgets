@@ -287,6 +287,16 @@
 "website/widgets/maplibre/examples/17_layout_sizing.py":
   allowed_errors: ["luma.gl: This version of luma.gl has already been initialized"]
 
+# Not benign: maplibre's widget bundle pairs mapbox-gl-draw < 1.5.2 with
+# MapLibre GL JS < 5.8, which rejects the draw line style, so drawn lines and
+# polygon outlines are invisible (drawing and drawn_features() still work).
+# Fixed upstream by mapbox/mapbox-gl-draw#1570 + MapLibre 5.8; remove once
+# maplibre ships a bundle with both (eoda-dev/py-maplibregl#163). The error
+# lands once tiles finish loading, so it passes or fails depending on
+# tile-server speed.
+"website/widgets/maplibre/examples/10_mapbox_draw.py":
+  allowed_errors: ["layers.gl-draw-lines"]
+
 # --- CI-environment console noise --------------------------------------------
 # Chromium's headless Linux build (CI) has no WebGPU, so embedding-atlas's
 # embedding view logs these on every load (the deep Playwright suite filters
