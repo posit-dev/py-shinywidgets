@@ -25,8 +25,8 @@ college rate, income, and population appear in a card on the map, with a dashed 
 marking its value on every density plot. A second tab lists the in-view zips as a data
 grid — pick a row and a locator map drops a marker on it.
 
-![National view](img/hero.webp)
-![Zoomed to Kansas City](img/after_zoom.webp)
+![National view](img/hero.webp){fig-alt="Ipyleaflet heatmap of 10,000 US zip codes scored for “superzip” status, zoomed out to the national view with density plots for the whole country"}
+![Zoomed to Kansas City](img/after_zoom.webp){fig-alt="The same ipyleaflet map zoomed to Kansas City, with the sidebar density plots now comparing all zips against only those in the visible area."}
 
 ## Run it
 

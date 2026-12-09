@@ -29,7 +29,7 @@ turns a pandas or polars DataFrame into a full pivot-table UI with drag-and-drop
 plugins, and computed columns. Two accessors, `filter()` and `view_config()`, read back whatever pivot, group,
 or filter the user builds in the viewer, as a plain dict ready to replay in Python.
 
-![hero](img/gallery_showcase_dark.webp)
+![A dark-themed trading desk app with a live trade blotter grid beside a treemap of notional value colored by profit and loss](img/gallery_showcase_dark.webp)
 
 *A live trading desk: a shared table feeds a blotter grid and a P&L treemap at once.
 [Try the app](gallery/showcase_trading_desk.py).*
@@ -67,7 +67,7 @@ def grid():
     return countries
 ```
 
-![quickstart](img/quickstart.webp)
+![A full datagrid of 142 gapminder countries with the pivot and filter settings panel open on the right](img/quickstart.webp)
 
 ## Overview
 
@@ -126,7 +126,7 @@ def grid():
     )
 ```
 
-![pivoting](img/pivoting.webp)
+![A datagrid pivoted by continent and split into 1952 and 2007 columns, showing population totals for each region](img/pivoting.webp)
 
 ### A dozen plugins, one API
 
@@ -166,7 +166,7 @@ def grid():
     )
 ```
 
-![treemap plugin](img/plugins_treemap.webp)
+![A treemap plugin rendering the same gapminder data as nested rectangles sized by population, grouped by continent and country](img/plugins_treemap.webp)
 
 ### Computed columns with expressions
 
@@ -201,7 +201,7 @@ def grid():
     )
 ```
 
-![expressions](img/expressions.webp)
+![A datagrid with a computed gdp_billions column added via an expression, alongside the country, population, and gdpPercap columns](img/expressions.webp)
 
 ## Reacting to interaction
 
@@ -260,8 +260,8 @@ with ui.layout_columns(col_widths=[9, 3]):
 Grouping by continent in the browser collapses the grid; the summary card still reports the correct total
 population by reading the grouped view's total row, not summed from every displayed row:
 
-![flat view, every country](img/filtered_summary_before.webp)
-![grouped by continent, summary still correct](img/filtered_summary_after.webp)
+![flat view, every country](img/filtered_summary_before.webp){fig-alt="A Perspective datagrid listing every country in a flat view, with 142 rows, beside a summary card reading 142 rows and 6,251,013,179 people."}
+![grouped by continent, summary still correct](img/filtered_summary_after.webp){fig-alt="The same grid after grouping by continent, collapsed to one row per continent, with the summary card still reporting the correct total population."}
 
 ## Updating in place
 
@@ -302,8 +302,8 @@ def _sync_theme():
 
 Toggling dark mode keeps the sort by `gdpPercap` the user already set:
 
-![light theme, sorted by gdpPercap](img/update_in_place_before.webp)
-![dark theme, same sort](img/update_in_place_after.webp)
+![light theme, sorted by gdpPercap](img/update_in_place_before.webp){fig-alt="A Perspective datagrid in the light theme, sorted by gdpPercap with Norway, Kuwait, and Singapore at the top, under a sun icon theme toggle."}
+![dark theme, same sort](img/update_in_place_after.webp){fig-alt="The same datagrid after switching to the dark theme, with the gdpPercap sort order unchanged."}
 
 The same rule applies to data changes: `.widget.update(df)` appends or upserts rows into the existing table in
 place; re-running the render function to "refresh the data" instead rebuilds the table (and viewer) from
@@ -372,7 +372,7 @@ def _stream():
     grid.widget.update(make_rows(5, start))
 ```
 
-![streaming](img/streaming.webp)
+![A bar chart plugin showing average notional per stock symbol, fed by a table streaming new rows every half second](img/streaming.webp)
 
 ### Saving and restoring a view
 
@@ -425,8 +425,8 @@ def _():
 Pivoting by continent, saving, and resetting back to a flat grid, clicking "Restore saved view" returns exactly
 the saved pivot:
 
-![reset to a flat grid](img/save_restore_before.webp)
-![restored to the saved continent pivot](img/save_restore_after.webp)
+![reset to a flat grid](img/save_restore_before.webp){fig-alt="A Perspective datagrid reset to a flat, ungrouped list of countries, beneath Save this view and Restore saved view buttons."}
+![restored to the saved continent pivot](img/save_restore_after.webp){fig-alt="The same grid after clicking Restore saved view, grouped again by the continent pivot that was saved earlier."}
 
 ## Linking widgets
 
@@ -498,8 +498,8 @@ Clicking "Apply revised population estimates" updates China/India/Nigeria's figu
 *through the treemap's own connection* immediately shows China's revised number, confirming the two viewers
 share one table, not just the same starting data:
 
-![initial populations](img/shared_table_before.webp)
-![revised populations, both views updated](img/shared_table_after.webp)
+![initial populations](img/shared_table_before.webp){fig-alt="Side-by-side datagrid and treemap views sharing one table, both showing the original, unrevised population figures"}
+![revised populations, both views updated](img/shared_table_after.webp){fig-alt="The same side-by-side datagrid and treemap after applying the revised population estimates, with both views now showing the updated figures."}
 
 ### A filter drives a chart
 
@@ -548,8 +548,8 @@ with ui.layout_columns():
 
 Filtering the grid to Asia updates the plotly chart to a single bar at Asia's population:
 
-![unfiltered, every continent charted](img/crosswidget_chart_before.webp)
-![filtered to Asia, chart shows one bar](img/crosswidget_chart_after.webp)
+![unfiltered, every continent charted](img/crosswidget_chart_before.webp){fig-alt="A Perspective datagrid of 142 countries beside a plotly bar chart titled Population by continent (filtered), with bars for all five continents and Asia tallest."}
+![filtered to Asia, chart shows one bar](img/crosswidget_chart_after.webp){fig-alt="The same grid after filtering to Asia, with the plotly chart now showing a single bar at Asia's population."}
 
 ## Accessor reference
 
@@ -595,8 +595,8 @@ def filter_state():
 
 Dragging the `continent` column into the viewer's **Where** field and picking a value updates `filter()`:
 
-![no filter set](img/filter_before.webp)
-![filtered to continent == Africa](img/filter_after.webp)
+![no filter set](img/filter_before.webp){fig-alt="An unfiltered datagrid with the filter() accessor reading as an empty list"}
+![filtered to continent == Africa](img/filter_after.webp){fig-alt="The same datagrid after filtering to continent equal to Africa, with the filter() accessor now listing that condition instead of an empty list."}
 
 ### view_config()
 
@@ -633,8 +633,8 @@ def config_state():
 
 Clicking the `gdpPercap` column header to sort by it updates `view_config()["sort"]`:
 
-![unsorted](img/view_config_before.webp)
-![sorted by gdpPercap, descending](img/view_config_after.webp)
+![unsorted](img/view_config_before.webp){fig-alt="An unsorted datagrid with the view_config() accessor's sort key reading as an empty list"}
+![sorted by gdpPercap, descending](img/view_config_after.webp){fig-alt="The same datagrid after clicking the gdpPercap header to sort descending, with the sort key in view_config() now naming gdpPercap instead of an empty list."}
 
 To reproduce the exact rows a `view_config()` represents, replay it against the table, dropping `plugin` (which
 `Table.view()` doesn't accept):
@@ -693,8 +693,8 @@ with ui.layout_columns(col_widths=[9, 3]):
 Filtering to `continent == "Africa"`, then downloading -- the exported CSV contains exactly the filtered rows,
 read cold at click time:
 
-![unfiltered, nothing downloaded yet](img/15_export_filtered_before.webp)
-![filtered to Africa, ready to download](img/15_export_filtered_after.webp)
+![unfiltered, nothing downloaded yet](img/15_export_filtered_before.webp){fig-alt="A Perspective datagrid of 142 unfiltered rows beside an Export card with a Download filtered rows as CSV button that has not been used yet."}
+![filtered to Africa, ready to download](img/15_export_filtered_after.webp){fig-alt="The same grid filtered to continent Africa, beside the Export card whose Download filtered rows as CSV button is now ready to use."}
 
 ### Beyond the accessors
 
@@ -730,8 +730,8 @@ def cosmetic_state():
 
 Closing the settings panel flips the `settings` trait:
 
-![settings panel open, no theme read yet](img/reactive_read_before.webp)
-![settings panel closed, theme filled in](img/reactive_read_after.webp)
+![settings panel open, no theme read yet](img/reactive_read_before.webp){fig-alt="A Perspective datagrid of European countries with its settings panel open, above a printout reading theme: None and settings panel open: True."}
+![settings panel closed, theme filled in](img/reactive_read_after.webp){fig-alt="The same grid with the settings panel closed, and the printout below now showing a theme value and the settings panel as no longer open."}
 
 One quirk: right after a render, `grid.read("theme")` (equivalently, `reactive_read(grid.widget, "theme")`) can
 briefly read `None`, before the browser's first sync sets it. The two named accessors don't have this problem
@@ -782,7 +782,7 @@ with ui.card(full_screen=True, height="400px"):
         return countries
 ```
 
-![layout sizing](img/layout_sizing.webp)
+![A datagrid filling its card container edge-to-edge with no extra layout configuration](img/layout_sizing.webp)
 
 ## Gotchas
 

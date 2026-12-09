@@ -26,7 +26,7 @@ listing:
 pandas and polars. Return a data frame, or an `ITable` with options like `select=True`, `buttons=[...]`, or
 `column_filters="header"`, and `@render_itables` shows it sized to fill its card.
 
-![hero](img/gallery_showcase_gapminder_dashboard_after.webp)
+![Dashboard combining a continent filter dropdown, a sortable gapminder table, and a life-expectancy-vs-GDP scatter plot synced to the table's selection](img/gallery_showcase_gapminder_dashboard_after.webp)
 
 *A table, a continent filter, and a plotly scatter plot, kept in sync by one selection. [Try the
 app](gallery/showcase_gapminder_dashboard.py).*
@@ -63,7 +63,7 @@ with ui.card(full_screen=True):
         return ITable(countries, select=True)
 ```
 
-![quickstart](img/01_quickstart.webp)
+![Sortable, searchable DataTable of 142 countries' 2007 gapminder data, with Albania's row selected](img/01_quickstart.webp)
 
 Returning a data frame directly (no `ITable(...)`) also works, but `select=True` and every other itables option
 require constructing an `ITable` explicitly.
@@ -107,7 +107,7 @@ useful once a table has more than a handful of columns and a single search box s
         return ITable(countries, column_filters="header", select=True)
 ```
 
-![search and filters](img/02_search_and_filters.webp)
+![Global search box plus a per-column filter row, with the continent column filtered to Asia](img/02_search_and_filters.webp)
 
 ### SearchPanes
 
@@ -128,8 +128,8 @@ with a live row count per value -- closer to a BI tool's filter pane than a text
         )
 ```
 
-![Unfiltered](img/03_search_panes_before.webp)
-![Asia checked](img/03_search_panes_after.webp)
+![Unfiltered](img/03_search_panes_before.webp){fig-alt="SearchPanes checkbox panel with a row count per continent and none checked, so the table still shows all 142 countries"}
+![Asia checked](img/03_search_panes_after.webp){fig-alt="Asia checked in the SearchPanes panel, filtering the table down to its 33 Asian countries"}
 
 ### Export buttons
 
@@ -142,7 +142,7 @@ with no server round trip -- the browser already has the data.
         return ITable(countries, buttons=["copyHtml5", "csvHtml5"], select=True)
 ```
 
-![buttons](img/04_buttons_export.webp)
+![Copy and CSV export buttons above the table, requiring no server-side code](img/04_buttons_export.webp)
 
 ### Cell formatting and conditional styling
 
@@ -186,7 +186,7 @@ recipes, such as `$.fn.dataTable.render.number(...)`, work as written.
         )
 ```
 
-![styling](img/05_styling.webp)
+![gdpPercap column formatted as currency and lifeExp cells colored red to green by value](img/05_styling.webp)
 
 In a numeric column without its own `render`, `createdCell` receives a `[display_string, raw_number]` pair, not
 a number, so compare `data[1]` as above; `data < 60` is always false.
@@ -209,7 +209,7 @@ renders its computed HTML and inline styles unchanged -- gradients, bold, custom
         return ITable(styler, allow_html=True, select=True)
 ```
 
-![pandas styler](img/06_pandas_styler.webp)
+![DataTable with a pandas Styler's red-yellow-green background gradient and number formatting on the lifeExp column, rendered unchanged](img/06_pandas_styler.webp)
 
 ### polars, unchanged
 
@@ -249,7 +249,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return countries[table.selected()]
 ```
 
-![polars](img/07_polars.webp)
+![A polars DataFrame rendered as a DataTable, with two selected rows (Albania and Angola) listed in a panel beside it](img/07_polars.webp)
 
 ## Reacting to interaction
 
@@ -275,8 +275,8 @@ re-runs whenever the selection changes.
             )
 ```
 
-![Nothing selected yet](img/12_selection_detail_card_before.webp)
-![Row clicked](img/12_selection_detail_card_after.webp)
+![Nothing selected yet](img/12_selection_detail_card_before.webp){fig-alt="Table beside an empty detail panel prompting 'Click a row to see its detail'"}
+![Row clicked](img/12_selection_detail_card_after.webp){fig-alt="Australia's row selected, with its continent, life expectancy, population, and GDP per capita shown in the detail panel"}
 
 `selected()` is `[]` until the user clicks a row, so handle that case, as above.
 
@@ -302,8 +302,8 @@ def _select_top5():
     table.widget.selected_rows = top5
 ```
 
-![Before clicking Select](img/10_programmatic_selection_before.webp)
-![Top 5 selected](img/10_programmatic_selection_after.webp)
+![Before clicking Select](img/10_programmatic_selection_before.webp){fig-alt="Table with a 'Select the 5 most populous' button above it and no rows yet highlighted"}
+![Top 5 selected](img/10_programmatic_selection_after.webp){fig-alt="China, India, the United States, Indonesia, and Brazil highlighted in the table after clicking the button"}
 
 ### Swapping the data
 
@@ -326,8 +326,8 @@ def _shrink():
     table.widget.update(top10, buttons=["copyHtml5"])
 ```
 
-![Before shrinking](img/13_update_in_place_before.webp)
-![10 most populous](img/13_update_in_place_after.webp)
+![Before shrinking](img/13_update_in_place_before.webp){fig-alt="Full 142-row table before clicking 'Keep only the 10 most populous'"}
+![10 most populous](img/13_update_in_place_after.webp){fig-alt="Table replaced in place with only the 10 most populous countries ranked by population"}
 
 ### Filtering, with the selection preserved
 
@@ -360,8 +360,8 @@ def _filter():
         current_rows.set(shown)
 ```
 
-![All continents](img/14_filter_preserves_selection_before.webp)
-![Europe only, Albania still selected](img/14_filter_preserves_selection_after.webp)
+![All continents](img/14_filter_preserves_selection_before.webp){fig-alt="Continent dropdown set to All, with Albania and Australia selected in the table and listed in a side panel"}
+![Europe only, Albania still selected](img/14_filter_preserves_selection_after.webp){fig-alt="The same table after setting the continent dropdown to Europe, with only European rows shown and Albania still selected."}
 
 ## Linking widgets
 
@@ -382,8 +382,8 @@ def _highlight_selection():
         ]
 ```
 
-![No rows selected](img/11_selection_updates_plot_before.webp)
-![Selected countries highlighted](img/11_selection_updates_plot_after.webp)
+![No rows selected](img/11_selection_updates_plot_before.webp){fig-alt="Table beside a life-expectancy-vs-GDP scatter plot with every point the same gray color before any row is selected"}
+![Selected countries highlighted](img/11_selection_updates_plot_after.webp){fig-alt="Three selected rows (Albania, Argentina, Austria) highlighted in red on the scatter plot, matching the table's selection"}
 
 The same pattern works with any widget that has a trait you can set, not only [plotly](../plotly/index.md).
 
@@ -427,8 +427,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 Click two rows, then sort by life expectancy and click the new first row -- the position tracks the row, not
 the screen location:
 
-![Before sorting](img/08_selected_rows_accessor_before.webp)
-![Sorted, new row clicked](img/08_selected_rows_accessor_after.webp)
+![Before sorting](img/08_selected_rows_accessor_before.webp){fig-alt="Albania and Argentina selected (positions 1 and 4) before the table is sorted by life expectancy"}
+![Sorted, new row clicked](img/08_selected_rows_accessor_after.webp){fig-alt="The same table sorted by life expectancy after clicking the new first row, with the selected positions following the rows rather than their screen locations."}
 
 ## Tuning accessors
 
@@ -474,8 +474,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield buf.getvalue()
 ```
 
-![Albania and Argentina selected](img/15_export_selected_before.webp)
-![Downloaded CSV, two rows](img/15_export_selected_after.webp)
+![Albania and Argentina selected](img/15_export_selected_before.webp){fig-alt="An itables table of countries beside an Export card with a Download selected as CSV button, with Albania and Argentina selected and nothing downloaded yet."}
+![Downloaded CSV, two rows](img/15_export_selected_after.webp){fig-alt="The downloaded CSV opened, containing exactly the two selected rows for Albania and Argentina."}
 
 ### Rate limiting
 
@@ -516,8 +516,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 A burst of clicks: the accessor-driven counter climbs with every click, while the debounced `reactive_read()`
 counter is still waiting out the window; once the window elapses, it catches up in a single step:
 
-![Mid-burst, debounce still waiting](img/09_rate_limiting_during.webp)
-![Debounce caught up](img/09_rate_limiting_after.webp)
+![Mid-burst, debounce still waiting](img/09_rate_limiting_during.webp){fig-alt="A panel mid-burst of clicks, showing the selected_rows() counter already climbing while the debounced reactive_read() counter has not yet caught up."}
+![Debounce caught up](img/09_rate_limiting_after.webp){fig-alt="Once the debounce window elapses, the panel shows selected_rows() at 5 clicks and the debounced reactive_read() caught up to 2"}
 
 ### `.read()`
 

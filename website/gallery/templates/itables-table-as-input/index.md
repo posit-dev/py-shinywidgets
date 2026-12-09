@@ -16,7 +16,7 @@ The simplest version of "selection drives a downstream view": one `itables` tabl
 `select=True`, and a summary panel that recomputes from whichever rows are selected (or the whole
 table when nothing is selected).
 
-![Table as input](img/after.webp)
+![Itables table of countries with one row selected and a summary panel reporting its mean life expectancy and total population](img/after.webp)
 
 ## Run it
 

@@ -16,7 +16,7 @@ image: "img/14_linked_brushing_after.webp"
 can keep a reference to a figure's data and widgets and change them directly, with no separate `bokeh serve`
 process.
 
-![hero](img/14_linked_brushing_after.webp)
+![Two linked scatter plots of cars with 162 points brushed in both, plus a Python summary reporting their mean mpg and weight](img/14_linked_brushing_after.webp)
 
 *Box-selecting the lighter, more fuel-efficient cars in one plot highlights the same cars in the other.
 [Try the app](examples/14_linked_brushing.py).*
@@ -57,7 +57,7 @@ with ui.card(full_screen=True):
         return p
 ```
 
-![quickstart](img/01_quickstart.webp)
+![A Bokeh scatter plot of fuel economy vs. weight for 1970-82 cars, showing mileage drop as cars get heavier](img/01_quickstart.webp)
 
 Return a `figure`, a layout (`row`, `column`, `gridplot`), any other `LayoutDOM`, or a `jupyter_bokeh.BokehModel`
 you built yourself, and it fills its card.
@@ -139,8 +139,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![Nothing tapped](img/16_tap_to_detail_before.webp)
-![Tapped near a station](img/16_tap_to_detail_after.webp)
+![Nothing tapped](img/16_tap_to_detail_before.webp){fig-alt="A scatter plot of unlabeled stations next to an empty Nearest station detail card before any tap"}
+![Tapped near a station](img/16_tap_to_detail_after.webp){fig-alt="The same scatter plot of stations after tapping near one, with the Nearest station detail card now filled in for that station"}
 
 ### Select rows into a table
 
@@ -183,8 +183,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return plot.selected_rows()
 ```
 
-![No rows selected](img/08_selected_rows_before.webp)
-![Three rows selected](img/08_selected_rows_after.webp)
+![No rows selected](img/08_selected_rows_before.webp){fig-alt="A box-select scatter plot next to an empty plot.selected_rows() table before any points are selected"}
+![Three rows selected](img/08_selected_rows_after.webp){fig-alt="The same scatter plot after a box-select, with plot.selected_rows() now listing three rows by x, y, and name"}
 
 `selected_rows()` already turns the plot's `ColumnDataSource` into a `DataFrame` and indexes it for you --
 nothing to join by hand.
@@ -232,8 +232,8 @@ def _():
 
 Panned and zoomed (top-left), then the slider cut the point count to 100 -- the view didn't reset:
 
-![Zoomed in, 200 points](img/13_update_in_place_before.webp)
-![Same zoom, 100 points](img/13_update_in_place_after.webp)
+![Zoomed in, 200 points](img/13_update_in_place_before.webp){fig-alt="A Bokeh scatter plot titled Pan or zoom, then move the slider, with the Number of points slider set to 200 and the points spread across the plot"}
+![Same zoom, 100 points](img/13_update_in_place_after.webp){fig-alt="The same Bokeh scatter plot after the slider cuts the point count to 100, with the pan and zoom view left unchanged"}
 
 `src.data = {...}` replaces the whole source, `src.data["col"] = arr` patches a single column, and
 `src.patch()` updates specific rows. If an effect reads an input that shouldn't itself trigger the update, wrap
@@ -298,8 +298,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![No selection](img/14_linked_brushing_before.webp)
-![162 cars selected in both plots](img/14_linked_brushing_after.webp)
+![No selection](img/14_linked_brushing_before.webp){fig-alt="Two linked scatter plots of cars with no points brushed yet, prompting a box- or lasso-select in either plot"}
+![162 cars selected in both plots](img/14_linked_brushing_after.webp){fig-alt="The same two linked scatter plots of cars after a box-select, with 162 cars highlighted in both plots"}
 
 ### Selection drives a histogram
 
@@ -344,8 +344,8 @@ with ui.layout_columns():
             return fig
 ```
 
-![No region selected](img/15_lasso_to_histogram_before.webp)
-![Histogram of the selected region](img/15_lasso_to_histogram_after.webp)
+![No region selected](img/15_lasso_to_histogram_before.webp){fig-alt="A scatter plot ready for a box-select next to an empty matplotlib histogram showing 0 selected points"}
+![Histogram of the selected region](img/15_lasso_to_histogram_after.webp){fig-alt="The same scatter plot after a box-select, with the matplotlib histogram beside it now showing the distribution of the selected points"}
 
 ## Accessor reference
 
@@ -401,8 +401,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return str(plot.selected())
 ```
 
-![Nothing selected](img/07_selected_before.webp)
-![Points selected](img/07_selected_after.webp)
+![Nothing selected](img/07_selected_before.webp){fig-alt="Five scattered points next to a plot.selected() readout showing None before any tap, box, or lasso select"}
+![Points selected](img/07_selected_after.webp){fig-alt="The same points after a selection, with plot.selected() now reporting the indices [1, 2, 3]"}
 
 ### `zoomed()`
 
@@ -440,8 +440,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![Default view](img/10_zoomed_before.webp)
-![Zoomed in](img/10_zoomed_after.webp)
+![Default view](img/10_zoomed_before.webp){fig-alt="The full, unzoomed extent of a scatter plot before any pan or zoom"}
+![Zoomed in](img/10_zoomed_after.webp){fig-alt="The same plot zoomed into a smaller region, with plot.zoomed() reporting the new x and y ranges"}
 
 ### Several ColumnDataSources
 
@@ -501,8 +501,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return str(picked())
 ```
 
-![No selection in either plot](img/11_multiple_sources_before.webp)
-![Points picked in one plot](img/11_multiple_sources_after.webp)
+![No selection in either plot](img/11_multiple_sources_before.webp){fig-alt="Two side-by-side Bokeh scatter plots, west with three blue points and east with three red points, beside a Last selection panel reading None"}
+![Points picked in one plot](img/11_multiple_sources_after.webp){fig-alt="The same two plots after picking points in one of them, with the Last selection panel updated to report that pick"}
 
 ## Tuning accessors
 
@@ -551,8 +551,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield plot.selected_rows().to_csv(index=False)
 ```
 
-![No selection yet](img/17_download_selection_before.webp)
-![Points selected, ready to download](img/17_download_selection_after.webp)
+![No selection yet](img/17_download_selection_before.webp){fig-alt="A scatter plot next to a Download selection as CSV button, before any points are box-selected"}
+![Points selected, ready to download](img/17_download_selection_after.webp){fig-alt="The same scatter plot after box-selecting points, with the Download selection as CSV button ready to export them"}
 
 ### Rate limiting
 
@@ -611,8 +611,8 @@ with ui.layout_columns():
 The same box-select gesture, same instant (no-wait) screenshot: the default plot hasn't caught up yet (still
 `[]`, its seeded empty value), the `rate_delay=0` plot already has:
 
-![Still empty, debounced](img/12_rate_limiting_default_immediate.webp)
-![Already shows the selection](img/12_rate_limiting_instant_immediate.webp)
+![Still empty, debounced](img/12_rate_limiting_default_immediate.webp){fig-alt="Immediately after a box-select, the default debounced plot.selected() still reads an empty list"}
+![Already shows the selection](img/12_rate_limiting_instant_immediate.webp){fig-alt="The same plot after the same box-select but with rate_delay=0, whose selection readout already lists the selected points"}
 
 ### Beyond the accessors
 
@@ -660,8 +660,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![Original three points](img/04_draw_tool_before.webp)
-![Points dragged and added](img/04_draw_tool_after.webp)
+![Original three points](img/04_draw_tool_before.webp){fig-alt="An editable plot with three draggable points, and a Current points panel listing their starting coordinates"}
+![Points dragged and added](img/04_draw_tool_after.webp){fig-alt="The same editable plot after points were dragged and added, with the Current points panel listing the updated coordinates"}
 
 A single browser-driven change calls a hand-written callback **twice**; make it idempotent (setting a
 `reactive.value` is already idempotent, incrementing a counter isn't) -- the four built-in accessors already
@@ -707,7 +707,7 @@ with ui.layout_columns():
             return p
 ```
 
-![webgl vs. canvas](img/18_webgl_vs_canvas.webp)
+![Two identical 200,000-point scatter plots side by side, one rendered with Bokeh's WebGL backend and one with canvas](img/18_webgl_vs_canvas.webp)
 
 At this scale, the WebGL panel settles into a smooth, fully-drawn scatter noticeably sooner than the canvas
 panel, and keeps pan/zoom smoother afterward. Below a few tens of thousands of points the difference isn't

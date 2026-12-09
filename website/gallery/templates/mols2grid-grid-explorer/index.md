@@ -16,7 +16,7 @@ A `mols2grid` grid of chemical structures with per-cell checkboxes, paired with 
 `render.data_frame` table that reflects the current selection -- the basic shape for any
 "browse structures, keep a worklist" cheminformatics app.
 
-![Molecule grid explorer](img/after.webp)
+![Mols2grid molecule grid with several structures checked and a table of the selected molecules’ SMILES and LogP](img/after.webp)
 
 ## Run it
 

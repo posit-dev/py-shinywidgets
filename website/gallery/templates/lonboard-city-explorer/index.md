@@ -16,7 +16,7 @@ A `lonboard` point map over world cities, with two complementary accessors feedi
 single click resolves to a detail card, and the built-in "Select BBox" tool resolves to a filtered
 `itables` table.
 
-![World city explorer](img/after.webp)
+![Lonboard world map of cities with one city clicked, showing its country and population in a detail card](img/after.webp)
 
 ## Run it
 

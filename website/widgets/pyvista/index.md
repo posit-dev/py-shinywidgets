@@ -19,7 +19,7 @@ interaction reaches Python: there's no accessor, and nothing to `reactive_read()
 itself from ordinary Shiny inputs (a threshold, a clip plane, a colormap), and pair the re-rendered view with
 statistics computed from the same mesh in Python.
 
-![hero](img/scalar_coloring.webp)
+![3D terrain mesh colored by elevation from blue valleys to brown peaks, with a vertical color scale beside it](img/scalar_coloring.webp)
 
 *A synthetic rolling-hills terrain colored by its elevation field. [Try the app](examples/02_scalar_coloring.py).*
 
@@ -51,7 +51,7 @@ def plot():
     return pl  # return the Plotter itself -- never call pl.show()
 ```
 
-![quickstart](img/quickstart.webp)
+![A single orange wireframe sphere rendered by handing a PyVista Plotter straight to @render_pyvista](img/quickstart.webp)
 
 Drag inside the view to rotate it, scroll to zoom -- all of it happens in the browser, with nothing sent to
 Python.
@@ -131,8 +131,8 @@ with ui.layout_columns(col_widths=(8, 4)):
 Dragging the threshold reshapes the extracted surface -- the stats panel reads it straight off the mesh the
 plot just built:
 
-![Lower threshold](img/coordinate_threshold_before.webp)
-![Higher threshold](img/coordinate_threshold_after.webp)
+![Lower threshold](img/coordinate_threshold_before.webp){fig-alt="A near-complete bone isosurface extracted from a knee CT at a low density threshold, with point, triangle, and surface-area stats computed from the same mesh"}
+![Higher threshold](img/coordinate_threshold_after.webp){fig-alt="The threshold raised until only a few disconnected bone fragments remain, with far fewer points and triangles reported in the stats panel"}
 
 ### Clip plane
 
@@ -189,8 +189,8 @@ with ui.layout_columns(col_widths=(8, 4)):
             )
 ```
 
-![Full mountain](img/coordinate_clip_before.webp)
-![Clipped to the near slope](img/coordinate_clip_after.webp)
+![Full mountain](img/coordinate_clip_before.webp){fig-alt="Mount St. Helens terrain clipped at the slider's midpoint, with the stats panel reporting 76,588 visible points and a mean elevation of 1,281 meters"}
+![Clipped to the near slope](img/coordinate_clip_after.webp){fig-alt="The same Mount St. Helens terrain after dragging the threshold slider, now clipped to the near slope, with the stats panel updated to match"}
 
 The same pattern reads any Shiny input: the "Switch the colored field" app in the Overview above recolors the
 mesh and updates a summary from a plain `ui.input_select()`, by switching which array `add_mesh(scalars=...)`
@@ -250,8 +250,8 @@ def plot():
 
 Dragging to rotate, then clicking a different preset button, jumps straight to that preset -- the drag is gone:
 
-![Dragged](img/camera_rotated.webp)
-![Top preset](img/camera_top.webp)
+![Dragged](img/camera_rotated.webp){fig-alt="The terrain dragged to an arbitrary orbit angle, with none of the Isometric, Top, or Front preset buttons highlighted"}
+![Top preset](img/camera_top.webp){fig-alt="The same terrain snapped to a straight-down view after clicking the Top preset button, the drag gone"}
 
 Clicking the *same* preset button twice does nothing new, since nothing changed -- easy to misread as a broken
 button while testing your own app.
@@ -304,7 +304,7 @@ with ui.layout_columns():
             return make_plotter()
 ```
 
-![layout sizing](img/layout_sizing.webp)
+![Two terrain plots side by side: one filling its card by default, the other shrunk to an explicit fixed height](img/layout_sizing.webp)
 
 - With no `height` (the default), the view fills its container -- card, sidebar, `full_screen`, fillable page --
   and tracks resizes.

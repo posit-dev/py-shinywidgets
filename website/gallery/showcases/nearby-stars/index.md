@@ -22,8 +22,8 @@ over the sky -- small, faint, and everywhere. Preset buttons run the linking in 
 direction: Python computes the selection (white dwarfs by HR position, the Hyades by
 proper motion, halo stars by tangential speed) and pushes it to all three widgets at once.
 
-![All stars](img/before.webp)
-![Hyades preset](img/hero.webp)
+![All stars](img/before.webp){fig-alt="HR diagram, 3D position view, and sky view of all 256,326 nearby stars shown together, with no preset selection applied"}
+![Hyades preset](img/hero.webp){fig-alt="The same three views after the Hyades preset selects 372 stars, highlighted as a band on the HR diagram, a cluster in 3D, and circles on the sky"}
 
 ## Run it
 

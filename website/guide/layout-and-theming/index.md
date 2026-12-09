@@ -125,7 +125,7 @@ The figure's size does not move at all:
 
 | Before clicking | After clicking |
 |---|---|
-| ![before](img/layout_override_before.webp) | ![after](img/layout_override_after.webp) |
+| ![A sparkline widget at its default fill height, labeled widget.layout.height = None](img/layout_override_before.webp) | ![The same sparkline fixed to 150 pixels tall by overriding widget.layout.height](img/layout_override_after.webp) |
 
 This isn't about any one widget: whether a widget fills is decided once, at render time, and sent to the
 browser as plain CSS (`flex: 1 1 auto` on the widget's direct child element). Changing `.layout.height` from a
@@ -168,7 +168,7 @@ with ui.layout_columns():
 
 | Before (card-sized) | After clicking the expand icon |
 |---|---|
-| ![before](img/full_screen_before.webp) | ![after](img/full_screen_after.webp) |
+| ![A card with full_screen=True showing an expand icon in the top right on hover](img/full_screen_before.webp) | ![The same card expanded to full screen after clicking the expand icon](img/full_screen_after.webp) |
 
 Nothing about the gesture is shinywidgets-specific -- bslib fires a resize event when the card expands or
 collapses, and the widget's own resize handling (the same mechanism that handles a window resize or a sidebar
@@ -292,7 +292,7 @@ Click the real `ui.input_dark_mode()` toggle and compare:
 
 | Light | Dark |
 |---|---|
-| ![light](img/dark_mode_light.webp) | ![dark](img/dark_mode_dark.webp) |
+| ![A grid of eight widgets -- plotly, altair, bokeh, matplotlib, itables, reactable, ipyleaflet, and maplibre -- all rendered in light mode](img/dark_mode_light.webp) | ![The same grid after switching to dark mode; only itables fully adopts the dark palette, while the other widgets and both maps stay mostly unchanged](img/dark_mode_dark.webp) |
 
 | Widget | Follows `input_dark_mode()`? | What the screenshots show |
 |---|---|---|
@@ -346,7 +346,7 @@ def map_lonboard():
 
 | Light | Dark |
 |---|---|
-| ![light](img/dark_mode_lonboard_light.webp) | ![dark](img/dark_mode_lonboard_dark.webp) |
+| ![A lonboard map of a US region in its default light basemap style](img/dark_mode_lonboard_light.webp) | ![The same lonboard map switched to a dark basemap style that matches the app’s dark mode](img/dark_mode_lonboard_dark.webp) |
 
 `lonboard.viz()` draws no basemap at all unless you pass one explicitly, so the canvas is already black; the
 toggle changes nothing in either screenshot beyond the page chrome around it.

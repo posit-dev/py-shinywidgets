@@ -16,7 +16,7 @@ A `k3d` scene in `mode="callback"` (required for picking), with a slider that re
 in place, a click handler that reports the clicked point's label and coordinates, and the current
 camera vector read back as text.
 
-![Point cloud explorer](img/after.webp)
+![K3d 3D scatter of the iris dataset with one point clicked, showing its label and coordinates in the sidebar](img/after.webp)
 
 ## Run it
 

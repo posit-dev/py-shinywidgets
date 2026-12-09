@@ -19,7 +19,7 @@ column groups, footers, and themes -- all client-side, so interacting with the t
 server. Five accessors -- `.selected()`, `.page()`, `.sorted()`, `.filtered()`, and `.search()` -- read the
 table's live state back into Python.
 
-![hero](img/05_custom_cells.webp)
+![A reactable table with an MPG (city) column rendered as in-cell blue bar charts, built with one JS cell renderer function](img/05_custom_cells.webp)
 
 *An in-cell bar chart, built from one JS cell renderer. [Try the app](examples/05_custom_cells.py).*
 
@@ -55,7 +55,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![quick start](img/01_quickstart.webp)
+![A searchable, filterable reactable table of 93 cars with price formatted as currency and striped, highlighted rows](img/01_quickstart.webp)
 
 `reactable.data.cars_93` ships with the package (a copy of R's `MASS::Cars93`); any pandas or polars DataFrame
 works the same way.
@@ -122,7 +122,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![formatting and styling](img/02_formatting_styling.webp)
+![The cars table with price shown as currency and MPG (city) values colored green or red based on a threshold](img/02_formatting_styling.webp)
 
 ### Grouping and aggregation
 
@@ -208,7 +208,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![expandable row details](img/04_expandable_details.webp)
+![Two expanded rows showing an HTML detail panel below each, giving the car's horsepower, seats, and country of origin](img/04_expandable_details.webp)
 
 Without `html=True` on the details column, the markup renders as literal escaped text.
 
@@ -293,7 +293,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![theming](img/06_theming.webp)
+![The same cars table restyled with a custom theme: a dark header bar, striped rows, and a bordered layout](img/06_theming.webp)
 
 ### Column groups and footers
 
@@ -446,8 +446,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return fig
 ```
 
-![unfiltered](img/15_search_to_chart_before.webp)
-![searched "chevrolet"](img/15_search_to_chart_after.webp)
+![unfiltered](img/15_search_to_chart_before.webp){fig-alt="The full cars table next to a bar chart of visible rows by type, before any search is typed"}
+![searched "chevrolet"](img/15_search_to_chart_after.webp){fig-alt="After searching for chevrolet, the table shows only Chevrolet models and the bar chart redraws to match"}
 
 ## Updating in place
 
@@ -469,8 +469,8 @@ def _():
         w.props = {**w.props, "defaultPageSize": input.page_size()}
 ```
 
-![page size at its default](img/12_inplace_props_before.webp)
-![page size dragged to 15](img/12_inplace_props_after.webp)
+![page size at its default](img/12_inplace_props_before.webp){fig-alt="A reactable table of car manufacturers, models and prices, showing 6 rows per page with a Rows per page slider set to 6 above it"}
+![page size dragged to 15](img/12_inplace_props_after.webp){fig-alt="The same table after dragging the Rows per page slider to 15, so each page now shows more rows"}
 
 The same pattern updates the table's **data**, not just its non-data props. Reassign `.widget.props` with a new
 `"data"` entry -- mutating `.widget.props["data"]` in place without reassigning the dict never syncs -- and the
@@ -491,8 +491,8 @@ def _():
     w.props = {**w.props, "data": {**w.props["data"], "price": prices}}
 ```
 
-![sorted by price ascending](img/13_update_data_before.webp)
-![updated in place, sort preserved](img/13_update_data_after.webp)
+![sorted by price ascending](img/13_update_data_before.webp){fig-alt="A reactable table of cars sorted by price ascending, with Re-render and Update in place buttons above it"}
+![updated in place, sort preserved](img/13_update_data_after.webp){fig-alt="The same table after Update in place, with its values refreshed and the ascending sort by price still applied"}
 
 Use re-render when the data actually changes shape (different columns, a totally different query) or when you
 want the clean-slate reset. Use the in-place form when you're refreshing values the user is already looking at
@@ -550,8 +550,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return str(tbl.selected())
 ```
 
-![nothing selected](img/08_selected_rows_before.webp)
-![1st and 3rd rows checked](img/08_selected_rows_after.webp)
+![nothing selected](img/08_selected_rows_before.webp){fig-alt="No checkboxes selected yet, with the selected_rows() panel on the right showing an empty list"}
+![1st and 3rd rows checked](img/08_selected_rows_after.webp){fig-alt="The table after checking its first and third rows, with the selected_rows() panel on the right now reporting those two rows instead of an empty list"}
 
 ### `page()` and `sorted()`
 
@@ -581,7 +581,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"page {page_1based}\nsorted {tbl.sorted()}"
 ```
 
-![page and sorted](img/09_page_sorted.webp)
+![A table sorted by price ascending, with a panel on the right reporting the current page and sort state from page() and sorted()](img/09_page_sorted.webp)
 
 ### `filtered()` and `search()`
 
@@ -615,7 +615,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 Filtering the `manufacturer` column to "acur" and searching "midsize":
 
-![filtered and search](img/10_filter_search.webp)
+![The table filtered to manufacturer containing "acur" and searched for "midsize", showing the one matching row, Acura Legend](img/10_filter_search.webp)
 
 ### Row clicks
 
@@ -707,8 +707,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield buf.getvalue()
 ```
 
-![nothing checked yet](img/17_export_selected_before.webp)
-![two rows checked, ready to download](img/17_export_selected_after.webp)
+![nothing checked yet](img/17_export_selected_before.webp){fig-alt="No rows checked yet, next to an Export panel with a Download selected as CSV button"}
+![two rows checked, ready to download](img/17_export_selected_after.webp){fig-alt="The table with two rows checked, beside the Export panel whose Download selected as CSV button is now ready to export those rows"}
 
 ### Rate limiting
 
@@ -744,7 +744,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return repr(tbl.search())
 ```
 
-![rate limiting](img/11_rate_limiting.webp)
+![The table filtered by typing "bmw" into search, with a side panel showing the debounced search() value a second later](img/11_rate_limiting.webp)
 
 ### Beyond the accessors
 

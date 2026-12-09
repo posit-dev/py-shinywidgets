@@ -27,7 +27,7 @@ sortable grid of 2D chemical structures, drawn by [RDKit](https://www.rdkit.org)
 substructure (SMARTS) search, and a checkbox selection, with no JavaScript to write. `@render_mols2grid` adds
 two accessors: `.selected()` for the checkbox set and `.clicked()` for a click on a structure's image.
 
-![hero](img/quickstart.webp)
+![Grid of molecule structure thumbnails with sort and search controls above, one of mols2grid's default views](img/quickstart.webp)
 
 *The quick start output -- 257 molecules from the Delaney solubility dataset, searchable and sortable out of the
 box. [Try the app](examples/01_quickstart.py).*
@@ -65,7 +65,7 @@ with ui.card(full_screen=True):
         return mols
 ```
 
-![quickstart](img/quickstart.webp)
+![Paginated grid of 2D molecule depictions rendered by mols2grid with built-in text and SMARTS search boxes](img/quickstart.webp)
 
 ## Overview
 
@@ -95,8 +95,8 @@ Every grid gets a search box with no code: type a word and it matches against wh
 (here, the molecule's common name); switch to **SMARTS** and it matches a structural pattern, computed by RDKit
 in the browser, with the matched substructure highlighted in red on every result.
 
-![Text search: "naphthalene"](img/search_text.webp)
-![SMARTS search: a primary amine on an aromatic ring](img/search_smarts.webp)
+![Text search: "naphthalene"](img/search_text.webp){fig-alt="Grid filtered to four structures whose name matches the text search 'naphthalene'"}
+![SMARTS search: a primary amine on an aromatic ring](img/search_smarts.webp){fig-alt="The grid filtered by a SMARTS search for a primary amine on an aromatic ring, with the matching substructure highlighted in red in each result"}
 
 ### Styling and field formatting
 
@@ -136,7 +136,7 @@ with ui.card(full_screen=True):
         return mols
 ```
 
-![fields, styling, transform](img/fields_style_transform.webp)
+![Grid of molecules styled by functional group color and each labeled with its computed LogS value](img/fields_style_transform.webp)
 
 ### Server-side depictions with `prerender=True`
 
@@ -171,7 +171,7 @@ with ui.card(full_screen=True):
         return mols
 ```
 
-![prerender](img/prerender.webp)
+![Same molecule grid rendered with prerender=True, each depiction drawn server-side instead of in the browser](img/prerender.webp)
 
 ## Reacting to interaction
 
@@ -241,8 +241,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             )
 ```
 
-![No molecule clicked](img/click_detail_before.webp)
-![Detail card for a clicked molecule](img/click_detail_after.webp)
+![No molecule clicked](img/click_detail_before.webp){fig-alt="Molecule grid beside an empty detail card prompting to click a molecule to see its descriptors"}
+![Detail card for a clicked molecule](img/click_detail_after.webp){fig-alt="The same molecule grid after clicking a structure, with the detail card beside it now showing a larger depiction and computed descriptors for that molecule"}
 
 The detail card recomputes its descriptors with RDKit on the server, from the row's `SMILES` -- `clicked()`
 gives you the data to look a molecule up, not a pre-computed descriptor set.
@@ -327,8 +327,8 @@ def selected_rows() -> pd.DataFrame:
     return MOLS.loc[idx]
 ```
 
-![Nothing selected](img/selection_views_before.webp)
-![Four molecules selected](img/selection_views_after.webp)
+![Nothing selected](img/selection_views_before.webp){fig-alt="Grid for picking molecules next to an empty selected-molecules table and an empty molecular-weight bar chart"}
+![Four molecules selected](img/selection_views_after.webp){fig-alt="Four molecules checked in the grid, with their SMILES, ID, LogS, and MW now listed in the table and charted"}
 
 Checking cells populates the table and the histogram together; clicking "Download selection as SDF" produces a
 matching SD file.
@@ -401,8 +401,8 @@ def _filter():
 
 No `reactive.isolate()` is needed here, since nothing this effect reads is also something it writes.
 
-![Full weight and LogP range](img/filter_before.webp)
-![Narrowed by the sliders](img/filter_after.webp)
+![Full weight and LogP range](img/filter_before.webp){fig-alt="A mols2grid page with Molecular weight and LogP range sliders at their full extent in the sidebar, above a grid of 24 structures spread across 11 pages"}
+![Narrowed by the sliders](img/filter_after.webp){fig-alt="The same page after dragging the molecular weight slider's upper handle down, with the grid narrowed to fewer molecules"}
 
 Dragging the molecular weight slider's upper handle down narrows the grid instantly, with pagination, sort
 order, and any existing selection untouched.
@@ -469,8 +469,8 @@ def _link():
     grid.grid.filter(mask.tolist())
 ```
 
-![All molecules shown](img/scatter_link_before.webp)
-![Grid filtered to the lassoed cluster](img/scatter_link_after.webp)
+![All molecules shown](img/scatter_link_before.webp){fig-alt="Unfiltered LogP-vs-MW scatter plot next to a grid still showing every molecule, before any points are lassoed"}
+![Grid filtered to the lassoed cluster](img/scatter_link_after.webp){fig-alt="The scatter plot with a lasso drawn around a cluster of points, beside a grid now narrowed to only the lassoed molecules"}
 
 Lassoing a cluster narrows the grid to just those molecules. The `scatter.selected() is None` check matters:
 `selected_rows()` alone returns an *empty* frame both before any lasso and after one that catches nothing, so
@@ -530,8 +530,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 `selected()` is seeded with the empty dict, not `None`, as soon as the grid renders; checking a cell (click the
 cell, not just the tiny checkbox -- the whole cell is the click target) publishes it, keyed by its position:
 
-![Nothing checked](img/selection_before.webp)
-![Two cells checked](img/selection_after.webp)
+![Nothing checked](img/selection_before.webp){fig-alt="Molecule grid next to grid.selected(), reporting an empty dict before any cell is checked"}
+![Two cells checked](img/selection_after.webp){fig-alt="Two molecules checked in the grid, with grid.selected() now reporting both by position and SMILES"}
 
 For the selected rows as a DataFrame instead of this dict, use `grid.grid.get_selection()`.
 
@@ -582,8 +582,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 checkbox. Clicking it publishes the row's full data: every displayed column plus `mols2grid-id`, `SMILES`, and
 the raw `img` SVG, regardless of what you passed to `subset` or `tooltip`.
 
-![No click yet](img/clicked_before.webp)
-![Row data for the clicked structure](img/clicked_after.webp)
+![No click yet](img/clicked_before.webp){fig-alt="Molecule grid next to grid.clicked(), reporting 'No click yet' before any structure is clicked"}
+![Row data for the clicked structure](img/clicked_after.webp){fig-alt="The molecule grid beside grid.clicked() output, now showing the row data for the clicked structure instead of 'No click yet'"}
 
 ## Tuning accessors
 
@@ -657,7 +657,7 @@ with ui.card():
         return mols
 ```
 
-![layout and sizing](img/layout_sizing.webp)
+![Three stacked grids comparing default auto-sizing against a fixed 150px iframe height, with and without fill](img/layout_sizing.webp)
 
 The middle card is a good demonstration of a real sizing gotcha: `render_mols2grid` defaults `fill=True`, so even
 once `iframe_height` bounds the *iframe* to 150px, the surrounding output `<div>` is still a filling flex item and

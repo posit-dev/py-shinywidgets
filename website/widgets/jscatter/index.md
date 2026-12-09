@@ -26,7 +26,7 @@ listing:
 point renders on the GPU instead of the DOM, so it stays interactive into the millions of points, with lasso
 selection, hover tooltips, and animated transitions built in.
 
-![hero](img/quickstart.webp)
+![Scatter plot of 3,000 cars colored by origin, with 2,540 points lassoed in a wide swath across the plot](img/quickstart.webp)
 
 *3,000 cars, colored by origin, after lassoing most of the plot. [Try the app](examples/01_quickstart.py).*
 
@@ -193,7 +193,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![tooltip on hover](img/tooltip.webp)
+![Scatter plot with a tooltip on a hovered point showing its weight, mpg, origin, and model, plus a small histogram per property](img/tooltip.webp)
 
 `properties` names the visual channels (`"x"`, `"y"`, `"color"`, `"opacity"`, `"size"`) that are already encoded,
 plus any other data column by name (`"model"` here) -- it draws a mini histogram next to each numeric property for
@@ -249,8 +249,8 @@ with ui.layout_columns():
             return plot.selected_rows()
 ```
 
-![Nothing selected yet](img/selection_before.webp)
-![Most of the plot lassoed](img/selection_after.webp)
+![Nothing selected yet](img/selection_before.webp){fig-alt="Scatter plot of 3,000 cars with no points selected and the panel below reading '0 of 3000 cars selected'"}
+![Most of the plot lassoed](img/selection_after.webp){fig-alt="The same scatter plot of 3,000 cars after lassoing most of the plot, with the panel below now reporting how many cars are selected."}
 
 `selected()` holds **row positions** into whatever data frame built the plot, not index labels -- the right
 shape for programmatic selection and filtering (see [Updating in place](#updating-in-place)), where the setters
@@ -312,8 +312,8 @@ with ui.card(full_screen=True):
                 plot.value.color(by="origin")
 ```
 
-![Colored by origin](img/update_in_place_before.webp)
-![Colored by weight (viridis)](img/update_in_place_after.webp)
+![Colored by origin](img/update_in_place_before.webp){fig-alt="Scatter plot of cars colored by origin in teal and orange clusters, before clicking 'Color by weight instead'"}
+![Colored by weight (viridis)](img/update_in_place_after.webp){fig-alt="The same scatter plot recolored by car weight with a continuous viridis scale instead of the origin colors, after clicking the color-by-weight button."}
 
 ### Animated transitions between embeddings
 
@@ -367,8 +367,8 @@ with ui.card(full_screen=True):
 Clicking "Switch embedding" re-lays the same points out on a circle, animated, with each point keeping its
 color:
 
-![Grid layout](img/animated_xy_before.webp)
-![Circle layout](img/animated_xy_after.webp)
+![Grid layout](img/animated_xy_before.webp){fig-alt="Points arranged in a grid, colored by cluster, before switching embeddings"}
+![Circle layout](img/animated_xy_after.webp){fig-alt="Same points rearranged into concentric rings after switching embeddings, each point keeping its color"}
 
 ### Selecting and filtering from Python
 
@@ -432,8 +432,8 @@ with ui.card(full_screen=True):
 Clicking "Select heaviest 10%" rings the selected points without hiding the rest; "Filter to USA only" hides the
 other points entirely instead of just marking them:
 
-![Heaviest 10% selected](img/python_select.webp)
-![Filtered to USA only](img/python_filter.webp)
+![Heaviest 10% selected](img/python_select.webp){fig-alt="Heaviest 10% of cars ringed as selected after clicking 'Select heaviest 10%,' with '301 selected' shown below"}
+![Filtered to USA only](img/python_filter.webp){fig-alt="The same scatter plot after clicking 'Filter to USA only', with points from other origins hidden so only the USA cars remain."}
 
 `selection` highlights points without hiding anything else; `filter` hides everything *not* in the given set of
 positions. Both take `uint32` arrays of row positions (or index labels if the `Scatter` was built with
@@ -502,8 +502,8 @@ link(hp_mpg, weight_mpg)
 Lassoing the lighter half of the weight/MPG plot lights up the same cars in the horsepower plot, which has its
 own, uncorrelated noise:
 
-![No selection in either plot](img/linked_brushing_before.webp)
-![Same cars highlighted in both plots](img/linked_brushing_after.webp)
+![No selection in either plot](img/linked_brushing_before.webp){fig-alt="Two side-by-side jscatter plots, Weight vs. MPG and Horsepower vs. MPG, each with a lasso toolbar and colored points, with no points selected in either."}
+![Same cars highlighted in both plots](img/linked_brushing_after.webp){fig-alt="The same two plots after lassoing the lighter cars in the weight plot, with the same cars highlighted in the horsepower plot as well."}
 
 The `np.array_equal` guard is load-bearing: without it, each plot setting the other's `selection` would trigger
 the other effect right back, which (even though it converges) does unnecessary work on every gesture.
@@ -546,8 +546,8 @@ with ui.layout_columns():
             return plot.selected_rows()
 ```
 
-![No rows in the table yet](img/lasso_to_itables_before.webp)
-![Table filtered to the lasso](img/lasso_to_itables_after.webp)
+![No rows in the table yet](img/lasso_to_itables_before.webp){fig-alt="A jscatter plot of colored points beside a 'Rows inside the lasso' table with origin, weight, and mpg columns that reads 'No data available in table'."}
+![Table filtered to the lasso](img/lasso_to_itables_after.webp){fig-alt="The same plot after lassoing some points, with the table now listing only the lassoed rows' origin, weight, and mpg values."}
 
 This re-renders the table on every selection change rather than updating it in place -- simple, and cheap enough
 for tables up to a few tens of thousands of rows. For a table that's expensive to rebuild, read
@@ -601,8 +601,8 @@ with ui.layout_columns():
                 w.selection = ids
 ```
 
-![No table row selected](img/table_to_plot_before.webp)
-![Matching point highlighted](img/table_to_plot_after.webp)
+![No table row selected](img/table_to_plot_before.webp){fig-alt="A table of cars beside a gray scatter plot, with no table row selected and no point highlighted."}
+![Matching point highlighted](img/table_to_plot_after.webp){fig-alt="Car 2's row selected in the table, with the matching point enlarged and highlighted blue among the otherwise gray scatter plot"}
 
 `table.cell_selection()["rows"]` gives row positions in the table's own display order; since this example builds
 both the table and the plot from the identical, unsorted `cars` frame, those positions line up directly with
@@ -668,8 +668,8 @@ with ui.layout_columns():
             yield plot.selected_rows().to_csv(index=False)
 ```
 
-![No points selected](img/14_download_selection_before.webp)
-![A region lassoed](img/14_download_selection_after.webp)
+![No points selected](img/14_download_selection_before.webp){fig-alt="Scatter plot with no points lassoed yet, beside a 'Download selected points as CSV' button"}
+![A region lassoed](img/14_download_selection_after.webp){fig-alt="A rectangular region of points highlighted blue after lassoing them, ready to download as CSV"}
 
 ### Rate limiting
 
@@ -727,8 +727,8 @@ with ui.layout_columns():
 
 Hovering a point, scroll-zooming, and lassoing updates all three traits:
 
-![Traits at their initial values](img/07_read_traits_before.webp)
-![All three traits populated](img/07_read_traits_after.webp)
+![Traits at their initial values](img/07_read_traits_before.webp){fig-alt="A jscatter plot of black points beside a 'Traits plot.read() can reach' card listing hovering as none, zoom_level as 0.00, and lasso_selection_polygon as none."}
+![All three traits populated](img/07_read_traits_after.webp){fig-alt="The same plot and card after hovering a point, zooming, and lassoing, with all three listed traits now showing values instead of their initial ones."}
 
 Three widget traits are worth reading this way beyond the `selected()` accessor:
 
@@ -784,8 +784,8 @@ with ui.card(full_screen=True):
 This renders and stays responsive to pan, zoom, and lasso with 2 million points. Zoomed out, dense clusters
 blend into soft density blobs; scroll in and you see the individual points:
 
-![Eight clusters as density blobs](img/scale_overview.webp)
-![Zoomed in: individual points](img/scale.webp)
+![Eight clusters as density blobs](img/scale_overview.webp){fig-alt="A jscatter plot of two million points zoomed out, where eight clusters appear as soft colored density blobs, with a '0 selected' readout below."}
+![Zoomed in: individual points](img/scale.webp){fig-alt="The same plot zoomed in, so individual points are visible instead of blended density blobs."}
 
 The practical ceiling isn't rendering, it's getting a *selection* back to Python: a lasso over roughly 3 million
 points can exceed Shiny's default 16 MiB websocket message limit. Since

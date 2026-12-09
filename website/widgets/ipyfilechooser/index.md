@@ -27,7 +27,7 @@ live on the server's filesystem. The decorated function returns an `ipyfilechoos
 `@render_ipyfilechooser` renders it at its natural, unfilled size and round-trips a confirmed selection back to
 Python.
 
-![hero](img/hero.webp)
+![A file chooser lets you pick gapminder_2007.csv from the server's filesystem, feeding a sortable table and a scatter plot of the same data](img/hero.webp)
 
 *A CSV picked from the server's own filesystem feeds a table and a plot. [Try the app](examples/02_data_preview.py).*
 
@@ -81,8 +81,8 @@ with ui.card():
         return f"Selected: {selected_path()}"
 ```
 
-![No file selected](img/quickstart_before.webp)
-![`report.csv` selected](img/quickstart_after.webp)
+![No file selected](img/quickstart_before.webp){fig-alt="The Select button with no file chosen yet, so the page reports 'Selected: None'"}
+![`report.csv` selected](img/quickstart_after.webp){fig-alt="report.csv chosen from a temporary sample directory, with its full server path echoed back below the chooser"}
 
 The chooser renders at its natural width and doesn't stretch to fill the card.
 
@@ -123,7 +123,7 @@ The one place a user could try to escape is the filename text field, by typing s
 ipyfilechooser rejects that as invalid and disables the Select/Change button until the field holds a safe name,
 so the attempt never reaches Python:
 
-![sandbox escape blocked](img/sandbox_escape_blocked.webp)
+![Typing ../secret.txt in the filename field is rejected as invalid, and the Select button stays disabled](img/sandbox_escape_blocked.webp)
 
 That protection lives entirely in the browser, though: nothing on the server re-validates a filename against
 `sandbox_path` before accepting it. A user clicking around the rendered UI can't escape the sandbox, but a
@@ -222,8 +222,8 @@ with ui.card():
 
 The reactive value is seeded with the project root, so the listing shows immediately:
 
-![Project root listed](img/dir_listing_before.webp)
-![`data/` selected](img/dir_listing_after.webp)
+![Project root listed](img/dir_listing_before.webp){fig-alt="A directory-only chooser listing the project root's three subdirectories, with nothing selected yet"}
+![`data/` selected](img/dir_listing_after.webp){fig-alt="The data/ subdirectory selected, with a table now listing its two CSV files and their sizes"}
 
 What to know about the callback itself:
 
@@ -323,8 +323,8 @@ def _set_filter():
     chooser.widget.filter_pattern = None if f == "none" else [f"*.{f}"]
 ```
 
-![Hidden files on, filtered to `*.csv`](img/python_controlled_before.webp)
-![Jumped to `data/`, still filtered](img/python_controlled_after.webp)
+![Hidden files on, filtered to `*.csv`](img/python_controlled_before.webp){fig-alt="A file chooser app with sidebar controls (Jump to root, Show hidden files checked, Filter *.csv) beside a chooser listing data and src folders with no selection."}
+![Jumped to `data/`, still filtered](img/python_controlled_after.webp){fig-alt="The same app after jumping to the data folder, with the chooser now listing that folder's contents while the *.csv filter stays applied."}
 
 Re-running the decorated function would tear down and rebuild the whole chooser, losing any in-flight dialog
 state, on every sidebar change. Driving `.widget`'s setters from a `@reactive.effect` instead leaves the user's
@@ -414,8 +414,8 @@ with ui.layout_columns(col_widths=(6, 6)):
 `filter_pattern=["*.csv"]` keeps `README.txt` out of the listing entirely -- opening the dialog shows only
 `gapminder_2007.csv` and `tips.csv`. A `req()`-gated calc with no value yet is a normal state, not an error.
 
-![Nothing picked, panels empty](img/data_preview_before.webp)
-![`gapminder_2007.csv` picked](img/data_preview_after.webp)
+![Nothing picked, panels empty](img/data_preview_before.webp){fig-alt="The same file chooser app before any file is picked, with the data table and scatter plot panels empty."}
+![`gapminder_2007.csv` picked](img/data_preview_after.webp){fig-alt="gapminder_2007.csv picked from a sandboxed data directory, filling a searchable table and a life-expectancy-vs-GDP scatter plot"}
 
 The same shape works for a file count, a total size, a thumbnail grid, or a second chooser scoped to the one
 just picked. Combine it with bookmarks and filters steering one chooser and a preview that adapts to the pick,

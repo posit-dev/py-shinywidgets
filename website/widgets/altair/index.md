@@ -28,7 +28,7 @@ complete, interactive visualization with selections built in. `@render_altair` t
 input: read `chart.selected()` or `chart.selected_rows()` from any `@render.*` function, `@reactive.calc`,
 or `@reactive.effect`, the same way you'd read `input.my_slider()`.
 
-![hero](img/04_interval_selection_after.webp)
+![A box-brushed region of a horsepower-vs-mileage scatter plot, with a table alongside listing the 13 cars inside the brush](img/04_interval_selection_after.webp)
 
 *Drag a box to brush the scatter plot; the empty selection filters to zero rows, not everything, so the table
 starts empty too. [Try the app](examples/04_interval_selection.py).*
@@ -65,7 +65,7 @@ def plot():
     )
 ```
 
-![quickstart](img/01_quickstart.webp)
+![A scatter plot of cars' horsepower vs. miles per gallon, colored by country of origin, built from a few lines of Altair code](img/01_quickstart.webp)
 
 No layout kwargs, no sizing calls: the chart fills its card because the output has no explicit height.
 
@@ -140,8 +140,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return scatter.selected_rows("brush")[["Name", "Horsepower", "Miles_per_Gallon"]]
 ```
 
-![Nothing brushed, table empty](img/04_interval_selection_before.webp)
-![Table filled with brushed rows](img/04_interval_selection_after.webp)
+![Nothing brushed, table empty](img/04_interval_selection_before.webp){fig-alt="A scatter plot of cars by horsepower and miles per gallon, colored by origin, beside a 'Rows inside the brush' table that shows only its column headers because nothing is brushed."}
+![Table filled with brushed rows](img/04_interval_selection_after.webp){fig-alt="The same scatter plot after dragging a brush box over it, with the 'Rows inside the brush' table now filled with the brushed cars' rows."}
 
 ### Click for details
 
@@ -244,8 +244,8 @@ with ui.card(full_screen=True):
 
 Wrapping the initial read in `reactive.isolate()` keeps the render function from re-running on every slider move:
 
-![Threshold at 20, several cars highlighted](img/10_params_inplace_update_before.webp)
-![Threshold at 45, no cars highlighted](img/10_params_inplace_update_after.webp)
+![Threshold at 20, several cars highlighted](img/10_params_inplace_update_before.webp){fig-alt="A scatter plot of cars by horsepower and miles per gallon with a 'Highlight above (mpg)' slider, where cars above the threshold are drawn in red and the rest in gray."}
+![Threshold at 45, no cars highlighted](img/10_params_inplace_update_after.webp){fig-alt="The same scatter plot with the slider moved to its high end, so no cars pass the threshold and every point is gray."}
 
 Use in-place param updates when you're restyling an existing chart (thresholds, highlighted categories, a bound
 range). Re-render (just read the input in the `@render_altair` function itself) when the structure changes --
@@ -307,8 +307,8 @@ with ui.card():
         return f"{len(rows)} selected, average {rows['Miles_per_Gallon'].mean():.1f} mpg"
 ```
 
-![Full bar counts, nothing brushed](img/11_vegalite_vs_shiny_linking_before.webp)
-![Brushed region, bar chart and stat updated](img/11_vegalite_vs_shiny_linking_after.webp)
+![Full bar counts, nothing brushed](img/11_vegalite_vs_shiny_linking_before.webp){fig-alt="A scatter plot of cars by horsepower and miles per gallon with a small bar chart of record counts beneath it, above a card prompting you to brush the scatter plot."}
+![Brushed region, bar chart and stat updated](img/11_vegalite_vs_shiny_linking_after.webp){fig-alt="The same scatter plot after brushing a region, with the bar chart's counts reduced to the brushed cars and the Shiny card below now showing a statistic for the selection."}
 
 The bar chart under the scatter plot is pure Vega-Lite: `transform_filter` recomputes the counts in the browser
 on every frame of the drag. The text below it is pure Shiny: averaging the selected rows' mpg isn't something
@@ -458,8 +458,8 @@ with ui.layout_columns():
             return by_mark.selected_rows("car_pick")[["Name", "Horsepower"]]
 ```
 
-![Nothing picked yet](img/05_point_and_index_selection_before.webp)
-![Legend entry picked on the left, two points shift-clicked on the right](img/05_point_and_index_selection_after.webp)
+![Nothing picked yet](img/05_point_and_index_selection_before.webp){fig-alt="Two scatter plots of cars before any pick: one for clicking a legend entry, the other for shift-clicking points, both still showing all cars"}
+![Legend entry picked on the left, two points shift-clicked on the right](img/05_point_and_index_selection_after.webp){fig-alt="The same two scatter plots after clicking a legend entry on the left and shift-clicking two points on the right, with the picked cars now highlighted."}
 
 ### Binned and temporal fields
 
@@ -526,8 +526,8 @@ with ui.layout_columns():
             return f"{n} cars in the selected years" if n else "Drag along the axis above"
 ```
 
-![Nothing selected](img/06_binned_temporal_before.webp)
-![Bar clicked, years dragged](img/06_binned_temporal_after.webp)
+![Nothing selected](img/06_binned_temporal_before.webp){fig-alt="A clickable horsepower histogram and a draggable year timeline, both still unselected and showing their click/drag prompts"}
+![Bar clicked, years dragged](img/06_binned_temporal_after.webp){fig-alt="The same histogram and year timeline after clicking a horsepower bar on the left and dragging a range of years on the right, which now shows a gray brush overlay."}
 
 The right-hand chart's gray brush overlay confirms the drag registered, and the count below it reflects the
 correct, Vega-Lite-equivalent range test. The left-hand chart's `bin_count` also updates correctly, even though
@@ -579,8 +579,8 @@ with ui.layout_columns():
         return f"origin_pick: {chart.selected('origin_pick').value}"
 ```
 
-![Legend clicked, brush empty](img/07_multiple_selections_after_legend.webp)
-![Brush dragged, legend pick cleared](img/07_multiple_selections_after_brush.webp)
+![Legend clicked, brush empty](img/07_multiple_selections_after_legend.webp){fig-alt="A scatter plot of cars with the Europe legend entry picked, so European cars are blue and the rest gray, above readouts showing an empty brush and an Origin pick of Europe."}
+![Brush dragged, legend pick cleared](img/07_multiple_selections_after_brush.webp){fig-alt="The same scatter plot after dragging a brush box, which has cleared the legend pick, with the brush readout below now filled in."}
 
 If you want two selections that don't clear each other, put them in separate views -- two chart outputs, or two
 layers that aren't both interaction targets.
@@ -685,8 +685,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield scatter.selected_rows("brush").to_csv(index=False)
 ```
 
-![Nothing brushed yet](img/14_download_selection_before.webp)
-![Brushed, ready to download](img/14_download_selection_after.webp)
+![Nothing brushed yet](img/14_download_selection_before.webp){fig-alt="A scatter plot ready for a box-brush selection next to a Download brushed rows as CSV button, with nothing brushed yet"}
+![Brushed, ready to download](img/14_download_selection_after.webp){fig-alt="The same scatter plot with a box of points brushed, next to the Download brushed rows as CSV button, now ready to download those rows."}
 
 ### Rate limiting
 
@@ -814,8 +814,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"{len(rows):,} of {len(df):,} rows in the selected bin"
 ```
 
-![Nothing selected](img/15_vegafusion_before.webp)
-![Bar clicked, bin's rows counted](img/15_vegafusion_after.webp)
+![Nothing selected](img/15_vegafusion_before.webp){fig-alt="A million-row histogram rendered with VegaFusion, with the selected-rows counter reading 0 of 1,000,000 rows before any bar is clicked"}
+![Bar clicked, bin's rows counted](img/15_vegafusion_after.webp){fig-alt="The same million-row histogram after clicking one bar, with the selected-rows counter now showing that bin's row count out of 1,000,000."}
 
 Clicking a bar still updates `selected_rows()` correctly, even on a million-row chart. Needs both `vegafusion`
 and `vl-convert-python` installed -- the altair extra pulls in neither. This is the "summarize on the server"

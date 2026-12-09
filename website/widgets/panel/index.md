@@ -18,7 +18,7 @@ component -- as one Shiny output, with its Python callbacks running inside the S
 server to stand up. It has one accessor, `param(name)`, which reads any parameter of the rendered object the
 way `input.my_slider()` reads a Shiny input.
 
-![hero](img/hero.webp)
+![A themed Tabulator table of countries with color-coded life-expectancy progress bars and formatted currency columns](img/hero.webp)
 
 *A themed Tabulator table, indicators, and a chat interface answering questions about the data, in one
 dashboard. [Try the app](gallery/showcase_fleet_dashboard.py).*
@@ -63,7 +63,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![quickstart](img/01_quickstart.webp)
+![A plain Tabulator table of restaurant tips data with sortable columns and pagination, no formatting applied](img/01_quickstart.webp)
 
 `pn.extension("tabulator")` loads Tabulator's JavaScript up front. `disabled=True` keeps cells from entering
 edit mode on click; `sizing_mode="stretch_both"` fills the card.
@@ -133,7 +133,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![tabulator formatters](img/02_tabulator_formatters.webp)
+![Country table with a green-to-red progress bar for life expectancy and dollar-formatted GDP per capita](img/02_tabulator_formatters.webp)
 
 ### Dashboard indicators
 
@@ -194,7 +194,7 @@ with ui.layout_columns(col_widths=[3, 3, 3, 3]):
             )
 ```
 
-![indicators](img/03_indicators.webp)
+![Four dashboard indicators side by side: a CPU dial, an ECharts load gauge, a red revenue number, and a green progress bar](img/03_indicators.webp)
 
 `Dial`, `Number`, and `Progress` all stretch to fill their card with
 `sizing_mode="stretch_both"`/`"stretch_width"`. `Gauge` is ECharts-backed, so it needs
@@ -235,8 +235,8 @@ with ui.card(full_screen=True):
         )
 ```
 
-![Empty chat window](img/04_chat_before.webp)
-![A reply from the chat callback](img/04_chat_after.webp)
+![Empty chat window](img/04_chat_before.webp){fig-alt="A chat panel with its message history empty and only an input box and Send/Clear buttons showing"}
+![A reply from the chat callback](img/04_chat_after.webp){fig-alt="The same chat panel after sending a message, now showing the typed message and the reply returned by the canned callback."}
 
 Typing a message and pressing send runs `canned_reply` inside the Shiny server and streams the reply back.
 
@@ -277,8 +277,8 @@ with ui.card():
         return Counter()
 ```
 
-![Counter at zero](img/05_jscomponent_before.webp)
-![Counter at two](img/05_jscomponent_after.webp)
+![Counter at zero](img/05_jscomponent_before.webp){fig-alt="A button labeled 'Count is 0', built from a few lines of custom JavaScript"}
+![Counter at two](img/05_jscomponent_after.webp){fig-alt="Same button clicked further, now reading 'Count is 3'"}
 
 ### Compose your own reusable component
 
@@ -313,8 +313,8 @@ with ui.card():
         return TemperatureConverter()
 ```
 
-![Celsius at 20](img/06_viewer_before.webp)
-![Celsius at 120, Fahrenheit updated](img/06_viewer_after.webp)
+![Celsius at 20](img/06_viewer_before.webp){fig-alt="A Celsius slider at 20 with a Markdown readout below showing the Fahrenheit equivalent, 68.0 F"}
+![Celsius at 120, Fahrenheit updated](img/06_viewer_after.webp){fig-alt="The same Celsius slider dragged up to 120, with the Markdown readout below now showing the converted Fahrenheit value."}
 
 Dragging the slider updates the Fahrenheit readout entirely through Panel's own `pn.bind()` -- no Shiny code
 involved. `render_panel.value` is the live `TemperatureConverter` instance, so Shiny can still reach into it
@@ -359,8 +359,8 @@ def _():
     slider.value.value += 2
 ```
 
-![Quantity at 5](img/07_param_accessor_before.webp)
-![Quantity at 9](img/07_param_accessor_after.webp)
+![Quantity at 5](img/07_param_accessor_before.webp){fig-alt="A quantity slider at 5 beside a text readout that reads the same slider value via param()"}
+![Quantity at 9](img/07_param_accessor_after.webp){fig-alt="Same slider bumped to 9 by the +2 button; the readout beside it updates to match"}
 
 Dragging the slider and clicking the button both update the same readout -- the same accessor, no branching
 code for which side changed.
@@ -405,8 +405,8 @@ with ui.layout_columns(col_widths=[6, 6]):
             return f"quantity = {quantity()}"
 ```
 
-![Quantity at 10](img/08_param_watch_nested_before.webp)
-![Quantity back at 10, via the watcher](img/08_param_watch_nested_after.webp)
+![Quantity at 10](img/08_param_watch_nested_before.webp){fig-alt="A slider and reset button in one row, both at 10, with a separate readout mirroring the value via a Panel watcher"}
+![Quantity back at 10, via the watcher](img/08_param_watch_nested_after.webp){fig-alt="The same slider and reset button after dragging the slider and then clicking reset, with the readout mirroring the quantity back at 10."}
 
 Dragging the slider, then clicking reset, both come through the watcher into `quantity`. This is the one
 place a plain Panel watcher feeding a `reactive.value` is still the right tool -- the state you want lives
@@ -465,8 +465,8 @@ def _():
 Moving the year slider keeps the same sort order and the same selected countries, at new row positions since
 their relative rank changed:
 
-![1952: sorted by life expectancy](img/09_update_before.webp)
-![1972: same sort and selection, new positions](img/09_update_after.webp)
+![1952: sorted by life expectancy](img/09_update_before.webp){fig-alt="A Panel table of countries at the year 1952, sorted by life expectancy, with two rows selected and highlighted near the top, above a Year slider at its minimum."}
+![1972: same sort and selection, new positions](img/09_update_after.webp){fig-alt="The same table at 1972 with the same sort order and the same countries selected, now at different row positions."}
 
 `Tabulator.selection` holds row **positions** in the current `.value`, not stable row identifiers --
 replacing `.value` without re-pointing `.selection` leaves the old positions pointing at whatever rows happen
@@ -515,8 +515,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.line(df, x="year", y="lifeExp", color="country", markers=True)
 ```
 
-![No countries selected](img/10_selection_before.webp)
-![China, US, and Brazil selected](img/10_selection_after.webp)
+![No countries selected](img/10_selection_before.webp){fig-alt="Table of the 15 most populous countries with nothing selected, beside an empty line chart waiting for a selection"}
+![China, US, and Brazil selected](img/10_selection_after.webp){fig-alt="The same table with China, the US, and Brazil selected, and the line chart beside it now showing their life-expectancy trends."}
 
 Cmd-clicking several rows populates the trend chart with their life-expectancy history. `table.value`
 (outside `table`'s own render function, where it's fine) turns the selected positions back into rows --
@@ -576,8 +576,8 @@ def _():
         ind.value = row["lifeExp"]
 ```
 
-![Nothing selected](img/11_detail_before.webp)
-![Brazil selected](img/11_detail_after.webp)
+![Nothing selected](img/11_detail_before.webp){fig-alt="Country table with no row selected; the detail card beside it shows a placeholder 'Select a row, 0.0 yrs'"}
+![Brazil selected](img/11_detail_after.webp){fig-alt="United States selected in the table; the detail card updates in place to show its life expectancy, 78.2 years"}
 
 `selectable=1` (an integer, not `True`) caps the Tabulator at a single selected row -- useful whenever "click
 one row for detail" is the interaction you want, rather than multi-select.
@@ -627,8 +627,8 @@ def _():
     counter.value.value = len(chat.param("objects"))
 ```
 
-![No messages yet](img/12_chat_indicator_before.webp)
-![Four messages sent](img/12_chat_indicator_after.webp)
+![No messages yet](img/12_chat_indicator_before.webp){fig-alt="Empty chat panel beside a Messages indicator showing a count of 0"}
+![Four messages sent](img/12_chat_indicator_after.webp){fig-alt="Chat with two exchanged message pairs; the Messages indicator beside it now reads 4"}
 
 ## Accessor reference
 

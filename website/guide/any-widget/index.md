@@ -55,7 +55,7 @@ with ui.card():
         return f"slider.read('value') = {slider.read('value')}"
 ```
 
-![quick start](img/01_quickstart.webp)
+![An ipywidgets IntSlider rendered at its natural size, with a readout below showing its value read via .read()](img/01_quickstart.webp)
 
 Any `ipywidgets.Widget` subclass -- including every anywidget and ipyreact widget, since they're built on the
 same base class -- works with zero changes. `slider.read('value')` is a shortcut for
@@ -109,7 +109,7 @@ with ui.card():
         return f"x.value = {reactive_read(x, 'value')}"
 ```
 
-![plain ipywidgets composition](img/02_plain_composition.webp)
+![Two linked sliders and a label computing x + y, composed entirely in ipywidgets, with a reactive_read() of the x slider shown below](img/02_plain_composition.webp)
 
 The two sliders stay in sync with the label entirely through their own `.observe()` callback -- no Shiny
 reactivity involved -- while `reactive_read()` on a *child* widget (`panel.widget.children[0]`) still lets Shiny
@@ -448,12 +448,12 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Double-clicking the line sends a message to Python, counted on the right:
 
-![double-click message received](img/04_messages_after_dblclick.webp)
+![A sparkline beside a panel reporting 20 clicks via trait and 1 double-click message received after double-clicking the line](img/04_messages_after_dblclick.webp)
 
 Clicking "Flash the line" sends a message the other way; the screenshot below was taken mid-flash (the line
 brightens for 200ms, driven entirely by the browser-side `setTimeout`):
 
-![Python-triggered flash, mid-animation](img/04_messages_flash.webp)
+![Same sparkline mid-flash after clicking the Python-triggered button, with its line briefly brightened by a CSS filter](img/04_messages_flash.webp)
 
 **A message sent before a widget's comm is fully open isn't lost.** A `widget.send(...)` issued that early --
 including from inside the render function that builds the widget, or from a bare `@reactive.effect` with no
@@ -810,8 +810,8 @@ with ui.card():
 
 Before and after one click:
 
-![before click](img/10_ipyreact_before.webp)
-![after click, confetti mid-animation](img/10_ipyreact_after.webp)
+![before click](img/10_ipyreact_before.webp){fig-alt="A JSX confetti button reading '0 times confetti', with the counter readout below showing 0"}
+![after click, confetti mid-animation](img/10_ipyreact_after.webp){fig-alt="The same confetti button right after a click, with confetti mid-animation and the counter readout below it updated from 0"}
 
 `ipyreact.ValueWidget` is a real `ipywidgets.ValueWidget` subclass, so `button.read("value")` works exactly
 like any other synced trait -- composition (JSX, `useState`, React's own rendering) is entirely ipyreact's
@@ -1024,8 +1024,8 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Before any interaction, and after dragging across a falling section of the line:
 
-![before brushing](img/11_brush_before.webp)
-![brushed range highlighted on the chart and filtered into the table](img/11_brush_after.webp)
+![before brushing](img/11_brush_before.webp){fig-alt="A sparkline with an empty 'Rows inside the brushed range' table beside it, before any drag"}
+![brushed range highlighted on the chart and filtered into the table](img/11_brush_after.webp){fig-alt="The sparkline after dragging across a falling section, with that range highlighted on the chart and the table beside it now listing the rows inside the brush"}
 
 The brushed range drives two things at once: the table on the right (a derived view), and the *same* widget's
 own `highlight` trait (an in-place update, so the selection stays visibly marked without a re-render).
@@ -1073,8 +1073,8 @@ with ui.layout_columns(col_widths=[5, 7]):
 
 Before selecting a row, and after selecting row 10 (a local peak in the series):
 
-![before selection](img/12_table_before.webp)
-![row 10 selected; the same point highlighted on the sparkline](img/12_table_after.webp)
+![before selection](img/12_table_before.webp){fig-alt="A data table with no row selected, beside a plain sparkline with nothing highlighted"}
+![row 10 selected; the same point highlighted on the sparkline](img/12_table_after.webp){fig-alt="The data table with row 10 selected, beside the sparkline with the matching point now highlighted"}
 
 This is the reverse pairing: a *built-in* Shiny output (`render.data_frame`'s own `cell_selection()`) drives a
 custom widget. Nothing about the custom widget needs to know it's being driven by a table -- it just has a
@@ -1209,8 +1209,8 @@ A minimal, from-scratch starting point: a click-counter heatmap (an 8x8 grid of 
 wired to a reset button (Python -> JS, in place) and a `heatmap.read(...)` readout (JS -> Python). Meant to be
 copied and adapted for a new custom widget.
 
-![template before interaction](img/gallery_template_before.webp)
-![template after clicking 4 distinct cells](img/gallery_template_after.webp)
+![template before interaction](img/gallery_template_before.webp){fig-alt="An 8x8 grid of empty cells beside a readout showing zero total clicks and no last cell, before any click"}
+![template after clicking 4 distinct cells](img/gallery_template_after.webp){fig-alt="The 8x8 grid after clicking four distinct cells, which are now shaded by click count, with the readout beside it reporting the totals and the last cell clicked"}
 
 **[`gallery/showcase_mapwidget_engines.py`](gallery/showcase_mapwidget_engines.py) -- three map engines, one widget** (~110 lines)
 
@@ -1219,11 +1219,11 @@ build"): swap between MapLibre GL, Leaflet, and OpenLayers from a dropdown; clic
 of five world cities via `mw.read(...)`; restyle MapLibre or swap the Leaflet basemap in place; fly to a city
 with an animated `add_call("flyTo", ...)`.
 
-![initial load, MapLibre liberty style](img/gallery_showcase_initial.webp)
-![after a click: nearest city reported](img/gallery_showcase_clicked.webp)
-![dark fiord style applied in place](img/gallery_showcase_dark.webp)
-![flew to Tokyo, dark style preserved](img/gallery_showcase_flew.webp)
-![swapped to the Leaflet engine](img/gallery_showcase_leaflet.webp)
+![initial load, MapLibre liberty style](img/gallery_showcase_initial.webp){fig-alt="A MapLibre map of eastern North America beside sidebar controls for engine, MapLibre style, Leaflet basemap and Fly to, with a prompt to click the map to find the nearest city"}
+![after a click: nearest city reported](img/gallery_showcase_clicked.webp){fig-alt="The same map and sidebar after clicking the map, with the sidebar now reading that the nearest city is New York, 206 km away"}
+![dark fiord style applied in place](img/gallery_showcase_dark.webp){fig-alt="The same MapLibre map after switching the style control to Fiord, now drawn in a dark style, with the same view and controls"}
+![flew to Tokyo, dark style preserved](img/gallery_showcase_flew.webp){fig-alt="The map after flying to Tokyo with the Fly control, now centered on Tokyo and still drawn in the dark Fiord style"}
+![swapped to the Leaflet engine](img/gallery_showcase_leaflet.webp){fig-alt="The same app after swapping the engine dropdown to Leaflet, now showing a Leaflet-rendered map in place of the MapLibre one"}
 
 The chosen style survives an engine swap too: switch from MapLibre back to a brand-new MapLibre widget (via
 Leaflet) with Fiord selected, and the dark style is still applied, with no need to touch the style control

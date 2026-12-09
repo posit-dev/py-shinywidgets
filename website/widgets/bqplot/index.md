@@ -17,7 +17,7 @@ axes -- but as live, stateful widgets: brushing, lassoing, and dragging feed str
 mutating a mark's data tweens it smoothly instead of redrawing. `@render_bqplot` renders a `bqplot.Figure` (or
 one built with the `bqplot.pyplot` shortcut) with no coercion step, sized to fill its card.
 
-![hero](img/gapminder_2007.webp)
+![An animated Gapminder bubble chart of GDP per capita vs. life expectancy, bubbles sized by population and colored by continent](img/gapminder_2007.webp)
 
 *Bubbles glide between years instead of snapping back -- the classic Hans Rosling demo, animated in place.
 [Try the app](examples/05_animated_gapminder.py).*
@@ -70,7 +70,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![quickstart](img/quickstart.webp)
+![A bqplot scatter plot of the iris dataset, sepal length vs. petal length, colored by species](img/quickstart.webp)
 
 ## Overview
 
@@ -149,8 +149,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return render.DataGrid(rows[["country", "lifeExp", "gdpPercap"]])
 ```
 
-![No countries lassoed yet](img/lasso_table_before.webp)
-![Lassoed countries listed](img/lasso_table_after.webp)
+![No countries lassoed yet](img/lasso_table_before.webp){fig-alt="The same bqplot scatter plot of countries before any lasso is drawn, with the table beside it still empty"}
+![Lassoed countries listed](img/lasso_table_after.webp){fig-alt="An orange lasso drawn over a cluster of countries, with a table beside it listing their life expectancy and GDP per capita"}
 
 `selected_rows(df)` maps a mark's selection back into rows of `df` -- no manual index bookkeeping, and it
 returns an empty frame rather than `None` while nothing is selected, so it can go straight into a table.
@@ -209,8 +209,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             )
 ```
 
-![No visit clicked yet](img/click_detail_before.webp)
-![Visit details shown](img/click_detail_after.webp)
+![No visit clicked yet](img/click_detail_before.webp){fig-alt="The same scatter plot of visits before any point is clicked, with the detail card beside it empty"}
+![Visit details shown](img/click_detail_after.webp){fig-alt="A clicked point's detail card reading Sat Dinner, party of 2, bill $17.92, tip $4.08 (23%)"}
 
 `interactions={"click": "select", "hover": "tooltip"}` turns on click-select, which replaces a mark's default
 hover tooltip -- naming `"hover": "tooltip"` keeps both.
@@ -274,8 +274,8 @@ def _update_inplace():
     fig.marks[0].y = np.sin(x + phase)
 ```
 
-![Both panels zoomed in](img/inplace_zoomed.webp)
-![Re-render reset, in-place kept its zoom](img/inplace_after_change.webp)
+![Both panels zoomed in](img/inplace_zoomed.webp){fig-alt="Two line charts under a Phase shift slider set to 0, both zoomed into the same section of a curve, with the left chart labeled re-render and the right in-place"}
+![Re-render reset, in-place kept its zoom](img/inplace_after_change.webp){fig-alt="The same two charts after the Phase shift slider moves to 4.5: the left re-rendered chart shows a full wave again, while the right in-place chart keeps its zoom"}
 
 Both panels were zoomed in identically before the phase slider moved. `reactive.isolate()` around `.widget`
 keeps this effect's only reactive dependency on `input.phase()` -- reading `.widget` directly would also make
@@ -345,8 +345,8 @@ with ui.card(full_screen=True):
             points.size = year_data["pop"].to_numpy()
 ```
 
-![1952](img/gapminder_1952.webp)
-![2007](img/gapminder_2007.webp)
+![1952](img/gapminder_1952.webp){fig-alt="The Gapminder bubble chart at 1952, with smaller, more tightly clustered bubbles than later years"}
+![2007](img/gapminder_2007.webp){fig-alt="The same Gapminder bubble chart animated forward to 2007, with bubbles spread further right and up"}
 
 `default_size` is the *maximum* marker area in pixels when a mark has a `size` scale, not a per-point constant
 -- set it too low and bubbles with meaningful population values can render invisibly small.
@@ -418,8 +418,8 @@ def _swap_selector():
     plot.widget.interaction = new
 ```
 
-![Brush selector active](img/selectors_brush.webp)
-![Lasso selector active](img/selectors_lasso.webp)
+![Brush selector active](img/selectors_brush.webp){fig-alt="A rectangular brush drawn over a scatter plot, highlighting 62 points and listing the count beside it"}
+![Lasso selector active](img/selectors_lasso.webp){fig-alt="A freeform lasso drawn over the same scatter plot, highlighting 49 points instead of the brush's rectangular region"}
 
 `FastIntervalSelector` and `IndexSelector` need one click to activate before they track the mouse -- that's
 upstream bqplot behavior, not a bug. `PanZoom` and `LassoSelector` have no `selected` region to report, which is
@@ -505,8 +505,8 @@ def _highlight_right():
     by_pop.selected = sel
 ```
 
-![No countries brushed](img/linked_brushing_before.webp)
-![Matching countries highlighted on both](img/linked_brushing_after.webp)
+![No countries brushed](img/linked_brushing_before.webp){fig-alt="Two unlinked scatter plots, GDP vs. life expectancy and population vs. life expectancy, before any countries are brushed"}
+![Matching countries highlighted on both](img/linked_brushing_after.webp){fig-alt="The same two scatter plots after brushing some countries, with the matching countries highlighted in both plots"}
 
 ## Accessor reference
 
@@ -574,8 +574,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return plot.selected_rows(tips)
 ```
 
-![Nothing selected yet](img/selection_before.webp)
-![Point selected, row shown](img/selection_after.webp)
+![Nothing selected yet](img/selection_before.webp){fig-alt="A total_bill-vs-tip scatter plot next to an empty selected-row table before any point is clicked"}
+![Point selected, row shown](img/selection_after.webp){fig-alt="The same total_bill-vs-tip scatter plot after clicking a point, with that point's row now shown in the selected-row table"}
 
 ### `selected_rows()`
 
@@ -646,8 +646,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![No range brushed yet](img/brush_before.webp)
-![Range brushed, stats shown](img/brush_after.webp)
+![No range brushed yet](img/brush_before.webp){fig-alt="A histogram of total bills with no brush drawn, beside a Bills in the brushed range panel prompting the user to drag across the histogram"}
+![Range brushed, stats shown](img/brush_after.webp){fig-alt="The same histogram with a range of bars brushed and highlighted, and the side panel reading $17.30-$31.69: 101 bills with their average tip"}
 
 ### Across a re-render
 
@@ -705,8 +705,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield plot.selected_rows(points).to_csv(index=False)
 ```
 
-![Points brushed, nothing downloaded yet](img/17_download_selection_before.webp)
-![CSV downloaded with the brushed rows](img/17_download_selection_after.webp)
+![Points brushed, nothing downloaded yet](img/17_download_selection_before.webp){fig-alt="A scatter plot of blue points titled Brush a region, then download, beside an enabled Download brushed points as CSV button, with no brush rectangle visible"}
+![CSV downloaded with the brushed rows](img/17_download_selection_after.webp){fig-alt="The same scatter plot with a rectangular brush over its left portion, and the Download brushed points as CSV button grayed out after the download"}
 
 ### Rate limiting
 
@@ -770,7 +770,7 @@ with ui.layout_columns():
             return f"brush() re-fired {counts['throttled']} times"
 ```
 
-![rate limiting](img/rate_limiting.webp)
+![Two brushed sine waves after the same drag: the default debounced panel reports 3 re-fires, the throttled panel 12](img/rate_limiting.webp)
 
 Driving the same drag gesture at both panels: the debounced panel updates only when the gesture pauses, while the
 throttled panel fires repeatedly throughout the drag.
@@ -912,8 +912,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"y = {slope:.2f}x + {intercept:.2f}"
 ```
 
-![Original points and fit line](img/draggable_before.webp)
-![A point dragged, fit line updated](img/draggable_after.webp)
+![Original points and fit line](img/draggable_before.webp){fig-alt="A scatter plot of blue draggable points with a dashed red regression line, and a side panel reading y = 2.14x + -0.66"}
+![A point dragged, fit line updated](img/draggable_after.webp){fig-alt="The same plot after one point is dragged to a new position, with the dashed fit line and the equation in the side panel updated to match"}
 
 ## Large data
 
@@ -977,7 +977,7 @@ with ui.layout_columns():
             return line_fig("300px, own layout", layout={"height": "300px"})
 ```
 
-![layout and sizing](img/layout_sizing.webp)
+![Three line plots side by side: one filling its card, one fixed to 220px via render_bqplot, one at 300px via the Figure's own layout](img/layout_sizing.webp)
 
 bqplot's default margins (60px on every side) and fixed axis tick counts don't adapt to a small card -- in a
 narrow sidebar, pass `fig_margin=dict(top=20, bottom=50, left=55, right=15)` and reduce `Axis(num_ticks=...)`.

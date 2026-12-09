@@ -17,7 +17,7 @@ the browser receives the same amount whatever the row count. You use it through
 [HoloViews](../holoviews/index.md) or [hvPlot](https://hvplot.holoviz.org) (`rasterize()` or `datashade()`), and
 render the result with [`@render_holoviews`](../holoviews/index.md).
 
-![hero](img/hero.webp)
+![A datashader heatmap of 1,000,000 synthetic ride-hail pickups, clustered into several dense pickup hotspots across the city](img/hero.webp)
 
 *1,000,000 synthetic ride-hail pickups clustered around NYC landmarks, aggregated to one image on the server.
 [Try the app](examples/01_quickstart.py).*
@@ -167,7 +167,7 @@ with ui.layout_columns():
             )
 ```
 
-![rasterize vs datashade](img/02_raster_vs_shade.webp)
+![The same pickup density rendered two ways: rasterize=True with a colorbar and hover values, and datashade=True with no colorbar and a smaller payload](img/02_raster_vs_shade.webp)
 
 `rasterize=True` sends a scalar field (counts, or an aggregate) and lets HoloViews apply the colormap
 client-side -- you get a live colorbar and hover tooltips with the underlying value. `datashade=True` bakes the
@@ -250,7 +250,7 @@ with ui.layout_columns():
             )
 ```
 
-![aggregators](img/03_aggregators.webp)
+![Three renderings of the same pickups: aggregated by count, by mean fare on a continuous scale, and by category coloring each landmark's pickups separately](img/03_aggregators.webp)
 
 `aggregator="count"` (the default) shows density. `ds.mean("fare")` colors each pixel by the average of a
 numeric column instead -- in this synthetic data, JFK pickups run a higher fare, and the `mean(fare)` panel
@@ -319,7 +319,7 @@ with ui.layout_columns():
             )
 ```
 
-![dynspread](img/04_dynspread.webp)
+![Isolated points nearly invisible with rasterize alone become visible dots once dynspread enlarges them](img/04_dynspread.webp)
 
 Without `dynspread`, this sparse layer (stranded points scattered far from the main cluster) is almost entirely
 invisible -- each point is a single, barely-there pixel. `dynspread=True, max_px=6` (or the standalone
@@ -374,7 +374,7 @@ def traces():
     ).opts(responsive=True, title=f"{K} sensors, {N_PER_SENSOR:,} samples each")
 ```
 
-![lines at scale](img/05_lines.webp)
+![Five sensors' time series rasterized from 1,000,000 samples into distinct colored lines](img/05_lines.webp)
 
 The same `count_cat` + `color_key` recipe from the aggregators section works for an `NdOverlay` of curves, not
 just points: each category gets a distinct, antialiased color, and the 1,000,000 total samples never
@@ -460,8 +460,8 @@ def n_in_view():
     return f"{len(sel):,} in view"
 ```
 
-![Full extent](img/06_zoom_before.webp)
-![Zoomed into one cluster](img/06_zoom_after.webp)
+![Full extent](img/06_zoom_before.webp){fig-alt="The full, unzoomed pickup heatmap with all four hotspot clusters visible and a count of 1,000,000 points in view"}
+![Zoomed into one cluster](img/06_zoom_after.webp){fig-alt="The same pickup heatmap zoomed into one hotspot cluster, with the count of points in view reduced from the full extent."}
 
 Grab the stream `rasterize()`/`datashade()` already created (`next(s for s in img.streams if isinstance(s,
 RangeXY))`) and add a second subscriber to it, rather than constructing a redundant
@@ -546,8 +546,8 @@ with ui.layout_columns():
             )
 ```
 
-![No region selected](img/07_boxselect_before.webp)
-![Selected region's stats](img/07_boxselect_after.webp)
+![No region selected](img/07_boxselect_before.webp){fig-alt="The full pickup heatmap next to an empty stats panel prompting to drag a box to select a region"}
+![Selected region's stats](img/07_boxselect_after.webp){fig-alt="After a box-select, the stats panel reports 104,516 of 500,000 rows in view with a mean fare of $11.99"}
 
 The subscriber's parameter must be named `bounds` -- a differently-named parameter fails silently, so check the
 server log, not the browser, if a box-select subscriber seems to do nothing. Once wired up, `bounds` unpacks to
@@ -640,9 +640,9 @@ def plot():
 Zoomed into the JFK cluster, then switching the aggregator and removing JFK from the filter -- the zoom
 survives both:
 
-![zoomed, count](img/08_zoomed_count.webp)
-![same zoom, switched to mean fare](img/08_zoomed_mean.webp)
-![same zoom, JFK filtered out (no data left in view)](img/08_zoomed_mean_filtered.webp)
+![zoomed, count](img/08_zoomed_count.webp){fig-alt="A zoomed-in pickup heatmap with Times Square, Wall Street, and JFK Airport selected as landmarks and the count aggregator chosen"}
+![same zoom, switched to mean fare](img/08_zoomed_mean.webp){fig-alt="The same zoomed heatmap after switching the aggregator from count to mean fare, with the zoom unchanged."}
+![same zoom, JFK filtered out (no data left in view)](img/08_zoomed_mean_filtered.webp){fig-alt="The same zoom after JFK is filtered out, leaving an empty plot because no data remains in view."}
 
 The last screenshot shows an empty view: zoomed into JFK, then JFK itself gets excluded by the filter. The plot
 correctly shows nothing in that region (rather than, say, resetting the view) -- exactly the behavior you want

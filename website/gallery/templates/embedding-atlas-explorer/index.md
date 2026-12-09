@@ -16,7 +16,7 @@ An `embedding_atlas` scatter view of a precomputed 2D projection, paired with a 
 (computed via a direct DuckDB query using the brush's SQL predicate) and a detail table of the
 selected rows.
 
-![Atlas explorer](img/after.webp)
+![Embedding-atlas scatter next to a detail table showing 1,764 of 6,088 GitHub issues matching the current brush selection](img/after.webp)
 
 ## Run it
 

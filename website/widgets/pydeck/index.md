@@ -21,7 +21,7 @@ render a live `pydeck.Deck`. Your `pydeck.Layer` objects still work in a
 [maplibre](../maplibre/index.md) map (the recommended path). For very large data, rebuild them as
 [lonboard](../lonboard/index.md) layers. This guide covers both, plus a static fallback for one-off maps.
 
-![hero](img/restyle_before.webp)
+![An orange scatterplot layer of San Francisco bike racks on a maplibre map, sized by capacity, with a radius-scale slider above it](img/restyle_before.webp)
 
 *A `pdk.Layer` of San Francisco bike racks, rendered on a maplibre map instead of pydeck's own
 (removed) widget. [Try the app](examples/02_migrate_restyle.py).*
@@ -64,7 +64,7 @@ with ui.card(full_screen=True):
         return pdk.Deck(layers=[layer], initial_view_state=view_state)
 ```
 
-![deprecation error](img/deprecation_error.webp)
+![A red error card explaining that pydeck removed its Jupyter widget, with a link to the GitHub issue and suggested maplibre/lonboard alternatives](img/deprecation_error.webp)
 
 The card shows the error inline because Shiny's dev-mode default is `sanitize_errors=False` -- the app
 shows the real exception, not just a generic message. The full text (also always in the server log):
@@ -174,8 +174,8 @@ def scatter_layer() -> pdk.Layer:
 
 Dragging the radius slider grows every circle without moving the camera at all:
 
-![Small circles](img/restyle_before.webp)
-![Larger circles, same camera](img/restyle_after.webp)
+![Small circles](img/restyle_before.webp){fig-alt="San Francisco bike racks drawn as small orange circles with the radius-scale slider near its low end"}
+![Larger circles, same camera](img/restyle_after.webp){fig-alt="The same bike-rack map with larger circles after dragging the radius-scale slider up, with the camera unchanged."}
 
 ### Reading `view_state` and `clicked`
 
@@ -260,8 +260,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 Panning the map narrows the in-view count; clicking a dot then shows the nearest rack's address:
 
-![Nothing clicked yet](img/view_state_before.webp)
-![Nearest rack shown after a click](img/view_state_after.webp)
+![Nothing clicked yet](img/view_state_before.webp){fig-alt="Bike-rack map with a panel reporting 2213 of 2520 racks in view and no click yet"}
+![Nearest rack shown after a click](img/view_state_after.webp){fig-alt="The same bike-rack map after panning and clicking a dot, with the panel now showing the nearest rack's address."}
 
 ### Deck.gl tooltips
 
@@ -270,7 +270,7 @@ a mustache template keyed by layer id, rendered entirely in the browser on hover
 trip). It's already in the restyle example above (`TOOLTIP = {"bike-racks": "{{ADDRESS}}: {{SPACES}}
 spaces"}`); hovering a rack shows its address and capacity:
 
-![tooltip](img/tooltip.webp)
+![A bike-rack dot hovered on the map, showing a tooltip with its street address and space count](img/tooltip.webp)
 
 ### What doesn't carry over
 
@@ -355,7 +355,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![lonboard scatter](img/lonboard_scatter.webp)
+![The same San Francisco bike racks rendered as an orange scatterplot layer on a lonboard map, with no slider or sidebar](img/lonboard_scatter.webp)
 
 `get_position="COORDINATES"` (a pydeck string accessor into each row) became the GeoDataFrame's
 geometry column; `get_radius="SPACES"` became a plain Series passed by value. `Map(...)` auto-fits the
@@ -401,7 +401,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![static iframe](img/static_iframe.webp)
+![The same bike-rack scatterplot rendered as a static dark-themed map embedded in an iframe, with no interactive controls](img/static_iframe.webp)
 
 **Limits of this path:** the embedded page gets re-sent on *every* reactive invalidation of the render function,
 even ones that don't touch the map -- there's no restyle-in-place here, no camera preservation, and no events

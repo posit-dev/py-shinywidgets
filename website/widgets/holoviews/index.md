@@ -18,7 +18,7 @@ shared axes) and `+` (layout, side by side), with no subplot bookkeeping. [hvPlo
 puts a `.hvplot` accessor on a DataFrame that returns the same objects from one-line calls, and every example
 below uses it.
 
-![hero](img/hero.webp)
+![A scatter of restaurant tips vs. total bill, colored by day of the week, built from one .hvplot.scatter() call](img/hero.webp)
 
 *Tips vs. total bill, built from one `.hvplot.scatter()` call.*
 
@@ -61,7 +61,7 @@ def scatter():
     )
 ```
 
-![quick start](img/01_quickstart.webp)
+![The same tips-vs-bill scatter, with pan, zoom, hover tooltips, and a clickable day-of-week legend](img/01_quickstart.webp)
 
 Return any HoloViews or hvPlot object and `@render_holoviews` renders it. One `.hvplot.scatter()` call already
 produces pan, zoom, hover tooltips, and a clickable legend. `responsive=True` is the one thing to remember --
@@ -131,8 +131,8 @@ def crossfilter():
     return links(scatter + bill_hist + size_hist).opts(shared_axes=False)
 ```
 
-![Nothing selected yet](img/03_link_selections_before.webp)
-![Box-selected, all three panels restyle](img/03_link_selections_after.webp)
+![Nothing selected yet](img/03_link_selections_before.webp){fig-alt="Three linked panels, a scatter plus a bill histogram and a party-size histogram, with nothing selected yet"}
+![Box-selected, all three panels restyle](img/03_link_selections_after.webp){fig-alt="The same three linked panels after a box-select in one, with the scatter plot and both histograms restyled to show the selected rows"}
 
 Drag directly on any panel -- `active_tools=["box_select"]` on each element makes box-select the default drag
 tool from the first render. Without it, a composite `Layout` wrapped in `link_selections` defaults to Pan
@@ -197,8 +197,8 @@ def selected_rows():
     return render.DataGrid(sel, height="250px")
 ```
 
-![Nothing selected, table empty](img/06_boxselect_before.webp)
-![Box-selected, 29 rows in the table](img/06_boxselect_after.webp)
+![Nothing selected, table empty](img/06_boxselect_before.webp){fig-alt="A tips scatter plot of total_bill against tip with box-select active, above an empty table showing only its column headers"}
+![Box-selected, 29 rows in the table](img/06_boxselect_after.webp){fig-alt="The same scatter plot after box-selecting a region, with the table below now listing the 29 selected rows"}
 
 A fresh render rebuilds the stream, so a new plot starts out with no selection -- but the `reactive.Value` you
 set yourself keeps whatever it last held until the user interacts with the new plot. `req(bounds_val())` works
@@ -255,8 +255,8 @@ with ui.layout_columns():
             )
 ```
 
-![Nothing clicked yet](img/08_tap_before.webp)
-![Clicked point's detail shown](img/08_tap_after.webp)
+![Nothing clicked yet](img/08_tap_before.webp){fig-alt="Tips scatter with no point clicked, so the detail card just prompts to click a point in the plot"}
+![Clicked point's detail shown](img/08_tap_after.webp){fig-alt="The same tips scatter plot after clicking a point, with the detail card now showing the nearest row's details"}
 
 `hv.streams.Tap` reports the clicked point in data coordinates; look up the nearest row on the Shiny side, the
 same recipe as the box-select example above.
@@ -319,8 +319,8 @@ def summary():
     return f"{len(visible())} of {len(tips)} points visible (total_bill {lo:.0f}-{hi:.0f})"
 ```
 
-![Full range, 244 of 244 visible](img/10_zoom_before.webp)
-![Zoomed in, 9 of 244 visible](img/10_zoom_after.webp)
+![Full range, 244 of 244 visible](img/10_zoom_before.webp){fig-alt="A tips scatter plot of total_bill against tip at full range, with a line of text below reading 244 of 244 points visible"}
+![Zoomed in, 9 of 244 visible](img/10_zoom_after.webp){fig-alt="The same scatter plot zoomed in on a small area, with the text below now reporting 9 of 244 points visible"}
 
 `hv.streams.RangeXY` reports the plot's pan/zoom range, firing once on mount and again on every zoom or pan.
 Store the range itself, not a counter -- `reactive.Value.set()` skips invalidating readers when the new value
@@ -385,8 +385,8 @@ def _():
     data.set(new_data)
 ```
 
-![Both zoomed in](img/07_inplace_before.webp)
-![Left keeps its zoom, right resets](img/07_inplace_after.webp)
+![Both zoomed in](img/07_inplace_before.webp){fig-alt="Two random-walk line charts, both zoomed into the same x range, before the New data button is clicked"}
+![Left keeps its zoom, right resets](img/07_inplace_after.webp){fig-alt="The same two random-walk line charts after clicking New data: the left chart keeps its zoomed range while the right chart has reset"}
 
 `pipe.send(new_data)` updates the left plot's `DynamicMap` without rebuilding it, so its zoomed range survives;
 the right plot reads a `reactive.Value` directly and re-renders from scratch. `stream.event(...)` works the
@@ -459,8 +459,8 @@ with ui.card(full_screen=True):
         return links(scatter + tip_hist).opts(shared_axes=False)
 ```
 
-![Nothing selected, full 244 rows](img/09_dashboard_before.webp)
-![203 rows selected, value boxes updated](img/09_dashboard_after.webp)
+![Nothing selected, full 244 rows](img/09_dashboard_before.webp){fig-alt="A crossfilter dashboard with value boxes reading 244 of 244 rows selected and 16.1% average tip, above a bill-vs-tip scatter plot and a tip histogram"}
+![203 rows selected, value boxes updated](img/09_dashboard_after.webp){fig-alt="The same dashboard after a selection in the plots, with the value boxes updated to show 203 rows selected and a new average tip"}
 
 `links.filter(df, selection_expr=expr)` reproduces the selection as a pandas filter, so the same `expr` drives
 both the restyled plots (through `link_selections` itself) and any other Shiny output that needs the matching
@@ -484,7 +484,7 @@ HoloViews and hvPlot elements are a fixed size by default -- 300x300 for a bare 
 hvPlot -- and get clipped by a smaller container rather than scaled down. Pass `responsive=True` (as an hvPlot
 kwarg, or `.opts(responsive=True)` for plain HoloViews) to make a plot fill its output instead:
 
-![fixed vs. responsive](img/05_responsive_sizing.webp)
+![Two histograms of the same data: the default fixed size gets clipped by its card, while responsive=True fills it](img/05_responsive_sizing.webp)
 
 An explicit height works as expected -- `@render_holoviews(height="300px")` sizes a responsive plot to that
 height without needing `fillable=True` as well. `full_screen=True` on the enclosing `ui.card()` works the same

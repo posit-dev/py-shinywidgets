@@ -27,7 +27,7 @@ clickable network explorer, with search, a clickable legend, and PNG/SVG/GEXF/JS
 `@render_ipysigma` accepts either a bare graph or a `Sigma(...)` you construct to control color, size, and labels
 from attributes or metrics computed in the browser.
 
-![hero](img/gallery_showcase_before.webp)
+![Python's standard library drawn as an import graph, with a sidebar picker and detail panel showing asyncio's 27 direct imports](img/gallery_showcase_before.webp)
 
 *Python's own standard library as an import graph, recolored around a clicked module. [Try the
 app](gallery/showcase_stdlib_imports.py).*
@@ -60,7 +60,7 @@ with ui.card(full_screen=True):
         return nx.karate_club_graph()
 ```
 
-![quickstart](img/01_quickstart.webp)
+![Zachary's karate club rendered as a bare graph of 34 members and 78 friendships, with search, zoom, and export buttons included for free](img/01_quickstart.webp)
 
 Returning a bare graph gets you search, zoom controls, a legend placeholder, and export buttons for free. For
 any visual encoding, construct a `Sigma(...)` instead, as every other example in this guide does.
@@ -111,8 +111,8 @@ for why). The full trait list is in [Reading widget state](#reading-widget-state
             )
 ```
 
-![Nothing clicked yet](img/12_click_detail_before.webp)
-![Member 8 clicked](img/12_click_detail_after.webp)
+![Nothing clicked yet](img/12_click_detail_before.webp){fig-alt="The karate club graph with an empty detail card prompting to click a member to see their friends"}
+![Member 8 clicked](img/12_click_detail_after.webp){fig-alt="After clicking node 8, the detail card lists member 8's club and their 5 friends by number"}
 
 For an app that combines clicking, a sidebar picker kept in sync both ways, and recoloring around the focus, see
 the [stdlib import graph showcase](gallery/showcase_stdlib_imports.py).
@@ -156,8 +156,8 @@ an effect, then feeding it back into the next `Sigma(...)`:
 Switching color schemes rebuilds the graph entirely, but the zoomed-in view from before the switch is preserved
 exactly:
 
-![Colored by club](img/11_carry_state_before.webp)
-![Colored by friend count, same zoom](img/11_carry_state_after.webp)
+![Colored by club](img/11_carry_state_before.webp){fig-alt="The graph colored by club membership, zoomed into one cluster, with a radio button set to Club"}
+![Colored by friend count, same zoom](img/11_carry_state_after.webp){fig-alt="The same zoomed-in cluster of the graph, now colored by friend count after switching the radio button, with the zoom exactly as before the switch"}
 
 Don't read `graph.widget` inside `graph()` itself without `reactive.isolate()` -- before the first render, that
 raises `req(False)` and cancels the output silently. Mirroring into a `reactive.value` via a separate effect (as
@@ -179,8 +179,8 @@ instead of prose.
             return members[members["member"].isin(neighbors)].reset_index(drop=True)
 ```
 
-![Nothing clicked yet](img/13_click_table_before.webp)
-![Member 33's friends listed](img/13_click_table_after.webp)
+![Nothing clicked yet](img/13_click_table_before.webp){fig-alt="The karate club graph with an empty 'Their friends' table, since no member has been clicked yet"}
+![Member 33's friends listed](img/13_click_table_after.webp){fig-alt="The karate club graph after clicking member 33, with the Their friends table now listing that member's neighbors instead of being empty"}
 
 ### Two synced views
 
@@ -215,8 +215,8 @@ with ui.layout_columns(col_widths=[6, 6]):
 
 Clicking node 33 in the left graph selects it in both, including the right graph's detail panel:
 
-![Nothing selected](img/14_linked_views_before.webp)
-![Node 33 selected in both](img/14_linked_views_after.webp)
+![Nothing selected](img/14_linked_views_before.webp){fig-alt="Two side-by-side graphs, colored by club and by friend count, both zoomed to the same view with nothing selected in either"}
+![Node 33 selected in both](img/14_linked_views_after.webp){fig-alt="The two side-by-side graphs after clicking node 33 in the left one, with node 33 now selected in both and the right graph's detail panel filled in"}
 
 ### Legend click filters a table
 
@@ -232,8 +232,8 @@ useful.
             return shown.reset_index(drop=True)
 ```
 
-![All members shown](img/15_legend_filter_before.webp)
-![Filtered to Officer faction](img/15_legend_filter_after.webp)
+![All members shown](img/15_legend_filter_before.webp){fig-alt="The visible-members table lists all 34 karate club members before any legend swatch has been clicked to filter by club"}
+![Filtered to Officer faction](img/15_legend_filter_after.webp){fig-alt="The visible-members table narrowed to the Officer faction after clicking its legend swatch, instead of listing all 34 karate club members"}
 
 ## Reading widget state
 
@@ -273,8 +273,8 @@ is independent of both and persists across node/edge clicks.
 Before any interaction, and after clicking a legend swatch (filtering to one community) and then an edge
 (which clears the node selection but keeps the filter):
 
-![Nothing selected](img/07_selection_before.webp)
-![Edge selected, filter kept](img/07_selection_after.webp)
+![Nothing selected](img/07_selection_before.webp){fig-alt="A larger graph with the status panel reporting selected_node, selected_edge, and selected_node_category_values all as None"}
+![Edge selected, filter kept](img/07_selection_after.webp){fig-alt="The larger graph after clicking a legend swatch and then an edge, with the status panel showing the selected edge, the node selection cleared and the category filter kept"}
 
 ### `camera_state` and `layout`
 
@@ -293,8 +293,8 @@ node and already match the coordinate space you'd pass back into a new `Sigma(..
 
 Before any interaction, and after panning, zooming, and letting `start_layout` finish:
 
-![Default camera, centered](img/08_camera_layout_before.webp)
-![Panned and zoomed in](img/08_camera_layout_after.webp)
+![Default camera, centered](img/08_camera_layout_before.webp){fig-alt="The karate club graph at its default camera position, with the status panel reporting the initial ratio, x, y, angle, and node count"}
+![Panned and zoomed in](img/08_camera_layout_after.webp){fig-alt="The karate club graph after panning, zooming in and letting the layout finish, with the status panel reporting updated camera values instead of the defaults"}
 
 ### Snapshot
 
@@ -320,8 +320,8 @@ trait change.
 
 Before capturing, and after clicking "Capture PNG":
 
-![No snapshot yet](img/09_snapshot_before.webp)
-![PNG captured](img/09_snapshot_after.webp)
+![No snapshot yet](img/09_snapshot_before.webp){fig-alt="The graph next to a Capture PNG button and a panel reading 'No snapshot yet -- click the button.'"}
+![PNG captured](img/09_snapshot_after.webp){fig-alt="After clicking Capture PNG, the same graph's rendered snapshot appears as an image in the panel on the right"}
 
 ### Rate limiting
 
@@ -352,8 +352,8 @@ burst of `camera_state` changes directly on the model, mirrored to both widgets 
 counter keeps pace; the throttled one, capped to one read per 2 seconds, falls behind during the burst and
 catches up once it settles:
 
-![Throttled counter behind](img/10_rate_limiting_during.webp)
-![Throttled counter caught up](img/10_rate_limiting_after.webp)
+![Throttled counter behind](img/10_rate_limiting_during.webp){fig-alt="Mid-drag, the unthrottled counter already reads 21 while the throttled counter, capped to one read every two seconds, still reads 2"}
+![Throttled counter caught up](img/10_rate_limiting_after.webp){fig-alt="The two camera counters after the burst has settled, with the throttled counter caught up to the unthrottled one"}
 
 ## Large data
 
@@ -374,7 +374,7 @@ random-hairball first frame and a full position write-back to Python on first re
         )
 ```
 
-![scale](img/06_scale.webp)
+![A force-directed layout of 20,000 nodes and 40,120 edges, colored by cluster, panning and zooming smoothly at this size](img/06_scale.webp)
 
 20,000 nodes and their edges pan and zoom smoothly at this size. The legend caps categorical colors at 10 by
 default (`max_categorical_colors`); clusters beyond that render gray, which is worth knowing before you wonder

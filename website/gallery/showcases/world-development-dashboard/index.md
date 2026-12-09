@@ -18,7 +18,7 @@ population on top. Everything you can do to the city layer -- resize the dots, s
 between a fixed radius and a population-scaled one, fly to a city -- restyles the existing
 lonboard `Map` in place, so the 420 features backing it only cross the wire once.
 
-![World development dashboard](img/hero.webp)
+![A lonboard choropleth of 177 countries colored by GDP per capita, with a population-scaled city layer sized by population on top](img/hero.webp)
 
 ## Run it
 

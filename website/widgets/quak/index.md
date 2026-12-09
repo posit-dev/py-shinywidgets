@@ -19,7 +19,7 @@ as fast as one of 5 thousand. `@render_quak` accepts a pandas or polars `DataFra
 DuckDB relation or connection, or a `quak.Widget` you built yourself, and two accessors, `table.sql()` and
 `table.data()`, read back the current sort and filter.
 
-![hero](img/gallery_showcase_after.webp)
+![quak table of 3 million synthetic rides with Manhattan selected in the borough histogram, crossfiltering the hourly chart and ride-count summary](img/gallery_showcase_after.webp)
 
 *3 million synthetic rides, crossfiltered live. [Try the app](gallery/showcase_trip_explorer.py).*
 
@@ -54,7 +54,7 @@ with ui.card(full_screen=True):
         return gapminder
 ```
 
-![quickstart](img/quickstart.webp)
+![quak table of the gapminder dataset with a histogram in every column header, spanning 142 countries over 1,704 rows](img/quickstart.webp)
 
 ## Overview
 
@@ -82,8 +82,8 @@ filters the table to the matching rows -- every other column's histogram redraws
 pale bars are the full data; the dark overlay is the current selection), and a **Reset** link appears in the
 status bar. This is the same app as the quick start; the behavior is built into quak itself.
 
-![No filter active](img/crossfilter_before.webp)
-![lifeExp range brushed](img/crossfilter_after.webp)
+![No filter active](img/crossfilter_before.webp){fig-alt="The gapminder quak table with every column's histogram showing the full, unfiltered 1,704 rows"}
+![lifeExp range brushed](img/crossfilter_after.webp){fig-alt="The same table after brushing a range of the lifeExp histogram: every other histogram redraws over the selected 888 rows, with a Reset link"}
 
 Sorting is also free: hover a column header and three sort states cycle through its sort button (ascending,
 descending, unsorted).
@@ -123,7 +123,7 @@ with ui.card(full_screen=True):
         return by_country_year
 ```
 
-![duckdb relation](img/duckdb_relation.webp)
+![quak table built from a DuckDB relation filtered to rows with population over 2 million, spanning 127 countries](img/duckdb_relation.webp)
 
 If you pass a bare `duckdb.DuckDBPyConnection` instead of a relation, quak queries a table named `df` on it
 by default -- construct `quak.Widget(con, table="your_table")` yourself if your table has a different name.
@@ -170,7 +170,7 @@ with ui.card(full_screen=True):
         return rides
 ```
 
-![scale](img/scale.webp)
+![quak table of 5,000,000 synthetic rides with per-column histograms, rendering about as fast as a table of 5 thousand rows](img/scale.webp)
 
 ## Reacting to interaction
 
@@ -214,8 +214,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 Sorting by life expectancy, then brushing a range of the `lifeExp` histogram, updates the published query
 with an `ORDER BY` and a `WHERE ... BETWEEN ...`:
 
-![Empty query, unsorted](img/sql_before.webp)
-![Sorted and filtered query](img/sql_after.webp)
+![Empty query, unsorted](img/sql_before.webp){fig-alt="The quak table next to its live SQL panel, showing the default SELECT statement before any sorting or filtering"}
+![Sorted and filtered query](img/sql_after.webp){fig-alt="The quak table sorted by life expectancy with a brushed lifeExp range, beside its live SQL panel now showing ORDER BY and WHERE ... BETWEEN clauses."}
 
 ### Live summary stats
 
@@ -258,8 +258,8 @@ with ui.layout_columns(col_widths=[8, 4]):
                 return f"{value:.1f} years"
 ```
 
-![Full dataset selected](img/data_summary_before.webp)
-![Filtered subset selected](img/data_summary_after.webp)
+![Full dataset selected](img/data_summary_before.webp){fig-alt="The full gapminder table next to value boxes reporting 1,704 selected rows and a median life expectancy of 60.7 years"}
+![Filtered subset selected](img/data_summary_after.webp){fig-alt="The same table after a brush, with the value boxes now reporting 667 selected rows and a median life expectancy of 45.7 years"}
 
 Notice the value box can read a different selected-row count than quak's own status bar reports for the same
 brush. That's not a bug in this example -- quak's status-bar count can disagree with the exact row count of
@@ -321,8 +321,8 @@ def _():
 Brush a filter, then click "Grow the table": the table grows from 250px to 650px and the filter, visible in
 the query text, is untouched.
 
-![Table at 250px](img/update_inplace_before.webp)
-![Table at 650px, filter kept](img/update_inplace_after.webp)
+![Table at 250px](img/update_inplace_before.webp){fig-alt="The quak table at a fixed 250px height, before clicking Grow the table"}
+![Table at 650px, filter kept](img/update_inplace_after.webp){fig-alt="The quak table grown to 650px tall after clicking Grow the table, with the brushed filter still shown in the query text."}
 
 One sizing note this example relies on: when an output *fills* its container (the default, and what every
 other example in this guide uses), that fill behavior wins over a manually-set `layout.height` -- the table
@@ -369,8 +369,8 @@ with ui.layout_columns(col_widths=[7, 5]):
 Clicking the "Europe" bar in the `continent` column filters the table to European country-years, and the
 box plot redraws from exactly those rows:
 
-![All continents shown](img/linked_plot_before.webp)
-![Europe selected, chart filtered](img/linked_plot_after.webp)
+![All continents shown](img/linked_plot_before.webp){fig-alt="A quak table of gapminder beside a plotly box plot of life expectancy by continent, shown before any filter is applied"}
+![Europe selected, chart filtered](img/linked_plot_after.webp){fig-alt="The quak table filtered to Europe by clicking its bar, beside the plotly box plot redrawn for only the European rows."}
 
 ## Accessor reference
 
@@ -494,7 +494,7 @@ with ui.layout_columns(col_widths=[6, 6]):
             return gapminder
 ```
 
-![layout sizing](img/layout_sizing.webp)
+![Two quak tables side by side: one filling its card, the other fixed at a 250px height](img/layout_sizing.webp)
 
 Scrolling to load more rows works at any height, however tall the filling container is.
 

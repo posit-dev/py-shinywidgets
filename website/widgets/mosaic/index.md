@@ -26,7 +26,7 @@ listing:
 shared selections. Brush one chart and every view that shares the selection redraws, whether the table has a
 thousand rows or ten million.
 
-![hero](img/gallery_showcase_flight_delays_before.webp)
+![Dark-themed dashboard crossfiltering 2 million flight records: a density raster and two histograms drive live stat boxes and a per-carrier delay table](img/gallery_showcase_flight_delays_before.webp)
 
 *2 million synthetic flight records, crossfiltered live by a raster density plot and a histogram. [Try the app](gallery/showcase_flight_delays.py).*
 
@@ -108,7 +108,7 @@ with ui.card(full_screen=True):
         return MosaicWidget(spec, data={"penguins": penguins})
 ```
 
-![quick start](img/01_quickstart.webp)
+![Scatter plot of penguin flipper length vs. body mass colored by species, with a histogram of flipper length below it](img/01_quickstart.webp)
 
 `MosaicWidget(spec, data={...})` registers each DataFrame as a table in an in-memory DuckDB connection the widget
 creates for itself. Drag on either plot: the scatter and the histogram both filter, because both marks' `data`
@@ -207,8 +207,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return render.DataGrid(df)
 ```
 
-![All 342 selected](img/10_linked_stats_table_before.webp)
-![83 selected, Gentoo brushed](img/10_linked_stats_table_after.webp)
+![All 342 selected](img/10_linked_stats_table_before.webp){fig-alt="Scatter plot with no brush yet; the table beside it lists all 342 penguins by species with mean body mass"}
+![83 selected, Gentoo brushed](img/10_linked_stats_table_after.webp){fig-alt="The same scatter plot with a brush over the Gentoo penguins, and the table beside it now listing 83 selected penguins instead of all 342"}
 
 ## Updating in place
 
@@ -283,8 +283,8 @@ with ui.card(full_screen=True):
                 w.spec = make_spec(color)
 ```
 
-![Brushed, steelblue](img/09_update_spec_in_place_before.webp)
-![Switched to darkorange, brush cleared](img/09_update_spec_in_place_after.webp)
+![Brushed, steelblue](img/09_update_spec_in_place_before.webp){fig-alt="Histogram of flipper lengths, all bars steelblue, with a gray brush selecting the 190-205 mm range"}
+![Switched to darkorange, brush cleared](img/09_update_spec_in_place_after.webp){fig-alt="The same flipper-length histogram after switching to darkorange bars, with the brush cleared so no range is selected"}
 
 Restyling really does reset the selection: the brush is present on the left and gone on the right. If your
 styling change doesn't need to survive a brush, this is still almost always the right tool -- re-rendering the
@@ -393,8 +393,8 @@ with ui.layout_columns(col_widths=[6, 6]):
                     w.layers[0].get_fill_color = colors
 ```
 
-![Unbrushed map](img/11_linked_map_before.webp)
-![Low-revenue stores highlighted](img/11_linked_map_after.webp)
+![Unbrushed map](img/11_linked_map_before.webp){fig-alt="Histogram of store revenue beside a US map with every store shown in dim blue, none highlighted yet"}
+![Low-revenue stores highlighted](img/11_linked_map_after.webp){fig-alt="Same map with the brushed low-revenue bin's stores now shown in bright orange against the dimmed rest"}
 
 Guard against the trivial case: `params()` is `{}` before any brush, and an unfiltered `data()` then returns every
 row, which would otherwise paint the whole map bright on load. Checking the predicate's truthiness first (as
@@ -461,8 +461,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.bar(counts, x="species", y="n", color="species", title="Selected, by species")
 ```
 
-![Unbrushed bar chart](img/12_linked_barchart_before.webp)
-![Long-flipper subset](img/12_linked_barchart_after.webp)
+![Unbrushed bar chart](img/12_linked_barchart_before.webp){fig-alt="Histogram of flipper length with no brush, beside a bar chart showing all three penguin species at roughly equal counts"}
+![Long-flipper subset](img/12_linked_barchart_after.webp){fig-alt="Histogram brushed to the longest flipper lengths; the bar chart beside it now shows almost entirely Gentoo penguins"}
 
 ## Accessor reference
 
@@ -525,8 +525,8 @@ with ui.card():
         return str(dashboard.params())
 ```
 
-![Empty params dict](img/06_params_accessor_before.webp)
-![Brushed params dict](img/06_params_accessor_after.webp)
+![Empty params dict](img/06_params_accessor_before.webp){fig-alt="Histogram with no brush yet; the printed dashboard.params() dict shows an empty predicate"}
+![Brushed params dict](img/06_params_accessor_after.webp){fig-alt="Histogram brushed between about 187 and 205 mm; the printed params() dict now shows that range's value and SQL predicate"}
 
 `predicate` is the selection's clauses already ANDed together and ready to drop into a `WHERE` clause; `value` is
 the latest raw value only (here, the two x bounds of the drag). Before any interaction this is `{}`, not `None`,
@@ -595,8 +595,8 @@ with ui.card():
         return f"{n} penguins selected, average body mass {avg_mass} g"
 ```
 
-![Unfiltered aggregate](img/07_data_accessor_before.webp)
-![Brushed aggregate](img/07_data_accessor_after.webp)
+![Unfiltered aggregate](img/07_data_accessor_before.webp){fig-alt="Histogram with no brush; the text below reports all 342 penguins selected with their average body mass"}
+![Brushed aggregate](img/07_data_accessor_after.webp){fig-alt="Histogram brushed to the heaviest range; the text below updates to 105 penguins selected with a higher average body mass"}
 
 `table=` can be omitted when the spec's `data` entries plus the frames you passed to `data=` name exactly one
 table, as here; with more than one source table, pass the one you want (`dashboard.data("penguins")`), or the
@@ -696,8 +696,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield dashboard.data(filter_by="flipper").df().to_csv(index=False)
 ```
 
-![No selections yet](img/13_export_filtered_before.webp)
-![Gentoo toggled off, flipper range brushed](img/13_export_filtered_after.webp)
+![No selections yet](img/13_export_filtered_before.webp){fig-alt="Species bar chart and flipper-length histogram with nothing brushed yet, next to a Download CSV button"}
+![Gentoo toggled off, flipper range brushed](img/13_export_filtered_after.webp){fig-alt="The same species bar chart and flipper-length histogram after toggling Gentoo off and brushing a flipper range, beside the Download CSV button"}
 
 The downloaded CSV still has every species in it: `filter_by="flipper"` picked only the brush, ignoring the
 species toggle.
@@ -782,7 +782,7 @@ with ui.layout_columns():
             return f"params() fired {update_count_live()} times"
 ```
 
-![rate limiting](img/08_rate_limiting_after.webp)
+![Two identical brushed histograms side by side; the debounced card shows params() fired 3 times, the unthrottled one 12 times for the same drag](img/08_rate_limiting_after.webp)
 
 The left card settles once per drag (the default, 250ms debounce); the right counts continuously while you're
 still dragging (`rate_delay=0`). Keep the default for anything that triggers a DuckDB aggregate or updates
@@ -871,8 +871,8 @@ with ui.card(full_screen=True):
         return MosaicWidget(spec, data={"flights": flights})
 ```
 
-![Unbrushed raster](img/03_scale_raster_before.webp)
-![Brushed region](img/03_scale_raster_after.webp)
+![Unbrushed raster](img/03_scale_raster_before.webp){fig-alt="Density raster of 1 million flight delay records by hour, with an unbrushed histogram of hourly counts below it"}
+![Brushed region](img/03_scale_raster_after.webp){fig-alt="Same raster with a brushed box over the morning hours; the histogram below now shows counts for only that range"}
 
 Dragging a box on the raster filters the histogram down to just the rows inside it, with no perceptible lag.
 

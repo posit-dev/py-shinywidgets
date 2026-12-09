@@ -37,8 +37,8 @@ developer console shows the failed request (e.g. `Failed to load resource: net::
 [mols2grid](../../widgets/mols2grid/index.md) with unpkg reachable, and then blocked: the grid appears, but
 none of the molecules are drawn.
 
-![unpkg reachable: the molecules draw](img/js_normal.webp)
-![unpkg blocked: the grid appears, but every cell is empty](img/js_blocked.webp)
+![unpkg reachable: the molecules draw](img/js_normal.webp){fig-alt="A mols2grid molecule grid with every cell drawing its chemical structure, shown with the unpkg CDN reachable"}
+![unpkg blocked: the grid appears, but every cell is empty](img/js_blocked.webp){fig-alt="The same mols2grid grid with unpkg blocked, where the grid layout appears but every cell is empty and no molecules are drawn"}
 
 If your readers' browsers can't reach the internet, see
 [Deployment](../deployment/index.md#without-internet-access).

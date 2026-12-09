@@ -27,7 +27,7 @@ markers and clustering, GeoJSON and choropleths, drawing tools, split-screen com
 `@render_ipyleaflet`, the map is also a reactive input: pans, zooms, clicks, and drawn shapes come back to your app
 as ordinary Shiny values.
 
-![hero](img/gallery_showcase_carshare_explorer_after.webp)
+![A satellite map of Montreal with car-share pods colored by peak-use period; a drawn polygon highlights 160 pods with their total car-hours listed](img/gallery_showcase_carshare_explorer_after.webp)
 
 *Draw a shape to filter and highlight the carshare pods inside it. [Try the app](gallery/showcase_carshare_explorer.py).*
 
@@ -58,7 +58,7 @@ with ui.card():
         return m
 ```
 
-![quickstart](img/01_quickstart.webp)
+![A Union Square map with one marker whose popup shows "14th St & Broadway"](img/01_quickstart.webp)
 
 A map is just an `ipyleaflet.Map` with layers added to it -- here a marker with a popup. Return any `ipyleaflet.Map`
 (or subclass) and it fills its output; no height settings needed.
@@ -132,8 +132,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return ui.div(ui.h5(f"Pod #{row.name}"), f"{row['car_hours']:.0f} car-hours")
 ```
 
-![Before clicking](img/13_click_nearest_before.webp)
-![Nearest pod found](img/13_click_nearest_after.webp)
+![Before clicking](img/13_click_nearest_before.webp){fig-alt="A cluster of 249 car-share pods around Montreal, with the detail card prompting to click the map"}
+![Nearest pod found](img/13_click_nearest_after.webp){fig-alt="After a click, the detail card reports Pod #145 with 1,287 car-hours as the nearest pod"}
 
 ### Draw a shape to filter a table
 
@@ -184,8 +184,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return render.DataGrid(pods[mask].reset_index(drop=True))
 ```
 
-![Nothing drawn yet](img/11_spatial_filter_before.webp)
-![Pods inside the shape](img/11_spatial_filter_after.webp)
+![Nothing drawn yet](img/11_spatial_filter_before.webp){fig-alt="The drawing toolbar is open but nothing has been drawn yet, so the pods table beside the map is empty"}
+![Pods inside the shape](img/11_spatial_filter_after.webp){fig-alt="The same map after drawing a shape on it, with the pods table beside the map now listing the pods inside the shape."}
 
 ## Updating in place
 
@@ -254,10 +254,10 @@ def _swap_basemap():
     m.substitute(old, new)
 ```
 
-![Default](img/10_inplace_before.webp)
-![Color changed](img/10_inplace_after_color.webp)
-![Satellite basemap](img/10_inplace_after_basemap.webp)
-![Outline hidden](img/10_inplace_after_hide.webp)
+![Default](img/10_inplace_before.webp){fig-alt="A blue polygon outline over New York with the light basemap and the satellite checkbox unchecked"}
+![Color changed](img/10_inplace_after_color.webp){fig-alt="The same outline restyled to red, with the light basemap still showing underneath"}
+![Satellite basemap](img/10_inplace_after_basemap.webp){fig-alt="The satellite basemap swapped in under the same red outline, with the pan and zoom unchanged"}
+![Outline hidden](img/10_inplace_after_hide.webp){fig-alt="The outline layer toggled off, leaving only the satellite basemap with the Show outline checkbox unchecked"}
 
 `basemap_to_tiles()` doesn't set `base=True` on its result. Set `new.base = True` on the replacement, as the
 example does, or the next swap won't find the current basemap and the session ends with an error.
@@ -314,8 +314,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.bar(counts, x="period", y="count")
 ```
 
-![Before panning](img/12_viewport_summary_before.webp)
-![Panned](img/12_viewport_summary_after.webp)
+![Before panning](img/12_viewport_summary_before.webp){fig-alt="A wide view of Montreal pods next to a bar chart showing most visible pods peak at night"}
+![Panned](img/12_viewport_summary_after.webp){fig-alt="After panning to a denser area, the chart updates to a different mix of peak periods for the pods now in view"}
 
 ### One map drives another
 
@@ -361,8 +361,8 @@ def _sync_extent_rectangle():
     extent.bounds = main.bounds()
 ```
 
-![Before panning](img/14_two_maps_before.webp)
-![Main map panned](img/14_two_maps_after.webp)
+![Before panning](img/14_two_maps_before.webp){fig-alt="A detail map of lower Manhattan next to a smaller overview map whose rectangle marks the detail map's extent"}
+![Main map panned](img/14_two_maps_after.webp){fig-alt="After panning the main map, the overview map's extent rectangle has moved to match, while the overview keeps its own wider zoom"}
 
 The overview's center and its extent rectangle both follow the main map, while the overview keeps its own, more
 zoomed-out, view.
@@ -433,7 +433,7 @@ with ui.card(fill=False):
         )
 ```
 
-![camera state](img/06_camera_state_after.webp)
+![A zoom slider next to the map, with a status panel printing the map's current zoom, center, and bounds](img/06_camera_state_after.webp)
 
 ### `clicked()`
 
@@ -463,8 +463,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"lat={lat:.4f}\nlng={lng:.4f}"
 ```
 
-![Before clicking](img/07_clicked_before.webp)
-![Clicked](img/07_clicked_after.webp)
+![Before clicking](img/07_clicked_before.webp){fig-alt="A plain map with the code panel prompting to click the map to see its coordinates"}
+![Clicked](img/07_clicked_after.webp){fig-alt="After a click, the code panel prints the clicked location's latitude and longitude"}
 
 A double-click updates `clicked()` once. Clicks on markers don't reach `clicked()`; use the layer's own
 `on_click` (e.g. `GeoJSON.on_click`) for those.
@@ -500,8 +500,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"{len(feats)} shape(s)\n" + "\n".join(kinds)
 ```
 
-![Before drawing](img/05_draw_tool_before.webp)
-![Shapes drawn](img/05_draw_tool_after.webp)
+![Before drawing](img/05_draw_tool_before.webp){fig-alt="The drawing toolbar is open over an empty map, with the code panel reporting zero shapes"}
+![Shapes drawn](img/05_draw_tool_after.webp){fig-alt="A polygon drawn on the map, with the code panel now reporting one polygon shape"}
 
 `drawn_features()` returns `[]` until something is drawn, then a list of GeoJSON Feature dicts that updates as
 shapes are added, edited, or deleted. If the map has no `ipyleaflet.DrawControl`, reading it raises `TypeError`
@@ -564,8 +564,8 @@ def _save_view():
     saved.set([*saved(), (map.center(), map.zoom(), len(map.drawn_features()))])
 ```
 
-![Not yet saved](img/16_read_on_demand_before.webp)
-![View saved](img/16_read_on_demand_after.webp)
+![Not yet saved](img/16_read_on_demand_before.webp){fig-alt="The Save current view button hasn't been clicked yet, so the saved views list just prompts to pan or draw first"}
+![View saved](img/16_read_on_demand_after.webp){fig-alt="After drawing a shape and clicking Save, the saved views list records the center, zoom, and shape count of that view"}
 
 ### Beyond the accessors: `reactive_read()`
 
@@ -601,8 +601,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"lat={lat:.4f}\nlng={lng:.4f}"
 ```
 
-![Before dragging](img/08_marker_drag_before.webp)
-![Marker dragged](img/08_marker_drag_after.webp)
+![Before dragging](img/08_marker_drag_before.webp){fig-alt="A draggable marker at its starting position, with the code panel printing its initial latitude and longitude"}
+![Marker dragged](img/08_marker_drag_after.webp){fig-alt="After dragging the marker to a new spot, the code panel updates to the marker's new coordinates"}
 
 A `DrawControl`'s `last_action` and `last_draw` are also useful to read this way, for more detail than
 `drawn_features()` gives.
@@ -654,7 +654,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return str(count())
 ```
 
-![rate limiting](img/09_rate_limiting.webp)
+![A dragged marker with a counter showing only 2 throttled updates reached Python during the drag, instead of every pointer move](img/09_rate_limiting.webp)
 
 The throttle caps how many times the effect runs during a drag. The `reactive.isolate()` around
 `count.set(count() + 1)` matters: without it the effect depends on its own output and re-runs forever, freezing

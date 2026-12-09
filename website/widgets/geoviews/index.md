@@ -19,7 +19,7 @@ cartographic projection. It renders through the same `@render_holoviews` decorat
 clicks and pan/zoom, and the same layout rules. This guide covers only what's geographic -- read
 [the HoloViews guide](../holoviews/index.md) first for everything else.
 
-![hero](img/07_inplace_before.webp)
+![Synthetic earthquake belts near Japan and the Americas, colored by depth, filtered to magnitude 4 and up with a minimum-magnitude slider](img/07_inplace_before.webp)
 
 *A dark-basemap earthquake map, zoomed into Japan. [Try the app](examples/07_inplace_filter.py).*
 
@@ -68,7 +68,7 @@ def map():
     return (gv.tile_sources.OSM * points).opts(responsive=True)
 ```
 
-![quick start](img/01_quickstart.webp)
+![A tile-backed map of Montreal car-share stations, colored by car-hours per station, with hover tooltips and a colorbar](img/01_quickstart.webp)
 
 `gv.tile_sources.OSM * points` is the whole recipe: a tile layer overlaid (`*`) with a projected element. GeoViews
 ships many built-in tile sources under `gv.tile_sources` -- OSM, several Esri basemaps
@@ -284,7 +284,7 @@ with ui.layout_columns():
             )
 ```
 
-![raw vs. rasterized](img/08_rasterize_scale.webp)
+![Two views of 200,000 points: a solid cyan blob with every coordinate shipped, versus a rasterized density image showing five distinct clusters](img/08_rasterize_scale.webp)
 
 The left panel ships all 200,000 (lon, lat) pairs to the browser as plain glyph data -- every pan/zoom redraws the
 same fixed set of circles, and the overplotted blob tells you nothing about density. The right panel's
@@ -373,8 +373,8 @@ with ui.layout_columns():
             )
 ```
 
-![No station clicked yet](img/04_tap_before.webp)
-![Nearest station's detail shown](img/04_tap_after.webp)
+![No station clicked yet](img/04_tap_before.webp){fig-alt="A map of stations as colored dots over a street map, beside a 'Nearest station' card that reads 'Click a station on the map.'"}
+![Nearest station's detail shown](img/04_tap_after.webp){fig-alt="The same map after clicking on it, with the 'Nearest station' card now showing details of the station closest to the click."}
 
 `Tap` reports the click location regardless of whether it landed exactly on a point glyph, so "nearest row by
 squared distance" (same pattern as the HoloViews guide) is the right lookup on the Shiny side.
@@ -437,8 +437,8 @@ with ui.card():
         return render.DataGrid(sel.round(2), height="220px")
 ```
 
-![No box drawn yet](img/05_boxselect_before.webp)
-![Stations inside the drawn box](img/05_boxselect_after.webp)
+![No box drawn yet](img/05_boxselect_before.webp){fig-alt="A full-width map of stations as colored dots over a street map, above a 'Stations in view' table that shows only column headers because no box is drawn."}
+![Stations inside the drawn box](img/05_boxselect_after.webp){fig-alt="The same map after dragging a box over part of it, with the table below now listing the stations inside the box."}
 
 Note this example keeps the map output **full width** (not in a `ui.layout_columns()` column next to the table)
 as a layout preference -- box-select itself works fine in a narrower column too.
@@ -520,8 +520,8 @@ def visible():
     ]
 ```
 
-![World-scale view](img/06_rangexy_before.webp)
-![Zoomed to one region](img/06_rangexy_after.webp)
+![World-scale view](img/06_rangexy_before.webp){fig-alt="Car-share map zoomed out to the whole region, with value boxes reporting 249 stations visible and 1093 average car-hours"}
+![Zoomed to one region](img/06_rangexy_after.webp){fig-alt="The same car-share map zoomed into a single region, with the value boxes updated to the stations and average car-hours in the smaller view."}
 
 ### `reactive_read()`
 
@@ -613,8 +613,8 @@ def _():
     pipe.send({"lon": lons[mask], "lat": lats[mask], "mag": mag[mask], "depth": depth[mask]})
 ```
 
-![Zoomed into Japan, magnitude 4](img/07_inplace_before.webp)
-![Same zoom, magnitude 5.5](img/07_inplace_after.webp)
+![Zoomed into Japan, magnitude 4](img/07_inplace_before.webp){fig-alt="A map of synthetic earthquake points colored by depth, in curved bands, below a Minimum magnitude slider set to 4."}
+![Same zoom, magnitude 5.5](img/07_inplace_after.webp){fig-alt="The same map at the same zoom after raising the minimum magnitude slider to 5.5, leaving fewer earthquake points."}
 
 The viewport (axis range) is identical in both screenshots; only the points changed. Attach
 `Tap`/`BoundsXY`/`RangeXY` to the `DynamicMap` object itself (`hv.streams.Tap(source=dmap)`), not to the element

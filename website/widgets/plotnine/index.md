@@ -17,7 +17,7 @@ facets, and themes, composable with `+`. `@render_plotnine` renders a `ggplot` -
 laid out with `|` and `/` -- as a live [ipympl](https://matplotlib.org/ipympl/) widget, with a zoom/pan toolbar
 and a `clicked()`/`limits()` accessor pair, all without leaving Python.
 
-![hero](img/compositions.webp)
+![A scatter plot of penguin bill dimensions by species, a box plot of body mass, and a histogram of flipper length, laid out together as one composed figure](img/compositions.webp)
 
 *A scatter plot, a box plot, and a histogram, composed into one figure with `|` and `/`.
 [Try the app](examples/02_compositions.py).*
@@ -54,7 +54,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![quickstart](img/quickstart.webp)
+![A scatter plot of engine displacement versus highway MPG colored by vehicle class, with a linear smoothing line fit across all classes](img/quickstart.webp)
 
 Return a `ggplot` from the decorated function, the same as from a notebook cell -- `render_plotnine` draws a
 copy (your own `plot` object is never mutated) and resizes the figure to fill the card, re-running plotnine's
@@ -122,7 +122,7 @@ with ui.card(full_screen=True):
         return (scatter | box) / hist
 ```
 
-![compositions](img/compositions.webp)
+![A scatter plot and box plot arranged side by side, with a histogram spanning the width beneath them, all three sharing a single toolbar as one widget](img/compositions.webp)
 
 `(scatter | box) / hist` lays the three plots out as one figure -- a scatter and a box plot side by side, a
 histogram underneath. `@render.plot` can't display this at all: it raises a `TypeError` naming the composition's
@@ -206,8 +206,8 @@ def _mark_nearest():
     canvas.draw_idle()
 ```
 
-![No point clicked yet](img/accessor_clicked_before.webp)
-![Nearest car circled](img/accessor_clicked_after.webp)
+![No point clicked yet](img/accessor_clicked_before.webp){fig-alt="The same scatter plot of cars before any point has been clicked, with the detail card empty and no point circled."}
+![Nearest car circled](img/accessor_clicked_after.webp){fig-alt="The nearest point to the last click circled in black, with the detail card reporting it as a Nissan Maxima at 3.5 L and 25 MPG highway"}
 
 `clicked()` gives you a raw `MouseEvent`, not a row -- plotnine keeps no mapping from pixels back to your data
 frame. The recipe: transform your data's `x`/`y` columns to **display (pixel) coordinates** with
@@ -252,8 +252,8 @@ with ui.layout_columns():
             return f"{lo:%b %Y} to {hi:%b %Y}"
 ```
 
-![Full time range shown](img/accessor_limits_before.webp)
-![Zoomed to one stretch](img/accessor_limits_after.webp)
+![Full time range shown](img/accessor_limits_before.webp){fig-alt="A line chart of unemployment in thousands from the late 1960s to 2017, shown in full beside a 'Visible window' card reading 'Feb 1965 to Aug 2017'."}
+![Zoomed to one stretch](img/accessor_limits_after.webp){fig-alt="The same line chart zoomed to one stretch of years, with the 'Visible window' card updated to the narrower date range."}
 
 `limits(ax=0)` is seeded from the figure's rendered limits, then updates (debounced 250 ms) after every zoom or
 pan step. The values are in plotnine's *transformed* coordinate space -- here matplotlib's date-number epoch, so
@@ -338,8 +338,8 @@ def _update_wave():
 
 Both plots zoomed to the same window, then the frequency slider moved to 8:
 
-![Both panels zoomed in](img/update_inplace_zoomed.webp)
-![Frequency raised to 8](img/update_inplace_after_slider.webp)
+![Both panels zoomed in](img/update_inplace_zoomed.webp){fig-alt="Two plots under a Frequency slider set to 3, a re-rendered plot on the left and an in-place plot on the right, both zoomed to the same narrow window of steep line segments."}
+![Frequency raised to 8](img/update_inplace_after_slider.webp){fig-alt="The same two plots after the slider moves to 8: the left plot resets to its full x-axis while the right keeps its zoomed window with a changed waveform."}
 
 The re-rendered plot (left) snapped back to showing the full x-axis and lost the zoom; the in-place plot (right)
 kept exactly the same window while the waveform inside it changed. `reactive.isolate()` around reading
@@ -403,8 +403,8 @@ with ui.card():
         return f"{len(visible)} months visible, average unemployment {visible.unemploy.mean():,.0f}k"
 ```
 
-![Full range on both charts](img/pattern_zoom_linked_before.webp)
-![Both charts zoomed to 1978-1991](img/pattern_zoom_linked_after.webp)
+![Full range on both charts](img/pattern_zoom_linked_before.webp){fig-alt="Two line charts over the full date range, unemployment on the left and personal savings rate on the right, above a card summarizing the 574 visible months and average unemployment."}
+![Both charts zoomed to 1978-1991](img/pattern_zoom_linked_after.webp){fig-alt="The same two charts after zooming the unemployment chart to 1978-1991, with the savings-rate chart and the summary text updated to that window."}
 
 The bottom plot and the summary text both call `top.limits()` directly -- no `reactive.value`, no
 `ax.callbacks.connect`, no separate tracking effect: Shiny's normal reactive graph (`bottom`/`summary` depend on
@@ -482,8 +482,8 @@ def _locate_click():
     found.set((drv, subset.iloc[j]))
 ```
 
-![No facet clicked yet](img/pattern_click_facet_before.webp)
-![Nearest car in the clicked panel](img/pattern_click_facet_after.webp)
+![No facet clicked yet](img/pattern_click_facet_before.webp){fig-alt="A scatter plot of highway MPG against displacement split into three facet panels (drv: 4, f, r), beside an empty 'Clicked panel' card."}
+![Nearest car in the clicked panel](img/pattern_click_facet_after.webp){fig-alt="The same faceted scatter plot after clicking inside one panel, with the 'Clicked panel' card now showing the panel and the nearest car."}
 
 `figure.get_layout_engine().plot` is the `ggplot` plotnine attached to the figure, and its
 `.facet.layout.layout` is a data frame that assigns each facet a panel number in the same order as
@@ -529,8 +529,8 @@ with ui.layout_columns():
             return "\n".join(lines)
 ```
 
-![All panels at full range](img/accessor_limits_facets_before.webp)
-![Only the drv: 4 panel zoomed](img/accessor_limits_facets_after.webp)
+![All panels at full range](img/accessor_limits_facets_before.webp){fig-alt="The same three-panel facet plot beside a 'Per-panel x ranges' card listing ax=0, ax=1, and ax=2, all at the same range of 1.33 to 7.27."}
+![Only the drv: 4 panel zoomed](img/accessor_limits_facets_after.webp){fig-alt="The same facet plot after zooming only the drv: 4 panel, with the per-panel ranges card showing a narrower range for that panel while the other two stay at the full range."}
 
 Zooming a single facet panel only changes that panel's own entry -- the other two stay at the full range,
 confirming `ax` tracks panels independently and in `figure.axes` order.
@@ -589,7 +589,7 @@ def saved():
     return "\n".join(f"{i + 1}. {v}" for i, v in enumerate(views))
 ```
 
-![read on demand](img/read_on_demand_after.webp)
+![A zoomed-in scatter plot with a running list of two saved zoom windows, each recorded by clicking Save current view](img/read_on_demand_after.webp)
 
 Clicking **Save** before any zoom records the figure's full extent (`limits()` is already seeded, not `None`);
 zooming in and clicking **Save** again appends the new window.
@@ -650,7 +650,7 @@ with ui.layout_columns():
             return f"limits() recomputed {counts['fast']} times"
 ```
 
-![rate limiting](img/rate_limiting.webp)
+![Two identical unemployment line charts panned to the same window, one reporting limits() recomputed twice under the default debounce and the other fifteen times with rate_delay=0](img/rate_limiting.webp)
 
 Panning the same distance on both plots: the debounced plot recomputes once the drag settles, while the
 `rate_delay=0` plot recomputes continuously, once per intermediate event along the drag.
@@ -700,7 +700,7 @@ with ui.layout_columns():
             return scatter() + theme(figure_size=(4, 2.2))
 ```
 
-![layout sizing comparison](img/layout_sizing.webp)
+![Two scatter plots side by side, one filling its card at full height and the other fixed to a shorter explicit height with a matching smaller figure size](img/layout_sizing.webp)
 
 In a filling layout (the default: no `height` given), `render_plotnine` resizes the figure to its container on
 every render and resize, overriding any `theme(figure_size=...)` you set -- that's the left card above. Give the
@@ -743,8 +743,8 @@ with ui.card(full_screen=True):
         )
 ```
 
-![Full width](img/facets_relayout.webp)
-![Narrowed](img/facets_relayout_narrow.webp)
+![Full width](img/facets_relayout.webp){fig-alt="Three drivetrain facet panels laid out side by side across a wide card, each with its own cluster of points colored by vehicle class"}
+![Narrowed](img/facets_relayout_narrow.webp){fig-alt="The same three facet panels redrawn narrower after the card shrank, with plotnine recomputing the facet strips and legend placement for the new width"}
 
 This is what `theme(dpi=...)` and `theme(figure_size=...)` would otherwise need you to pick in advance for a
 static image.

@@ -20,7 +20,7 @@ required.
 Every chart is computed in your Python process and only the result is sent to the browser, so it costs about
 the same whether the data has 500 rows or 5 million.
 
-![hero](img/quickstart.webp)
+![PyGWalker's drag-and-drop explorer with an empty field list and shelves, ready to build a chart from a pandas DataFrame](img/quickstart.webp)
 
 *The quick-start app: a pandas DataFrame in, a full drag-and-drop explorer out.*
 
@@ -99,8 +99,8 @@ def explorer():
     return tips
 ```
 
-![Empty shelves](img/build_chart_before.webp)
-![Aggregated, colored scatter](img/build_chart_after.webp)
+![Empty shelves](img/build_chart_before.webp){fig-alt="PyGWalker's explorer with the X-Axis, Y-Axis, and Color shelves still empty, before any field is dragged"}
+![Aggregated, colored scatter](img/build_chart_after.webp){fig-alt="The same explorer after dragging total_bill, tip, and smoker onto shelves, rendering a scatter plot colored by smoker status"}
 
 The saved chart spec (`Ctrl/Cmd+S`, read back in Python) matches what's on screen: the shelves hold
 `columns: [total_bill]`, `rows: [tip]`, `color: [smoker]`.
@@ -247,8 +247,8 @@ Saving a chart (left) immediately shows its parsed shelves in Python (right); cl
 `render.data_frame` with the chart's own computed rows -- not the raw table, the aggregated rows behind the
 chart on screen:
 
-![Nothing saved or exported yet](img/save_export_before.webp)
-![Saved spec and exported, aggregated rows](img/save_export_after.webp)
+![Nothing saved or exported yet](img/save_export_before.webp){fig-alt="An empty PyGWalker explorer with no fields placed on its axes, beside a What Python saw panel reading (not saved yet) and a status table reading (not exported yet)"}
+![Saved spec and exported, aggregated rows](img/save_export_after.webp){fig-alt="The same app after saving the chart and clicking export, with the side panel showing the parsed chart spec and a table of the chart's aggregated total_bill_sum and tip_sum rows"}
 
 The exported table's `total_bill_sum`/`tip_sum` values match the two points plotted in the chart on the
 left, confirming export sends the chart's *computed* data, not a dump of the input DataFrame.
@@ -313,8 +313,8 @@ def _capture_spec():
 only react to `day`.) Build a chart, save it, then switch the day filter: the explorer re-renders against the
 filtered data, but the same chart (same shelves, same color) reopens on it, now showing smaller totals:
 
-![Total_bill x tip, colored by smoker](img/filter_persist_before.webp)
-![Saturday-only totals, same chart replayed](img/filter_persist_after.webp)
+![Total_bill x tip, colored by smoker](img/filter_persist_before.webp){fig-alt="A PyGWalker explorer with the Day filter set to All and a chart of summed total_bill against tip, colored by smoker, showing two points"}
+![Saturday-only totals, same chart replayed](img/filter_persist_after.webp){fig-alt="The same explorer after switching the Day filter to Saturday, with the same chart reopened and now showing smaller totals"}
 
 This is also the answer to "ship a pre-built exploration": call `walk(df, spec=...)` with a spec captured
 once (e.g., written to a JSON file from a throwaway session) and every user opens on that chart, still free
@@ -369,8 +369,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.bar(df, x=cat_col, y=num_col, title=f"{num_col} by {cat_col}")
 ```
 
-![Ready to export](img/linked_plotly_before.webp)
-![A plotly bar chart from the same aggregated rows](img/linked_plotly_after.webp)
+![Ready to export](img/linked_plotly_before.webp){fig-alt="PyGWalker's explorer with a bar chart built from total_bill and day, beside an empty plotly panel waiting for the export"}
+![A plotly bar chart from the same aggregated rows](img/linked_plotly_after.webp){fig-alt="A plotly bar chart drawn from the same aggregated rows that PyGWalker exported, filling the panel that was empty before the export"}
 
 ## Large data
 

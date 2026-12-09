@@ -19,8 +19,8 @@ areas of interest, and a card to the right shows a zonal-stats table and a bar c
 computed in Python by clipping the current band to each drawn polygon with
 `rioxarray`/`shapely`.
 
-![Before drawing](img/hero.webp)
-![After drawing a rectangle](img/after_draw.webp)
+![Before drawing](img/hero.webp){fig-alt="Leafmap raster colored by elevation, slope, and moisture bands, with the draw toolbar open and no area of interest drawn yet"}
+![After drawing a rectangle](img/after_draw.webp){fig-alt="The same leafmap raster after drawing a rectangle, with a zonal-stats table and bar chart now filled in for the area of interest"}
 
 ## Run it
 

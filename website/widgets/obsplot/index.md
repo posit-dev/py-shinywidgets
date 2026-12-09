@@ -17,7 +17,7 @@ image: "img/hero.webp"
 [pyobsplot](https://juba.github.io/pyobsplot/) brings the same API to Python, and `@render_obsplot` shows the
 result.
 
-![hero](img/hero.webp)
+![Scatter plot of penguin flipper length vs. body mass, colored by species, with a legend and gridlines](img/hero.webp)
 
 *Palmer penguins, flipper length vs. body mass, colored by species. [Try the app](examples/01_quickstart.py).*
 
@@ -75,7 +75,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![quick start](img/01_quickstart.webp)
+![Scatter plot of penguin flipper length vs. body mass, colored by species, with a hover tooltip available on each dot](img/01_quickstart.webp)
 
 ## Overview
 
@@ -144,7 +144,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![histogram](img/02_histogram.webp)
+![Stacked histogram of life expectancy by continent, binned without any pre-aggregation in Python](img/02_histogram.webp)
 
 ### Small multiples for free
 
@@ -193,7 +193,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![facets](img/03_facets.webp)
+![Five small scatter plots, one per continent, each showing GDP per capita vs. life expectancy with dot size for population](img/03_facets.webp)
 
 ### Aggregating without leaving Python
 
@@ -242,7 +242,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![groupY bars](img/04_groupY_bars.webp)
+![Horizontal bar chart of average life expectancy by continent, computed in the browser from raw per-country rows](img/04_groupY_bars.webp)
 
 ### A beeswarm with no overlap
 
@@ -286,7 +286,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![dodge beeswarm](img/05_dodge_beeswarm.webp)
+![Beeswarm of one dot per country's life expectancy, colored by continent, with overlapping dots nudged apart so none are hidden](img/05_dodge_beeswarm.webp)
 
 ### Density for overplotted scatters
 
@@ -328,7 +328,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![hexbin](img/06_hexbin.webp)
+![Hexbin density plot of GDP per capita vs. life expectancy across every country-year, colored by point count per cell](img/06_hexbin.webp)
 
 ### Rich hover cards
 
@@ -389,8 +389,8 @@ with ui.card(full_screen=True):
         )
 ```
 
-![Nothing hovered yet](img/07_tip_before.webp)
-![Hover card with full detail](img/07_tip_after.webp)
+![Nothing hovered yet](img/07_tip_before.webp){fig-alt="Scatter plot of penguins colored by species, with no tooltip showing before the cursor hovers a point"}
+![Hover card with full detail](img/07_tip_after.webp){fig-alt="The same penguin scatter plot after hovering a point, with a tooltip card showing full detail for that penguin."}
 
 Two authoring styles are worth knowing about as you go beyond these examples: most of the time you build a spec
 entirely from Python dicts and `Plot.xyz(...)` calls (as above), but pyobsplot also exports `js("...")` to drop
@@ -465,8 +465,8 @@ with ui.card(full_screen=True):
         )
 ```
 
-![Scatter view](img/08_select_before.webp)
-![Density contours view](img/08_select_after.webp)
+![Scatter view](img/08_select_before.webp){fig-alt="Dropdown set to Scatter, showing penguins as a plain colored scatter plot"}
+![Density contours view](img/08_select_after.webp){fig-alt="Same dropdown switched to Density contours, replacing the dots with overlapping contour lines per species"}
 
 ## Updating in place
 
@@ -532,9 +532,9 @@ def _():
     chart.widget.spec = spec("red")
 ```
 
-![One render so far, black line](img/09_inplace_before.webp)
-![Still one render, red line](img/09_inplace_after_recolor.webp)
-![Two renders, color reset to black](img/09_inplace_after_rerender.webp)
+![One render so far, black line](img/09_inplace_before.webp){fig-alt="A black zigzag line chart below Rebuild the chart and Turn the line red buttons, with a counter reading full renders so far: 1."}
+![Still one render, red line](img/09_inplace_after_recolor.webp){fig-alt="The same line chart turned red in place after clicking Turn the line red, with the counter still reading one full render."}
+![Two renders, color reset to black](img/09_inplace_after_rerender.webp){fig-alt="The line chart after clicking Rebuild the chart, with the render counter at two and the line color reset to black."}
 
 Note the `reactive.isolate()` around the counter read-then-set inside `chart()`: without it, `render_count.get()`
 would register a dependency on its own output, and `render_count.set()` would immediately invalidate it again --
@@ -593,8 +593,8 @@ def _():
     bubble.widget.spec = spec_for_year(input.year())
 ```
 
-![Slider at 1952](img/10_year_before.webp)
-![Slider at 2007](img/10_year_after.webp)
+![Slider at 1952](img/10_year_before.webp){fig-alt="Gapminder bubble chart at 1952, with the Year slider at its leftmost position and most bubbles clustered low"}
+![Slider at 2007](img/10_year_after.webp){fig-alt="Same bubble chart scrubbed to 2007, with bubbles spread higher and further right as life expectancy and income rose"}
 
 ## Linking widgets
 
@@ -666,8 +666,8 @@ def _():
     hist.widget.spec = hist_spec(data)
 ```
 
-![Full histogram, nothing lassoed](img/11_lasso_before.webp)
-![Lassoed a high-income cluster](img/11_lasso_after.webp)
+![Full histogram, nothing lassoed](img/11_lasso_before.webp){fig-alt="A Plotly scatter of countries by gdpPercap and lifeExp, colored by continent, beside a black Observable Plot histogram of life expectancy for all rows."}
+![Lassoed a high-income cluster](img/11_lasso_after.webp){fig-alt="The same pair after lasso-selecting a high-income cluster in the Plotly scatter, with the histogram redrawn for only the selected countries."}
 
 ### A table selection highlights a point
 
@@ -741,8 +741,8 @@ def _():
     plot.widget.spec = spec(country)
 ```
 
-![No country selected](img/12_table_before.webp)
-![Angola highlighted](img/12_table_after.webp)
+![No country selected](img/12_table_before.webp){fig-alt="A sortable country table beside a scatter plot with no row selected and no point highlighted"}
+![Angola highlighted](img/12_table_after.webp){fig-alt="Angola's row selected in the table; a ringed black outline now marks its matching point in the scatter plot"}
 
 Both patterns follow the same recipe: read another widget's accessor inside a `@reactive.effect`, compute a new
 spec, and assign it to `my_chart.widget.spec`. Never read an accessor inside the obsplot render function itself

@@ -20,8 +20,8 @@ the graph: red/halo for the focused module, orange for what it imports, blue for
 imports it. Node size is in-degree (how many other modules depend on it). The camera is
 carried across every re-render, so clicking around doesn't reset your pan/zoom.
 
-![Before clicking](img/hero.webp)
-![After clicking os](img/after_select.webp)
+![Before clicking](img/hero.webp){fig-alt="Directed graph of about 80 Python standard-library modules before any module is clicked, with no node highlighted"}
+![After clicking os](img/after_select.webp){fig-alt="The same graph after clicking the os module, which is highlighted in red with its imports in orange and dependents in blue"}
 
 ## Run it
 

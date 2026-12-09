@@ -27,7 +27,7 @@ networkx graph into an interactive, clickable network, with communities, shortes
 analysis mapped onto size, color, and shape through a CSS-like stylesheet. Four accessors turn clicks and
 selections into reactive values, read the same way you'd read `input.my_slider()`.
 
-![hero](img/gallery_showcase_click.webp)
+![Les Misérables character network with Valjean clicked, fading everyone outside his circle and listing his top five co-stars by scene count](img/gallery_showcase_click.webp)
 
 *Clicking a character fades everyone outside their circle while a detail card lists their top co-stars. [Try the
 app](gallery/showcase_les_miserables.py).*
@@ -58,7 +58,7 @@ with ui.card(full_screen=True):
         return nx.karate_club_graph()
 ```
 
-![quickstart](img/quickstart.webp)
+![Zachary's karate club rendered straight from a networkx graph: 34 nodes and their friendships, pannable and zoomable with no styling](img/quickstart.webp)
 
 Returning a plain networkx graph is enough for a pannable, zoomable, draggable network: node ids become strings,
 node and edge attributes land in each element's `data`, and `DiGraph`/`MultiGraph` get arrows and curved parallel
@@ -132,8 +132,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![Nothing clicked yet](img/node_clicked_before.webp)
-![Member 33 clicked](img/node_clicked_after.webp)
+![Nothing clicked yet](img/node_clicked_before.webp){fig-alt="Karate club network with no member clicked yet, so the detail panel just prompts to click a member"}
+![Member 33 clicked](img/node_clicked_after.webp){fig-alt="Member 33 clicked, with the detail panel listing their faction and 17 connected members"}
 
 `clicked_node()` is `None` until the first click, then a dict with the clicked node's cytoscape data. It attaches
 the moment the graph renders, so a click is never lost to timing, and it's kept across a re-render until the user
@@ -182,8 +182,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![Nothing selected](img/selection_before.webp)
-![A group box-selected](img/selection_after.webp)
+![Nothing selected](img/selection_before.webp){fig-alt="Les Misérables network with nothing selected, every node gray and the stats panel reading Nothing selected"}
+![A group box-selected](img/selection_after.webp){fig-alt="A shift-drag box selected 29 characters, now colored red, with the stats panel reporting 67 ties and density 0.17"}
 
 A click selects one node; shift-drag box-selects a group; clicking the background clears everything.
 `selected_nodes()` reports `[]` until something is selected, and re-seeds (rather than carries over) on every
@@ -256,8 +256,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             edge.classes = "" if not focus or center in (s, t) else "faded"
 ```
 
-![Nothing focused](img/neighborhood_before.webp)
-![Valjean's circle focused, rest faded](img/neighborhood_after.webp)
+![Nothing focused](img/neighborhood_before.webp){fig-alt="Les Misérables network with no character clicked, every node the same blue and nothing faded"}
+![Valjean's circle focused, rest faded](img/neighborhood_after.webp){fig-alt="The same Les Miserables network after clicking Valjean, with his node and its neighbors kept in color and the rest of the network faded."}
 
 For an app that combines clicking, selecting, and a shortest-path picker, start from the
 [network explorer template](../../gallery/templates/ipycytoscape-network-explorer/index.md).
@@ -310,9 +310,9 @@ with ui.card(full_screen=True):
             node.classes = "highlight" if G.degree(node.data["id"]) >= 15 else ""
 ```
 
-![Zoomed in](img/inplace_zoomed.webp)
-![Highlighted, same view](img/inplace_after_highlight.webp)
-![Re-rendered, view reset](img/inplace_after_rerender.webp)
+![Zoomed in](img/inplace_zoomed.webp){fig-alt="Zoomed into a corner of the network before either button is clicked, panel and node colors still default"}
+![Highlighted, same view](img/inplace_after_highlight.webp){fig-alt="Same zoomed view after clicking Highlight: high-degree nodes turn red in place, with pan and zoom unchanged"}
+![Re-rendered, view reset](img/inplace_after_rerender.webp){fig-alt="After Re-render from scratch, the graph rebuilds with a fresh layout, the previous zoom and highlighting lost"}
 
 ### Switching layouts in place
 
@@ -348,7 +348,7 @@ with ui.card(full_screen=True):
 
 | `cose` (force-directed) | `dagre` (hierarchical) |
 |---|---|
-| ![cose](img/layouts_cose.webp) | ![dagre](img/layouts_dagre.webp) |
+| ![The same network laid out with the force-directed cose algorithm, clustering tightly connected characters together](img/layouts_cose.webp) | ![The same network laid out hierarchically with dagre, arranging nodes into layered branches instead of a cluster](img/layouts_dagre.webp) |
 
 `set_layout()` merges its keyword arguments onto the existing layout dict rather than replacing it, so switching
 `name` keeps any spacing options you've already set. Every layout change re-fits the viewport to the new
@@ -423,8 +423,8 @@ def _():
         edge.classes = "path" if key in on_path_edges else ""
 ```
 
-![Nothing picked yet](img/path_before.webp)
-![Shortest path drawn](img/path_after.webp)
+![Nothing picked yet](img/path_before.webp){fig-alt="Les Misérables network with no characters picked yet, so the path panel just prompts to pick two characters"}
+![Shortest path drawn](img/path_after.webp){fig-alt="Champtercier and Grantaire picked, with the shortest path between them highlighted in red through Myriel, Valjean, and Gavroche"}
 
 ### Filter, keep the layout
 
@@ -471,8 +471,8 @@ with ui.card(full_screen=True):
             edge.classes = "" if s in shown and t in shown else "hidden"
 ```
 
-![All 77 characters shown](img/filter_before.webp)
-![Filtered to high-degree characters](img/filter_after.webp)
+![All 77 characters shown](img/filter_before.webp){fig-alt="A network graph of all 77 characters as blue nodes joined by gray edges, under a 'Minimum number of co-stars' slider set to 1."}
+![Filtered to high-degree characters](img/filter_after.webp){fig-alt="The same network after raising the slider, with low-degree characters hidden and the remaining nodes staying exactly where they were."}
 
 Removing nodes instead (`remove_node_by_id()`) is a structural edit that doesn't preserve positions; prefer
 hiding for anything you expect the user to toggle back and forth.
@@ -552,8 +552,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return ui.p(f"{d['source']} and {d['target']} share {d['weight']} scenes.")
 ```
 
-![Nothing clicked yet](img/edge_clicked_before.webp)
-![Valjean-Cosette tie clicked](img/edge_clicked_after.webp)
+![Nothing clicked yet](img/edge_clicked_before.webp){fig-alt="A four-character subgraph with no edge clicked, so the detail panel just prompts to click an edge"}
+![Valjean-Cosette tie clicked](img/edge_clicked_after.webp){fig-alt="The Valjean-Cosette edge clicked, with the detail panel reporting they share 31 scenes"}
 
 ### `selected_nodes()` and `selected_edges()`
 
@@ -615,8 +615,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield io.BytesIO("\n".join(rows).encode()).getvalue()
 ```
 
-![Group selected, nothing read yet](img/read_on_demand_before.webp)
-![Downloaded CSV of the selection](img/read_on_demand_download.webp)
+![Group selected, nothing read yet](img/read_on_demand_before.webp){fig-alt="A character network with one group of nodes selected in red among gray ones, beside an Export card with a Download selected characters button and a note that nothing has read the selection yet."}
+![Downloaded CSV of the selection](img/read_on_demand_download.webp){fig-alt="A downloaded CSV opened as plain text, with an id header followed by one character name per line, such as Myriel, Valjean, and Javert."}
 
 ### Other traits worth reading
 

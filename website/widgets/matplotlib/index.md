@@ -17,7 +17,7 @@ seaborn, statsmodels, and scikit-learn's `*Display` classes all draw onto a matp
 `@render_matplotlib` renders that figure as a live [ipympl](https://matplotlib.org/ipympl/) widget instead of a
 static image, with pan, zoom, and click available as soon as it's on screen.
 
-![hero](img/gallery_showcase_grid_demand_explorer.webp)
+![Grid demand explorer dashboard with an hourly demand time series above and an averaged daily load profile below, plus a smoothing slider](img/gallery_showcase_grid_demand_explorer.webp)
 
 *Zooming the top chart redraws the daily-profile panel below it in place, and a click pins a reading in the
 sidebar. [Try the app](gallery/showcase_grid_demand_explorer.py).*
@@ -55,14 +55,14 @@ def plot():
     return fig
 ```
 
-![quickstart](img/quickstart.webp)
+![Stock closing-price line chart spanning 2004 to 2008, rising then falling sharply near the 2008 crash](img/quickstart.webp)
 
 Decorate a function that returns a `Figure`, an `Axes`, or an `ipympl.backend_nbagg.Canvas` directly -- build it
 with `matplotlib.figure.Figure()` or `plt.subplots()` rather than relying on pyplot's implicit current figure.
 The figure renders with a toolbar (it fades in on hover): zoom-to-rectangle, pan, step back and forward through
 views, home, and download as PNG. Drag a box over the 2007-2008 runup and crash to see it:
 
-![quickstart zoomed](img/quickstart_zoomed.webp)
+![Same closing-price chart zoomed with the toolbar's box-zoom tool to the 2007-2008 crash period](img/quickstart_zoomed.webp)
 
 ## Overview
 
@@ -121,7 +121,7 @@ def reading():
     return f"x={ev.xdata:.2f}  y={ev.ydata:.2f}"
 ```
 
-![clicked after](img/accessor_clicked_after.webp)
+![Noisy oscillating line chart with a clicked point's coordinates, (4.8, -0.06), reported below the axes](img/accessor_clicked_after.webp)
 
 `clicked()` is `None` until the first press, then a `matplotlib.backend_bases.MouseEvent` whose `.xdata`/`.ydata`
 are in the data coordinates of the axes under the press (`.inaxes`). Every press fires -- it doesn't deduplicate,
@@ -157,8 +157,8 @@ def window():
     return f"x: {x0:.1f} to {x1:.1f}\ny: {y0:.2f} to {y1:.2f}"
 ```
 
-![Full range shown](img/accessor_limits_before.webp)
-![Zoomed to one stretch](img/accessor_limits_after.webp)
+![Full range shown](img/accessor_limits_before.webp){fig-alt="Growing-amplitude oscillation shown in full, x-axis spanning -5 to 105 and y-axis -1.09 to 6.12"}
+![Zoomed to one stretch](img/accessor_limits_after.webp){fig-alt="The same growing-amplitude oscillation zoomed to one stretch of the x-axis instead of the full range."}
 
 `limits(ax=0)` is seeded from the figure's rendered limits, then updates after every zoom or pan step --
 including ones made from Python (e.g. `ax.set_xlim(...)` in an effect). It can't be read inside the plot's own
@@ -216,8 +216,8 @@ def summary():
     )
 ```
 
-![Full series, no summary yet](img/coordinate_zoom_summary_before.webp)
-![Zoomed in, summary shown](img/coordinate_zoom_summary_after.webp)
+![Full series, no summary yet](img/coordinate_zoom_summary_before.webp){fig-alt="A line chart of hourly power demand across 2024 and 2025 showing a seasonal wave, with a text readout below giving the hours visible, mean, and peak."}
+![Zoomed in, summary shown](img/coordinate_zoom_summary_after.webp){fig-alt="The same demand chart zoomed into a shorter stretch, with the readout below updated to the visible hours' count, mean, and peak."}
 
 ### Click drives a detail card
 
@@ -261,8 +261,8 @@ Note the `from shiny import ui as core_ui` import: Shiny Express's own `ui.value
 manager with no return value, so a `@render.ui` function that needs to build and return a `Tag` uses the plain
 `shiny.ui` module instead.
 
-![Nothing clicked yet](img/coordinate_click_detail_before.webp)
-![Price shown for a clicked date](img/coordinate_click_detail_after.webp)
+![Nothing clicked yet](img/coordinate_click_detail_before.webp){fig-alt="Stock closing-price chart with no date clicked yet, so no detail card has appeared"}
+![Price shown for a clicked date](img/coordinate_click_detail_after.webp){fig-alt="The same stock closing-price chart after clicking a date, with a detail card now showing the price for that date."}
 
 ### Box-select drives a filtered table
 
@@ -320,7 +320,7 @@ with ui.layout_columns(col_widths=(7, 5)):
             return cars[selected()]
 ```
 
-![select table](img/coordinate_select_table_after.webp)
+![Scatter plot of miles per gallon vs. weight with a pink selection box, the boxed cars filtering a table beside it](img/coordinate_select_table_after.webp)
 
 This pattern pairs well with [itables](../itables/index.md) or [reactable](../reactable/index.md) in place of
 the plain `@render.data_frame` table, for sorting and paging in the selected subset.
@@ -392,8 +392,8 @@ def _():
 
 Both panels zoomed to the same region, then the frequency slider moved from 3 to 8:
 
-![Both panels zoomed in](img/inplace_vs_rerender_zoomed.webp)
-![Frequency raised to 8](img/inplace_vs_rerender_after_slider.webp)
+![Both panels zoomed in](img/inplace_vs_rerender_zoomed.webp){fig-alt="Two plots under a Frequency slider set to 3, a re-rendered figure on the left and an in-place figure on the right, both zoomed to the same region of steep blue line segments."}
+![Frequency raised to 8](img/inplace_vs_rerender_after_slider.webp){fig-alt="The same two plots after raising the slider to 8: the left plot resets to its full x-axis range while the right keeps its zoomed window with a restyled line."}
 
 The left panel snaps back to the full x-axis range (a fresh `Figure`, fresh axes limits); the right panel keeps
 the exact zoomed window while its line restyles underneath. `reactive.isolate()` around the `.widget` read keeps
@@ -447,7 +447,7 @@ def picked():
     return f"{cities[i]}: {pop[i]}k people, {growth[i]}% growth"
 ```
 
-![picked after](img/accessor_picked_after.webp)
+![Scatter of growth rate vs. population with one picked point identified as Eugene, 175k people, 1.6% growth](img/accessor_picked_after.webp)
 
 `.ind` is a tuple of indices into the picked artist's data arrays -- for an exact line, usually one index; for a
 dense scatter, every point under the cursor.
@@ -507,7 +507,7 @@ def saved():
     return "\n".join(f"{i + 1}. {v}" for i, v in enumerate(views))
 ```
 
-![read on demand](img/read_on_demand_after.webp)
+![Oscillating chart with a "Save current view" button and a running list of two saved zoom ranges below it](img/read_on_demand_after.webp)
 
 Clicking **Save** before any zoom records the figure's full extent (`limits()` is already seeded, not `None`);
 zooming in and clicking **Save** again appends the new window.
@@ -572,7 +572,7 @@ with ui.layout_columns():
 Panning the same distance on both plots: the debounced plot recomputes once the drag settles, while the
 `rate_delay=0` plot recomputes continuously, once per intermediate event along the drag.
 
-![rate limiting](img/rate_limiting.webp)
+![Side-by-side panels: a 250ms-debounced plot recomputed twice, versus an unthrottled one that recomputed 16 times for the same drag](img/rate_limiting.webp)
 
 ### Beyond the accessors
 
@@ -625,8 +625,8 @@ def summary():
     return f"{n_selected()} cars in the box"
 ```
 
-![No points selected](img/rectangle_selector_before.webp)
-![Points inside the box highlighted](img/rectangle_selector_after.webp)
+![No points selected](img/rectangle_selector_before.webp){fig-alt="Miles-per-gallon vs. weight scatter plot with matplotlib's own rectangle selector active and zero cars currently boxed"}
+![Points inside the box highlighted](img/rectangle_selector_after.webp){fig-alt="The same scatter plot after dragging a box with the rectangle selector, with the points inside the box now highlighted."}
 
 Keep a reference to the selector (`fig._selector = ...` above): matplotlib selectors stop working once garbage
 collected. The same goes for connecting a raw event, such as mouse movement:
@@ -665,7 +665,7 @@ def coords():
     return hover()
 ```
 
-![hover](img/beyond_accessors_hover.webp)
+![Oscillating line chart with a hover readout reporting the cursor's data coordinates, x=3.61, y=0.16](img/beyond_accessors_hover.webp)
 
 Other hooks worth knowing: `"key_press_event"` (the figure needs focus -- click it first), `"scroll_event"`
 (disabled by default; set `canvas.capture_scroll = True`), and `ax.callbacks.connect("ylim_changed", ...)` if
@@ -720,7 +720,7 @@ with ui.layout_columns():
             return canvas
 ```
 
-![layout sizing](img/layout_sizing.webp)
+![Two cards comparing a chart that fills its card's height against one with an explicit height and no footer](img/layout_sizing.webp)
 
 - With no `height` (the default), the figure fills and resizes with its container, ignoring `figsize`. This is
   what you want inside a `ui.card()` or a fillable page.
@@ -765,8 +765,8 @@ def plot():
     return fig
 ```
 
-![Light](img/dark_mode_light.webp)
-![Dark](img/dark_mode_dark.webp)
+![Light](img/dark_mode_light.webp){fig-alt="Light-theme chart with blue and orange sine and cosine curves crossing twice"}
+![Dark](img/dark_mode_dark.webp){fig-alt="Same crossing curves redrawn on a dark theme, now in teal and yellow with a moon icon toggle"}
 
 Re-rendering on a mode switch resets zoom, since it rebuilds the figure; see [Updating in
 place](#updating-in-place) to change styling without losing the user's view.

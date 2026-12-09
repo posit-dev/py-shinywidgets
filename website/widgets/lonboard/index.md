@@ -28,7 +28,7 @@ accepts a `lonboard.Map`, a layer, or anything `lonboard.viz()` understands, and
 reactive accessors -- `view_state()`, `selected()`, `selected_rows()`, `selected_bounds()`,
 `clicked()` -- so pan, pick, box-select, and click can drive a chart, a table, or another map.
 
-![hero](img/gallery_showcase_world_dashboard_detail.webp)
+![World map shading countries by GDP and sizing pink city markers by population, from the GDP and population dashboard gallery example](img/gallery_showcase_world_dashboard_detail.webp)
 
 *A GDP-per-capita choropleth paired with a population-scaled city layer, from the world development
 dashboard. [Try the app](gallery/showcase_world_dashboard.py).*
@@ -66,7 +66,7 @@ def map():
     return cities  # lonboard.viz() picks a ScatterplotLayer and fits the view
 ```
 
-![quickstart](img/01_quickstart.webp)
+![World map on a dark basemap with small pink dots marking city locations, rendered automatically by lonboard.viz()](img/01_quickstart.webp)
 
 ## Overview
 
@@ -121,7 +121,7 @@ def map():
     )
 ```
 
-![choropleth](img/02_choropleth.webp)
+![World map colored from dark red to pale yellow by country, a GDP choropleth drawn in one line of color](img/02_choropleth.webp)
 
 ### Arcs, from plain arrays
 
@@ -168,7 +168,7 @@ def map():
     return Map(layer, view_state=MapViewState(longitude=10, latitude=20, zoom=0.8))
 ```
 
-![arcs](img/03_arcs.webp)
+![World map with curved teal-to-red arcs radiating from one origin to several distant destinations, flight-path style](img/03_arcs.webp)
 
 ### GeoArrow tables, no GeoPandas required
 
@@ -201,7 +201,7 @@ def map():
     return ScatterplotLayer(table=table, get_fill_color=[0, 150, 255], radius_min_pixels=2)
 ```
 
-![geoarrow](img/04_geoarrow.webp)
+![Street map of New York City densely covered in small blue points loaded directly from a GeoArrow table](img/04_geoarrow.webp)
 
 ### Multiple layers on one map
 
@@ -239,7 +239,7 @@ def map():
     return Map([countries, cities], basemap=MaplibreBasemap(style=CartoStyle.DarkMatter))
 ```
 
-![multilayer](img/05_multilayer.webp)
+![Dark world map combining two layers: country shading and yellow city points scattered across every continent](img/05_multilayer.webp)
 
 ### A WebGL globe
 
@@ -269,7 +269,7 @@ def map():
     return Map(cities, view=GlobeView(), basemap=MaplibreBasemap(mode="interleaved"))
 ```
 
-![globe](img/06_globe.webp)
+![Globe-projected 3D map of the world with orange city points, showing Africa and South America](img/06_globe.webp)
 
 `GlobeView` is importable only from `lonboard._map`, with no public top-level export yet. It also
 breaks `view_state()` -- see [Gotchas](#gotchas).
@@ -330,8 +330,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"clicked()\n  {map.clicked()}"
 ```
 
-![view_state() seeded; nothing else read yet](img/07_accessors_before.webp)
-![All four accessors report values](img/07_accessors_after.webp)
+![view_state() seeded; nothing else read yet](img/07_accessors_before.webp){fig-alt="A map of five pink city markers across western Europe beside an Accessors panel where view_state() shows a longitude, latitude and zoom and the other three read None"}
+![All four accessors report values](img/07_accessors_after.webp){fig-alt="The same map and Accessors panel after interacting, with selected() reading 4 and clicked() showing a coordinate pair, while selected_bounds() still reads None"}
 
 ### Click for a detail card
 
@@ -384,8 +384,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![No city picked yet](img/12_click_to_detail_card_before.webp)
-![Warsaw's detail shown](img/12_click_to_detail_card_after.webp)
+![No city picked yet](img/12_click_to_detail_card_before.webp){fig-alt="The same map before any city is picked, with the detail card beside it empty"}
+![Warsaw's detail shown](img/12_click_to_detail_card_after.webp){fig-alt="Detail card showing Warsaw selected, with its country and population of 1,707,000 displayed beside the map"}
 
 ### Box-select into a table
 
@@ -429,8 +429,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             )
 ```
 
-![No box drawn yet](img/13_bbox_to_table_before.webp)
-![Box drawn over Europe and Africa](img/13_bbox_to_table_after.webp)
+![No box drawn yet](img/13_bbox_to_table_before.webp){fig-alt="A world map of pink city markers with a Select BBox prompt in its heading, beside an empty Cities in the selected box panel"}
+![Box drawn over Europe and Africa](img/13_bbox_to_table_after.webp){fig-alt="The same world map with a gray box drawn over Europe and Africa, and the side panel listing 154 selected cities in a table of name, country and maximum population"}
 
 ## Updating in place
 
@@ -509,8 +509,8 @@ def _update_color():
     layer.get_fill_color = fill_color()
 ```
 
-![Small, uniform pink points](img/09_restyle_before.webp)
-![Larger points, colored by population](img/09_restyle_after.webp)
+![Small, uniform pink points](img/09_restyle_before.webp){fig-alt="A world map of small, uniform pink city points, with a sidebar showing a Point radius slider at 6 and the Color by population switch turned off"}
+![Larger points, colored by population](img/09_restyle_after.webp){fig-alt="The same world map after enlarging the points and turning on Color by population, so the points are larger and shaded by population"}
 
 ### Flying the camera
 
@@ -557,8 +557,8 @@ def _fly_to_city():
     map.widget.fly_to(longitude=lon, latitude=lat, zoom=zoom, duration=1200)
 ```
 
-![World view, Tokyo selected](img/10_fly_to_before.webp)
-![Zoomed in on Nairobi](img/10_fly_to_after.webp)
+![World view, Tokyo selected](img/10_fly_to_before.webp){fig-alt="A Fly to dropdown set to Tokyo above a world map of pink city markers, shown at the default whole-world view"}
+![Zoomed in on Nairobi](img/10_fly_to_after.webp){fig-alt="The same map after the camera flew in from the world view to zoom in on Nairobi"}
 
 ### Table row flies the map
 
@@ -611,8 +611,8 @@ def _fly_to_selected():
     map.widget.fly_to(longitude=row.LONGITUDE, latitude=row.LATITUDE, zoom=8, duration=1200)
 ```
 
-![World view, no city picked](img/14_table_to_fly_to_before.webp)
-![Flown to Mumbai](img/14_table_to_fly_to_after.webp)
+![World view, no city picked](img/14_table_to_fly_to_before.webp){fig-alt="The same table of cities with no row selected, beside the map still at its world view with no city picked"}
+![Flown to Mumbai](img/14_table_to_fly_to_after.webp){fig-alt="Table of cities with Mumbai's row highlighted, and the map flown in to center on Mumbai's marker"}
 
 ## Linking widgets
 
@@ -700,8 +700,8 @@ def view_bounds(
 
 Panning and zooming recomputes the chart to match what's currently on screen.
 
-![World view](img/11_viewport_to_chart_before.webp)
-![Zoomed to North America](img/11_viewport_to_chart_after.webp)
+![World view](img/11_viewport_to_chart_before.webp){fig-alt="World map showing pink city markers everywhere, with a bar chart listing the 221 cities currently in view by population"}
+![Zoomed to North America](img/11_viewport_to_chart_after.webp){fig-alt="The same map zoomed in to North America, with the bar chart now listing only the cities currently in view"}
 
 ## Accessor reference
 
@@ -859,8 +859,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 Picking a point from each layer updates its own readout independently:
 
-![No picks yet](img/08_reactive_read_layer_before.webp)
-![Paris and Brussels picked](img/08_reactive_read_layer_after.webp)
+![No picks yet](img/08_reactive_read_layer_before.webp){fig-alt="Map of Europe with two independent point layers and a sidebar showing no city picked yet for either layer"}
+![Paris and Brussels picked](img/08_reactive_read_layer_after.webp){fig-alt="The same Europe map and sidebar after picking one city from each point layer, with Paris and Brussels shown in the two readouts"}
 
 ### Rate limiting
 
@@ -909,7 +909,7 @@ def coords():
     return f"lon={vs.longitude:.4f} lat={vs.latitude:.4f} zoom={vs.zoom:.2f}\nmap.read('view_state') agrees: {agree}"
 ```
 
-![rate limiting](img/15_rate_limiting.webp)
+![World map with a readout confirming the rate-limited view_state() accessor matches the map's current pan and zoom position](img/15_rate_limiting.webp)
 
 ## Large data
 

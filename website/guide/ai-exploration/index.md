@@ -322,8 +322,8 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Ask "what's visible on the map right now?", then "fly to the west island":
 
-![all 249 pods, chart matches the chat's answer](img/03_combined_before.webp)
-![after flying: 1 pod, chart and chat agree again](img/03_combined_after_flyto.webp)
+![all 249 pods, chart matches the chat's answer](img/03_combined_before.webp){fig-alt="A map of clustered pod markers over Montreal beside a bar chart of visible pods by time of day and a chat panel, with all 249 pods in view."}
+![after flying: 1 pod, chart and chat agree again](img/03_combined_after_flyto.webp){fig-alt="The same app after asking the chat to fly to the west island, with the map now showing a single pod and the chart and chat answer agreeing again."}
 
 The chart and the chat agree because they read the same accessor. When `fly_to` moves
 the map, the browser reports the new viewport, `bounds()` updates, and the chart follows
@@ -406,8 +406,8 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Asking "just the countries in the Americas with gdp per capita over 20000":
 
-![before](img/04_querychat_before.webp)
-![after](img/04_querychat_after.webp)
+![before](img/04_querychat_before.webp){fig-alt="Querychat sidebar with no filter applied yet; the scatter plot shows all countries in gray and the table lists all 142 rows"}
+![after](img/04_querychat_after.webp){fig-alt="After asking querychat to filter, the sidebar shows the SQL it generated; two Americas countries are highlighted red on the plot and listed in the table"}
 
 The scatter plot updates in place, so your zoom or pan survives each new question; the
 table just re-renders.

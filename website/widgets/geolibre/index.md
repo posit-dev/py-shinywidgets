@@ -16,7 +16,7 @@ image: "img/gallery_showcase_density_dashboard_after.webp"
 panel, styling tools, drawing and measuring, search, and a basemap gallery. `@render_geolibre` embeds it in your
 app, and every layer you add from Python appears in its layer panel.
 
-![hero](img/gallery_showcase_density_dashboard_after.webp)
+![A choropleth of US population density by state, linked to a density-ranked table, a bar chart of cities in view, and a PNG export button](img/gallery_showcase_density_dashboard_after.webp)
 
 *A population-density dashboard: choropleth, table, chart, and PNG export, all from one GeoLibre map. [Try the
 app](gallery/showcase_density_dashboard.py).*
@@ -57,7 +57,7 @@ with ui.card(full_screen=True):
         return m
 ```
 
-![quickstart](img/01_quickstart.webp)
+![The full GeoLibre desktop-GIS app embedded as a Shiny output, showing a US States layer with a layer panel, opacity slider, and style editor](img/01_quickstart.webp)
 
 One `add_geojson()` call gives you the map *and* a layer panel entry with a visibility toggle, an opacity slider,
 a style editor, and a delete button -- all of GeoLibre's, none of yours.
@@ -133,8 +133,8 @@ arms the Identify tool so a plain click opens that popup (normally a user turns 
         return m
 ```
 
-![No popup open](img/03_styling_and_popups_before.webp)
-![Popup open on a clicked state](img/03_styling_and_popups_after.webp)
+![No popup open](img/03_styling_and_popups_before.webp){fig-alt="Population-density choropleth with a fill-opacity slider and color picker open, no popup shown yet"}
+![Popup open on a clicked state](img/03_styling_and_popups_after.webp){fig-alt="The same population-density choropleth with a popup open on a clicked state, showing that state's chosen fields"}
 
 ### Export as an image
 
@@ -152,7 +152,7 @@ flush.
             yield await map.widget.to_image_async()
 ```
 
-![snapshot export](img/04_snapshot_export.webp)
+![The same density map with a Download PNG button, for exporting the current view as an image](img/04_snapshot_export.webp)
 
 ### Built-in toolset
 
@@ -175,7 +175,7 @@ wired to the map.
         return m
 ```
 
-![toolset and legend](img/05_toolset_and_legend.webp)
+![Map with a cities legend and the built-in Measure tool open, mid-way through a distance measurement between two cities](img/05_toolset_and_legend.webp)
 
 ## Reacting to interaction
 
@@ -213,8 +213,8 @@ with no extra round trip.
             return core_ui.value_box(props["name"], f"{props['density']:.1f} people/sq mi")
 ```
 
-![No state clicked](img/06_events_and_detail_card_before.webp)
-![Clicked state's density shown](img/06_events_and_detail_card_after.webp)
+![No state clicked](img/06_events_and_detail_card_before.webp){fig-alt="Population-density choropleth with the Identify tool armed and an empty detail card reading click land to select one"}
+![Clicked state's density shown](img/06_events_and_detail_card_after.webp){fig-alt="The same choropleth after clicking a state, with the detail card now showing that state's population density"}
 
 `on_click()`'s event is `{"lngLat": [lng, lat], "features": [...]}` -- `features` is only present (and only
 populated) for layers Identify is armed on; it's `[]` for a click that misses every identifiable layer, never
@@ -250,8 +250,8 @@ def _():
     map.widget.set_center(lng, lat, zoom=9)
 ```
 
-![No city chosen yet](img/08_driving_from_inputs_before.webp)
-![Jumped to San Francisco](img/08_driving_from_inputs_after.webp)
+![No city chosen yet](img/08_driving_from_inputs_before.webp){fig-alt="A Jump to a city dropdown set to New York beside a GeoLibre map with its Layers panel open, zoomed in on the New York area"}
+![Jumped to San Francisco](img/08_driving_from_inputs_after.webp){fig-alt="The same app after choosing San Francisco from the dropdown, with the map now centered on San Francisco"}
 
 ### Flying with an extended task
 
@@ -280,8 +280,8 @@ def _():
     fly_to_city.invoke(*CITIES[input.city()])
 ```
 
-![No city chosen yet](img/09_fly_to_async_before.webp)
-![Flew to San Francisco](img/09_fly_to_async_after.webp)
+![No city chosen yet](img/09_fly_to_async_before.webp){fig-alt="A Fly to a city dropdown set to New York above a Fly there (animated) button, beside a GeoLibre map zoomed out over the central United States and a readout reading none"}
+![Flew to San Francisco](img/09_fly_to_async_after.webp){fig-alt="The same app after flying to San Francisco, with the map now centered on San Francisco"}
 
 ### Camera from a table
 
@@ -298,8 +298,8 @@ def _():
     map.widget.set_center(row["lng"], row["lat"], zoom=9)
 ```
 
-![No row selected](img/11_table_to_map_before.webp)
-![Chicago selected](img/11_table_to_map_after.webp)
+![No row selected](img/11_table_to_map_before.webp){fig-alt="A table of five large US cities with no row selected, next to a map centered on the whole country"}
+![Chicago selected](img/11_table_to_map_after.webp){fig-alt="Chicago selected in the table, with the map recentered and zoomed in on Chicago"}
 
 ## Reading widget state
 
@@ -338,8 +338,8 @@ settings, and more.
             )
 ```
 
-![Just loaded](img/07_reading_project_state_before.webp)
-![Panned to a new area](img/07_reading_project_state_after.webp)
+![Just loaded](img/07_reading_project_state_before.webp){fig-alt="Map of the US States layer next to a code panel printing the live project's center, zoom, bbox, and layer names as JSON"}
+![Panned to a new area](img/07_reading_project_state_after.webp){fig-alt="The same map and JSON project panel after panning to a new area, with the printed center and bounding box changed"}
 
 On the very first render, before the browser has echoed anything back, `project["mapView"]` has
 `center`/`zoom`/`bearing`/`pitch` but not yet `bbox` -- read it with `.get()`, or `req()` it, rather than indexing
@@ -372,8 +372,8 @@ screen.
             return fig
 ```
 
-![Zoomed out](img/10_viewport_to_chart_before.webp)
-![Zoomed in](img/10_viewport_to_chart_after.webp)
+![Zoomed out](img/10_viewport_to_chart_before.webp){fig-alt="Zoomed-out US map next to a bar chart of population for all eight cities currently on screen"}
+![Zoomed in](img/10_viewport_to_chart_after.webp){fig-alt="Zoomed in on the west, with the chart narrowed to just the two cities still in view"}
 
 ### Rate limiting
 
@@ -438,7 +438,7 @@ with ui.layout_columns(col_widths=[4, 4, 4]):
             return Map(center=(-98.5, 39.8), zoom=3)
 ```
 
-![layout and sizing](img/12_layout_sizing.webp)
+![Three cards side by side: a map filling its card by default, one fixed at 300px, and one sized to 250px by the renderer](img/12_layout_sizing.webp)
 
 All three behave as documented: the default map fills the card, `height="300px"` holds to that fixed
 size, and `render_geolibre(height="250px")` sizes the output to that height with a still-default-height map.
