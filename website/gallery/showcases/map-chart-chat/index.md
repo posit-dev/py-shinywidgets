@@ -20,7 +20,7 @@ chart uses) and `fly_to` (moves the map to one of five named places, validated a
 fixed allow-list). Because the tool and the chart share one accessor, the chat's answer and
 the chart can never disagree.
 
-![Before asking](img/hero.webp)
+![Before asking](img/hero.webp){fig-alt="Ipyleaflet map of car-share pods around Montreal beside a bar chart of pods in view and an empty chat panel"}
 ![After “fly to the west island”](img/after_fly_to.webp)
 
 ## Run it

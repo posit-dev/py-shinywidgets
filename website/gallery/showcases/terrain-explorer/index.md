@@ -20,7 +20,7 @@ points and drop a marker there; a checkbox toggles wireframe. Every one of these
 existing k3d objects in place (`terrain.widget.camera = ...`, `layer.wireframe = ...`) --
 the 139k-vertex surface is never resent.
 
-![Before clicking](img/hero.webp)
+![Before clicking](img/hero.webp){fig-alt="K3d surface of the Jacksboro Fault DEM colored by elevation, orbited into view but with no point clicked yet"}
 ![After clicking the terrain](img/after_click.webp)
 
 ## Run it

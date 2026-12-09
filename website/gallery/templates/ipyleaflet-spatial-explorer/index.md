@@ -16,7 +16,7 @@ A clustered `ipyleaflet` marker map where panning or zooming updates a live "N i
 computed from the map's current bounds, and clicking anywhere on the map finds and displays the
 nearest point.
 
-![Spatial explorer](img/after.webp)
+![Ipyleaflet marker map showing 249 of 249 pods in view and a detail card for the nearest-clicked pod](img/after.webp)
 
 ## Run it
 

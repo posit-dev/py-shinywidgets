@@ -16,7 +16,7 @@ A starting point for a spreadsheet-like app: `ipydatagrid` with `selection_mode=
 `editable=True`, paired with a status bar that recomputes summary statistics from whichever block
 of cells is currently selected, and a log of the last edit.
 
-![Spreadsheet](img/after.webp)
+![Ipydatagrid grid with a block of cells selected and a status bar reporting Count, Sum, Average, Min, and Max for that selection](img/after.webp)
 
 ## Run it
 

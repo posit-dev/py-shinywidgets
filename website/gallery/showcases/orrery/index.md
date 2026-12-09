@@ -19,7 +19,7 @@ single `Picker` is shared across the whole scene graph (constructing it needs a 
 `controlling` object, so it's built once against the `Scene` itself); clicking any body
 resolves `picker.object` back to a name by identity comparison against the mesh dict.
 
-![pythreejs orrery](img/hero.webp)
+![Four planets orbiting a sun in an animated pythreejs scene, with orbit paths traced and a picked-body readout for the selected planet](img/hero.webp)
 
 ## Run it
 

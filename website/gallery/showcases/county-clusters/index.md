@@ -28,7 +28,7 @@ rings and lines on a dimmed map and list in the sidebar, each labeled with the s
 plain-language segment name ("Rural · older", "Affluent · low obesity") that the profile
 heatmap explains.
 
-![Before clicking](img/before.webp)
+![Before clicking](img/before.webp){fig-alt="Choropleth of US counties colored by k-means segment next to a silhouette chart scoring each candidate number of segments"}
 ![After clicking a county](img/hero.webp)
 
 ## Run it

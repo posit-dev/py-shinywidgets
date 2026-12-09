@@ -16,7 +16,7 @@ A hands-on way to build intuition for classifiers: draw points of two classes on
 canvas, and a `plotly` contour plot refits a k-NN model and redraws the decision boundary on every
 change, live.
 
-![Classifier playground](img/after.webp)
+![Hand-drawn points of two classes next to a k-NN decision boundary that refits live, with 10 points drawn so far](img/after.webp)
 
 ## Run it
 

@@ -16,7 +16,7 @@ Two independent `jscatter` views of the same data (weight vs. MPG, horsepower vs
 so that lassoing points in either one highlights the same points in the other, plus a count and a
 `render.data_frame` table of the selected rows.
 
-![Linked scatter plots](img/after.webp)
+![Two linked jupyter-scatter plots, weight vs. MPG and horsepower vs. MPG, with the same lassoed points highlighted in both](img/after.webp)
 
 ## Run it
 

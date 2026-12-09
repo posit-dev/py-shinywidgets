@@ -26,7 +26,7 @@ the scatter's *live* selection -- the same accessor the dashboard itself would r
 the answer always matches what's actually lassoed, under whatever filter is currently
 applied.
 
-![Before asking](img/before.webp)
+![Before asking](img/before.webp){fig-alt="Loan dashboard with a querychat sidebar and stat strip above an interest-rate vs. loan-amount scatter colored by grade, before any loans are lassoed"}
 ![After lassoing a band of loans](img/hero.webp)
 
 ## Run it

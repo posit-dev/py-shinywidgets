@@ -17,7 +17,7 @@ sortable `itables` table of just the selected rows, plus a click-through detail 
 single point. This is the most common "explore my data frame visually" shape: one visual view,
 one tabular view, kept in sync by a reactive accessor.
 
-![Lasso explorer](img/after.webp)
+![Plotly scatter of life expectancy vs. GDP per capita lassoed by continent, with 38 of 142 countries selected in the table below](img/after.webp)
 
 ## Run it
 

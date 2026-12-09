@@ -20,7 +20,7 @@ affine; clicking anywhere in the viewer looks up the AAL region and exact MNI co
 under the crosshair. The colormap/opacity controls restyle the existing overlay in place --
 no re-render, no re-sending the volumes.
 
-![Before clicking](img/hero.webp)
+![Before clicking](img/hero.webp){fig-alt="NiiVue multiplanar view of the MNI152 template with the AAL atlas overlay and the crosshair at a landmark, before any click"}
 ![After clicking the brain](img/after_click.webp)
 
 ## Run it

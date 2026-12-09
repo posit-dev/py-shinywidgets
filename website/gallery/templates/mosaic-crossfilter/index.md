@@ -17,7 +17,7 @@ selection (`$brush`), so brushing either one filters both in the browser -- no r
 needed for the charts themselves. A `@reactive.calc` reads the same selection back into Python for
 a linked summary table.
 
-![Crossfilter starter](img/after.webp)
+![Mosaic crossfilter of a penguin scatter plot and histogram brushed together, with a species breakdown of the selected rows](img/after.webp)
 
 ## Run it
 

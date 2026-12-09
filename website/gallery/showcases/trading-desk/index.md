@@ -20,8 +20,8 @@ viewers recompute, server-side, from exactly the blotter's *current* filter -- s
 grouping, or typing a filter into the grid's own settings panel immediately changes what the
 value boxes count, with no extra code to keep them in sync.
 
-![Blotter view](img/hero.webp)
-![Pivot view](img/after_pivot.webp)
+![Blotter view](img/hero.webp){fig-alt="Streaming Perspective blotter grid and sector treemap side by side, with value boxes above tracking the grid’s current filter"}
+![Pivot view](img/after_pivot.webp){fig-alt="The same Perspective viewers after pivoting and grouping the grid, with the value boxes and treemap updated to match the new filter"}
 
 ## Run it
 

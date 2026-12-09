@@ -18,7 +18,7 @@ both narrow the *same* mols2grid grid -- combined with AND -- entirely through
 `grid.grid.filter()`, so the grid is never rebuilt and the checkbox selection and scroll
 position survive every adjustment.
 
-![Before clicking](img/hero.webp)
+![Before clicking](img/hero.webp){fig-alt="Mols2grid grid of 257 molecules next to a molecular-weight vs. LogP scatter plot, with the sliders at their full range and nothing selected"}
 ![After clicking a molecule](img/after_click.webp)
 
 ## Run it

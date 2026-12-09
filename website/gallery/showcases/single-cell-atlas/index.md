@@ -19,7 +19,7 @@ the other one's selection too -- true two-way linked brushing, kept in sync by m
 both plots in place (the 300k points cross the wire exactly once, at first render); two
 preset buttons drive the selection and camera from Python.
 
-![All cells](img/hero.webp)
+![All cells](img/hero.webp){fig-alt="Two linked jupyter-scatter plots of 300,000 synthetic cells, a UMAP embedding and a CD3E vs. CD14 marker-gene plot, with every cell shown"}
 ![Top 1% of CD3E cells](img/after_top.webp)
 
 ## Run it

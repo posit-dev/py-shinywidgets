@@ -16,7 +16,7 @@ An `ipycytoscape` graph view with a graph picker, a layout picker, and a sidebar
 clicked node's neighbor list. The clicked node is also highlighted in place (an in-place style
 write, not a re-render) so the graph never reloads.
 
-![Network explorer](img/after.webp)
+![Ipycytoscape karate-club graph in a circular layout with one node clicked and highlighted in red among its neighbors](img/after.webp)
 
 ## Run it
 

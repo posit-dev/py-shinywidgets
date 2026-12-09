@@ -20,7 +20,7 @@ selected digits, live, from the raw 8x8 pixel arrays. It's a concrete payoff for
 computes on what the user circled": select mostly-3s, and the average image clearly looks
 like a blurry 3.
 
-![All digits](img/hero.webp)
+![All digits](img/hero.webp){fig-alt="Embedding-atlas scatter of 1,797 handwritten digits colored by digit value, all selected by default, with the average image a blurry superposition of every digit"}
 ![Only the 3s selected](img/after_lasso.webp)
 
 ## Run it

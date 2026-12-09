@@ -16,7 +16,7 @@ An interval selection on a single Altair chart, read back into Python as a DataF
 widget is needed to get a linked view: a value box and a `render.data_frame` table both derive
 from the same `selected_rows("brush")` call.
 
-![Weather brush](img/after.webp)
+![Altair weather timeline with a brushed date range, showing 483 selected days, an average high of 15.0°C, and a table of the matching days](img/after.webp)
 
 ## Run it
 

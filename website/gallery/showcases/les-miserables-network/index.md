@@ -21,8 +21,8 @@ for its scene count; or pick two characters for the shortest path between them (
 these restyles the graph by toggling CSS classes on existing elements -- the force-directed
 layout never reruns, so your pan/zoom position is never lost.
 
-![Before selecting](img/hero.webp)
-![After box-selecting characters](img/after_box_select.webp)
+![Before selecting](img/hero.webp){fig-alt="Force-directed graph of all 77 Les Misérables characters colored by community, with no group selected and no stats shown"}
+![After box-selecting characters](img/after_box_select.webp){fig-alt="The same graph after box-selecting a cluster, showing its stats — 72 characters, 249 ties, density 0.10 — and highlighting the selected nodes"}
 
 ## Run it
 

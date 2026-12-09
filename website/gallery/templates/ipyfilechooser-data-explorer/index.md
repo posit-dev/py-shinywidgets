@@ -16,7 +16,7 @@ An `ipyfilechooser` scoped to a sandboxed directory (`sandbox_path=`), with a `r
 bridge into a `reactive.value` that drives both an `itables` preview table and a `plotly` plot
 chosen based on the file's columns.
 
-![Data file explorer](img/after.webp)
+![File chooser next to a preview table and a histogram of total bill colored by sex, for the currently picked CSV](img/after.webp)
 
 ## Run it
 
