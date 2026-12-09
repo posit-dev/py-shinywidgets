@@ -216,8 +216,8 @@ def summary():
     )
 ```
 
-![Full series, no summary yet](img/coordinate_zoom_summary_before.webp){fig-alt="A line chart of hourly power demand across 2024 and 2025 showing a seasonal wave, with a text readout below giving the hours visible, mean, and peak."}
-![Zoomed in, summary shown](img/coordinate_zoom_summary_after.webp){fig-alt="The same demand chart zoomed into a shorter stretch, with the readout below updated to the visible hours' count, mean, and peak."}
+![Full series](img/coordinate_zoom_summary_before.webp){fig-alt="Hourly power demand across 2024 and 2025 showing a seasonal wave, with a readout below summarizing the whole series: 17520 hours visible, mean 95.7 MW, peak 154.1 MW."}
+![Zoomed in, summary updated](img/coordinate_zoom_summary_after.webp){fig-alt="The same demand chart zoomed into May to August 2024, with the readout below updated to 2030 hours visible, mean 97.5 MW, peak 141.7 MW."}
 
 ### Click drives a detail card
 

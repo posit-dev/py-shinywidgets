@@ -230,10 +230,10 @@ def _():
     src.data = {"x": full_x[:n], "y": full_y[:n]}
 ```
 
-Panned and zoomed (top-left), then the slider cut the point count to 100 -- the view didn't reset:
+Zoomed in on the middle of the plot, then the slider cut the point count to 100 -- the view didn't reset:
 
-![Zoomed in, 200 points](img/13_update_in_place_before.webp){fig-alt="A Bokeh scatter plot titled Pan or zoom, then move the slider, with the Number of points slider set to 200 and the points spread across the plot"}
-![Same zoom, 100 points](img/13_update_in_place_after.webp){fig-alt="The same Bokeh scatter plot after the slider cuts the point count to 100, with the pan and zoom view left unchanged"}
+![Zoomed in, 200 points](img/13_update_in_place_before.webp){fig-alt="A Bokeh scatter plot zoomed in to roughly x from -1.7 to 1.1, with the Number of points slider at 200 and a dense cloud of points"}
+![Same zoom, 100 points](img/13_update_in_place_after.webp){fig-alt="The same zoomed Bokeh scatter plot after the slider drops to 100 points, with the axes unchanged and about half the points remaining"}
 
 `src.data = {...}` replaces the whole source, `src.data["col"] = arr` patches a single column, and
 `src.patch()` updates specific rows. If an effect reads an input that shouldn't itself trigger the update, wrap

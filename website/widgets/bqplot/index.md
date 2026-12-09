@@ -705,7 +705,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield plot.selected_rows(points).to_csv(index=False)
 ```
 
-![Points brushed, nothing downloaded yet](img/17_download_selection_before.webp){fig-alt="A scatter plot of blue points titled Brush a region, then download, beside an enabled Download brushed points as CSV button, with no brush rectangle visible"}
+![Nothing brushed yet](img/17_download_selection_before.webp){fig-alt="A scatter plot of blue points titled Brush a region, then download, beside an enabled Download brushed points as CSV button, with no brush rectangle visible"}
 ![CSV downloaded with the brushed rows](img/17_download_selection_after.webp){fig-alt="The same scatter plot with a rectangular brush over its left portion, and the Download brushed points as CSV button grayed out after the download"}
 
 ### Rate limiting

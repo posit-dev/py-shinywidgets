@@ -189,8 +189,8 @@ with ui.layout_columns(col_widths=(8, 4)):
             )
 ```
 
-![Full mountain](img/coordinate_clip_before.webp){fig-alt="Mount St. Helens terrain clipped at the slider's midpoint, with the stats panel reporting 76,588 visible points and a mean elevation of 1,281 meters"}
-![Clipped to the near slope](img/coordinate_clip_after.webp){fig-alt="The same Mount St. Helens terrain after dragging the threshold slider, now clipped to the near slope, with the stats panel updated to match"}
+![Full mountain](img/coordinate_clip_before.webp){fig-alt="The complete Mount St. Helens terrain with the clip slider at 1, and the stats panel reporting 152,709 visible points and a mean elevation of 1,276 meters"}
+![Clipped at 0.2](img/coordinate_clip_after.webp){fig-alt="The terrain after dragging the clip slider down to 0.2, leaving a narrow strip with 31,289 visible points and a lower mean elevation of 1,117 meters"}
 
 The same pattern reads any Shiny input: the "Switch the colored field" app in the Overview above recolors the
 mesh and updates a summary from a plain `ui.input_select()`, by switching which array `add_mesh(scalars=...)`
