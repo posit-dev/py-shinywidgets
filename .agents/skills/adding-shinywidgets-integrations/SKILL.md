@@ -78,7 +78,7 @@ Implement the renderer TDD-style (unit tests in `tests/unit/`, a Playwright app 
 
 ## Phase 3: Website article
 
-Turn the guide into `website/widgets/<slug>/`: `index.md` (front matter: `title`, `decorator`, `extra`, `category`, `upstream`, `hero`, `tagline`, `accessors`), plus `website/widgets/<slug>/examples/`, `website/widgets/<slug>/img/`, and `website/widgets/<slug>/gallery/` beside it.
+Turn the guide into `website/widgets/<slug>/`: `index.md` (front matter: `title`, `pagetitle` (`"<title> in Shiny for Python"`, for search results), `decorator`, `extra`, `category`, `upstream`, `hero`, `image` (same as `hero`; the link-preview image), `tagline`, `description`, `accessors`), plus `website/widgets/<slug>/examples/`, `website/widgets/<slug>/img/`, and `website/widgets/<slug>/gallery/` beside it.
 
 - Add the page to the Widgets sidebar group in `website/_quarto.yml` and the `render_<x>` function to the matching quartodoc `contents:` list; a new sidebar group also needs a matching category card in `website/index.qmd` (`make docs` fails the build when the groups and cards don't match).
 - `website/_tools/check_docs.py` must report nothing (snippets match example files byte-for-byte; links resolve). Bump the hardcoded sidebar-link count in `website/_tools/check_site.py` (checked by `make docs-check`).

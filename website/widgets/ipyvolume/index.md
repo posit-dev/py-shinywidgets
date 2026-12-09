@@ -1,5 +1,6 @@
 ---
 title: ipyvolume
+pagetitle: "ipyvolume in Shiny for Python"
 decorator: render_ipyvolume
 extra: shinywidgets[ipyvolume]
 category: 3D

@@ -1,5 +1,6 @@
 ---
 title: MapLibre
+pagetitle: "MapLibre in Shiny for Python"
 decorator: render_maplibre
 extra: shinywidgets[maplibre]
 category: Maps & geospatial

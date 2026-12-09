@@ -1,5 +1,6 @@
 ---
 title: plotnine
+pagetitle: "plotnine in Shiny for Python"
 decorator: render_plotnine
 extra: shinywidgets[plotnine]
 category: Charts

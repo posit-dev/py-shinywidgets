@@ -1,5 +1,6 @@
 ---
 title: ipycytoscape
+pagetitle: "ipycytoscape in Shiny for Python"
 decorator: render_ipycytoscape
 extra: shinywidgets[ipycytoscape]
 category: Networks

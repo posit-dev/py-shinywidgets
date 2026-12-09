@@ -1,5 +1,6 @@
 ---
 title: ipyaladin
+pagetitle: "ipyaladin in Shiny for Python"
 decorator: render_ipyaladin
 extra: shinywidgets[ipyaladin]
 category: Scientific

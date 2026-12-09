@@ -1,5 +1,6 @@
 ---
 title: pythreejs
+pagetitle: "pythreejs in Shiny for Python"
 decorator: render_pythreejs
 extra: shinywidgets[pythreejs]
 category: 3D

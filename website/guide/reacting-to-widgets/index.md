@@ -6,6 +6,7 @@ summary: >
   re-render, and when read later from a button, a chat handler, or an LLM tool.
 widgets: [plotly, altair, bokeh, ipyleaflet, lonboard, ipydatagrid, itables, reactable, k3d, mosaic, bqplot, matplotlib]
 hero: img/08_across_rerenders_before.webp
+image: img/08_across_rerenders_before.webp
 description: "Reactive accessors turn what a user does to a widget -- a click, a lasso, a pan -- into a value you read like any other Shiny input. This article covers how they behave before the first interaction, across a re-render, and when read later from a button, a chat handler, or an LLM tool."
 shinylive-requirements: [altair, bokeh, ipyleaflet, k3d, numpy, pandas, plotly, shinywidgets]
 ---

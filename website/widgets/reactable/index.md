@@ -1,5 +1,6 @@
 ---
 title: reactable
+pagetitle: "reactable in Shiny for Python"
 decorator: render_reactable
 extra: shinywidgets[reactable]
 category: Tables & grids

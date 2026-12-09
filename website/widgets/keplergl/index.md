@@ -1,5 +1,6 @@
 ---
 title: kepler.gl
+pagetitle: "kepler.gl in Shiny for Python"
 decorator: render_keplergl
 extra: shinywidgets[keplergl]
 category: Maps & geospatial

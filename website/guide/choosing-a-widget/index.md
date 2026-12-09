@@ -10,6 +10,7 @@ widgets: [plotly, altair, bokeh, matplotlib, plotnine, bqplot, holoviews, panel,
   ipyaladin, rerun, vizarr, vitessce, ipycytoscape, ipysigma, drawdata, ipycanvas, ipyfilechooser,
   render-widget]
 hero: img/01_selection_after.webp
+image: img/01_selection_after.webp
 description: "A by-task guide to picking a widget from shinywidgets' roster -- charts, tables, maps, big data, 3D, networks, drawing input, and more -- with the trade-offs that matter in a Shiny app."
 shinylive-requirements: [altair, bokeh, geopandas, ipydatagrid, ipyleaflet, itables, lonboard, plotly, shinywidgets]
 ---

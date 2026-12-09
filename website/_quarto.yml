@@ -25,6 +25,14 @@ metadata-files:
 website:
   title: shinywidgets
   site-url: https://shinywidgets.org/
+  favicon: assets/favicon.png
+  # Link previews: a page's own `image:` (a screenshot), else this card. The card and the
+  # favicon come from _tools/make_brand_images.py. The card's URL is absolute because Quarto
+  # resolves a relative one against each page's own directory.
+  image: https://shinywidgets.org/assets/social-card.png
+  open-graph: true
+  twitter-card:
+    card-style: summary_large_image
   page-navigation: true
   llms-txt: true
   # Draft pages (vitessce, until render_vitessce ships) are not rendered at all.
@@ -159,6 +167,9 @@ format:
     from: markdown+gfm_auto_identifiers
     toc: true
     toc-title: On this page
+    # GitHub Pages also serves each page at its directory URL (and the build is mirrored
+    # on Netlify); this names the one copy search engines should index.
+    canonical-url: true
     highlight-style: github-dark
 
 quartodoc:

@@ -1,5 +1,6 @@
 ---
 title: Datashader
+pagetitle: "Datashader in Shiny for Python"
 decorator: render_holoviews
 extra: shinywidgets[holoviews]
 category: Charts

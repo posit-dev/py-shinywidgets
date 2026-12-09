@@ -1,5 +1,6 @@
 ---
 title: Embedding Atlas
+pagetitle: "Embedding Atlas in Shiny for Python"
 decorator: render_embedding_atlas
 extra: shinywidgets[embedding_atlas]
 category: Data exploration

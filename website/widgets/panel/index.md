@@ -1,5 +1,6 @@
 ---
 title: Panel
+pagetitle: "Panel in Shiny for Python"
 decorator: render_panel
 extra: shinywidgets[panel]
 category: Charts

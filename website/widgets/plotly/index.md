@@ -1,5 +1,6 @@
 ---
 title: Plotly
+pagetitle: "Plotly in Shiny for Python"
 decorator: render_plotly
 extra: shinywidgets[plotly]
 category: Charts

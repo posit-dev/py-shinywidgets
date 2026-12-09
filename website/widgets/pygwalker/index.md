@@ -1,5 +1,6 @@
 ---
 title: PyGWalker
+pagetitle: "PyGWalker in Shiny for Python"
 decorator: render_pygwalker
 extra: shinywidgets[pygwalker]
 category: Data exploration

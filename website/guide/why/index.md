@@ -5,6 +5,7 @@ summary: >
   dozens of popular widget libraries.
 widgets: [plotly]
 hero: img/reactive_after.webp
+image: img/reactive_after.webp
 description: "shinywidgets brings interactive charts, maps, and much more into [Shiny](https://shiny.posit.co/py/) apps, with first-class support for dozens of popular widget libraries."
 shinylive-requirements: [plotly, shinywidgets]
 ---

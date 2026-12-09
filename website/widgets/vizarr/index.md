@@ -1,5 +1,6 @@
 ---
 title: vizarr
+pagetitle: "vizarr in Shiny for Python"
 decorator: render_vizarr
 extra: shinywidgets[vizarr]
 category: Scientific

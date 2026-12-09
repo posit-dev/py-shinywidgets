@@ -6,6 +6,7 @@ summary: >
   new idea.
 widgets: [plotly]
 hero: img/03_after.webp
+image: img/03_after.webp
 description: "One small app, built up in three files: render a plotly figure, read a lasso selection back as a reactive accessor, then update the figure in place instead of rebuilding it. Each file is the previous one plus one new idea."
 shinylive-requirements: [plotly, shinywidgets]
 ---

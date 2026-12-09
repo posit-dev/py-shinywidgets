@@ -1,5 +1,6 @@
 ---
 title: PyVista
+pagetitle: "PyVista in Shiny for Python"
 decorator: render_pyvista
 extra: shinywidgets[pyvista]
 category: 3D

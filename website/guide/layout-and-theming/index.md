@@ -6,6 +6,7 @@ summary: >
   `ui.input_dark_mode()` for light and dark themes.
 widgets: [plotly, bqplot, altair, bokeh, matplotlib, itables, reactable, ipyleaflet, maplibre, lonboard]
 hero: img/dark_mode_dark.webp
+image: img/dark_mode_dark.webp
 description: "By default, a shinywidgets output fills its container unless you give it a height, and resizes when its card expands to full screen. This article covers that behavior, plus which widgets follow `ui.input_dark_mode()` for light and dark themes."
 shinylive-requirements: [altair, bokeh, bqplot, geopandas, ipyleaflet, itables, lonboard, maplibre, matplotlib, pandas, plotly, reactable, shinywidgets]
 ---

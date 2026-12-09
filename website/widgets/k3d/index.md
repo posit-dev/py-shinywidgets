@@ -1,5 +1,6 @@
 ---
 title: K3D
+pagetitle: "K3D in Shiny for Python"
 decorator: render_k3d
 extra: shinywidgets[k3d]
 category: 3D

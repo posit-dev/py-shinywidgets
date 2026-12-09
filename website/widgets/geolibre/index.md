@@ -1,5 +1,6 @@
 ---
 title: GeoLibre
+pagetitle: "GeoLibre in Shiny for Python"
 decorator: render_geolibre
 extra: shinywidgets[geolibre]
 category: Maps & geospatial

@@ -19,6 +19,7 @@ import sys
 import threading
 import urllib.parse
 from collections.abc import Callable
+from html.parser import HTMLParser
 from pathlib import Path
 from typing import TypedDict
 
@@ -312,6 +313,70 @@ def changelog(page: Page, base: str) -> list[str]:
     if page.locator("h1").count() != 1:
         problems.append(f"changelog has {page.locator('h1').count()} <h1> elements")
     return problems
+
+
+SITE_URL = "https://shinywidgets.org/"
+
+
+@check("seo")
+def seo(page: Page, base: str) -> list[str]:
+    """Every page has what search results and link previews read (from disk)."""
+    problems: list[str] = []
+    for path in sorted(SITE.rglob("*.html")):
+        if "site_libs" in path.parts:
+            continue
+        text = path.read_text()
+        if "<body" not in text:  # a draft's empty stub (see `pages`)
+            continue
+        rel = path.relative_to(SITE).as_posix()
+        head = HeadTags()
+        head.feed(text)
+        for key in ["description", "og:title", "og:description", "twitter:card"]:
+            if not head.meta.get(key):
+                problems.append(f"{rel}: no {key}")
+        image = head.meta.get("og:image", "")
+        if not image.startswith(SITE_URL):
+            problems.append(f"{rel}: og:image is {image!r}")
+        elif not (SITE / urllib.parse.unquote(image.removeprefix(SITE_URL))).exists():
+            problems.append(f"{rel}: og:image {image} is not in the site")
+        # Quarto names a directory's index.html by the directory URL.
+        if head.links.get("canonical") != SITE_URL + rel.removesuffix("index.html"):
+            problems.append(f"{rel}: canonical is {head.links.get('canonical')!r}")
+        if not head.links.get("icon"):
+            problems.append(f"{rel}: no favicon")
+        if re.fullmatch(r"widgets/[^/]+/index\.html", rel) and (
+            "in Shiny for Python" not in head.title
+        ):
+            problems.append(f"{rel}: title {head.title!r} doesn't mention Shiny")
+    return problems
+
+
+class HeadTags(HTMLParser):
+    """A page's <title>, <meta> (by name or property), and <link> (by rel) values."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.title = ""
+        self.meta: dict[str, str] = {}
+        self.links: dict[str, str] = {}
+        self._in_title = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        a = {k: v or "" for k, v in attrs}
+        if tag == "title":
+            self._in_title = True
+        elif tag == "meta" and (key := a.get("name") or a.get("property")):
+            self.meta[key] = a.get("content", "")
+        elif tag == "link" and "rel" in a:
+            self.links[a["rel"]] = a.get("href", "")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title":
+            self._in_title = False
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self.title += data
 
 
 LANDING_TABS = [

@@ -1,5 +1,6 @@
 ---
 title: pydeck
+pagetitle: "pydeck in Shiny for Python"
 decorator: render_pydeck (deprecated)
 extra: none -- see shinywidgets[maplibre] / shinywidgets[lonboard]
 # extra is prose here, so Shinylive needs an explicit list.

@@ -1,5 +1,6 @@
 ---
 title: HoloViews & hvPlot
+pagetitle: "HoloViews & hvPlot in Shiny for Python"
 decorator: render_holoviews
 extra: shinywidgets[holoviews]
 category: Charts

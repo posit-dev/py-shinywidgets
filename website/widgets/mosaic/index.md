@@ -1,5 +1,6 @@
 ---
 title: Mosaic
+pagetitle: "Mosaic in Shiny for Python"
 decorator: render_mosaic_widget
 extra: shinywidgets[mosaic_widget]
 category: Data exploration

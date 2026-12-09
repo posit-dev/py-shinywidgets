@@ -1,5 +1,6 @@
 ---
 title: ipysigma
+pagetitle: "ipysigma in Shiny for Python"
 decorator: render_ipysigma
 extra: shinywidgets[ipysigma]
 category: Networks

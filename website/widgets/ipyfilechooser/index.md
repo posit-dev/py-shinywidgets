@@ -1,5 +1,6 @@
 ---
 title: ipyfilechooser
+pagetitle: "ipyfilechooser in Shiny for Python"
 decorator: render_ipyfilechooser
 extra: shinywidgets[ipyfilechooser]
 category: Input & drawing

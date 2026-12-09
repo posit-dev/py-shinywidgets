@@ -7,6 +7,7 @@ summary: >
   own accessor state that the other can't see.
 widgets: [plotly]
 hero: img/02_module_after_a_only.webp
+image: img/02_module_after_a_only.webp
 description: "Every other example in this roster is written in Shiny Express. shinywidgets itself doesn't know the difference: the same decorators, `.widget`, and every accessor work identically under Shiny Core's explicit `app_ui`/`server`, and inside a Shiny module -- including two instances of the same module, each with its own accessor state that the other can't see."
 shinylive-requirements: [plotly, shinywidgets]
 ---
