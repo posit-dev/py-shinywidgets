@@ -11,7 +11,8 @@ TIMEOUT = 60000
 # mapbox-gl-draw's bundled line styles predate current MapLibre GL JS's
 # stricter style validation, so its layers log a paint-property error (the
 # draw outline is invisible, but drawing and the draw_* traits all work).
-# Known upstream issue; see docs/widget-guides/maplibre/NOTES.md.
+# Known upstream issue; see the 10_mapbox_draw.py entry in
+# tests/examples/manifest.yml.
 DRAW_STYLE_ERRORS = ("layers.gl-draw-lines",)
 
 # anywidget evaluates a widget's inline ESM once per *view*, so the map
