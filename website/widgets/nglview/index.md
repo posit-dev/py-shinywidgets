@@ -27,7 +27,7 @@ WebGL viewer for macromolecular structures -- cartoons, surfaces, ball-and-stick
 molecular-dynamics trajectories frame by frame. With `@render_nglview`, a click on an atom reaches your app as a full atom record, and the
 camera's orientation through `camera_orientation()`.
 
-![hero](img/hero.webp)
+![Hemoglobin's four subunits, each colored differently, rendered as a cartoon in an interactive WebGL viewer](img/hero.webp)
 
 *Hemoglobin (PDB 4HHB), fetched live from RCSB by the browser.
 [Try the app](examples/02_sources.py).*
@@ -67,7 +67,7 @@ with ui.card(full_screen=True):
         return view
 ```
 
-![quickstart](img/01_quickstart.webp)
+![Rhodopsin's cartoon structure, PDB 1U19, in a default blue single-color representation](img/01_quickstart.webp)
 
 ## Overview
 
@@ -179,7 +179,7 @@ with ui.card(full_screen=True):
 ```
 
 ![Cartoon, by residue index](img/03_representations_before.webp)
-![Surface, by hydrophobicity](img/03_representations_after.webp)
+![Surface, by hydrophobicity](img/03_representations_after.webp){fig-alt="Same rhodopsin structure redrawn as a solid surface colored by residue hydrophobicity, with hydrophobic patches in orange and green"}
 
 ### Selection language
 
@@ -224,8 +224,8 @@ with ui.card(full_screen=True):
         view.add_representation("spacefill", selection=f"{lo}-{hi}", color="red")
 ```
 
-![Residues 260-265 highlighted](img/04_selection_before.webp)
-![Residues 35-45 highlighted](img/04_selection_after.webp)
+![Residues 260-265 highlighted](img/04_selection_before.webp){fig-alt="Rhodopsin cartoon in gray with a small red patch at residues 260-265 highlighted by the slider"}
+![Residues 35-45 highlighted](img/04_selection_after.webp){fig-alt="Same gray cartoon with the slider moved to residues 35-45, now highlighting a different red patch near the top"}
 
 ### Trajectory playback
 
@@ -264,7 +264,7 @@ with ui.card(full_screen=True):
             view.frame = input.frame()
 ```
 
-![trajectory](img/05_trajectory.webp)
+![Rhodopsin trajectory viewer with a Frame slider and play button for scrubbing through 51 molecular-dynamics frames](img/05_trajectory.webp)
 
 ## Reacting to interaction
 
@@ -333,7 +333,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![No atom picked](img/06_click_before.webp)
+![No atom picked](img/06_click_before.webp){fig-alt="Gray rhodopsin cartoon beside a Picked atom panel reading 'Click an atom in the structure,' before any click"}
 ![An atom picked, highlighted in orange](img/06_click_after.webp)
 
 ### Read the camera
@@ -376,7 +376,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![Waiting for a drag](img/08_camera_before.webp)
-![Orientation matrix printed](img/08_camera_after.webp)
+![Orientation matrix printed](img/08_camera_after.webp){fig-alt="Rotated rhodopsin structure beside a panel printing the camera's 4x4 orientation matrix after a drag"}
 
 ## Updating in place
 
@@ -612,7 +612,7 @@ def _log_pick():
 Click an atom, then click "Log current pick" -- the residue is appended to the table on the right:
 
 ![No residues logged yet](img/10_read_on_demand_before.webp)
-![One residue logged](img/10_read_on_demand_after.webp)
+![One residue logged](img/10_read_on_demand_after.webp){fig-alt="Gray structure with atom VAL 138 picked; the logged-residues table beside it now lists that one row"}
 
 ### Rate limiting
 

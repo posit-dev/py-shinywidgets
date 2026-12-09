@@ -28,7 +28,7 @@ complete, interactive visualization with selections built in. `@render_altair` t
 input: read `chart.selected()` or `chart.selected_rows()` from any `@render.*` function, `@reactive.calc`,
 or `@reactive.effect`, the same way you'd read `input.my_slider()`.
 
-![hero](img/04_interval_selection_after.webp)
+![A box-brushed region of a horsepower-vs-mileage scatter plot, with a table alongside listing the 13 cars inside the brush](img/04_interval_selection_after.webp)
 
 *Drag a box to brush the scatter plot; the empty selection filters to zero rows, not everything, so the table
 starts empty too. [Try the app](examples/04_interval_selection.py).*
@@ -65,7 +65,7 @@ def plot():
     )
 ```
 
-![quickstart](img/01_quickstart.webp)
+![A scatter plot of cars' horsepower vs. miles per gallon, colored by country of origin, built from a few lines of Altair code](img/01_quickstart.webp)
 
 No layout kwargs, no sizing calls: the chart fills its card because the output has no explicit height.
 
@@ -458,7 +458,7 @@ with ui.layout_columns():
             return by_mark.selected_rows("car_pick")[["Name", "Horsepower"]]
 ```
 
-![Nothing picked yet](img/05_point_and_index_selection_before.webp)
+![Nothing picked yet](img/05_point_and_index_selection_before.webp){fig-alt="Two scatter plots of cars before any pick: one for clicking a legend entry, the other for shift-clicking points, both still showing all cars"}
 ![Legend entry picked on the left, two points shift-clicked on the right](img/05_point_and_index_selection_after.webp)
 
 ### Binned and temporal fields
@@ -526,7 +526,7 @@ with ui.layout_columns():
             return f"{n} cars in the selected years" if n else "Drag along the axis above"
 ```
 
-![Nothing selected](img/06_binned_temporal_before.webp)
+![Nothing selected](img/06_binned_temporal_before.webp){fig-alt="A clickable horsepower histogram and a draggable year timeline, both still unselected and showing their click/drag prompts"}
 ![Bar clicked, years dragged](img/06_binned_temporal_after.webp)
 
 The right-hand chart's gray brush overlay confirms the drag registered, and the count below it reflects the
@@ -685,7 +685,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield scatter.selected_rows("brush").to_csv(index=False)
 ```
 
-![Nothing brushed yet](img/14_download_selection_before.webp)
+![Nothing brushed yet](img/14_download_selection_before.webp){fig-alt="A scatter plot ready for a box-brush selection next to a Download brushed rows as CSV button, with nothing brushed yet"}
 ![Brushed, ready to download](img/14_download_selection_after.webp)
 
 ### Rate limiting
@@ -814,7 +814,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"{len(rows):,} of {len(df):,} rows in the selected bin"
 ```
 
-![Nothing selected](img/15_vegafusion_before.webp)
+![Nothing selected](img/15_vegafusion_before.webp){fig-alt="A million-row histogram rendered with VegaFusion, with the selected-rows counter reading 0 of 1,000,000 rows before any bar is clicked"}
 ![Bar clicked, bin's rows counted](img/15_vegafusion_after.webp)
 
 Clicking a bar still updates `selected_rows()` correctly, even on a million-row chart. Needs both `vegafusion`

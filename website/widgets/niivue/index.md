@@ -27,7 +27,7 @@ overlays, and cortical surface meshes -- shown as 2D slices, a multiplanar grid,
 browser. With `@render_niivue`, the crosshair's position and the intensity under it reach your app through
 `location()`, so a readout, plot, or table can follow wherever the user looks in the scan.
 
-![hero](img/02_slice_types_render.webp)
+![A gray 3D surface render of the MNI152 brain template, one of NiiVue's five switchable slice-view layouts](img/02_slice_types_render.webp)
 
 *A 3D volume render of an MNI152 template scan -- one of five slice-view layouts NiiVue switches between live.
 [Try the app](examples/02_slice_types.py).*
@@ -62,7 +62,7 @@ def brain():
     return nv
 ```
 
-![quickstart](img/01_quickstart.webp)
+![Default multiplanar view of an MNI152 template scan: axial, coronal, and sagittal slices, each with a red crosshair](img/01_quickstart.webp)
 
 With no explicit height, NiiVue's default multiplanar layout picks axial/coronal/sagittal panes (or adds a 3D
 render pane too, if the container is roomy enough) and adapts to the container's aspect ratio automatically.
@@ -119,7 +119,7 @@ def brain():
     return nv
 ```
 
-![mesh](img/04_mesh.webp)
+![A gold cortical surface mesh draped with a warm-colored motor-task activation overlay](img/04_mesh.webp)
 
 ### Volume from a numpy array
 
@@ -159,7 +159,7 @@ def brain():
 
 [`examples/05_numpy_volume.py`](examples/05_numpy_volume.py) (needs `nibabel`)
 
-![numpy volume](img/05_numpy_volume.webp)
+![A synthetic Gaussian-blob volume built from a numpy array, shown as three glowing patches across the multiplanar view](img/05_numpy_volume.webp)
 
 ## Reacting to interaction
 
@@ -195,7 +195,7 @@ def readout():
 ```
 
 ![Seeded at the volume center](img/07_location_before.webp)
-![Clicked a voxel](img/07_location_after.webp)
+![Clicked a voxel](img/07_location_after.webp){fig-alt="Multiplanar view with the crosshair moved off-center; the readout below prints its mm coordinates and intensity"}
 
 `location()` is never `None`: it's seeded with the volume center until the first click or drag.
 
@@ -248,8 +248,8 @@ def _():
     brain.widget.set_slice_type(SLICES[input.view()])
 ```
 
-![Multiplanar view](img/02_slice_types_multiplanar.webp)
-![3D render view](img/02_slice_types_render.webp)
+![Multiplanar view](img/02_slice_types_multiplanar.webp){fig-alt="Axial, coronal, and sagittal panes shown together with the Multiplanar radio button selected"}
+![3D render view](img/02_slice_types_render.webp){fig-alt="A gray 3D surface render of the brain with the 3D render radio button selected"}
 
 ### Live statistical thresholds
 
@@ -327,8 +327,8 @@ def _():
     brain.widget.volumes[0].frame_4d = input.frame()
 ```
 
-![Frame 0](img/06_frame4d_0.webp)
-![Frame 8](img/06_frame4d_8.webp)
+![Frame 0](img/06_frame4d_0.webp){fig-alt="4D perfusion scan at frame 0, with the Frame slider near its left end"}
+![Frame 8](img/06_frame4d_8.webp){fig-alt="Same scan scrubbed to frame 8, now noticeably brighter, with the slider near its right end"}
 
 ### Jumping to a landmark
 
@@ -381,7 +381,7 @@ def _():
 
 [`examples/11_jump_crosshair.py`](examples/11_jump_crosshair.py) (needs `nibabel`)
 
-![Left amygdala](img/11_jump_before.webp)
+![Left amygdala](img/11_jump_before.webp){fig-alt="Crosshair jumped to the left amygdala after picking it from the landmark dropdown"}
 ![Left motor cortex (hand knob)](img/11_jump_after.webp)
 
 Setting `scene.crosshair_pos` moves the crosshair in the browser immediately; it does **not** trigger
@@ -521,7 +521,7 @@ def region_card():
     )
 ```
 
-![atlas label](img/09_atlas_label_after.webp)
+![Multiplanar view with an AAL atlas overlay; the panel below names the clicked region as Hippocampus R](img/09_atlas_label_after.webp)
 
 Note the `shiny.ui.card`/`shiny.express.ui` split: inside a `@render.ui` function you build and *return* a value,
 so you need the core `shiny.ui` constructors (which take children as positional arguments); `shiny.express.ui`'s
@@ -578,7 +578,7 @@ def saved():
     return ui.tags.ul(*[ui.tags.li(b) for b in bookmarks()])
 ```
 
-![bookmark](img/12_save_location_after.webp)
+![Multiplanar view with a bulleted list of two bookmarked crosshair coordinates below the Bookmark button](img/12_save_location_after.webp)
 
 ### Rate limiting
 
@@ -609,7 +609,7 @@ def readout():
     return "Click the brain to inspect a voxel" if loc.get("seeded") else loc["string"]
 ```
 
-![rate limiting](img/08_rate_limiting.webp)
+![Multiplanar view with rate_delay=0, printing the crosshair's raw coordinate-and-intensity string on every event](img/08_rate_limiting.webp)
 
 ## Large data
 

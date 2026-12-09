@@ -19,7 +19,7 @@ column groups, footers, and themes -- all client-side, so interacting with the t
 server. Five accessors -- `.selected()`, `.page()`, `.sorted()`, `.filtered()`, and `.search()` -- read the
 table's live state back into Python.
 
-![hero](img/05_custom_cells.webp)
+![A reactable table with an MPG (city) column rendered as in-cell blue bar charts, built with one JS cell renderer function](img/05_custom_cells.webp)
 
 *An in-cell bar chart, built from one JS cell renderer. [Try the app](examples/05_custom_cells.py).*
 
@@ -55,7 +55,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![quick start](img/01_quickstart.webp)
+![A searchable, filterable reactable table of 93 cars with price formatted as currency and striped, highlighted rows](img/01_quickstart.webp)
 
 `reactable.data.cars_93` ships with the package (a copy of R's `MASS::Cars93`); any pandas or polars DataFrame
 works the same way.
@@ -122,7 +122,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![formatting and styling](img/02_formatting_styling.webp)
+![The cars table with price shown as currency and MPG (city) values colored green or red based on a threshold](img/02_formatting_styling.webp)
 
 ### Grouping and aggregation
 
@@ -208,7 +208,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![expandable row details](img/04_expandable_details.webp)
+![Two expanded rows showing an HTML detail panel below each, giving the car's horsepower, seats, and country of origin](img/04_expandable_details.webp)
 
 Without `html=True` on the details column, the markup renders as literal escaped text.
 
@@ -293,7 +293,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![theming](img/06_theming.webp)
+![The same cars table restyled with a custom theme: a dark header bar, striped rows, and a bordered layout](img/06_theming.webp)
 
 ### Column groups and footers
 
@@ -446,8 +446,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return fig
 ```
 
-![unfiltered](img/15_search_to_chart_before.webp)
-![searched "chevrolet"](img/15_search_to_chart_after.webp)
+![unfiltered](img/15_search_to_chart_before.webp){fig-alt="The full cars table next to a bar chart of visible rows by type, before any search is typed"}
+![searched "chevrolet"](img/15_search_to_chart_after.webp){fig-alt="After searching for chevrolet, the table shows only Chevrolet models and the bar chart redraws to match"}
 
 ## Updating in place
 
@@ -550,7 +550,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return str(tbl.selected())
 ```
 
-![nothing selected](img/08_selected_rows_before.webp)
+![nothing selected](img/08_selected_rows_before.webp){fig-alt="No checkboxes selected yet, with the selected_rows() panel on the right showing an empty list"}
 ![1st and 3rd rows checked](img/08_selected_rows_after.webp)
 
 ### `page()` and `sorted()`
@@ -581,7 +581,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"page {page_1based}\nsorted {tbl.sorted()}"
 ```
 
-![page and sorted](img/09_page_sorted.webp)
+![A table sorted by price ascending, with a panel on the right reporting the current page and sort state from page() and sorted()](img/09_page_sorted.webp)
 
 ### `filtered()` and `search()`
 
@@ -615,7 +615,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 
 Filtering the `manufacturer` column to "acur" and searching "midsize":
 
-![filtered and search](img/10_filter_search.webp)
+![The table filtered to manufacturer containing "acur" and searched for "midsize", showing the one matching row, Acura Legend](img/10_filter_search.webp)
 
 ### Row clicks
 
@@ -707,7 +707,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield buf.getvalue()
 ```
 
-![nothing checked yet](img/17_export_selected_before.webp)
+![nothing checked yet](img/17_export_selected_before.webp){fig-alt="No rows checked yet, next to an Export panel with a Download selected as CSV button"}
 ![two rows checked, ready to download](img/17_export_selected_after.webp)
 
 ### Rate limiting
@@ -744,7 +744,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return repr(tbl.search())
 ```
 
-![rate limiting](img/11_rate_limiting.webp)
+![The table filtered by typing "bmw" into search, with a side panel showing the debounced search() value a second later](img/11_rate_limiting.webp)
 
 ### Beyond the accessors
 

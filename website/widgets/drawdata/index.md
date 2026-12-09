@@ -27,7 +27,7 @@ listing:
 bars -- both built for showing what a decision boundary, a regression line, or a k-means fit actually looks
 like as you draw it.
 
-![hero](img/gallery_template_classifier_playground_after.webp)
+![Two hand-drawn point classes next to a live k-NN decision boundary that updates as the classifier playground redraws](img/gallery_template_classifier_playground_after.webp)
 
 *A k-NN decision boundary, refit on every stroke. [Try the app](gallery/template_classifier_playground.py).*
 
@@ -66,7 +66,7 @@ def summary():
 
 Pick a class (`a` or `b`), drag the brush across the canvas, and the point count below updates:
 
-![quickstart](img/01_quickstart_after.webp)
+![A scatter canvas with 20 hand-drawn points across two classes, built with a few lines of drawdata code](img/01_quickstart_after.webp)
 
 ## Overview
 
@@ -99,7 +99,7 @@ adds a button to switch between two distributions.
             return BarWidget(collection_names=["height_cm"], y_max=2.0, n_bins=20)
 ```
 
-![bar sculpting](img/03_bar_sculpting_after.webp)
+![A histogram sculpted by dragging its bars, next to a live summary reporting 19 of 20 bins raised and a mean height of 8.97](img/03_bar_sculpting_after.webp)
 
 ## Reacting to interaction
 
@@ -120,7 +120,7 @@ drawing is one `.read()` away.
             return render.DataGrid(pd.DataFrame(data), height="100%")
 ```
 
-![live dataframe](img/02_live_dataframe_after.webp)
+![A hand-drawn scatter of up to 4 classes next to a live data frame table listing every stroke's x, y, color, and label](img/02_live_dataframe_after.webp)
 
 ## Updating in place
 
@@ -188,7 +188,7 @@ def _reset_hist():
 ```
 
 ![Scatter and bar both drawn](img/06_clear_and_reset_before.webp)
-![Both cleared](img/06_clear_and_reset_after.webp)
+![Both cleared](img/06_clear_and_reset_after.webp){fig-alt="Both widgets reset: the scatter canvas cleared in place and the bar chart reset by re-rendering, both now empty"}
 
 ## Linking widgets
 
@@ -272,8 +272,8 @@ the output's first read -- every point drawn before that click is still there wh
             df = pd.DataFrame(canvas.read("data"))
 ```
 
-![Nothing read yet](img/11_fit_on_demand_before.webp)
-![Fit model clicked](img/11_fit_on_demand_after.webp)
+![Nothing read yet](img/11_fit_on_demand_before.webp){fig-alt="Two hand-drawn classes on the canvas, with the decision boundary panel still blank before clicking Fit model"}
+![Fit model clicked](img/11_fit_on_demand_after.webp){fig-alt="After clicking Fit model, the decision boundary panel now shows a fitted boundary between the two drawn classes"}
 
 ### Regression fit (matplotlib)
 
@@ -306,7 +306,7 @@ Draw a trend left to right and a quadratic curve refits underneath it.
             return fig
 ```
 
-![regression fit](img/08_regression_fit_after.webp)
+![A hand-drawn trend of points next to a quadratic curve refit through them after every stroke](img/08_regression_fit_after.webp)
 
 ### Sculpted distributions (altair)
 
@@ -330,7 +330,7 @@ redraws both, overlaid with opacity, from the same `data` trait every other exam
             return chart
 ```
 
-![compare distributions](img/09_compare_distributions_after.webp)
+![Two sculpted distributions compared as overlaid bar charts of their per-bin means](img/09_compare_distributions_after.webp)
 
 ### Live clustering (altair)
 
@@ -366,7 +366,7 @@ from a slider) assigns and colors clusters live.
             )
 ```
 
-![clustering](img/10_clustering_after.webp)
+![An unlabeled cloud of hand-drawn points re-clustered into colored k-means groups after every stroke](img/10_clustering_after.webp)
 
 ## Reading widget state
 
@@ -451,8 +451,8 @@ with ui.layout_columns():
             return f".read() ran {counts['throttled']} times"
 ```
 
-![During the drag](img/05_rate_limiting_during.webp)
-![Drag settles](img/05_rate_limiting_after.webp)
+![During the drag](img/05_rate_limiting_during.webp){fig-alt="Mid-drag, the unthrottled read count has already reached 34 while the throttled count lags behind at 5"}
+![Drag settles](img/05_rate_limiting_after.webp){fig-alt="Once the drag settles, the throttled read count catches up to 6 while the unthrottled count stays at 34"}
 
 ## Layout and sizing
 

@@ -19,7 +19,7 @@ back, and restyle the basemap, with no code. `@render_keplergl` accepts a `panda
 `geopandas.GeoDataFrame`, or a `keplergl.KeplerGl` widget (for multiple datasets or a starting
 `config`), and its one accessor, `config()`, reads back whatever the user builds.
 
-![hero](img/hero.webp)
+![Dark basemap of Montreal with car-share stations plotted as a colored point layer, auto-created from a plain DataFrame](img/hero.webp)
 
 *kepler.gl auto-creates a colored point layer from Montreal car-share station data -- no config
 needed. [Try the app](examples/01_quickstart.py).*
@@ -57,7 +57,7 @@ def map():
     return carshare
 ```
 
-![quick start](img/01_quickstart.webp)
+![Montreal car-share stations rendered as colored points on kepler.gl's dark basemap, with the side panel collapsed](img/01_quickstart.webp)
 
 Open the side panel (the `>` arrow, top left) and every layer, filter, and basemap control is right
 there -- no extra code.
@@ -162,7 +162,7 @@ def map():
     return KeplerGl(data={"data": carshare}, config=CONFIG)
 ```
 
-![3D hexbin](img/02_hexbin.webp)
+![3D hexbin columns of varying heights and colors rising from the map, summarizing car-share activity by area](img/02_hexbin.webp)
 
 kepler.gl's config schema is large but mostly optional -- every key you omit falls back to a
 sensible default. The easiest way to get a starting config is to build one in the UI once and read
@@ -201,7 +201,7 @@ def map():
     return stations
 ```
 
-![GeoDataFrame input](img/03_geodataframe.webp)
+![Car-share stations plotted from a GeoDataFrame, rendering the same point layer as the plain DataFrame version](img/03_geodataframe.webp)
 
 ### Time filter and playback
 
@@ -261,7 +261,7 @@ def map():
     return KeplerGl(data={"data": birds}, config=CONFIG)
 ```
 
-![time filter](img/04_time_playback.webp)
+![Map of North America with a bird migration track, a time-range histogram, and playback controls for scrubbing through dates](img/04_time_playback.webp)
 
 Timestamps need to be a real datetime dtype (not a date string): kepler.gl's field-type detection
 only recognizes a `timeRange`-filterable column from an Arrow timestamp column, which `use_arrow=True`
@@ -364,7 +364,7 @@ def _():
     map.widget.data = {"data": filtered()}
 ```
 
-![All stations shown](img/08_slider_before.webp)
+![All stations shown](img/08_slider_before.webp){fig-alt="Minimum car-share hours slider at its lowest setting, with every station still shown as a colored point on the map"}
 ![Filtered to higher-usage stations](img/08_slider_after.webp)
 
 Use in-place updates for anything driven by a Shiny input (filters, a different dataset slice, a

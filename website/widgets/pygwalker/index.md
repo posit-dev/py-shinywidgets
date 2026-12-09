@@ -20,7 +20,7 @@ required.
 Every chart is computed in your Python process and only the result is sent to the browser, so it costs about
 the same whether the data has 500 rows or 5 million.
 
-![hero](img/quickstart.webp)
+![PyGWalker's drag-and-drop explorer with an empty field list and shelves, ready to build a chart from a pandas DataFrame](img/quickstart.webp)
 
 *The quick-start app: a pandas DataFrame in, a full drag-and-drop explorer out.*
 
@@ -99,8 +99,8 @@ def explorer():
     return tips
 ```
 
-![Empty shelves](img/build_chart_before.webp)
-![Aggregated, colored scatter](img/build_chart_after.webp)
+![Empty shelves](img/build_chart_before.webp){fig-alt="PyGWalker's explorer with the X-Axis, Y-Axis, and Color shelves still empty, before any field is dragged"}
+![Aggregated, colored scatter](img/build_chart_after.webp){fig-alt="The same explorer after dragging total_bill, tip, and smoker onto shelves, rendering a scatter plot colored by smoker status"}
 
 The saved chart spec (`Ctrl/Cmd+S`, read back in Python) matches what's on screen: the shelves hold
 `columns: [total_bill]`, `rows: [tip]`, `color: [smoker]`.
@@ -369,7 +369,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.bar(df, x=cat_col, y=num_col, title=f"{num_col} by {cat_col}")
 ```
 
-![Ready to export](img/linked_plotly_before.webp)
+![Ready to export](img/linked_plotly_before.webp){fig-alt="PyGWalker's explorer with a bar chart built from total_bill and day, beside an empty plotly panel waiting for the export"}
 ![A plotly bar chart from the same aggregated rows](img/linked_plotly_after.webp)
 
 ## Large data

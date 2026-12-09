@@ -28,7 +28,7 @@ one GPU renderer. `@render_k3d` renders a `k3d.Plot`, or a bare drawable like `k
 plot for you, filling its container by default, with one accessor -- `camera()` -- that turns the user's orbit
 into a value you can read like an input.
 
-![hero](img/hero.webp)
+![3D terrain mesh of the Jacksboro Fault colored by elevation, with a clicked point's elevation and the camera's position shown beside it](img/hero.webp)
 
 *A real DEM (Jacksboro Fault, Texas), clicked to read elevation, flown to its highest point -- in place, no
 re-render. [Try the app](gallery/showcase_terrain_explorer.py).*
@@ -66,7 +66,7 @@ def plot():
     return scene
 ```
 
-![quickstart](img/01_quickstart.webp)
+![3D point cloud of the iris dataset colored by species, orbitable by dragging](img/01_quickstart.webp)
 
 `k3d.plot()` makes an empty scene; `+=` adds drawables to it (it builds a `Group` under the hood, so `fig1 += fig2`
 also works to combine two drawables). The plot fills its output with no extra sizing code, and the orbit/zoom/pan
@@ -136,7 +136,7 @@ def cloud():
     return scene
 ```
 
-![a million points](img/02_point_cloud_scale.webp)
+![A million-point cloud rendered as a dense sphere shaded from purple at the core to teal at the edges, still orbitable](img/02_point_cloud_scale.webp)
 
 A million points render and stay orbitable at interactive frame rates, even without GPU
 acceleration. `camera_auto_fit`'s default framing leaves generous margin around the
@@ -194,7 +194,7 @@ def terrain():
     return scene
 ```
 
-![terrain surface](img/03_terrain_surface.webp)
+![Terrain surface colored by true elevation in meters, with its highest point at 1068 m labeled on the mesh](img/03_terrain_surface.webp)
 
 `relief` (the surface's z-height) is scaled for a pleasant vertical exaggeration; `attribute=elevation` keeps the
 *color* mapped to the true elevation in meters, independent of that scaling -- a common pattern when the natural
@@ -231,7 +231,7 @@ def torus():
     return scene
 ```
 
-![isosurface mesh](img/04_mesh_isosurface.webp)
+![Torus-shaped isosurface mesh extracted from a scalar field via marching cubes](img/04_mesh_isosurface.webp)
 
 `marching_cubes` ignores the field's own coordinate range -- the mesh always comes out in a unit cube centered on
 the origin (use `spacings_x`/`_y`/`_z` or a `model_matrix` to rescale it). A plain triangle mesh you already have
@@ -273,7 +273,7 @@ def nebula():
     return scene
 ```
 
-![volume](img/05_volume.webp)
+![Volumetric rendering of a density field as a translucent purple-to-yellow cloud, with its opacity color scale beside it](img/05_volume.webp)
 
 `alpha_coef` controls overall opacity (higher = more opaque, so thin wisps vanish before dense cores do); raise
 `samples` (default 512) for a less noisy render at a frame-rate cost.
@@ -319,7 +319,7 @@ def attractor():
     return scene
 ```
 
-![lines and vectors](img/06_lines_vectors.webp)
+![A chaotic attractor's trajectory traced as a blue 3D line, with velocity vectors drawn as short arrows along it](img/06_lines_vectors.webp)
 
 ### Time-keyed animation
 
@@ -384,7 +384,7 @@ def time():
     return f"plot.time = {orbits.read('time'):.2f}"
 ```
 
-![animation playing](img/07_animation.webp)
+![Three spheres mid-orbit during playback, with Play/Pause controls and 'plot.time = 0.47' shown below](img/07_animation.webp)
 
 A call to `start_auto_play()` made too early -- directly in the render function, or in a bare startup effect --
 can be dropped silently, and playback never starts. Wire `start_auto_play()`/`stop_auto_play()` to buttons
@@ -564,7 +564,7 @@ def _resize():
     scene.widget.objects[0].point_size = input.point_size()
 ```
 
-![Small points, orbited](img/11_update_in_place_before.webp)
+![Small points, orbited](img/11_update_in_place_before.webp){fig-alt="Point size slider near its minimum, with the point cloud rendered as a dense cluster of small dots"}
 ![Points resized, camera untouched](img/11_update_in_place_after.webp)
 
 The camera is itself just a trait, so the same pattern flies the view to a new target without resetting anything
@@ -625,7 +625,7 @@ def make_fly_to(name: str):
 _fly_effects = [make_fly_to(name) for name in species_names]
 ```
 
-![Home view](img/12_fly_to_before.webp)
+![Home view](img/12_fly_to_before.webp){fig-alt="Default camera view of the three iris species clusters, before clicking a species button to fly there"}
 ![Flown to the Setosa cluster](img/12_fly_to_after.webp)
 
 A plain Shiny table can drive the scene the same way: selecting a row in a `render.DataGrid` flies the camera to
@@ -689,7 +689,7 @@ def _fly_to_selection():
     highlight.visible = True
 ```
 
-![No row selected](img/15_table_to_fly_to_before.webp)
+![No row selected](img/15_table_to_fly_to_before.webp){fig-alt="Table of five landmarks with none selected yet, beside the 3D scene at its default view"}
 ![Charlie selected: camera flew there, point lit red](img/15_table_to_fly_to_after.webp)
 
 ## Linking widgets
@@ -750,7 +750,7 @@ def _sync():
         right.widget.camera = camera
 ```
 
-![Starting view](img/13_sync_cameras_before.webp)
+![Starting view](img/13_sync_cameras_before.webp){fig-alt="Two point-cloud plots side by side at the same starting camera angle, before orbiting either one"}
 ![Both plots followed the left orbit](img/13_sync_cameras_after.webp)
 
 ## Accessor reference
@@ -797,7 +797,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return "\n".join(f"{v:.2f}" for v in scene.camera())
 ```
 
-![Initial camera pose](img/08_camera_accessor_before.webp)
+![Initial camera pose](img/08_camera_accessor_before.webp){fig-alt="Point cloud at its default camera angle, with scene.camera()'s initial position and target values listed beside it"}
 ![Orbited to a new pose](img/08_camera_accessor_after.webp)
 
 `camera()` never returns `None`. Before the browser's auto-fit reports (which, with
@@ -899,7 +899,7 @@ with ui.layout_columns():
 Unthrottled, `.read("time")` fires far more often than with `rate_delay=0.5` set -- the gap, not the exact
 counts, is the point:
 
-![rate limiting comparison](img/10_rate_limiting.webp)
+![Two identical orbiting scenes during autoplay: one unthrottled reading 'read() fired 200 times,' the other rate-limited to 'read() fired 11 times'](img/10_rate_limiting.webp)
 
 `rate_policy`/`rate_delay` on `@render_k3d` apply to *every* `.read()`/`reactive_read()` call on that widget, not
 just one trait -- keep a fast-changing trait like `time` on its own widget if you need other traits read at full
@@ -979,7 +979,7 @@ with ui.layout_columns():
             return plot
 ```
 
-![layout and sizing](img/16_layout_sizing.webp)
+![Three point-cloud panels comparing fill-the-card sizing against two ways of fixing the height to 250px](img/16_layout_sizing.webp)
 
 The fill card's canvas tracks its card exactly; both fixed-height variants render at exactly 250px, with
 no clipped or overflowing content either way.

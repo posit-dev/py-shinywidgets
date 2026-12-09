@@ -27,7 +27,7 @@ handle reprojection and styling, split-panel comparisons, legends, and a drawing
 works across [ipyleaflet](../ipyleaflet/index.md) (the default), MapLibre, and kepler.gl maps, and
 `@render_leafmap` renders any of them.
 
-![hero](img/gallery_aoi_workbench_after.webp)
+![Elevation raster with two drawn AOI polygons, a zonal-stats table per polygon, and a bar chart of mean elevation by AOI](img/gallery_aoi_workbench_after.webp)
 
 *Draw one or more AOIs over a raster and get zonal stats and a chart per polygon, live. [Try the
 app](gallery/showcase_aoi_workbench.py).*
@@ -68,7 +68,7 @@ def map():
     return m
 ```
 
-![quickstart](img/01_quickstart.webp)
+![Satellite basemap of Seattle with a single marker pin at the specified coordinates](img/01_quickstart.webp)
 
 Notice the toolbar (wrench icon, top right) and the drawing controls (left side) -- leafmap adds these by default,
 and they work out of the box: the wrench opens a basemap gallery and other tools, and the drawing toolbar is what
@@ -133,7 +133,7 @@ def map():
     return m
 ```
 
-![basemaps](img/02_basemaps.webp)
+![Grand Canyon shown on Esri World Imagery, selectable from a basemap dropdown](img/02_basemaps.webp)
 
 ### Vector data with hover details
 
@@ -174,7 +174,7 @@ def map():
     return m
 ```
 
-![vector data](img/03_vector_data.webp)
+![World map of country polygons, with Africa highlighted teal to show hover-triggered details](img/03_vector_data.webp)
 
 ### Choropleths in one call
 
@@ -212,7 +212,7 @@ def map():
     return m
 ```
 
-![choropleth](img/04_choropleth.webp)
+![World choropleth shaded by GDP in six color classes, with a legend in the corner](img/04_choropleth.webp)
 
 ### Local rasters and COGs
 
@@ -277,7 +277,7 @@ def map():
     return m
 ```
 
-![local raster](img/05_raster_cog.webp)
+![Local GeoTIFF elevation raster served as map tiles, colored with a green-to-blue terrain colormap](img/05_raster_cog.webp)
 
 ### Split-panel comparisons
 
@@ -306,7 +306,7 @@ def map():
     return m
 ```
 
-![split map](img/06_split_map.webp)
+![Split map comparing satellite imagery on the left to a USGS topo basemap on the right, with a draggable divider](img/06_split_map.webp)
 
 leafmap also has `add_legend()`/`add_colorbar()` for bespoke (non-choropleth) legends, and `add_time_slider()`/
 `add_gdf_time_slider()` for animating a sequence of layers.
@@ -364,8 +364,8 @@ with ui.layout_columns(col_widths=(9, 3)):
             ui.div(f"({lat:.2f}, {lng:.2f})")
 ```
 
-![Nothing clicked yet](img/09_clicked_before.webp)
-![Thunder Bay selected](img/09_clicked_after.webp)
+![Nothing clicked yet](img/09_clicked_before.webp){fig-alt="World map of cities as colored bubbles, with an empty detail panel before any click"}
+![Thunder Bay selected](img/09_clicked_after.webp){fig-alt="Thunder Bay's name, population of 99,334, and coordinates shown in the detail panel after a click near it"}
 
 ## Updating in place
 
@@ -419,8 +419,8 @@ def _set_opacity():
     m.layers[-1].opacity = input.opacity()
 ```
 
-![Seattle](img/12_inplace_before.webp)
-![Flew to Vancouver](img/12_inplace_after.webp)
+![Seattle](img/12_inplace_before.webp){fig-alt="Satellite map centered on Seattle, with a 'Fly to' city dropdown and basemap opacity slider"}
+![Flew to Vancouver](img/12_inplace_after.webp){fig-alt="Same map flown to Vancouver after selecting it from the dropdown, with the toolbar and opacity slider unchanged"}
 
 Selecting a different city flies the *same* map there -- the draw toolbar, any drawn shapes, and layers are all
 untouched, unlike a re-render which would hand the browser a fresh widget.
@@ -480,7 +480,7 @@ with ui.layout_columns(col_widths=(7, 5)):
 
 Zoomed out, the world's biggest cities lead the chart; zoom into a region and the chart narrows to what's visible:
 
-![World view](img/07_bounds_before.webp)
+![World view](img/07_bounds_before.webp){fig-alt="World map of cities zoomed out, with a bar chart of the 10 largest cities currently in view led by New York and Mexico City"}
 ![Zoomed to Northern Europe](img/07_bounds_after.webp)
 
 ### AOI zonal stats
@@ -626,7 +626,7 @@ with ui.layout_columns(col_widths=(9, 3)):
             return f"zoom:   {map.zoom():.1f}\ncenter: ({lat:.3f}, {lng:.3f})"
 ```
 
-![zoom and center](img/08_zoom_center.webp)
+![Map of Seattle with a live camera panel reporting the current zoom level and center coordinates](img/08_zoom_center.webp)
 
 ### Other backends
 
@@ -675,7 +675,7 @@ with ui.layout_columns(col_widths=(9, 3)):
                 return f"map.zoom() raises:\n{e}"
 ```
 
-![maplibre backend](img/11_maplibre_before.webp)
+![San Francisco on leafmap's MapLibre backend, with a panel reading view state via map.read() and showing map.zoom() raising a TypeError](img/11_maplibre_before.webp)
 
 On the kepler.gl backend (`leafmap.kepler.Map`), read `map.read("config")` -- but note leafmap nests kepler's
 own config one level down (`config["config"]["mapState"]`, not `config["mapState"]`). The plotly backend
@@ -798,7 +798,7 @@ with ui.layout_columns(col_widths=(6, 6)):
             return leafmap.Map(center=(47.6, -122.33), zoom=10)
 ```
 
-![layout and sizing](img/13_layout_sizing.webp)
+![Two Seattle maps side by side: one filling its card by default, the other fixed to a 220px height](img/13_layout_sizing.webp)
 
 A short explicit height clips leafmap's own draw toolbar if it's shorter than the toolbar's full button stack
 (visible on the right map above, which only shows a few tools) -- a tradeoff of a very small fixed height, not a

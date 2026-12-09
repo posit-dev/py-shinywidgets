@@ -19,7 +19,7 @@ cartographic projection. It renders through the same `@render_holoviews` decorat
 clicks and pan/zoom, and the same layout rules. This guide covers only what's geographic -- read
 [the HoloViews guide](../holoviews/index.md) first for everything else.
 
-![hero](img/07_inplace_before.webp)
+![Synthetic earthquake belts near Japan and the Americas, colored by depth, filtered to magnitude 4 and up with a minimum-magnitude slider](img/07_inplace_before.webp)
 
 *A dark-basemap earthquake map, zoomed into Japan. [Try the app](examples/07_inplace_filter.py).*
 
@@ -68,7 +68,7 @@ def map():
     return (gv.tile_sources.OSM * points).opts(responsive=True)
 ```
 
-![quick start](img/01_quickstart.webp)
+![A tile-backed map of Montreal car-share stations, colored by car-hours per station, with hover tooltips and a colorbar](img/01_quickstart.webp)
 
 `gv.tile_sources.OSM * points` is the whole recipe: a tile layer overlaid (`*`) with a projected element. GeoViews
 ships many built-in tile sources under `gv.tile_sources` -- OSM, several Esri basemaps
@@ -284,7 +284,7 @@ with ui.layout_columns():
             )
 ```
 
-![raw vs. rasterized](img/08_rasterize_scale.webp)
+![Two views of 200,000 points: a solid cyan blob with every coordinate shipped, versus a rasterized density image showing five distinct clusters](img/08_rasterize_scale.webp)
 
 The left panel ships all 200,000 (lon, lat) pairs to the browser as plain glyph data -- every pan/zoom redraws the
 same fixed set of circles, and the overplotted blob tells you nothing about density. The right panel's
@@ -520,7 +520,7 @@ def visible():
     ]
 ```
 
-![World-scale view](img/06_rangexy_before.webp)
+![World-scale view](img/06_rangexy_before.webp){fig-alt="Car-share map zoomed out to the whole region, with value boxes reporting 249 stations visible and 1093 average car-hours"}
 ![Zoomed to one region](img/06_rangexy_after.webp)
 
 ### `reactive_read()`

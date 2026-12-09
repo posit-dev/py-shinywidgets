@@ -26,7 +26,7 @@ listing:
 interactive charts from one line of `plotly.express`. With `@render_plotly`, those charts also talk back to
 your app.
 
-![hero](img/hero.webp)
+![A scatter plot of country bubbles with a lasso-selection box drawn around a cluster, and a line chart on the right tracing each selected country's life expectancy history](img/hero.webp)
 
 *Lasso countries on the left to trace their full history on the right. [Try the app](gallery/showcase_gapminder_explorer.py).*
 
@@ -55,7 +55,7 @@ def plot():
     )
 ```
 
-![quickstart](img/quickstart.webp)
+![A scatter plot of iris sepal width versus sepal length, colored by species, built from one line of plotly.express code](img/quickstart.webp)
 
 Return any plotly figure -- from `plotly.express` or `graph_objects` -- and it fills its output. No height
 settings needed.
@@ -133,7 +133,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![click detail card](img/click_detail_card_after.webp)
+![A gapminder bubble chart with a detail card beside it showing Nigeria's continent, life expectancy, GDP per capita, and population after a bubble was clicked](img/click_detail_card_after.webp)
 
 `clicked()` is `None` until the first click, then a data frame describing the clicked point. To get from a
 point back to a row of your data, give the figure `custom_data=[df.index]`: plotly hands each point's custom
@@ -176,7 +176,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return render.DataGrid(plot.selected_rows(df)[cols].round(1))
 ```
 
-![selected_rows, pandas](img/selected_rows_pandas_after.webp)
+![A lasso-selected cluster of gapminder countries on the left with a matching data table of their life expectancy and GDP per capita on the right](img/selected_rows_pandas_after.webp)
 
 `selected_rows(df)` does the `customdata` matching for you and returns the selected rows of `df` -- an empty
 frame while nothing is selected, so it can go straight into a table.
@@ -228,7 +228,7 @@ def _resize():
 
 Moving the slider resizes the markers without touching the zoom:
 
-![Zoomed in](img/update_in_place_before.webp)
+![Zoomed in](img/update_in_place_before.webp){fig-alt="A gapminder scatter plot zoomed into part of the GDP range with the marker-size slider still at its default small value"}
 ![Slider moved to 20](img/update_in_place_after.webp)
 
 `with plot.widget.batch_update():` sends many property changes as one update. Its sibling,
@@ -288,7 +288,7 @@ def _highlight():
     bars.widget.data[0].marker.color = colors
 ```
 
-![linked highlight](img/linked_highlight_after.webp)
+![A lasso selection over a cluster of African countries in the scatter plot, with the matching bar in the population bar chart highlighted in blue](img/linked_highlight_after.webp)
 
 ### Zoom to filter
 
@@ -327,7 +327,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.bar(means, x="continent", y="gdpPercap")
 ```
 
-![Full range](img/relayout_filter_before.webp)
+![Full range](img/relayout_filter_before.webp){fig-alt="A gapminder scatter plot showing the full life-expectancy range, with a bar chart beside it averaging GDP per capita across all continents"}
 ![Zoomed to high life expectancy](img/relayout_filter_after.webp)
 
 ## Accessor reference
@@ -400,8 +400,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![Before hovering](img/hover_before.webp)
-![Hovering Afghanistan](img/hover_after.webp)
+![Before hovering](img/hover_before.webp){fig-alt="A gapminder bubble chart with the detail panel showing a placeholder message before any bubble has been hovered"}
+![Hovering Afghanistan](img/hover_after.webp){fig-alt="The detail panel filled in with Afghanistan's continent, life expectancy, and GDP per capita after hovering its bubble"}
 
 ### `relayout()`
 
@@ -440,7 +440,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return "\n".join(f"{k}: {fmt(v)}" for k, v in axes.items())
 ```
 
-![relayout after zoom](img/relayout_after.webp)
+![A zoomed-in gapminder scatter plot with a code panel listing the new x- and y-axis ranges reported by relayout()](img/relayout_after.webp)
 
 A double-click reset reports `{"xaxis.autorange": True, "yaxis.autorange": True}` rather than numbers: treat it
 as "back to the full extent". **On a log axis, ranges are log10 of the data** (`2.8` for a `gdpPercap` of about
@@ -497,8 +497,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 Click "Africa" in the legend to hide it: `legend_clicked()` reports `2,Africa` (its trace index and name) and
 the summary table drops that row:
 
-![All continents](img/visible_traces_before.webp)
-![Africa hidden](img/visible_traces_after.webp)
+![All continents](img/visible_traces_before.webp){fig-alt="A gapminder scatter plot with all five continents visible and a summary table listing mean life expectancy for each one"}
+![Africa hidden](img/visible_traces_after.webp){fig-alt="The same scatter plot with Africa's points hidden after clicking it in the legend, and the summary table now listing only the four remaining continents"}
 
 ### `selected()` and `selecting()`
 
@@ -553,8 +553,8 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Mid-drag, `selecting()` already has points but `selected()` hasn't fired yet:
 
-![Mid-drag](img/selecting_mid.webp)
-![After release](img/selected_after.webp)
+![Mid-drag](img/selecting_mid.webp){fig-alt="A box-selection rectangle still being dragged over the scatter plot, with selecting() already reporting 31 points while selected() hasn't fired yet"}
+![After release](img/selected_after.webp){fig-alt="After releasing the drag, selected() reporting a table of the 31 selected points with their trace index, point index, and coordinates"}
 
 ### `brushed()` and `brushing()`
 
@@ -670,8 +670,8 @@ def _reset_bars():
 
 Click a bubble to highlight its bar, then double-click the background to reset it:
 
-![Bubble clicked](img/double_clicked_before.webp)
-![After double-click](img/double_clicked_after.webp)
+![Bubble clicked](img/double_clicked_before.webp){fig-alt="A clicked bubble shown with its tooltip, and China's bar highlighted in blue in the population bar chart"}
+![After double-click](img/double_clicked_after.webp){fig-alt="After double-clicking the background, every bar in the population chart reset to plain gray"}
 
 It fires on cartesian, map (`scattermap`/mapbox), and ternary charts, but not on 3D scenes, where plotly
 doesn't report a double-click at all.
@@ -727,7 +727,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return render.DataGrid(rows.to_pandas())
 ```
 
-![selected_rows, polars](img/selected_rows_polars_after.webp)
+![A lasso-selected cluster of countries with a polars data table beside it, keyed by the country column instead of a row index](img/selected_rows_polars_after.webp)
 
 Without `custom_data` on the figure, `selected_rows()` raises an error that says what to add.
 
@@ -790,7 +790,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![Lassoed, not yet read](img/read_on_demand_lassoed.webp)
-![After clicking Export](img/read_on_demand_exported.webp)
+![After clicking Export](img/read_on_demand_exported.webp){fig-alt="After clicking Export, the panel reporting the lassoed selection's country count and mean life expectancy, read only at that moment"}
 
 ### Rate limiting
 
@@ -854,7 +854,7 @@ with ui.layout_columns():
 
 The same slow drag, debounced vs. with `rate_delay=0`:
 
-![rate limiting comparison](img/rate_limiting.webp)
+![Two identical scatter plots after the same slow selection drag, one reporting selecting() fired twice under the default debounce and the other twelve times with rate_delay=0](img/rate_limiting.webp)
 
 ### `.read()`
 
@@ -932,7 +932,7 @@ with ui.card():
         return px.scatter(df, x="sepal_width", y="sepal_length", color="species")
 ```
 
-![layout and sizing](img/layout_sizing.webp)
+![Two iris scatter plots stacked in cards, one filling its card with no explicit height and one fixed at a shorter height](img/layout_sizing.webp)
 
 ## Gotchas
 

@@ -17,7 +17,7 @@ facets, and themes, composable with `+`. `@render_plotnine` renders a `ggplot` -
 laid out with `|` and `/` -- as a live [ipympl](https://matplotlib.org/ipympl/) widget, with a zoom/pan toolbar
 and a `clicked()`/`limits()` accessor pair, all without leaving Python.
 
-![hero](img/compositions.webp)
+![A scatter plot of penguin bill dimensions by species, a box plot of body mass, and a histogram of flipper length, laid out together as one composed figure](img/compositions.webp)
 
 *A scatter plot, a box plot, and a histogram, composed into one figure with `|` and `/`.
 [Try the app](examples/02_compositions.py).*
@@ -54,7 +54,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![quickstart](img/quickstart.webp)
+![A scatter plot of engine displacement versus highway MPG colored by vehicle class, with a linear smoothing line fit across all classes](img/quickstart.webp)
 
 Return a `ggplot` from the decorated function, the same as from a notebook cell -- `render_plotnine` draws a
 copy (your own `plot` object is never mutated) and resizes the figure to fill the card, re-running plotnine's
@@ -122,7 +122,7 @@ with ui.card(full_screen=True):
         return (scatter | box) / hist
 ```
 
-![compositions](img/compositions.webp)
+![A scatter plot and box plot arranged side by side, with a histogram spanning the width beneath them, all three sharing a single toolbar as one widget](img/compositions.webp)
 
 `(scatter | box) / hist` lays the three plots out as one figure -- a scatter and a box plot side by side, a
 histogram underneath. `@render.plot` can't display this at all: it raises a `TypeError` naming the composition's
@@ -207,7 +207,7 @@ def _mark_nearest():
 ```
 
 ![No point clicked yet](img/accessor_clicked_before.webp)
-![Nearest car circled](img/accessor_clicked_after.webp)
+![Nearest car circled](img/accessor_clicked_after.webp){fig-alt="The nearest point to the last click circled in black, with the detail card reporting it as a Nissan Maxima at 3.5 L and 25 MPG highway"}
 
 `clicked()` gives you a raw `MouseEvent`, not a row -- plotnine keeps no mapping from pixels back to your data
 frame. The recipe: transform your data's `x`/`y` columns to **display (pixel) coordinates** with
@@ -589,7 +589,7 @@ def saved():
     return "\n".join(f"{i + 1}. {v}" for i, v in enumerate(views))
 ```
 
-![read on demand](img/read_on_demand_after.webp)
+![A zoomed-in scatter plot with a running list of two saved zoom windows, each recorded by clicking Save current view](img/read_on_demand_after.webp)
 
 Clicking **Save** before any zoom records the figure's full extent (`limits()` is already seeded, not `None`);
 zooming in and clicking **Save** again appends the new window.
@@ -650,7 +650,7 @@ with ui.layout_columns():
             return f"limits() recomputed {counts['fast']} times"
 ```
 
-![rate limiting](img/rate_limiting.webp)
+![Two identical unemployment line charts panned to the same window, one reporting limits() recomputed twice under the default debounce and the other fifteen times with rate_delay=0](img/rate_limiting.webp)
 
 Panning the same distance on both plots: the debounced plot recomputes once the drag settles, while the
 `rate_delay=0` plot recomputes continuously, once per intermediate event along the drag.
@@ -700,7 +700,7 @@ with ui.layout_columns():
             return scatter() + theme(figure_size=(4, 2.2))
 ```
 
-![layout sizing comparison](img/layout_sizing.webp)
+![Two scatter plots side by side, one filling its card at full height and the other fixed to a shorter explicit height with a matching smaller figure size](img/layout_sizing.webp)
 
 In a filling layout (the default: no `height` given), `render_plotnine` resizes the figure to its container on
 every render and resize, overriding any `theme(figure_size=...)` you set -- that's the left card above. Give the
@@ -743,8 +743,8 @@ with ui.card(full_screen=True):
         )
 ```
 
-![Full width](img/facets_relayout.webp)
-![Narrowed](img/facets_relayout_narrow.webp)
+![Full width](img/facets_relayout.webp){fig-alt="Three drivetrain facet panels laid out side by side across a wide card, each with its own cluster of points colored by vehicle class"}
+![Narrowed](img/facets_relayout_narrow.webp){fig-alt="The same three facet panels redrawn narrower after the card shrank, with plotnine recomputing the facet strips and legend placement for the new width"}
 
 This is what `theme(dpi=...)` and `theme(figure_size=...)` would otherwise need you to pick in advance for a
 static image.

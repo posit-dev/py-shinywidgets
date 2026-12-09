@@ -28,7 +28,7 @@ panning and zooming across the whole sky feels like a slippy map. `@render_ipyal
 output: clicking a catalog source, box-selecting a region, panning, or zooming comes back to Python as a value
 you read like any other reactive input.
 
-![hero](img/quickstart.webp)
+![Real HiPS sky imagery centered on the Orion Nebula, panned and zoomed like a slippy map, from a four-line app](img/quickstart.webp)
 
 *The Orion Nebula (M42), the whole app in four lines. [Try the app](examples/01_quickstart.py).*
 
@@ -130,7 +130,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![No star clicked yet](img/clicked_object_before.webp)
-![Alcyone's catalog row](img/clicked_object_after.webp)
+![Alcyone's catalog row](img/clicked_object_after.webp){fig-alt="A clicked star in the Pleiades highlighted on the sky view, with its full catalog row shown in the detail panel"}
 
 `clicked_object()["data"]` is the clicked source's full catalog row -- every column from the `Table` passed to
 `add_table()`, not just `ra`/`dec`. `add_table()` takes any astropy `Table` or `QTable` with recognizable
@@ -294,7 +294,7 @@ with ui.card(full_screen=True):
         return f"{SURVEYS[input.survey()]}, {input.cmap()} color map"
 ```
 
-![DSS color survey](img/survey_before.webp)
+![DSS color survey](img/survey_before.webp){fig-alt="Orion Nebula rendered from the DSS color optical survey with the native color map"}
 ![2MASS survey, viridis colormap](img/survey_after.webp)
 
 One HiPS URL swaps the base imagery entirely (optical, infrared, radio -- whatever HiPS survey you point it
@@ -434,7 +434,7 @@ def _mark_selection():
 
 Before lassoing, and after (the lassoed points' real RA/Dec positions are marked on the sky):
 
-![No stars selected](img/jscatter_before.webp)
+![No stars selected](img/jscatter_before.webp){fig-alt="A color-magnitude diagram with nothing lassoed yet, next to the same Pleiades field with no stars marked on the sky"}
 ![Selected stars marked on the sky](img/jscatter_after.webp)
 
 `remove_overlay()` clears the previous selection's markers before drawing the new ones, so re-lassoing
@@ -573,7 +573,7 @@ def saved():
     return ui.tags.ul(*[ui.tags.li(v) for v in views()])
 ```
 
-![save view](img/save_view_after.webp)
+![Orion Nebula view with a Save this view button, below a running bulleted list of two previously saved ra/dec/fov bookmarks](img/save_view_after.webp)
 
 ### Rate limiting
 
@@ -613,7 +613,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"updates received: {count()}"
 ```
 
-![Coalesced pan/zoom count](img/rate_limiting.webp)
+![A zoomed star field next to a panel reporting 10 pan/zoom updates received, debounced to one every 300 ms](img/rate_limiting.webp)
 
 Debounce publishes once the stream goes quiet for `rate_delay`; it doesn't guarantee exactly one publish per
 gesture, since a long or jittery drag can have quiet gaps longer than the delay in the middle of it. If you

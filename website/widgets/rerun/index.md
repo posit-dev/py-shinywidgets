@@ -17,7 +17,7 @@ logged from Python under entity paths and scrubbed along a shared timeline. `@re
 session's data separate by building its own recording, and its `selected()` accessor reports what the user
 clicked in the viewer, reactively.
 
-![hero](img/gallery_showcase_robot_patrol_selected.webp)
+![A 3D patrol-route viewer paused with the robot entity selected, showing its recent positions and telemetry in linked panels](img/gallery_showcase_robot_patrol_selected.webp)
 
 *A streaming patrol route, paused with an obstacle selected. [See the showcase](gallery/showcase_robot_patrol.py).*
 
@@ -83,7 +83,7 @@ with ui.card(full_screen=True):
         return Viewer(width="auto", height="auto", recording=rec)
 ```
 
-![quickstart](img/01_quickstart.webp)
+![A 3D spiral path with the robot's current position, next to a scrolling speed timeseries plot, auto-laid out from logged data](img/01_quickstart.webp)
 
 Rerun auto-picks a layout from what you logged -- here, a 3D view next to a timeseries plot, with no blueprint
 specified at all. `rec.set_time("step", sequence=i)` stamps each subsequent `log()` call on a timeline named
@@ -183,8 +183,8 @@ def detail():
     )
 ```
 
-![Nothing selected yet](img/05_selection_before.webp)
-![world/robot selected](img/05_selection_after.webp)
+![Nothing selected yet](img/05_selection_before.webp){fig-alt="The 3D scene with no entity selected yet, so the detail panel prompts to click an entity in the view or stream tree"}
+![world/robot selected](img/05_selection_after.webp){fig-alt="After selecting the world/robot entity, the detail panel lists 40 logged x, y, z positions for it"}
 
 `selected()` returns `None` until the user selects something for the first time; after that it holds every
 later selection event. A re-render keeps the previous selection instead of resetting it, and clicking the same
@@ -306,13 +306,13 @@ def _replay() -> None:
 
 Logging a new detection point leaves the existing scene and camera angle untouched:
 
-![Original scene](img/06_log_more_before.webp)
+![Original scene](img/06_log_more_before.webp){fig-alt="The viewer showing the robot's path and current position, before clicking Log a new detection"}
 ![New detection point logged](img/06_log_more_after.webp)
 
 `update_panels()` toggles a panel's visibility from Python without touching the recording at all:
 
-![Blueprint panel expanded](img/06_toggle_panel_before.webp)
-![Blueprint panel collapsed](img/06_toggle_panel_after.webp)
+![Blueprint panel expanded](img/06_toggle_panel_before.webp){fig-alt="The viewer's blueprint-panel toolbar icon shown active, before clicking Toggle blueprint panel in the Controls sidebar"}
+![Blueprint panel collapsed](img/06_toggle_panel_after.webp){fig-alt="The same viewer after clicking Toggle blueprint panel: the toolbar icon now shows inactive and the button is highlighted"}
 
 `set_time_ctrl(sequence=0, play=True)` rewinds to the start and starts playback:
 
@@ -378,7 +378,7 @@ def _highlight_selected_obstacle() -> None:
         ]
 ```
 
-![No obstacle selected](img/08_selection_to_plotly_before.webp)
+![No obstacle selected](img/08_selection_to_plotly_before.webp){fig-alt="A 3D scene of obstacle boxes next to a plotly scatter plot, with no obstacle selected and no points highlighted yet"}
 ![Obstacle highlighted in the scatter plot](img/08_selection_to_plotly_after.webp)
 
 The same in-place-update pattern works with any renderer whose widget exposes a settable trait, e.g.

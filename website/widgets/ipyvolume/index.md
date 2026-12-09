@@ -17,7 +17,7 @@ volume rendering of 3D arrays, GPU-instanced scatter/quiver plots, surface and m
 animation with a client-side Play control. With `@render_ipyvolume`, orbiting the figure updates `camera()`, a
 reactive accessor that reports the new position back to Python the same way `input.my_slider()` does.
 
-![hero](img/gallery_showcase_initial.webp)
+![An interactive 3D Lorenz attractor with 12,000 points colored by local speed, drawn with a point-size slider and a Play button to animate a comet along it](img/gallery_showcase_initial.webp)
 
 *A numerically integrated Lorenz attractor, colored by local speed. [Try the
 app](gallery/showcase_lorenz_explorer.py).*
@@ -67,7 +67,7 @@ def plot():
     return ipv.gcf()
 ```
 
-![quickstart](img/01_quickstart.webp)
+![A 3D scatter of the iris dataset's sepal and petal measurements, colored by species](img/01_quickstart.webp)
 
 ## Overview
 
@@ -134,7 +134,7 @@ def controls():
     return ipv.animation_control(fig.scatters[0], add=False, interval=40)
 ```
 
-![animation](img/05_animation.webp)
+![A helix traced out by an animated comet, with a Play/stop/loop control rendered as a separate output below the figure](img/05_animation.webp)
 
 ## Reacting to interaction
 
@@ -170,8 +170,8 @@ def camera_position():
     return f"position = ({cam.position[0]:.2f}, {cam.position[1]:.2f}, {cam.position[2]:.2f})"
 ```
 
-![Before orbiting](img/06_camera_before.webp)
-![Orbited](img/06_camera_after.webp)
+![Before orbiting](img/06_camera_before.webp){fig-alt="A scatter of 300 random points viewed from its default camera, with the position panel reading (0.00, 0.00, 2.00)"}
+![Orbited](img/06_camera_after.webp){fig-alt="After dragging to orbit the scatter, the position panel updates to the new camera coordinates"}
 
 ## Updating in place
 
@@ -288,7 +288,7 @@ def _sync_chase_camera():
 
 Orbiting the left figure moves the right one to match, in the same reactive cycle:
 
-![Before orbiting](img/10_linked_before.webp)
+![Before orbiting](img/10_linked_before.webp){fig-alt="Two identical scatters side by side, in orange and blue, both at their starting camera angle before either has been orbited"}
 ![After orbiting: the chase view matches](img/10_linked_after.webp)
 
 ### Table-linked highlight
@@ -359,13 +359,13 @@ with ui.layout_columns():
             return fig
 ```
 
-![No row selected](img/11_table_before.webp)
+![No row selected](img/11_table_before.webp){fig-alt="A 12-row iris table next to a 3D scatter with no point highlighted, since no table row has been clicked yet"}
 ![Row selected: point highlighted](img/11_table_after.webp)
 
 Clicking a second, different row relocates the highlight correctly -- unlike ipyvolume's native `selected`
 mechanism, which gets stuck on the first point it ever highlights:
 
-![table moved](img/11_table_moved.webp)
+![Clicking a different row moves the yellow highlight to a different point within the red setosa cluster](img/11_table_moved.webp)
 
 Because this recomputes the color/size arrays on every selection, the whole figure re-renders (the camera
 resets) -- a reasonable trade for a table-driven highlight.
@@ -441,7 +441,7 @@ with ui.layout_columns():
 ```
 
 ![Marker before pressing Play](img/12_sequence_before.webp)
-![During playback](img/12_sequence_after.webp)
+![During playback](img/12_sequence_after.webp){fig-alt="Mid-playback, the comet has moved further along the Lorenz attractor and the vertical marker on the speed chart has advanced to match"}
 
 ## Accessor reference
 
@@ -519,7 +519,7 @@ def state():
     return f"canvas = {w}x{h}px\nframe = {frame}"
 ```
 
-![reactive_read](img/07_reactive_read.webp)
+![A helix animation next to a status panel reporting the canvas size in pixels and the Play control's current frame](img/07_reactive_read.webp)
 
 A trait *not* worth reading this way: `scatter.selected`. It's a real synced trait, but it only flows
 Python-to-browser -- `reactive_read()` on it will only ever show you what you last set from
@@ -600,7 +600,7 @@ def debounced_recomputes():
 
 Mid-burst, the unthrottled counter has already advanced with every resize; the debounced one hasn't moved yet:
 
-![rate limiting mid-burst](img/08_rate_limiting_during.webp)
+![Mid-resize burst, the unthrottled counter has already reached 7 recomputes while the 500ms-debounced counter is still at 2](img/08_rate_limiting_during.webp)
 
 ## Large data
 
@@ -653,7 +653,7 @@ with ui.layout_columns():
             return make_fig(width=400, height=300)
 ```
 
-![layout](img/13_layout.webp)
+![Two scatters side by side: one fills its card edge to edge, while the other keeps its fixed 400x300px size, clipped rather than stretched](img/13_layout.webp)
 
 `full_screen=True` on the card works as expected (the canvas grows to fill the expanded card and shrinks
 back on exit).

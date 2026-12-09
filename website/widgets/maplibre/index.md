@@ -16,7 +16,7 @@ image: "img/hero.webp"
 pitch, bearing, extrusions, and a globe. With the [`maplibre`](https://eoda-dev.github.io/py-maplibregl/) package
 and `@render_maplibre`, clicks, drawn shapes, and the view reach your app as reactive values.
 
-![hero](img/hero.webp)
+![3D extruded choropleth map of the United States, states raised and shaded from pale yellow to deep red by value](img/hero.webp)
 
 *A 3D choropleth of US population density, colored and extruded from one GeoJSON source. [Try the
 app](examples/04_fill_extrusion_3d.py).*
@@ -50,7 +50,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![quickstart](img/quickstart.webp)
+![Dark-themed street map of Paris rendered with a few lines of maplibre code, no interactivity added yet](img/quickstart.webp)
 
 ## Overview
 
@@ -114,8 +114,8 @@ def _set_style():
     city.widget.add_call("setStyle", STYLES[input.style()])
 ```
 
-![Dark Matter](img/basemap_before.webp)
-![OpenFreeMap Liberty](img/basemap_after.webp)
+![Dark Matter](img/basemap_before.webp){fig-alt="Paris shown on the dark Carto Dark Matter basemap, with a radio button group for switching styles"}
+![OpenFreeMap Liberty](img/basemap_after.webp){fig-alt="Same Paris view switched to the light OpenFreeMap Liberty basemap, streets in yellow with green parks"}
 
 `setStyle` replaces the whole style, including any custom sources and layers you've added -- re-add them after
 switching if you need to keep them.
@@ -174,7 +174,7 @@ with ui.card(full_screen=True):
         return m
 ```
 
-![choropleth](img/choropleth.webp)
+![Flat US choropleth map shading each state from pale yellow to deep red by value, drawn with data-driven paint](img/choropleth.webp)
 
 ### 3D with `fill-extrusion`
 
@@ -236,7 +236,7 @@ with ui.card(full_screen=True):
         return m
 ```
 
-![3D extrusion](img/extrusion_3d.webp)
+![Dark-basemap US map with each state extruded into a 3D bar whose height and color encode its value](img/extrusion_3d.webp)
 
 ### Heatmaps
 
@@ -284,7 +284,7 @@ with ui.card(full_screen=True):
         return m
 ```
 
-![heatmap](img/heatmap.webp)
+![World map with a blue-to-white heatmap layer showing earthquake density concentrated along the Pacific coastlines](img/heatmap.webp)
 
 ### Popups and tooltips
 
@@ -335,8 +335,8 @@ with ui.card(full_screen=True):
         return m
 ```
 
-![Hover tooltip](img/tooltip.webp)
-![Click popup](img/popup.webp)
+![Hover tooltip](img/tooltip.webp){fig-alt="Map of Central America with a hover tooltip over one earthquake point reading its magnitude, 8.1"}
+![Click popup](img/popup.webp){fig-alt="Same map with a clicked popup card pinned to the point, labeling it an M8.1 earthquake"}
 
 ### Globe projection
 
@@ -384,7 +384,7 @@ with ui.card(full_screen=True):
         return m
 ```
 
-![globe](img/globe.webp)
+![Earthquake points plotted on a rotatable 3D globe, currently showing Africa and the Atlantic in dark mode](img/globe.webp)
 
 ### Deck.GL layers
 
@@ -440,8 +440,8 @@ def hexagon_layer() -> pdk.Layer:
     )
 ```
 
-![Radius 200 km](img/deck_before.webp)
-![Radius 500 km](img/deck_after.webp)
+![Radius 200 km](img/deck_before.webp){fig-alt="World map of earthquake hexagon bins with the radius slider set to 200 km, producing many small bins"}
+![Radius 500 km](img/deck_after.webp){fig-alt="Same hexagon-binned map with the radius slider raised to 500 km, merging bins into fewer, larger hexagons"}
 
 ## Reacting to interaction
 
@@ -542,8 +542,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"{len(feats)} feature(s) drawn\n\n{feats}"
 ```
 
-![No shapes drawn](img/draw_before.webp)
-![Drew a polygon](img/draw_after.webp)
+![No shapes drawn](img/draw_before.webp){fig-alt="Paris map with the MapboxDraw toolbar open and the feature panel reporting zero shapes drawn"}
+![Drew a polygon](img/draw_after.webp){fig-alt="Same map with a polygon drawn over part of Paris and its GeoJSON coordinates listed in the feature panel"}
 
 ## Updating in place
 
@@ -656,7 +656,7 @@ def _filter():
     quakes.widget.set_filter("quakes-circle", [">=", ["get", "mag"], input.min_mag()])
 ```
 
-![Zoomed in, unfiltered](img/filter_viewport_before.webp)
+![Zoomed in, unfiltered](img/filter_viewport_before.webp){fig-alt="US map zoomed to the Northeast with the minimum-magnitude filter at 0, showing every earthquake point densely"}
 ![Filtered to higher magnitudes](img/filter_viewport_after.webp)
 
 ### Flying to a table selection
@@ -714,7 +714,7 @@ def _fly_to():
     quakes.widget.add_call("flyTo", {"center": [row["lng"], row["lat"]], "zoom": 5})
 ```
 
-![Table, unselected](img/table_fly_before.webp)
+![Table, unselected](img/table_fly_before.webp){fig-alt="Table of the 10 strongest earthquakes by magnitude beside a world map with no row selected yet"}
 ![Clicked the M8.1 row, map mid-flight](img/table_fly_after.webp)
 
 ## Accessor reference
@@ -842,7 +842,7 @@ def _count_slow():
 ```
 
 ![Partway through the burst](img/rate_before.webp)
-![Burst settled](img/rate_after.webp)
+![Burst settled](img/rate_after.webp){fig-alt="Two Paris maps after a fast pan burst: the unthrottled reader logged 12 reads, the debounced one only 3"}
 
 The default map's counter climbs with every change; the debounced map collapses the whole burst into a couple of
 publishes. Reach for `rate_delay` when a `view_state`-driven computation (a viewport filter, a network request)
@@ -867,7 +867,7 @@ explicit height -- `@render_maplibre(height="250px")`, or `output_widget("id", h
 and it keeps that height instead of growing. Both paths are exercised in
 [`examples/17_layout_sizing.py`](examples/17_layout_sizing.py):
 
-![layout sizing](img/layout_sizing.webp)
+![Two cards side by side: one map fills its card's full height, the other stays fixed at 150 pixels](img/layout_sizing.webp)
 
 This matches `MapWidget(height=...)` semantics too: an explicit widget height is respected inside a filling card,
 and the default is treated as unset so the map still fills.

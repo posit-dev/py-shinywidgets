@@ -27,7 +27,7 @@ embeddings: a GPU-rendered map with cluster labels, charts, and a searchable tab
 With `@render_embedding_atlas`, the user's selection reaches your app through `predicate()` and
 `selected_rows()`.
 
-![hero](img/quickstart.webp)
+![A GPU-rendered map of 6,088 GitHub issues with automatic cluster labels, alongside cross-filtering bar charts and a searchable table](img/quickstart.webp)
 
 *A GPU-rendered map with auto-generated cluster labels, built from 6,088 real GitHub issues in the Shiny
 ecosystem. [Try the app](examples/01_quickstart.py).*
@@ -71,7 +71,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![quickstart](img/quickstart.webp)
+![The same GPU-rendered issue map, with repo, language, and state bar charts and a paginated table, built from one data frame](img/quickstart.webp)
 
 That's the whole app: one data frame, four column names, and you get a GPU-rendered map with automatic cluster
 labels, auto-generated bar charts for every other column, and a searchable, paginated table. The dataset is
@@ -177,7 +177,7 @@ else:
             return EmbeddingAtlasWidget(docs, x="projection_x", y="projection_y", text="text")
 ```
 
-![computed projection](img/compute_projection.webp)
+![Scatter of 240 synthetic documents UMAP-projected into four well-separated clusters, one per topic: astronomy, cooking, sailing, and chess](img/compute_projection.webp)
 
 The four synthetic topics (astronomy, cooking, sailing, chess) land in four well-separated regions, confirming
 UMAP placed semantically similar vectors near each other. Swap `modality="vector"` for `modality="text"` and an
@@ -338,8 +338,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"{n:,} issues · {reactions:.2f} avg reactions · {comments:.2f} avg comments"
 ```
 
-![All issues, unfiltered](img/predicate_before.webp)
-![Closed issues only](img/predicate_after.webp)
+![All issues, unfiltered](img/predicate_before.webp){fig-alt="Map and table showing all 6,088 unfiltered issues, with the average-engagement panel reporting stats across every issue"}
+![Closed issues only](img/predicate_after.webp){fig-alt="Same view filtered to 4,149 closed issues by a typed SQL predicate, with the average-engagement panel updated to match"}
 
 ### Selection as a detail table
 
@@ -377,8 +377,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return sel[["repo", "state", "title"]].reset_index(drop=True)
 ```
 
-![All 6,088 issues](img/selection_table_before.webp)
-![139 py-shinywidgets issues](img/selection_table_after.webp)
+![All 6,088 issues](img/selection_table_before.webp){fig-alt="Embedding map with nothing selected, next to a detail table listing all 6,088 issues"}
+![139 py-shinywidgets issues](img/selection_table_after.webp){fig-alt="A box selection on the map narrows both the map and the detail table to 139 py-shinywidgets issues"}
 
 `selected_rows()` runs a DuckDB query every time it's read, so read it once into a `@reactive.calc` if several
 outputs need the same selection.
@@ -442,8 +442,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             )
 ```
 
-![All issues listed](img/selection_to_cards_before.webp)
-![Shinytest2 selected](img/selection_to_cards_after.webp)
+![All issues listed](img/selection_to_cards_before.webp){fig-alt="Embedding map with no selection; the linked panel prompts the user to select a region or click a bar"}
+![Shinytest2 selected](img/selection_to_cards_after.webp){fig-alt="Map narrowed to shinytest2 issues, with the linked panel listing each one as a clickable card with its title"}
 
 ### Selection summary
 
@@ -501,8 +501,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return stub_summary(sel["title"].tolist())
 ```
 
-![No selection yet](img/selection_summary_before.webp)
-![Bslib selected](img/selection_summary_after.webp)
+![No selection yet](img/selection_summary_before.webp){fig-alt="Embedding map with no selection; the summary panel prompts the user to select a region to summarize it"}
+![Bslib selected](img/selection_summary_after.webp){fig-alt="Map narrowed to 651 bslib issues, with the summary panel reporting the selection is mostly about theme, bs, and sidebar"}
 
 ## Updating in place
 
@@ -636,7 +636,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.bar(counts, x="language", y="n", text="n")
 ```
 
-![All languages](img/predicate_to_plotly_before.webp)
+![All languages](img/predicate_to_plotly_before.webp){fig-alt="Embedding map with nothing filtered, next to a plotly bar chart of language mix across all 6,088 issues"}
 ![Only shinychat, 100% Chat](img/predicate_to_plotly_after.webp)
 
 ## Accessor reference
@@ -695,7 +695,7 @@ with ui.layout_columns(col_widths=[9, 3]):
             yield sel[["repo", "state", "title"]].to_csv(index=False)
 ```
 
-![No selection yet](img/12_export_selection_before.webp)
+![No selection yet](img/12_export_selection_before.webp){fig-alt="Embedding map with nothing selected, next to a card offering a CSV download of the current selection"}
 ![139 py-shinywidgets issues selected](img/12_export_selection_after.webp)
 
 The downloaded CSV has exactly 139 rows, every one with `repo` equal to `py-shinywidgets`, matching the

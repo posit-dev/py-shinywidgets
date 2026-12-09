@@ -29,7 +29,7 @@ turns a pandas or polars DataFrame into a full pivot-table UI with drag-and-drop
 plugins, and computed columns. Two accessors, `filter()` and `view_config()`, read back whatever pivot, group,
 or filter the user builds in the viewer, as a plain dict ready to replay in Python.
 
-![hero](img/gallery_showcase_dark.webp)
+![A dark-themed trading desk app with a live trade blotter grid beside a treemap of notional value colored by profit and loss](img/gallery_showcase_dark.webp)
 
 *A live trading desk: a shared table feeds a blotter grid and a P&L treemap at once.
 [Try the app](gallery/showcase_trading_desk.py).*
@@ -67,7 +67,7 @@ def grid():
     return countries
 ```
 
-![quickstart](img/quickstart.webp)
+![A full datagrid of 142 gapminder countries with the pivot and filter settings panel open on the right](img/quickstart.webp)
 
 ## Overview
 
@@ -126,7 +126,7 @@ def grid():
     )
 ```
 
-![pivoting](img/pivoting.webp)
+![A datagrid pivoted by continent and split into 1952 and 2007 columns, showing population totals for each region](img/pivoting.webp)
 
 ### A dozen plugins, one API
 
@@ -166,7 +166,7 @@ def grid():
     )
 ```
 
-![treemap plugin](img/plugins_treemap.webp)
+![A treemap plugin rendering the same gapminder data as nested rectangles sized by population, grouped by continent and country](img/plugins_treemap.webp)
 
 ### Computed columns with expressions
 
@@ -201,7 +201,7 @@ def grid():
     )
 ```
 
-![expressions](img/expressions.webp)
+![A datagrid with a computed gdp_billions column added via an expression, alongside the country, population, and gdpPercap columns](img/expressions.webp)
 
 ## Reacting to interaction
 
@@ -372,7 +372,7 @@ def _stream():
     grid.widget.update(make_rows(5, start))
 ```
 
-![streaming](img/streaming.webp)
+![A bar chart plugin showing average notional per stock symbol, fed by a table streaming new rows every half second](img/streaming.webp)
 
 ### Saving and restoring a view
 
@@ -498,7 +498,7 @@ Clicking "Apply revised population estimates" updates China/India/Nigeria's figu
 *through the treemap's own connection* immediately shows China's revised number, confirming the two viewers
 share one table, not just the same starting data:
 
-![initial populations](img/shared_table_before.webp)
+![initial populations](img/shared_table_before.webp){fig-alt="Side-by-side datagrid and treemap views sharing one table, both showing the original, unrevised population figures"}
 ![revised populations, both views updated](img/shared_table_after.webp)
 
 ### A filter drives a chart
@@ -595,7 +595,7 @@ def filter_state():
 
 Dragging the `continent` column into the viewer's **Where** field and picking a value updates `filter()`:
 
-![no filter set](img/filter_before.webp)
+![no filter set](img/filter_before.webp){fig-alt="An unfiltered datagrid with the filter() accessor reading as an empty list"}
 ![filtered to continent == Africa](img/filter_after.webp)
 
 ### view_config()
@@ -633,7 +633,7 @@ def config_state():
 
 Clicking the `gdpPercap` column header to sort by it updates `view_config()["sort"]`:
 
-![unsorted](img/view_config_before.webp)
+![unsorted](img/view_config_before.webp){fig-alt="An unsorted datagrid with the view_config() accessor's sort key reading as an empty list"}
 ![sorted by gdpPercap, descending](img/view_config_after.webp)
 
 To reproduce the exact rows a `view_config()` represents, replay it against the table, dropping `plugin` (which
@@ -782,7 +782,7 @@ with ui.card(full_screen=True, height="400px"):
         return countries
 ```
 
-![layout sizing](img/layout_sizing.webp)
+![A datagrid filling its card container edge-to-edge with no extra layout configuration](img/layout_sizing.webp)
 
 ## Gotchas
 

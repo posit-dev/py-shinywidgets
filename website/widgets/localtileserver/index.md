@@ -17,7 +17,7 @@ scientific grid -- on a map, with band selection, colormaps, and value rescaling
 vector tiles. It builds an ordinary ipyleaflet tile layer, so it works with
 [`@render_ipyleaflet`](../ipyleaflet/index.md) or [`@render_leafmap`](../leafmap/index.md) like any other layer.
 
-![hero](img/01_quickstart.webp)
+![Aerial RGB survey of Exuma, Bahamas, rendered as a rotated rectangular raster of map tiles over open water and small islands](img/01_quickstart.webp)
 
 *A 1999 aerial survey of Exuma, Bahamas, rendered from a sample raster bundled with the package.
 [Try the app](examples/01_quickstart.py).*
@@ -59,7 +59,7 @@ with ui.card():
         return m
 ```
 
-![quickstart](img/01_quickstart.webp)
+![Exuma, Bahamas aerial raster tiled onto an ipyleaflet map, its rotated rectangular footprint visible against the surrounding basemap](img/01_quickstart.webp)
 
 For your own data, `TileClient("path/to/raster.tif")` and `TileClient("https://.../raster.tif")` work the same
 way -- the latter streams over GDAL's `/vsicurl/`, so only the tiles your users actually view are fetched.
@@ -132,7 +132,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![Before clicking](img/03_click_before.webp)
+![Before clicking](img/03_click_before.webp){fig-alt="Map over a Colorado mountain area with the side panel prompting 'Click the map to sample the DEM there'"}
 ![Elevation at the clicked point](img/03_click_after.webp)
 
 `client.point()` returns a `PointData`; `.array` is the per-band value at that coordinate -- index `[0]` for a
@@ -260,7 +260,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.histogram(values, nbins=40, labels={"value": "pixel value (band 1)"})
 ```
 
-![Before drawing](img/04_draw_before.webp)
+![Before drawing](img/04_draw_before.webp){fig-alt="Bahamas raster map with drawing tools enabled and an empty band-1 histogram beside it, before anything is drawn"}
 ![Box drawn over the reef](img/04_draw_after.webp)
 
 `hist` re-renders on purpose: each new shape holds a different number of pixels. Polygons and circles work

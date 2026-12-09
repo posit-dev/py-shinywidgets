@@ -27,7 +27,7 @@ paths, text, gradients, and pixel data with plain method calls, a fit for sketch
 automata, and click-to-annotate tools. `@render_ipycanvas` renders a `Canvas`, `MultiCanvas`, `RoughCanvas`, or
 `MultiRoughCanvas`, and keeps `.widget` live so you can draw on it from any reactive context without re-rendering.
 
-![hero](img/hero.webp)
+![Hand-drawn digit 7 on a canvas sketchpad, with a scikit-learn model's live prediction bars showing 84% confidence for 7](img/hero.webp)
 
 *A tiny scikit-learn model guesses the digit as you draw it. [Try the app](gallery/showcase_digit_sketchpad.py).*
 
@@ -69,7 +69,7 @@ with ui.card(full_screen=True):
         return c
 ```
 
-![quickstart](img/quickstart.webp)
+![A canvas with a blue rectangle, an orange circle, and the text Hello from Python, drawn with plain fill_rect, fill_circle, and fill_text calls](img/quickstart.webp)
 
 In a filling layout (`ui.card(full_screen=True)`, no explicit `output_widget(height=)`), the canvas keeps its
 400x250 buffer size and centers itself in the available space -- it never stretches to fill.
@@ -148,7 +148,7 @@ anything you'd rather compute as pixels than as a sequence of shape calls (heatm
 c.put_image_data(corr_to_rgba(corr, CELL), 0, 0)
 ```
 
-![put_image_data](img/put_image_data.webp)
+![A 4x4 correlation matrix rendered as colored cells by pushing a numpy RGBA array straight onto the canvas](img/put_image_data.webp)
 
 ### `hold_canvas()`
 
@@ -162,7 +162,7 @@ with hold_canvas(c):
         c.fill_rect(10 + i * 50, 20, 40, 20 + i * 20)
 ```
 
-![hold_canvas](img/hold_canvas.webp)
+![Eight colored bars of increasing height and hue drawn on the canvas inside a hold_canvas block](img/hold_canvas.webp)
 
 ## Reacting to interaction
 
@@ -226,8 +226,8 @@ with ui.layout_columns(col_widths=(8, 4)):
 filling layout. Other outputs read `stroke_count()`/`last_point()` like any other reactive value (the `info()`
 output above).
 
-![Nothing drawn yet](img/mouse_events_before.webp)
-![One stroke drawn](img/mouse_events_after.webp)
+![Nothing drawn yet](img/mouse_events_before.webp){fig-alt="An empty tan canvas next to a panel reading Strokes started 0, Last point none yet"}
+![One stroke drawn](img/mouse_events_after.webp){fig-alt="A single diagonal stroke drawn on the canvas, with the panel now reporting one stroke started and the last point's coordinates"}
 
 ### Click to place points
 
@@ -337,9 +337,9 @@ trained on handwritten digits classifies whatever you draw:
             return f"That looks like a {pred}"
 ```
 
-![Nothing drawn yet](img/digit_classifier_before.webp)
-![Drew a "1"](img/digit_classifier_one.webp)
-![Drew a "0"](img/digit_classifier_zero.webp)
+![Nothing drawn yet](img/digit_classifier_before.webp){fig-alt="An empty black drawing canvas with the guess panel reading Draw something"}
+![Drew a "1"](img/digit_classifier_one.webp){fig-alt="A hand-drawn digit 1 on the canvas, with the classifier's guess panel reading That looks like a 1"}
+![Drew a "0"](img/digit_classifier_zero.webp){fig-alt="A hand-drawn digit 0 on the canvas, with the classifier's guess panel reading That looks like a 0"}
 
 [The digit sketchpad showcase](gallery/showcase_digit_sketchpad.py) adds confidence bars and a running tally.
 
@@ -363,7 +363,7 @@ def on_move(x, y):
 [`examples/10_rate_limiting.py`](examples/10_rate_limiting.py) throttles the raw events down to a sample every
 100ms.
 
-![rate limiting](img/rate_limiting.webp)
+![An empty canvas next to a panel reporting 80 raw mouse-move events versus 14 throttled samples at one every 100ms](img/rate_limiting.webp)
 
 ## Updating in place
 
@@ -388,7 +388,7 @@ def _force_rerender():
 ```
 
 ![Stroke kept, square recolored in place](img/inplace_after_color.webp)
-![Re-rendered, stroke lost](img/inplace_after_rerender.webp)
+![Re-rendered, stroke lost](img/inplace_after_rerender.webp){fig-alt="After a forced re-render, the canvas shows only the recolored square with the hand-drawn stroke gone"}
 
 The hand-drawn stroke survives the in-place color change but disappears after the forced re-render, while the
 square's color is still correctly reapplied. Neither effect above needs `reactive.isolate()`, since neither
@@ -415,8 +415,8 @@ simulation and redraw every frame, entirely from Python, with no client-side loo
             c.put_image_data(grid_to_rgba(grid), 0, 0)
 ```
 
-![First frame](img/game_of_life_t0.webp)
-![A later generation](img/game_of_life_t1.webp)
+![First frame](img/game_of_life_t0.webp){fig-alt="The Game of Life's first frame: a sparse random scatter of live green cells on the grid"}
+![A later generation](img/game_of_life_t1.webp){fig-alt="A later generation of the same Game of Life grid, with the live-cell pattern evolved into denser clusters"}
 
 `examples/05_game_of_life.py` and the Game of Life gallery template both use this shape, keeping the grid outside
 `reactive.value` to avoid a feedback loop.
@@ -435,7 +435,7 @@ def _highlight_selected():
     redraw(rows[0] if rows else None)
 ```
 
-![Nothing selected](img/table_to_canvas_before.webp)
+![Nothing selected](img/table_to_canvas_before.webp){fig-alt="A table of eight Big Dipper star names with none selected, next to a canvas plotting the stars with no highlight ring"}
 !["Mizar" selected and ringed](img/table_to_canvas_after.webp)
 
 ## Large data
@@ -460,7 +460,7 @@ def fixed_height():
 
 All three paths shrink-and-center with the aspect ratio preserved, rather than stretching the bitmap.
 
-![layout and sizing](img/layout_sizing.webp)
+![Three canvases: the default fills and centers at full buffer size, a 150px-high output shrinks it, and setting widget.layout.height directly shrinks it even smaller](img/layout_sizing.webp)
 
 ## Gotchas
 

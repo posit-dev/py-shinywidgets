@@ -28,7 +28,7 @@ objects you wire together yourself. `@render_pythreejs` renders a `pythreejs.Ren
 a Shiny output, filling its container by default. One accessor, `camera()`, reads the live camera the same way
 `input.x()` reads an input, turning the viewport itself into reactive state.
 
-![hero](img/hero.webp)
+![3D scene with a single red cube lit from above, rendered as an interactive pythreejs widget on a dark background](img/hero.webp)
 
 *A scene graph built from three Python objects: one `Mesh`, one `DirectionalLight`, one `PerspectiveCamera`.*
 
@@ -76,7 +76,7 @@ with ui.card(full_screen=True):
         return p3.Renderer(scene=sc, camera=camera, controls=[controls])
 ```
 
-![quickstart](img/01_quickstart.webp)
+![A red cube viewed nearly head-on, built from a pythreejs mesh, camera, and light in a few lines of Python](img/01_quickstart.webp)
 
 `OrbitControls` is what makes the canvas draggable and scrollable -- attach it to the camera and dragging/
 scrolling just works, no event wiring required.
@@ -157,7 +157,7 @@ with ui.layout_sidebar():
             return p3.Renderer(scene=sc, camera=camera, controls=[controls])
 ```
 
-![scene graph box](img/02_scene_graph_box.webp) ![scene graph torus knot](img/02_scene_graph.webp)
+![scene graph box](img/02_scene_graph_box.webp){fig-alt="Scene with a red box selected from Shape and Color dropdowns, the camera position readout updating as it's dragged to orbit"} ![scene graph torus knot](img/02_scene_graph.webp)
 
 ### Custom geometry from numpy
 
@@ -216,7 +216,7 @@ with ui.card(full_screen=True):
         return p3.Renderer(scene=sc, camera=camera, controls=[controls])
 ```
 
-![parametric surface](img/03_parametric_surface.webp)
+![A rippled parametric surface shaded red at its peak and blue in its troughs, with a ripple-frequency slider above it](img/03_parametric_surface.webp)
 
 pythreejs also has a `ParametricGeometry`, but its surface function is a **JavaScript** source string evaluated
 in the browser, not a Python callable -- for anything numpy can compute, `BufferGeometry` is the straightforward
@@ -392,7 +392,7 @@ with ui.layout_sidebar():
             material.roughness = roughness
 ```
 
-![Red, default metalness](img/06_material_before.webp) ![Green, metalness raised](img/06_material_after.webp)
+![Red, default metalness](img/06_material_before.webp){fig-alt="A red sphere with its Metalness slider at a low default value and Roughness unchanged"} ![Green, metalness raised](img/06_material_after.webp){fig-alt="The same sphere recolored green with its Metalness slider raised, restyled in place without rebuilding the mesh"}
 
 Geometry *data* can be updated in place too, not just re-sent: reassigning an existing `BufferAttribute`'s
 `array` updates the mesh without rebuilding the `BufferGeometry` or losing the camera's position -- useful for a
@@ -446,7 +446,7 @@ def _():
     position_attr.array = positions(np.random.uniform(0.3, 2.5))
 ```
 
-![Initial ripple amplitude](img/12_geometry_before.webp) ![New, randomized amplitude](img/12_geometry_after.webp)
+![Initial ripple amplitude](img/12_geometry_before.webp){fig-alt="A green ripple-shaped mesh at its initial amplitude, with a Randomize amplitude button above it"} ![New, randomized amplitude](img/12_geometry_after.webp){fig-alt="The same mesh reshaped to a new randomized amplitude after clicking Randomize amplitude, its vertex positions updated in place"}
 
 Because the scene graph is just widgets, a `@reactive.effect` with `reactive.invalidate_later()` can drive a
 smooth animation the same way -- no custom JavaScript, no `requestAnimationFrame` loop to manage yourself. Animate
@@ -543,7 +543,7 @@ def _place_marker():
     marker.visible = True
 ```
 
-![No marker yet](img/10_marker_before.webp) ![Marker dropped at clicked point](img/10_marker_after.webp)
+![No marker yet](img/10_marker_before.webp){fig-alt="A plain blue sphere mesh with no marker dropped on it yet, before any click has landed a hit point"} ![Marker dropped at clicked point](img/10_marker_after.webp)
 
 ## Accessor reference
 
@@ -593,7 +593,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return f"position: ({pos})\nquaternion: ({quat})\nzoom: {cam.zoom:.2f}"
 ```
 
-![Initial camera pose](img/04_camera_before.webp) ![Orbited to a new pose](img/04_camera_after.webp)
+![Initial camera pose](img/04_camera_before.webp){fig-alt="A blue cube beside a readout panel showing scene.camera()'s starting position, quaternion, and zoom before any orbiting"} ![Orbited to a new pose](img/04_camera_after.webp)
 
 ### Save and restore a viewpoint
 
@@ -662,7 +662,7 @@ def _restore():
     camera.zoom = zoom
 ```
 
-![Viewpoint just saved](img/09_bookmarks_saved.webp) ![Orbited away from the saved viewpoint](img/09_bookmarks_moved.webp) ![Restored to the saved viewpoint](img/09_bookmarks_restored.webp)
+![Viewpoint just saved](img/09_bookmarks_saved.webp){fig-alt="A purple cube viewed from an orbited angle, beside Save/Restore viewpoint buttons and a readout showing the just-saved camera position"} ![Orbited away from the saved viewpoint](img/09_bookmarks_moved.webp) ![Restored to the saved viewpoint](img/09_bookmarks_restored.webp)
 
 ## Tuning accessors
 
@@ -713,7 +713,7 @@ with ui.card(height="450px"):
         return p3.Renderer(scene=sc, camera=camera, controls=[controls], width=300, height=300)
 ```
 
-![fixed size](img/11_fixed_size.webp)
+![A small orange shape rendered in a fixed 300-by-300-pixel canvas that keeps its size regardless of the surrounding card](img/11_fixed_size.webp)
 
 A `output_widget(..., height="250px")` with no explicit `Renderer` size also opts out, sizing the canvas to that
 height instead of the 200px default. `OrthographicCamera` fills the canvas the same way, but fill only manages

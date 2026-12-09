@@ -18,7 +18,7 @@ shared axes) and `+` (layout, side by side), with no subplot bookkeeping. [hvPlo
 puts a `.hvplot` accessor on a DataFrame that returns the same objects from one-line calls, and every example
 below uses it.
 
-![hero](img/hero.webp)
+![A scatter of restaurant tips vs. total bill, colored by day of the week, built from one .hvplot.scatter() call](img/hero.webp)
 
 *Tips vs. total bill, built from one `.hvplot.scatter()` call.*
 
@@ -61,7 +61,7 @@ def scatter():
     )
 ```
 
-![quick start](img/01_quickstart.webp)
+![The same tips-vs-bill scatter, with pan, zoom, hover tooltips, and a clickable day-of-week legend](img/01_quickstart.webp)
 
 Return any HoloViews or hvPlot object and `@render_holoviews` renders it. One `.hvplot.scatter()` call already
 produces pan, zoom, hover tooltips, and a clickable legend. `responsive=True` is the one thing to remember --
@@ -131,7 +131,7 @@ def crossfilter():
     return links(scatter + bill_hist + size_hist).opts(shared_axes=False)
 ```
 
-![Nothing selected yet](img/03_link_selections_before.webp)
+![Nothing selected yet](img/03_link_selections_before.webp){fig-alt="Three linked panels, a scatter plus a bill histogram and a party-size histogram, with nothing selected yet"}
 ![Box-selected, all three panels restyle](img/03_link_selections_after.webp)
 
 Drag directly on any panel -- `active_tools=["box_select"]` on each element makes box-select the default drag
@@ -255,7 +255,7 @@ with ui.layout_columns():
             )
 ```
 
-![Nothing clicked yet](img/08_tap_before.webp)
+![Nothing clicked yet](img/08_tap_before.webp){fig-alt="Tips scatter with no point clicked, so the detail card just prompts to click a point in the plot"}
 ![Clicked point's detail shown](img/08_tap_after.webp)
 
 `hv.streams.Tap` reports the clicked point in data coordinates; look up the nearest row on the Shiny side, the
@@ -385,7 +385,7 @@ def _():
     data.set(new_data)
 ```
 
-![Both zoomed in](img/07_inplace_before.webp)
+![Both zoomed in](img/07_inplace_before.webp){fig-alt="Two random-walk line charts, both zoomed into the same x range, before the New data button is clicked"}
 ![Left keeps its zoom, right resets](img/07_inplace_after.webp)
 
 `pipe.send(new_data)` updates the left plot's `DynamicMap` without rebuilding it, so its zoomed range survives;
@@ -484,7 +484,7 @@ HoloViews and hvPlot elements are a fixed size by default -- 300x300 for a bare 
 hvPlot -- and get clipped by a smaller container rather than scaled down. Pass `responsive=True` (as an hvPlot
 kwarg, or `.opts(responsive=True)` for plain HoloViews) to make a plot fill its output instead:
 
-![fixed vs. responsive](img/05_responsive_sizing.webp)
+![Two histograms of the same data: the default fixed size gets clipped by its card, while responsive=True fills it](img/05_responsive_sizing.webp)
 
 An explicit height works as expected -- `@render_holoviews(height="300px")` sizes a responsive plot to that
 height without needing `fillable=True` as well. `full_screen=True` on the enclosing `ui.card()` works the same
