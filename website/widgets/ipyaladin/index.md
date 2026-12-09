@@ -129,7 +129,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return "\n".join(f"{k}: {v}" for k, v in clicked["data"].items())
 ```
 
-![No star clicked yet](img/clicked_object_before.webp)
+![No star clicked yet](img/clicked_object_before.webp){fig-alt="The Pleiades sky view before any star has been clicked, with no star highlighted and no catalog row in the detail panel."}
 ![Alcyone's catalog row](img/clicked_object_after.webp){fig-alt="A clicked star in the Pleiades highlighted on the sky view, with its full catalog row shown in the detail panel"}
 
 `clicked_object()["data"]` is the clicked source's full catalog row -- every column from the `Table` passed to
@@ -180,8 +180,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return MESSIER[dist <= radius].reset_index(drop=True)
 ```
 
-![M45 and M1 in a wide field](img/whats_in_view_before.webp)
-![Only M45 in view, zoomed in](img/whats_in_view_after.webp)
+![M45 and M1 in a wide field](img/whats_in_view_before.webp){fig-alt="A dark wide-field sky view with the Pleiades cluster near the center, beside a table of Messier objects in view listing M45 (open cluster) and M1 (supernova remnant)."}
+![Only M45 in view, zoomed in](img/whats_in_view_after.webp){fig-alt="The same sky viewer zoomed in on M45, with the table of Messier objects in view now listing only M45."}
 
 `target()` and `fov()` turn "where is the user looking and how zoomed in are they" into two ordinary values, so
 a `@render.data_frame` (or any computation) built on them stays in sync with every pan and zoom -- the same
@@ -239,8 +239,8 @@ with ui.card(full_screen=True):
         return f"ra={t.ra.deg:.3f} dec={t.dec.deg:.3f}  fov={sky.fov().deg:.3f} deg"
 ```
 
-![Andromeda Galaxy in view](img/navigate_before.webp)
-![Pleiades selected from the dropdown](img/navigate_after.webp)
+![Andromeda Galaxy in view](img/navigate_before.webp){fig-alt="A 'Navigate by name' app with the Go to dropdown set to Andromeda Galaxy (M31), showing the galaxy in the sky viewer and a readout of its coordinates and field of view."}
+![Pleiades selected from the dropdown](img/navigate_after.webp){fig-alt="The same app after choosing the Pleiades in the dropdown, with the sky viewer moved to the Pleiades and the coordinate readout updated."}
 
 Setting `.widget.target` in a `@reactive.effect` flies the *existing* viewer to the new position in place.
 `Aladin.target`'s setter also accepts a plain object name (`"M31"`, `"NGC 2244"`, a star name) resolved through
@@ -295,7 +295,7 @@ with ui.card(full_screen=True):
 ```
 
 ![DSS color survey](img/survey_before.webp){fig-alt="Orion Nebula rendered from the DSS color optical survey with the native color map"}
-![2MASS survey, viridis colormap](img/survey_after.webp)
+![2MASS survey, viridis colormap](img/survey_after.webp){fig-alt="The same Orion Nebula view recolored from the 2MASS survey with a viridis color map, with the camera position unchanged."}
 
 One HiPS URL swaps the base imagery entirely (optical, infrared, radio -- whatever HiPS survey you point it
 at), and `set_color_map()` re-palettes it, both without touching the camera. Assigning `survey` works the
@@ -342,8 +342,8 @@ with ui.card(full_screen=True):
 Zoomed to a custom field of view, then after "Update in place" (target changed to M31, field of view
 unchanged):
 
-![Custom zoom, M42 in view](img/update_in_place_before.webp)
-![Target changed to M31, zoom preserved](img/update_in_place_after.webp)
+![Custom zoom, M42 in view](img/update_in_place_before.webp){fig-alt="A sky viewer zoomed to a custom field of view of 0.434 degrees on M42, under Re-render and Update in place buttons."}
+![Target changed to M31, zoom preserved](img/update_in_place_after.webp){fig-alt="The same viewer after clicking 'Update in place': the target has changed to M31 while the zoomed field of view is preserved."}
 
 And after "Re-render" instead (field of view reset to the constructor's `fov=1`):
 
@@ -435,7 +435,7 @@ def _mark_selection():
 Before lassoing, and after (the lassoed points' real RA/Dec positions are marked on the sky):
 
 ![No stars selected](img/jscatter_before.webp){fig-alt="A color-magnitude diagram with nothing lassoed yet, next to the same Pleiades field with no stars marked on the sky"}
-![Selected stars marked on the sky](img/jscatter_after.webp)
+![Selected stars marked on the sky](img/jscatter_after.webp){fig-alt="The same Pleiades sky field after lassoing stars on the color-magnitude diagram, with the selected stars now marked at their positions on the sky."}
 
 `remove_overlay()` clears the previous selection's markers before drawing the new ones, so re-lassoing
 replaces the overlay instead of stacking another one on top. `jupyter-scatter`'s `selected()` returns row

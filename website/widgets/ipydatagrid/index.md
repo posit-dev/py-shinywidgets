@@ -167,7 +167,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![a block of cells selected](img/04_selection_modes_cell.webp)
+![a block of cells selected](img/04_selection_modes_cell.webp){fig-alt="A grid with key and Q1 to Q4 columns, a block of cells in Q1 and Q2 highlighted across three rows with the cell selection mode chosen, and a status bar reading Count 6, Sum 460."}
 ![whole rows selected](img/04_selection_modes_row.webp){fig-alt="Row selection mode highlights one entire row across all four columns, with the status bar reporting its count, sum, and average"}
 
 Changing `selection_mode` reactively rebuilds the grid (it's a constructor-time concept, not something you
@@ -227,7 +227,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![nothing clicked yet](img/05_cell_clicked_before.webp){fig-alt="A product grid with selection mode set to none and an empty detail card, since no cell has been clicked yet"}
-![a cell clicked, detail card filled in](img/05_cell_clicked_after.webp)
+![a cell clicked, detail card filled in](img/05_cell_clicked_after.webp){fig-alt="The same product grid after clicking a cell, with the detail card now filled in for the clicked row."}
 
 Watch for double-counting: `clicked_cell()` also fires for column-header clicks (`region="column-header"`), and
 twice for a double-click (once per click). Check `region` if you only want body clicks.
@@ -295,7 +295,7 @@ def selected():
 ```
 
 ![initial data](img/09_update_in_place_before.webp){fig-alt="A small five-row grid of names and scores before any of the highlight, sort, or replace buttons have been used"}
-![data replaced, then sorted by score](img/09_update_in_place_after.webp)
+![data replaced, then sorted by score](img/09_update_in_place_after.webp){fig-alt="The same small grid after its data was replaced and then sorted by score."}
 
 The one sharp edge here is `select()`/`clear_selection()`: the browser highlight updates, but `.selected()`
 (and `reactive_read(grid.widget, "selections")`) never fires. Assign a fresh list to `.selections` instead, as
@@ -366,7 +366,7 @@ def _recompute_total():
 ```
 
 ![unedited data](img/06_editable_before.webp){fig-alt="A three-product grid with monthly values and a bar chart of totals, before any cell has been edited"}
-![Jan edited, Total and chart both update](img/06_editable_after.webp)
+![Jan edited, Total and chart both update](img/06_editable_after.webp){fig-alt="The same grid and bar chart after editing a product's Jan value, with the Total cell and the bar chart both updated to match."}
 
 A Python-side `set_cell_value_by_index()` call also fires `edited_cell()`, which is why the handler above
 checks `edit["column"]` and returns early for its own write to `total` -- without that guard you'd recompute
@@ -415,7 +415,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ```
 
 ![unfiltered](img/07_visible_data_before.webp){fig-alt="An unfiltered grid of 15 stores next to a bar chart of revenue for every store currently visible"}
-![filtered to region = North, chart matches](img/07_visible_data_after.webp)
+![filtered to region = North, chart matches](img/07_visible_data_after.webp){fig-alt="The same grid filtered to region North, with the bar chart now showing revenue only for the stores still visible."}
 
 This one re-renders the chart on purpose: `visible_data()` starts as the whole frame, and returns an empty (but
 correctly shaped) frame when a filter matches nothing -- a case the widget's own `get_visible_data()` gets
@@ -495,8 +495,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield out.to_csv(index=False).encode()
 ```
 
-![rows selected, nothing downloaded yet](img/11_read_on_demand_before.webp)
-![the downloaded CSV, matching the selection](img/11_read_on_demand_download.webp)
+![rows selected, nothing downloaded yet](img/11_read_on_demand_before.webp){fig-alt="A product grid of key, sku, name, and price with four rows highlighted, beside an Export card with a Download selected rows button not yet clicked."}
+![the downloaded CSV, matching the selection](img/11_read_on_demand_download.webp){fig-alt="The downloaded CSV opened, listing the same selected rows that were highlighted in the grid."}
 
 ### Rate limiting
 

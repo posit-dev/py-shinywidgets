@@ -215,7 +215,7 @@ Sorting by life expectancy, then brushing a range of the `lifeExp` histogram, up
 with an `ORDER BY` and a `WHERE ... BETWEEN ...`:
 
 ![Empty query, unsorted](img/sql_before.webp){fig-alt="The quak table next to its live SQL panel, showing the default SELECT statement before any sorting or filtering"}
-![Sorted and filtered query](img/sql_after.webp)
+![Sorted and filtered query](img/sql_after.webp){fig-alt="The quak table sorted by life expectancy with a brushed lifeExp range, beside its live SQL panel now showing ORDER BY and WHERE ... BETWEEN clauses."}
 
 ### Live summary stats
 
@@ -322,7 +322,7 @@ Brush a filter, then click "Grow the table": the table grows from 250px to 650px
 the query text, is untouched.
 
 ![Table at 250px](img/update_inplace_before.webp){fig-alt="The quak table at a fixed 250px height, before clicking Grow the table"}
-![Table at 650px, filter kept](img/update_inplace_after.webp)
+![Table at 650px, filter kept](img/update_inplace_after.webp){fig-alt="The quak table grown to 650px tall after clicking Grow the table, with the brushed filter still shown in the query text."}
 
 One sizing note this example relies on: when an output *fills* its container (the default, and what every
 other example in this guide uses), that fill behavior wins over a manually-set `layout.height` -- the table
@@ -370,7 +370,7 @@ Clicking the "Europe" bar in the `continent` column filters the table to Europea
 box plot redraws from exactly those rows:
 
 ![All continents shown](img/linked_plot_before.webp){fig-alt="A quak table of gapminder beside a plotly box plot of life expectancy by continent, shown before any filter is applied"}
-![Europe selected, chart filtered](img/linked_plot_after.webp)
+![Europe selected, chart filtered](img/linked_plot_after.webp){fig-alt="The quak table filtered to Europe by clicking its bar, beside the plotly box plot redrawn for only the European rows."}
 
 ## Accessor reference
 

@@ -390,7 +390,7 @@ with ui.card(full_screen=True):
 ```
 
 ![Nothing hovered yet](img/07_tip_before.webp){fig-alt="Scatter plot of penguins colored by species, with no tooltip showing before the cursor hovers a point"}
-![Hover card with full detail](img/07_tip_after.webp)
+![Hover card with full detail](img/07_tip_after.webp){fig-alt="The same penguin scatter plot after hovering a point, with a tooltip card showing full detail for that penguin."}
 
 Two authoring styles are worth knowing about as you go beyond these examples: most of the time you build a spec
 entirely from Python dicts and `Plot.xyz(...)` calls (as above), but pyobsplot also exports `js("...")` to drop
@@ -532,9 +532,9 @@ def _():
     chart.widget.spec = spec("red")
 ```
 
-![One render so far, black line](img/09_inplace_before.webp)
-![Still one render, red line](img/09_inplace_after_recolor.webp)
-![Two renders, color reset to black](img/09_inplace_after_rerender.webp)
+![One render so far, black line](img/09_inplace_before.webp){fig-alt="A black zigzag line chart below Rebuild the chart and Turn the line red buttons, with a counter reading full renders so far: 1."}
+![Still one render, red line](img/09_inplace_after_recolor.webp){fig-alt="The same line chart turned red in place after clicking Turn the line red, with the counter still reading one full render."}
+![Two renders, color reset to black](img/09_inplace_after_rerender.webp){fig-alt="The line chart after clicking Rebuild the chart, with the render counter at two and the line color reset to black."}
 
 Note the `reactive.isolate()` around the counter read-then-set inside `chart()`: without it, `render_count.get()`
 would register a dependency on its own output, and `render_count.set()` would immediately invalidate it again --
@@ -666,8 +666,8 @@ def _():
     hist.widget.spec = hist_spec(data)
 ```
 
-![Full histogram, nothing lassoed](img/11_lasso_before.webp)
-![Lassoed a high-income cluster](img/11_lasso_after.webp)
+![Full histogram, nothing lassoed](img/11_lasso_before.webp){fig-alt="A Plotly scatter of countries by gdpPercap and lifeExp, colored by continent, beside a black Observable Plot histogram of life expectancy for all rows."}
+![Lassoed a high-income cluster](img/11_lasso_after.webp){fig-alt="The same pair after lasso-selecting a high-income cluster in the Plotly scatter, with the histogram redrawn for only the selected countries."}
 
 ### A table selection highlights a point
 

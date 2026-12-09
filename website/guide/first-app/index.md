@@ -120,7 +120,7 @@ Before any selection, the table card is empty. Lasso the rich, high-life-expecta
 upper-right and it fills in:
 
 ![before selecting](img/02_before.webp){fig-alt="Scatter plot of countries beside an empty Selected countries table, before any lasso selection is made"}
-![after lassoing a cluster of countries](img/02_after.webp)
+![after lassoing a cluster of countries](img/02_after.webp){fig-alt="The scatter plot with a lasso around the high-life-expectancy cluster in the upper right, and the Selected countries table now filled with those countries"}
 
 `plot.selected_rows()` is one of eleven accessors on `@render_plotly` -- `clicked()`, `hover()`, `relayout()`
 (pan/zoom), and more. [Reacting to widgets](../reacting-to-widgets/index.md) covers what they all have in
@@ -212,8 +212,8 @@ Zoomed in with the plot's modebar, then lassoed again -- the zoom is still in pl
 sets `plot.widget.layout.annotations`; the render function that built the figure (and would reset the zoom
 if it re-ran) never executes again:
 
-![zoomed in, before lassoing](img/03_zoomed.webp)
-![lassoed while zoomed -- the zoom range is unchanged, and a summary box now appears top-left](img/03_after.webp)
+![zoomed in, before lassoing](img/03_zoomed.webp){fig-alt="A Plotly scatter of life expectancy vs. GDP per capita by continent, zoomed in with the modebar visible, before any lasso is drawn"}
+![lassoed while zoomed -- the zoom range is unchanged, and a summary box now appears top-left](img/03_after.webp){fig-alt="The same zoomed-in scatter after lassoing, with the zoom range unchanged and a summary box now appearing at the top left"}
 
 Compare this to what re-rendering would do: reading `input.something()` directly in `plot`'s render function
 would rebuild the whole figure on every change, resetting the zoom and clearing the lasso along with it.

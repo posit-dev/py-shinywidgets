@@ -236,7 +236,7 @@ with ui.card(full_screen=True):
 ```
 
 ![Empty chat window](img/04_chat_before.webp){fig-alt="A chat panel with its message history empty and only an input box and Send/Clear buttons showing"}
-![A reply from the chat callback](img/04_chat_after.webp)
+![A reply from the chat callback](img/04_chat_after.webp){fig-alt="The same chat panel after sending a message, now showing the typed message and the reply returned by the canned callback."}
 
 Typing a message and pressing send runs `canned_reply` inside the Shiny server and streams the reply back.
 
@@ -314,7 +314,7 @@ with ui.card():
 ```
 
 ![Celsius at 20](img/06_viewer_before.webp){fig-alt="A Celsius slider at 20 with a Markdown readout below showing the Fahrenheit equivalent, 68.0 F"}
-![Celsius at 120, Fahrenheit updated](img/06_viewer_after.webp)
+![Celsius at 120, Fahrenheit updated](img/06_viewer_after.webp){fig-alt="The same Celsius slider dragged up to 120, with the Markdown readout below now showing the converted Fahrenheit value."}
 
 Dragging the slider updates the Fahrenheit readout entirely through Panel's own `pn.bind()` -- no Shiny code
 involved. `render_panel.value` is the live `TemperatureConverter` instance, so Shiny can still reach into it
@@ -406,7 +406,7 @@ with ui.layout_columns(col_widths=[6, 6]):
 ```
 
 ![Quantity at 10](img/08_param_watch_nested_before.webp){fig-alt="A slider and reset button in one row, both at 10, with a separate readout mirroring the value via a Panel watcher"}
-![Quantity back at 10, via the watcher](img/08_param_watch_nested_after.webp)
+![Quantity back at 10, via the watcher](img/08_param_watch_nested_after.webp){fig-alt="The same slider and reset button after dragging the slider and then clicking reset, with the readout mirroring the quantity back at 10."}
 
 Dragging the slider, then clicking reset, both come through the watcher into `quantity`. This is the one
 place a plain Panel watcher feeding a `reactive.value` is still the right tool -- the state you want lives
@@ -465,8 +465,8 @@ def _():
 Moving the year slider keeps the same sort order and the same selected countries, at new row positions since
 their relative rank changed:
 
-![1952: sorted by life expectancy](img/09_update_before.webp)
-![1972: same sort and selection, new positions](img/09_update_after.webp)
+![1952: sorted by life expectancy](img/09_update_before.webp){fig-alt="A Panel table of countries at the year 1952, sorted by life expectancy, with two rows selected and highlighted near the top, above a Year slider at its minimum."}
+![1972: same sort and selection, new positions](img/09_update_after.webp){fig-alt="The same table at 1972 with the same sort order and the same countries selected, now at different row positions."}
 
 `Tabulator.selection` holds row **positions** in the current `.value`, not stable row identifiers --
 replacing `.value` without re-pointing `.selection` leaves the old positions pointing at whatever rows happen
@@ -516,7 +516,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ```
 
 ![No countries selected](img/10_selection_before.webp){fig-alt="Table of the 15 most populous countries with nothing selected, beside an empty line chart waiting for a selection"}
-![China, US, and Brazil selected](img/10_selection_after.webp)
+![China, US, and Brazil selected](img/10_selection_after.webp){fig-alt="The same table with China, the US, and Brazil selected, and the line chart beside it now showing their life-expectancy trends."}
 
 Cmd-clicking several rows populates the trend chart with their life-expectancy history. `table.value`
 (outside `table`'s own render function, where it's fine) turns the selected positions back into rows --

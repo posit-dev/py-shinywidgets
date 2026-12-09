@@ -157,7 +157,7 @@ Switching color schemes rebuilds the graph entirely, but the zoomed-in view from
 exactly:
 
 ![Colored by club](img/11_carry_state_before.webp){fig-alt="The graph colored by club membership, zoomed into one cluster, with a radio button set to Club"}
-![Colored by friend count, same zoom](img/11_carry_state_after.webp)
+![Colored by friend count, same zoom](img/11_carry_state_after.webp){fig-alt="The same zoomed-in cluster of the graph, now colored by friend count after switching the radio button, with the zoom exactly as before the switch"}
 
 Don't read `graph.widget` inside `graph()` itself without `reactive.isolate()` -- before the first render, that
 raises `req(False)` and cancels the output silently. Mirroring into a `reactive.value` via a separate effect (as
@@ -180,7 +180,7 @@ instead of prose.
 ```
 
 ![Nothing clicked yet](img/13_click_table_before.webp){fig-alt="The karate club graph with an empty 'Their friends' table, since no member has been clicked yet"}
-![Member 33's friends listed](img/13_click_table_after.webp)
+![Member 33's friends listed](img/13_click_table_after.webp){fig-alt="The karate club graph after clicking member 33, with the Their friends table now listing that member's neighbors instead of being empty"}
 
 ### Two synced views
 
@@ -216,7 +216,7 @@ with ui.layout_columns(col_widths=[6, 6]):
 Clicking node 33 in the left graph selects it in both, including the right graph's detail panel:
 
 ![Nothing selected](img/14_linked_views_before.webp){fig-alt="Two side-by-side graphs, colored by club and by friend count, both zoomed to the same view with nothing selected in either"}
-![Node 33 selected in both](img/14_linked_views_after.webp)
+![Node 33 selected in both](img/14_linked_views_after.webp){fig-alt="The two side-by-side graphs after clicking node 33 in the left one, with node 33 now selected in both and the right graph's detail panel filled in"}
 
 ### Legend click filters a table
 
@@ -233,7 +233,7 @@ useful.
 ```
 
 ![All members shown](img/15_legend_filter_before.webp){fig-alt="The visible-members table lists all 34 karate club members before any legend swatch has been clicked to filter by club"}
-![Filtered to Officer faction](img/15_legend_filter_after.webp)
+![Filtered to Officer faction](img/15_legend_filter_after.webp){fig-alt="The visible-members table narrowed to the Officer faction after clicking its legend swatch, instead of listing all 34 karate club members"}
 
 ## Reading widget state
 
@@ -274,7 +274,7 @@ Before any interaction, and after clicking a legend swatch (filtering to one com
 (which clears the node selection but keeps the filter):
 
 ![Nothing selected](img/07_selection_before.webp){fig-alt="A larger graph with the status panel reporting selected_node, selected_edge, and selected_node_category_values all as None"}
-![Edge selected, filter kept](img/07_selection_after.webp)
+![Edge selected, filter kept](img/07_selection_after.webp){fig-alt="The larger graph after clicking a legend swatch and then an edge, with the status panel showing the selected edge, the node selection cleared and the category filter kept"}
 
 ### `camera_state` and `layout`
 
@@ -294,7 +294,7 @@ node and already match the coordinate space you'd pass back into a new `Sigma(..
 Before any interaction, and after panning, zooming, and letting `start_layout` finish:
 
 ![Default camera, centered](img/08_camera_layout_before.webp){fig-alt="The karate club graph at its default camera position, with the status panel reporting the initial ratio, x, y, angle, and node count"}
-![Panned and zoomed in](img/08_camera_layout_after.webp)
+![Panned and zoomed in](img/08_camera_layout_after.webp){fig-alt="The karate club graph after panning, zooming in and letting the layout finish, with the status panel reporting updated camera values instead of the defaults"}
 
 ### Snapshot
 
@@ -353,7 +353,7 @@ counter keeps pace; the throttled one, capped to one read per 2 seconds, falls b
 catches up once it settles:
 
 ![Throttled counter behind](img/10_rate_limiting_during.webp){fig-alt="Mid-drag, the unthrottled counter already reads 21 while the throttled counter, capped to one read every two seconds, still reads 2"}
-![Throttled counter caught up](img/10_rate_limiting_after.webp)
+![Throttled counter caught up](img/10_rate_limiting_after.webp){fig-alt="The two camera counters after the burst has settled, with the throttled counter caught up to the unthrottled one"}
 
 ## Large data
 

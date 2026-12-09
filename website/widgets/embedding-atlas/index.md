@@ -389,8 +389,8 @@ Every example so far clicks a chart bar, since that's the gesture a browser with
 same two accessors answer to the embedding canvas's own gestures too -- shift-drag for a box, shift+⌘-drag (Ctrl
 on non-Mac) for a lasso -- because both drive the same underlying filter:
 
-![Full map, no selection](img/map_drag_before.webp)
-![A shift-drag box selects the center cluster](img/map_drag_after.webp)
+![Full map, no selection](img/map_drag_before.webp){fig-alt="An embedding-atlas explorer showing the full embedding map of 6,088 points with repo, language, and state charts, beside a table of selected rows."}
+![A shift-drag box selects the center cluster](img/map_drag_after.webp){fig-alt="The same explorer after a shift-drag box selects the center cluster of points, with the detail table updated to those rows."}
 
 ### Linked detail cards
 
@@ -574,8 +574,8 @@ with ui.card(full_screen=True):
         return f"{len(filtered()):,} rows loaded"
 ```
 
-![Closed filter, all repos](img/update_in_place_before.webp)
-![Repo switched, filter carried forward](img/update_in_place_after.webp)
+![Closed filter, all repos](img/update_in_place_before.webp){fig-alt="An embedding-atlas explorer with the Repo dropdown set to All repos and the state chart filtered to closed issues, showing 4,149 of 6,088 points."}
+![Repo switched, filter carried forward](img/update_in_place_after.webp){fig-alt="The same explorer after switching the Repo dropdown to a single repo, with the closed-issues filter carried forward."}
 
 The comment in `atlas()` reads the previous state from the `reactive.value`, not from `atlas.widget` itself.
 
@@ -637,7 +637,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ```
 
 ![All languages](img/predicate_to_plotly_before.webp){fig-alt="Embedding map with nothing filtered, next to a plotly bar chart of language mix across all 6,088 issues"}
-![Only shinychat, 100% Chat](img/predicate_to_plotly_after.webp)
+![Only shinychat, 100% Chat](img/predicate_to_plotly_after.webp){fig-alt="The embedding map filtered to only shinychat issues, next to the plotly bar chart now showing a language mix of 100% Chat."}
 
 ## Accessor reference
 
@@ -696,7 +696,7 @@ with ui.layout_columns(col_widths=[9, 3]):
 ```
 
 ![No selection yet](img/12_export_selection_before.webp){fig-alt="Embedding map with nothing selected, next to a card offering a CSV download of the current selection"}
-![139 py-shinywidgets issues selected](img/12_export_selection_after.webp)
+![139 py-shinywidgets issues selected](img/12_export_selection_after.webp){fig-alt="The embedding map with 139 py-shinywidgets issues selected, beside the card offering a CSV download of that selection."}
 
 The downloaded CSV has exactly 139 rows, every one with `repo` equal to `py-shinywidgets`, matching the
 explorer's own count.

@@ -157,7 +157,7 @@ with ui.layout_sidebar():
             return p3.Renderer(scene=sc, camera=camera, controls=[controls])
 ```
 
-![scene graph box](img/02_scene_graph_box.webp){fig-alt="Scene with a red box selected from Shape and Color dropdowns, the camera position readout updating as it's dragged to orbit"} ![scene graph torus knot](img/02_scene_graph.webp)
+![scene graph box](img/02_scene_graph_box.webp){fig-alt="Scene with a red box selected from Shape and Color dropdowns, the camera position readout updating as it's dragged to orbit"} ![scene graph torus knot](img/02_scene_graph.webp){fig-alt="The same scene after switching the Shape dropdown to a torus knot, with the camera position readout beside it"}
 
 ### Custom geometry from numpy
 
@@ -272,7 +272,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"distance: {distance:.3f}\npoint: ({point[0]:.2f}, {point[1]:.2f}, {point[2]:.2f})"
 ```
 
-![Waiting for a click](img/05_picker_before.webp) ![Hit point and distance shown](img/05_picker_after.webp)
+![Waiting for a click](img/05_picker_before.webp){fig-alt="A green torus knot on a dark canvas beside an empty Pick detail panel, before any click on the shape"} ![Hit point and distance shown](img/05_picker_after.webp){fig-alt="The same green torus knot after a click, with the Pick detail panel showing the hit distance, 3.266, and the hit point's coordinates"}
 
 `Picker.picked` stays empty regardless of clicks; use `distance` as the "has anything been clicked" sentinel, and
 `point`/`object` for the hit location and the mesh that was hit. Because the mesh is a Python-built widget (not
@@ -499,7 +499,7 @@ with ui.card(full_screen=True):
         mesh.quaternion = quat_mul(dq, mesh.quaternion)
 ```
 
-![Torus knot facing the camera](img/07_animation_t0.webp) ![Torus knot rotated to its side](img/07_animation_t1.webp)
+![Torus knot facing the camera](img/07_animation_t0.webp){fig-alt="An orange torus knot on a dark canvas, facing the camera at the start of its timer-driven rotation"} ![Torus knot rotated to its side](img/07_animation_t1.webp){fig-alt="The same orange torus knot a moment later, rotated onto its side by the reactive effect"}
 
 ### Click highlights a point
 
@@ -543,7 +543,7 @@ def _place_marker():
     marker.visible = True
 ```
 
-![No marker yet](img/10_marker_before.webp){fig-alt="A plain blue sphere mesh with no marker dropped on it yet, before any click has landed a hit point"} ![Marker dropped at clicked point](img/10_marker_after.webp)
+![No marker yet](img/10_marker_before.webp){fig-alt="A plain blue sphere mesh with no marker dropped on it yet, before any click has landed a hit point"} ![Marker dropped at clicked point](img/10_marker_after.webp){fig-alt="The same blue sphere after a click, with a marker placed at the clicked point on its surface"}
 
 ## Accessor reference
 
@@ -593,7 +593,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return f"position: ({pos})\nquaternion: ({quat})\nzoom: {cam.zoom:.2f}"
 ```
 
-![Initial camera pose](img/04_camera_before.webp){fig-alt="A blue cube beside a readout panel showing scene.camera()'s starting position, quaternion, and zoom before any orbiting"} ![Orbited to a new pose](img/04_camera_after.webp)
+![Initial camera pose](img/04_camera_before.webp){fig-alt="A blue cube beside a readout panel showing scene.camera()'s starting position, quaternion, and zoom before any orbiting"} ![Orbited to a new pose](img/04_camera_after.webp){fig-alt="The same blue cube after orbiting, with the readout panel showing the camera's new position, quaternion, and zoom"}
 
 ### Save and restore a viewpoint
 
@@ -662,7 +662,7 @@ def _restore():
     camera.zoom = zoom
 ```
 
-![Viewpoint just saved](img/09_bookmarks_saved.webp){fig-alt="A purple cube viewed from an orbited angle, beside Save/Restore viewpoint buttons and a readout showing the just-saved camera position"} ![Orbited away from the saved viewpoint](img/09_bookmarks_moved.webp) ![Restored to the saved viewpoint](img/09_bookmarks_restored.webp)
+![Viewpoint just saved](img/09_bookmarks_saved.webp){fig-alt="A purple cube viewed from an orbited angle, beside Save/Restore viewpoint buttons and a readout showing the just-saved camera position"} ![Orbited away from the saved viewpoint](img/09_bookmarks_moved.webp){fig-alt="The same purple cube orbited away from the saved viewpoint to a different angle"} ![Restored to the saved viewpoint](img/09_bookmarks_restored.webp){fig-alt="The same purple cube back at the saved viewpoint after clicking Restore viewpoint"}
 
 ## Tuning accessors
 

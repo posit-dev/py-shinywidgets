@@ -185,7 +185,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ```
 
 ![Nothing drawn yet](img/11_spatial_filter_before.webp){fig-alt="The drawing toolbar is open but nothing has been drawn yet, so the pods table beside the map is empty"}
-![Pods inside the shape](img/11_spatial_filter_after.webp)
+![Pods inside the shape](img/11_spatial_filter_after.webp){fig-alt="The same map after drawing a shape on it, with the pods table beside the map now listing the pods inside the shape."}
 
 ## Updating in place
 

@@ -255,8 +255,8 @@ Zoom in on both, then click "Re-render": the default-lifetime map snaps back to 
 the `session_lifetime()` one doesn't move, because the button's click just redisplays the exact same Python
 object:
 
-![before re-render, both zoomed](img/03_lifetimes_zoomed.webp)
-![after re-render: default resets, cached survives](img/03_lifetimes_after_rerender.webp)
+![before re-render, both zoomed](img/03_lifetimes_zoomed.webp){fig-alt="Three maps under a Re-render button: the default-lifetime and session-lifetime maps zoomed to the same street-level view, and the shared-lifetime map showing Paris."}
+![after re-render: default resets, cached survives](img/03_lifetimes_after_rerender.webp){fig-alt="The same three maps after clicking Re-render: the default-lifetime map has snapped back to its original view while the session-lifetime map keeps its zoom."}
 
 ### `shared_lifetime()` and Shiny Express
 
@@ -305,8 +305,8 @@ the map in one tab --
 
 -- updates the *other* tab's map too, with no interaction there at all:
 
-![tab B before tab A's zoom](img/03_shared_tabB_before.webp)
-![tab B after tab A's zoom](img/03_shared_tabB_after.webp)
+![tab B before tab A's zoom](img/03_shared_tabB_before.webp){fig-alt="A map of Paris in the second browser tab, shown before any zoom has been made in the first tab's copy of the map."}
+![tab B after tab A's zoom](img/03_shared_tabB_after.webp){fig-alt="The same map in the second browser tab after zooming in the first tab, now showing the changed view although nothing was done in this tab."}
 
 One more thing worth knowing about shared widgets: **accessors on a shared widget aren't scoped to a
 session.** If two users are both looking at the same `shared_lifetime()` map, `map.clicked()` reports

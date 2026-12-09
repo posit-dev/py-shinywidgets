@@ -206,7 +206,7 @@ def _mark_nearest():
     canvas.draw_idle()
 ```
 
-![No point clicked yet](img/accessor_clicked_before.webp)
+![No point clicked yet](img/accessor_clicked_before.webp){fig-alt="The same scatter plot of cars before any point has been clicked, with the detail card empty and no point circled."}
 ![Nearest car circled](img/accessor_clicked_after.webp){fig-alt="The nearest point to the last click circled in black, with the detail card reporting it as a Nissan Maxima at 3.5 L and 25 MPG highway"}
 
 `clicked()` gives you a raw `MouseEvent`, not a row -- plotnine keeps no mapping from pixels back to your data
@@ -252,8 +252,8 @@ with ui.layout_columns():
             return f"{lo:%b %Y} to {hi:%b %Y}"
 ```
 
-![Full time range shown](img/accessor_limits_before.webp)
-![Zoomed to one stretch](img/accessor_limits_after.webp)
+![Full time range shown](img/accessor_limits_before.webp){fig-alt="A line chart of unemployment in thousands from the late 1960s to 2017, shown in full beside a 'Visible window' card reading 'Feb 1965 to Aug 2017'."}
+![Zoomed to one stretch](img/accessor_limits_after.webp){fig-alt="The same line chart zoomed to one stretch of years, with the 'Visible window' card updated to the narrower date range."}
 
 `limits(ax=0)` is seeded from the figure's rendered limits, then updates (debounced 250 ms) after every zoom or
 pan step. The values are in plotnine's *transformed* coordinate space -- here matplotlib's date-number epoch, so
@@ -338,8 +338,8 @@ def _update_wave():
 
 Both plots zoomed to the same window, then the frequency slider moved to 8:
 
-![Both panels zoomed in](img/update_inplace_zoomed.webp)
-![Frequency raised to 8](img/update_inplace_after_slider.webp)
+![Both panels zoomed in](img/update_inplace_zoomed.webp){fig-alt="Two plots under a Frequency slider set to 3, a re-rendered plot on the left and an in-place plot on the right, both zoomed to the same narrow window of steep line segments."}
+![Frequency raised to 8](img/update_inplace_after_slider.webp){fig-alt="The same two plots after the slider moves to 8: the left plot resets to its full x-axis while the right keeps its zoomed window with a changed waveform."}
 
 The re-rendered plot (left) snapped back to showing the full x-axis and lost the zoom; the in-place plot (right)
 kept exactly the same window while the waveform inside it changed. `reactive.isolate()` around reading
@@ -403,8 +403,8 @@ with ui.card():
         return f"{len(visible)} months visible, average unemployment {visible.unemploy.mean():,.0f}k"
 ```
 
-![Full range on both charts](img/pattern_zoom_linked_before.webp)
-![Both charts zoomed to 1978-1991](img/pattern_zoom_linked_after.webp)
+![Full range on both charts](img/pattern_zoom_linked_before.webp){fig-alt="Two line charts over the full date range, unemployment on the left and personal savings rate on the right, above a card summarizing the 574 visible months and average unemployment."}
+![Both charts zoomed to 1978-1991](img/pattern_zoom_linked_after.webp){fig-alt="The same two charts after zooming the unemployment chart to 1978-1991, with the savings-rate chart and the summary text updated to that window."}
 
 The bottom plot and the summary text both call `top.limits()` directly -- no `reactive.value`, no
 `ax.callbacks.connect`, no separate tracking effect: Shiny's normal reactive graph (`bottom`/`summary` depend on
@@ -482,8 +482,8 @@ def _locate_click():
     found.set((drv, subset.iloc[j]))
 ```
 
-![No facet clicked yet](img/pattern_click_facet_before.webp)
-![Nearest car in the clicked panel](img/pattern_click_facet_after.webp)
+![No facet clicked yet](img/pattern_click_facet_before.webp){fig-alt="A scatter plot of highway MPG against displacement split into three facet panels (drv: 4, f, r), beside an empty 'Clicked panel' card."}
+![Nearest car in the clicked panel](img/pattern_click_facet_after.webp){fig-alt="The same faceted scatter plot after clicking inside one panel, with the 'Clicked panel' card now showing the panel and the nearest car."}
 
 `figure.get_layout_engine().plot` is the `ggplot` plotnine attached to the figure, and its
 `.facet.layout.layout` is a data frame that assigns each facet a panel number in the same order as
@@ -529,8 +529,8 @@ with ui.layout_columns():
             return "\n".join(lines)
 ```
 
-![All panels at full range](img/accessor_limits_facets_before.webp)
-![Only the drv: 4 panel zoomed](img/accessor_limits_facets_after.webp)
+![All panels at full range](img/accessor_limits_facets_before.webp){fig-alt="The same three-panel facet plot beside a 'Per-panel x ranges' card listing ax=0, ax=1, and ax=2, all at the same range of 1.33 to 7.27."}
+![Only the drv: 4 panel zoomed](img/accessor_limits_facets_after.webp){fig-alt="The same facet plot after zooming only the drv: 4 panel, with the per-panel ranges card showing a narrower range for that panel while the other two stay at the full range."}
 
 Zooming a single facet panel only changes that panel's own entry -- the other two stay at the full range,
 confirming `ax` tracks panels independently and in `figure.axes` order.

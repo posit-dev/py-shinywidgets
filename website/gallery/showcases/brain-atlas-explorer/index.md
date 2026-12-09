@@ -21,7 +21,7 @@ under the crosshair. The colormap/opacity controls restyle the existing overlay 
 no re-render, no re-sending the volumes.
 
 ![Before clicking](img/hero.webp){fig-alt="NiiVue multiplanar view of the MNI152 template with the AAL atlas overlay and the crosshair at a landmark, before any click"}
-![After clicking the brain](img/after_click.webp)
+![After clicking the brain](img/after_click.webp){fig-alt="The NiiVue brain viewer after clicking in it, with the crosshair moved and the AAL region and MNI coordinate under it reported"}
 
 ## Run it
 

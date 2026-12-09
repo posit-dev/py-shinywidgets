@@ -208,7 +208,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ```
 
 ![All 342 selected](img/10_linked_stats_table_before.webp){fig-alt="Scatter plot with no brush yet; the table beside it lists all 342 penguins by species with mean body mass"}
-![83 selected, Gentoo brushed](img/10_linked_stats_table_after.webp)
+![83 selected, Gentoo brushed](img/10_linked_stats_table_after.webp){fig-alt="The same scatter plot with a brush over the Gentoo penguins, and the table beside it now listing 83 selected penguins instead of all 342"}
 
 ## Updating in place
 
@@ -284,7 +284,7 @@ with ui.card(full_screen=True):
 ```
 
 ![Brushed, steelblue](img/09_update_spec_in_place_before.webp){fig-alt="Histogram of flipper lengths, all bars steelblue, with a gray brush selecting the 190-205 mm range"}
-![Switched to darkorange, brush cleared](img/09_update_spec_in_place_after.webp)
+![Switched to darkorange, brush cleared](img/09_update_spec_in_place_after.webp){fig-alt="The same flipper-length histogram after switching to darkorange bars, with the brush cleared so no range is selected"}
 
 Restyling really does reset the selection: the brush is present on the left and gone on the right. If your
 styling change doesn't need to survive a brush, this is still almost always the right tool -- re-rendering the
@@ -697,7 +697,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![No selections yet](img/13_export_filtered_before.webp){fig-alt="Species bar chart and flipper-length histogram with nothing brushed yet, next to a Download CSV button"}
-![Gentoo toggled off, flipper range brushed](img/13_export_filtered_after.webp)
+![Gentoo toggled off, flipper range brushed](img/13_export_filtered_after.webp){fig-alt="The same species bar chart and flipper-length histogram after toggling Gentoo off and brushing a flipper range, beside the Download CSV button"}
 
 The downloaded CSV still has every species in it: `filter_by="flipper"` picked only the brush, ignoring the
 species toggle.

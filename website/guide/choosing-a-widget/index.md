@@ -451,8 +451,8 @@ with ui.layout_columns():
 
 Before and after a real box-select drag on all three panels:
 
-![before: three identical unselected scatter plots](img/01_selection_before.webp)
-![after: plotly's dashed selection box (14 selected), altair's gray brush (4 selected), bokeh's highlighted points (46 selected)](img/01_selection_after.webp)
+![before: three identical unselected scatter plots](img/01_selection_before.webp){fig-alt="Three scatter plots from plotly, altair and bokeh side by side, identical and with no points selected"}
+![after: plotly's dashed selection box (14 selected), altair's gray brush (4 selected), bokeh's highlighted points (46 selected)](img/01_selection_after.webp){fig-alt="The same three scatter plots after a box-select drag on each: plotly shows a dashed selection box with 14 selected, altair a gray brush with 4, and bokeh highlighted points with 46"}
 
 The counts differ because each library's own axis scaling puts the drag box over a different data
 range -- not a bug. What differs is the shape of the code: plotly and bokeh read an accessor on the

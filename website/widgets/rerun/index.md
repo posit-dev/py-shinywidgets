@@ -236,8 +236,8 @@ def _stream() -> None:
 Right after mount (just the path, battery full) and some time later (robot further along, battery drained,
 more points logged, all in the same viewer instance):
 
-![Just started: path only](img/04_streaming_before.webp)
-![Robot progressed, battery drained](img/04_streaming_after.webp)
+![Just started: path only](img/04_streaming_before.webp){fig-alt="A Rerun viewer shortly after mounting, with a robot at the end of a short spiral path in a 3D view beside a robot/battery chart that has only just begun to fall"}
+![Robot progressed, battery drained](img/04_streaming_after.webp){fig-alt="The same Rerun viewer later on, with the robot further along its path, more points logged, and the battery chart dropped much lower"}
 
 ### Buttons that update the viewer
 
@@ -307,7 +307,7 @@ def _replay() -> None:
 Logging a new detection point leaves the existing scene and camera angle untouched:
 
 ![Original scene](img/06_log_more_before.webp){fig-alt="The viewer showing the robot's path and current position, before clicking Log a new detection"}
-![New detection point logged](img/06_log_more_after.webp)
+![New detection point logged](img/06_log_more_after.webp){fig-alt="The same viewer after clicking Log a new detection, with a new detection point added to the scene and the existing path and camera angle unchanged"}
 
 `update_panels()` toggles a panel's visibility from Python without touching the recording at all:
 
@@ -343,8 +343,8 @@ def _scrub() -> None:
 Dragging the slider moves the robot and both chart cursors together, exactly as if the viewer's own timeline
 had been scrubbed:
 
-![Robot at step 0](img/07_slider_scrub_before.webp)
-![Robot at a later step](img/07_slider_scrub_after.webp)
+![Robot at step 0](img/07_slider_scrub_before.webp){fig-alt="A Step slider at 0 above a Rerun viewer showing the robot on its spiral path beside a robot/speed line chart with its timeline cursor"}
+![Robot at a later step](img/07_slider_scrub_after.webp){fig-alt="The same viewer after dragging the Step slider to a later step, with the robot and the speed chart's timeline cursor both moved forward"}
 
 Prefer logging more data (or a targeted trait/method call) over re-rendering whenever the scene's identity
 hasn't changed: re-rendering tears down and reconstructs the viewer, replaying the whole recording and
@@ -379,7 +379,7 @@ def _highlight_selected_obstacle() -> None:
 ```
 
 ![No obstacle selected](img/08_selection_to_plotly_before.webp){fig-alt="A 3D scene of obstacle boxes next to a plotly scatter plot, with no obstacle selected and no points highlighted yet"}
-![Obstacle highlighted in the scatter plot](img/08_selection_to_plotly_after.webp)
+![Obstacle highlighted in the scatter plot](img/08_selection_to_plotly_after.webp){fig-alt="The same 3D obstacle scene and plotly scatter plot after selecting an obstacle, with the matching point highlighted in the scatter plot"}
 
 The same in-place-update pattern works with any renderer whose widget exposes a settable trait, e.g.
 [ipyleaflet](../ipyleaflet/index.md) or [itables](../itables/index.md).

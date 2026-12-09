@@ -175,7 +175,7 @@ def scatter_layer() -> pdk.Layer:
 Dragging the radius slider grows every circle without moving the camera at all:
 
 ![Small circles](img/restyle_before.webp){fig-alt="San Francisco bike racks drawn as small orange circles with the radius-scale slider near its low end"}
-![Larger circles, same camera](img/restyle_after.webp)
+![Larger circles, same camera](img/restyle_after.webp){fig-alt="The same bike-rack map with larger circles after dragging the radius-scale slider up, with the camera unchanged."}
 
 ### Reading `view_state` and `clicked`
 
@@ -261,7 +261,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 Panning the map narrows the in-view count; clicking a dot then shows the nearest rack's address:
 
 ![Nothing clicked yet](img/view_state_before.webp){fig-alt="Bike-rack map with a panel reporting 2213 of 2520 racks in view and no click yet"}
-![Nearest rack shown after a click](img/view_state_after.webp)
+![Nearest rack shown after a click](img/view_state_after.webp){fig-alt="The same bike-rack map after panning and clicking a dot, with the panel now showing the nearest rack's address."}
 
 ### Deck.gl tooltips
 

@@ -28,7 +28,7 @@ live, what the selected issues have in common and what single change would resol
 them.
 
 ![Before selecting](img/hero.webp){fig-alt="Embedding-atlas projection of 6,088 GitHub issues from nine Shiny-ecosystem repos colored by repo, with no region selected"}
-![After selecting a cluster](img/after_summary.webp)
+![After selecting a cluster](img/after_summary.webp){fig-alt="The same embedding-atlas projection after selecting a cluster of issues, with the sidebar updated for the selected region."}
 
 ## Run it
 

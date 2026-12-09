@@ -508,8 +508,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![No quake clicked yet](img/click_detail_before.webp)
-![Clicked the M8.1 dot](img/click_detail_after.webp)
+![No quake clicked yet](img/click_detail_before.webp){fig-alt="A dark MapLibre map of southern Mexico and Central America beside a Clicked earthquake card reading Click a dot on the map."}
+![Clicked the M8.1 dot](img/click_detail_after.webp){fig-alt="The same map after clicking the largest earthquake dot, with the card now showing details for the magnitude 8.1 quake."}
 
 ### Drawing shapes with MapboxDraw
 
@@ -608,8 +608,8 @@ def _refilter():
 The map was panned and zoomed to the Northeast before either control was touched. Switching the ramp and raising
 the filter restyles the same view, camera untouched:
 
-![Panned to the Northeast](img/update_in_place_before.webp)
-![Diverging ramp, high density only](img/update_in_place_after.webp)
+![Panned to the Northeast](img/update_in_place_before.webp){fig-alt="A map of US states shaded in an orange-red sequential ramp, below a Color ramp dropdown and a Minimum density shown slider set to 0."}
+![Diverging ramp, high density only](img/update_in_place_after.webp){fig-alt="The same map recolored with a diverging ramp and a raised minimum density filter, so only high-density states remain, with the camera unchanged."}
 
 ### Filtering without losing the viewport
 
@@ -657,7 +657,7 @@ def _filter():
 ```
 
 ![Zoomed in, unfiltered](img/filter_viewport_before.webp){fig-alt="US map zoomed to the Northeast with the minimum-magnitude filter at 0, showing every earthquake point densely"}
-![Filtered to higher magnitudes](img/filter_viewport_after.webp)
+![Filtered to higher magnitudes](img/filter_viewport_after.webp){fig-alt="The same US map after raising the minimum-magnitude slider, leaving only the higher-magnitude earthquake points."}
 
 ### Flying to a table selection
 
@@ -715,7 +715,7 @@ def _fly_to():
 ```
 
 ![Table, unselected](img/table_fly_before.webp){fig-alt="Table of the 10 strongest earthquakes by magnitude beside a world map with no row selected yet"}
-![Clicked the M8.1 row, map mid-flight](img/table_fly_after.webp)
+![Clicked the M8.1 row, map mid-flight](img/table_fly_after.webp){fig-alt="The same table and world map after clicking the row for the magnitude 8.1 earthquake, with the map partway through its flight to that location."}
 
 ## Accessor reference
 
@@ -768,8 +768,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             )
 ```
 
-![Just loaded, nothing clicked](img/reactive_read_before.webp)
-![Panned south, point clicked](img/reactive_read_after.webp)
+![Just loaded, nothing clicked](img/reactive_read_before.webp){fig-alt="A dark MapLibre map of Paris beside a Map state card listing view_state center, zoom 11, bounds, bearing, and pitch, with clicked reading nothing clicked yet."}
+![Panned south, point clicked](img/reactive_read_after.webp){fig-alt="The same Map state card after panning the map south and clicking a point, with view_state updated and the clicked coordinates filled in."}
 
 `view_state()["bounds"]` gives the visible viewport as `{_sw: {lng, lat}, _ne: {lng, lat}}` (note the underscores --
 that's MapLibre GL JS's own `LngLatBounds` field naming). `clicked()` is the same bare lng/lat described under
@@ -841,7 +841,7 @@ def _count_slow():
         n_slow.set(n_slow.get() + 1)
 ```
 
-![Partway through the burst](img/rate_before.webp)
+![Partway through the burst](img/rate_before.webp){fig-alt="Two Paris maps partway through a burst of rapid view changes, with the unthrottled and debounced read counters still counting up."}
 ![Burst settled](img/rate_after.webp){fig-alt="Two Paris maps after a fast pan burst: the unthrottled reader logged 12 reads, the debounced one only 3"}
 
 The default map's counter climbs with every change; the debounced map collapses the whole burst into a couple of

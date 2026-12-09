@@ -134,7 +134,7 @@ arms the Identify tool so a plain click opens that popup (normally a user turns 
 ```
 
 ![No popup open](img/03_styling_and_popups_before.webp){fig-alt="Population-density choropleth with a fill-opacity slider and color picker open, no popup shown yet"}
-![Popup open on a clicked state](img/03_styling_and_popups_after.webp)
+![Popup open on a clicked state](img/03_styling_and_popups_after.webp){fig-alt="The same population-density choropleth with a popup open on a clicked state, showing that state's chosen fields"}
 
 ### Export as an image
 
@@ -214,7 +214,7 @@ with no extra round trip.
 ```
 
 ![No state clicked](img/06_events_and_detail_card_before.webp){fig-alt="Population-density choropleth with the Identify tool armed and an empty detail card reading click land to select one"}
-![Clicked state's density shown](img/06_events_and_detail_card_after.webp)
+![Clicked state's density shown](img/06_events_and_detail_card_after.webp){fig-alt="The same choropleth after clicking a state, with the detail card now showing that state's population density"}
 
 `on_click()`'s event is `{"lngLat": [lng, lat], "features": [...]}` -- `features` is only present (and only
 populated) for layers Identify is armed on; it's `[]` for a click that misses every identifiable layer, never
@@ -250,8 +250,8 @@ def _():
     map.widget.set_center(lng, lat, zoom=9)
 ```
 
-![No city chosen yet](img/08_driving_from_inputs_before.webp)
-![Jumped to San Francisco](img/08_driving_from_inputs_after.webp)
+![No city chosen yet](img/08_driving_from_inputs_before.webp){fig-alt="A Jump to a city dropdown set to New York beside a GeoLibre map with its Layers panel open, zoomed in on the New York area"}
+![Jumped to San Francisco](img/08_driving_from_inputs_after.webp){fig-alt="The same app after choosing San Francisco from the dropdown, with the map now centered on San Francisco"}
 
 ### Flying with an extended task
 
@@ -280,8 +280,8 @@ def _():
     fly_to_city.invoke(*CITIES[input.city()])
 ```
 
-![No city chosen yet](img/09_fly_to_async_before.webp)
-![Flew to San Francisco](img/09_fly_to_async_after.webp)
+![No city chosen yet](img/09_fly_to_async_before.webp){fig-alt="A Fly to a city dropdown set to New York above a Fly there (animated) button, beside a GeoLibre map zoomed out over the central United States and a readout reading none"}
+![Flew to San Francisco](img/09_fly_to_async_after.webp){fig-alt="The same app after flying to San Francisco, with the map now centered on San Francisco"}
 
 ### Camera from a table
 
@@ -339,7 +339,7 @@ settings, and more.
 ```
 
 ![Just loaded](img/07_reading_project_state_before.webp){fig-alt="Map of the US States layer next to a code panel printing the live project's center, zoom, bbox, and layer names as JSON"}
-![Panned to a new area](img/07_reading_project_state_after.webp)
+![Panned to a new area](img/07_reading_project_state_after.webp){fig-alt="The same map and JSON project panel after panning to a new area, with the printed center and bounding box changed"}
 
 On the very first render, before the browser has echoed anything back, `project["mapView"]` has
 `center`/`zoom`/`bearing`/`pitch` but not yet `bbox` -- read it with `.get()`, or `req()` it, rather than indexing

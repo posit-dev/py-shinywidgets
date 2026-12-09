@@ -226,8 +226,8 @@ def camera_unchanged():
     return f"camera position = ({cam.position[0]:.2f}, {cam.position[1]:.2f}, {cam.position[2]:.2f})"
 ```
 
-![Default size and color](img/09_inplace_before.webp)
-![Bigger, blue, same camera](img/09_inplace_after.webp)
+![Default size and color](img/09_inplace_before.webp){fig-alt="An ipyvolume 3D scatter of small reddish points in a cube, with Point size and Color controls above it and a camera position readout below"}
+![Bigger, blue, same camera](img/09_inplace_after.webp){fig-alt="The same 3D scatter after enlarging the points and changing their color to blue, with the camera view unchanged"}
 
 In-place updates beat re-rendering whenever the *shape* of the data doesn't change: the browser already
 has the point cloud, so there's no reason to re-send it or reset the view. Re-render instead when the
@@ -289,7 +289,7 @@ def _sync_chase_camera():
 Orbiting the left figure moves the right one to match, in the same reactive cycle:
 
 ![Before orbiting](img/10_linked_before.webp){fig-alt="Two identical scatters side by side, in orange and blue, both at their starting camera angle before either has been orbited"}
-![After orbiting: the chase view matches](img/10_linked_after.webp)
+![After orbiting: the chase view matches](img/10_linked_after.webp){fig-alt="The two side-by-side scatters after orbiting the left one, with the right one's camera now rotated to match it"}
 
 ### Table-linked highlight
 
@@ -360,7 +360,7 @@ with ui.layout_columns():
 ```
 
 ![No row selected](img/11_table_before.webp){fig-alt="A 12-row iris table next to a 3D scatter with no point highlighted, since no table row has been clicked yet"}
-![Row selected: point highlighted](img/11_table_after.webp)
+![Row selected: point highlighted](img/11_table_after.webp){fig-alt="The iris data table with one row selected, beside the 3D scatter where the matching point is now highlighted"}
 
 Clicking a second, different row relocates the highlight correctly -- unlike ipyvolume's native `selected`
 mechanism, which gets stuck on the first point it ever highlights:
@@ -440,7 +440,7 @@ with ui.layout_columns():
             return fig
 ```
 
-![Marker before pressing Play](img/12_sequence_before.webp)
+![Marker before pressing Play](img/12_sequence_before.webp){fig-alt="The 3D Lorenz attractor with its comet and the speed chart, before pressing Play, with the chart's vertical marker at its starting position"}
 ![During playback](img/12_sequence_after.webp){fig-alt="Mid-playback, the comet has moved further along the Lorenz attractor and the vertical marker on the speed chart has advanced to match"}
 
 ## Accessor reference

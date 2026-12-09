@@ -235,8 +235,8 @@ before either button, still at "2 km" after in-place, back to the map's default 
 re-render:
 
 ![lonboard zoomed in](img/02_lonboard_zoomed.webp){fig-alt="A lonboard map zoomed into one tile, before clicking either the in-place update or re-render button"}
-![lonboard after in-place, camera preserved](img/02_lonboard_after_inplace.webp)
-![lonboard after re-render, camera reset to default extent](img/02_lonboard_after_rerender.webp)
+![lonboard after in-place, camera preserved](img/02_lonboard_after_inplace.webp){fig-alt="The same lonboard map after the in-place update, still zoomed in with the scale bar at 2 km, so the camera was preserved."}
+![lonboard after re-render, camera reset to default extent](img/02_lonboard_after_rerender.webp){fig-alt="The lonboard map after the re-render, with the camera reset to the default fit-to-data view and a 5 km scale bar."}
 
 ### When "in-place" doesn't actually save bytes
 
@@ -387,14 +387,14 @@ def plot():
 100,000 points, all three scatter-style renderers, all rendered successfully and panned/zoomed interactively in
 the browser:
 
-![plotly scattergl, 100k points](img/04_bigdata_plotly_100k.webp)
+![plotly scattergl, 100k points](img/04_bigdata_plotly_100k.webp){fig-alt="A plotly scattergl chart of 100,000 points forming a dense blue elliptical cloud centered near zero on both axes."}
 ![jscatter, 100k points](img/05_bigdata_jscatter_100k.webp){fig-alt="A jupyter-scatter plot of 100,000 points rendered as a dense circular cloud, panned and zoomed interactively"}
 ![lonboard, 100k points](img/06_bigdata_lonboard_100k.webp){fig-alt="A lonboard map of 100,000 points rendered as a dense gray scatter over the same region, panned and zoomed interactively"}
 
 100,000 points again, but the two new rows -- a rasterized image (datashader) instead of individual marks, and
 embedding-atlas's GPU map plus its auto-generated table:
 
-![datashader rasterize, 100k points](img/15_bigdata_datashader_100k.webp)
+![datashader rasterize, 100k points](img/15_bigdata_datashader_100k.webp){fig-alt="A datashader rasterized image of 100,000 points as a red-to-yellow density heat map, with a Count color bar and a Bokeh toolbar beside it."}
 ![embedding-atlas, 100k points](img/16_bigdata_embedding_atlas_100k.webp){fig-alt="An embedding-atlas scatter and auto-generated table of 100,000 points, rendered and explorable at the same scale"}
 
 [`examples/15_bigdata_datashader.py`](examples/15_bigdata_datashader.py),

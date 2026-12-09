@@ -27,7 +27,7 @@ spike is gone; the mode sits at about 12 knots, and the "Didn't slow down" table
 vessels that kept up speed.
 
 ![Before brushing](img/hero.webp){fig-alt="Lonboard map of 2.68 million AIS vessel pings across US waters, with no Mosaic brush selection applied yet"}
-![After brushing a region](img/after_brush.webp)
+![After brushing a region](img/after_brush.webp){fig-alt="The lonboard vessel map after brushing a region, with the speed histogram and the Didn't slow down table reflecting only pings inside the brush"}
 
 ## Run it
 

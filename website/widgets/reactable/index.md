@@ -469,8 +469,8 @@ def _():
         w.props = {**w.props, "defaultPageSize": input.page_size()}
 ```
 
-![page size at its default](img/12_inplace_props_before.webp)
-![page size dragged to 15](img/12_inplace_props_after.webp)
+![page size at its default](img/12_inplace_props_before.webp){fig-alt="A reactable table of car manufacturers, models and prices, showing 6 rows per page with a Rows per page slider set to 6 above it"}
+![page size dragged to 15](img/12_inplace_props_after.webp){fig-alt="The same table after dragging the Rows per page slider to 15, so each page now shows more rows"}
 
 The same pattern updates the table's **data**, not just its non-data props. Reassign `.widget.props` with a new
 `"data"` entry -- mutating `.widget.props["data"]` in place without reassigning the dict never syncs -- and the
@@ -491,8 +491,8 @@ def _():
     w.props = {**w.props, "data": {**w.props["data"], "price": prices}}
 ```
 
-![sorted by price ascending](img/13_update_data_before.webp)
-![updated in place, sort preserved](img/13_update_data_after.webp)
+![sorted by price ascending](img/13_update_data_before.webp){fig-alt="A reactable table of cars sorted by price ascending, with Re-render and Update in place buttons above it"}
+![updated in place, sort preserved](img/13_update_data_after.webp){fig-alt="The same table after Update in place, with its values refreshed and the ascending sort by price still applied"}
 
 Use re-render when the data actually changes shape (different columns, a totally different query) or when you
 want the clean-slate reset. Use the in-place form when you're refreshing values the user is already looking at
@@ -551,7 +551,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![nothing selected](img/08_selected_rows_before.webp){fig-alt="No checkboxes selected yet, with the selected_rows() panel on the right showing an empty list"}
-![1st and 3rd rows checked](img/08_selected_rows_after.webp)
+![1st and 3rd rows checked](img/08_selected_rows_after.webp){fig-alt="The table after checking its first and third rows, with the selected_rows() panel on the right now reporting those two rows instead of an empty list"}
 
 ### `page()` and `sorted()`
 
@@ -708,7 +708,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![nothing checked yet](img/17_export_selected_before.webp){fig-alt="No rows checked yet, next to an Export panel with a Download selected as CSV button"}
-![two rows checked, ready to download](img/17_export_selected_after.webp)
+![two rows checked, ready to download](img/17_export_selected_after.webp){fig-alt="The table with two rows checked, beside the Export panel whose Download selected as CSV button is now ready to export those rows"}
 
 ### Rate limiting
 

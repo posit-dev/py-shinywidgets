@@ -323,8 +323,8 @@ def _set_filter():
     chooser.widget.filter_pattern = None if f == "none" else [f"*.{f}"]
 ```
 
-![Hidden files on, filtered to `*.csv`](img/python_controlled_before.webp)
-![Jumped to `data/`, still filtered](img/python_controlled_after.webp)
+![Hidden files on, filtered to `*.csv`](img/python_controlled_before.webp){fig-alt="A file chooser app with sidebar controls (Jump to root, Show hidden files checked, Filter *.csv) beside a chooser listing data and src folders with no selection."}
+![Jumped to `data/`, still filtered](img/python_controlled_after.webp){fig-alt="The same app after jumping to the data folder, with the chooser now listing that folder's contents while the *.csv filter stays applied."}
 
 Re-running the decorated function would tear down and rebuild the whole chooser, losing any in-flight dialog
 state, on every sidebar change. Driving `.widget`'s setters from a `@reactive.effect` instead leaves the user's
@@ -414,7 +414,7 @@ with ui.layout_columns(col_widths=(6, 6)):
 `filter_pattern=["*.csv"]` keeps `README.txt` out of the listing entirely -- opening the dialog shows only
 `gapminder_2007.csv` and `tips.csv`. A `req()`-gated calc with no value yet is a normal state, not an error.
 
-![Nothing picked, panels empty](img/data_preview_before.webp)
+![Nothing picked, panels empty](img/data_preview_before.webp){fig-alt="The same file chooser app before any file is picked, with the data table and scatter plot panels empty."}
 ![`gapminder_2007.csv` picked](img/data_preview_after.webp){fig-alt="gapminder_2007.csv picked from a sandboxed data directory, filling a searchable table and a life-expectancy-vs-GDP scatter plot"}
 
 The same shape works for a file count, a total size, a thumbnail grid, or a second chooser scoped to the one

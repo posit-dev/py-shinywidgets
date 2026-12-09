@@ -194,7 +194,7 @@ def readout():
     return f"mm: ({mm[0]:.1f}, {mm[1]:.1f}, {mm[2]:.1f})\nintensity: {value:.1f}"
 ```
 
-![Seeded at the volume center](img/07_location_before.webp)
+![Seeded at the volume center](img/07_location_before.webp){fig-alt="The same multiplanar brain view with the crosshair at the center of the volume, before any click, and the readout below showing that center location"}
 ![Clicked a voxel](img/07_location_after.webp){fig-alt="Multiplanar view with the crosshair moved off-center; the readout below prints its mm coordinates and intensity"}
 
 `location()` is never `None`: it's seeded with the volume center until the first click or drag.
@@ -297,8 +297,8 @@ def _():
     brain.widget.set_opacity(1, input.opacity())
 ```
 
-![Threshold |z| = 2.3](img/03_stat_overlay_default.webp)
-![Threshold |z| = 4.0](img/03_stat_overlay_highthresh.webp)
+![Threshold |z| = 2.3](img/03_stat_overlay_default.webp){fig-alt="A multiplanar brain scan with orange statistical overlay patches, beside controls for Colormap warm, Threshold |z| set to 2.3 and Opacity 0.8"}
+![Threshold |z| = 4.0](img/03_stat_overlay_highthresh.webp){fig-alt="The same brain scan and statistical overlay with the Threshold |z| slider raised to 4.0"}
 
 ### Scrubbing 4D frames
 
@@ -382,7 +382,7 @@ def _():
 [`examples/11_jump_crosshair.py`](examples/11_jump_crosshair.py) (needs `nibabel`)
 
 ![Left amygdala](img/11_jump_before.webp){fig-alt="Crosshair jumped to the left amygdala after picking it from the landmark dropdown"}
-![Left motor cortex (hand knob)](img/11_jump_after.webp)
+![Left motor cortex (hand knob)](img/11_jump_after.webp){fig-alt="The same brain view after picking Left motor cortex (hand knob) from the landmark dropdown, with the crosshair jumped to that location"}
 
 Setting `scene.crosshair_pos` moves the crosshair in the browser immediately; it does **not** trigger
 `location()` or `on_location_change` (those only fire for events the browser itself originates), so a jump like
@@ -436,8 +436,8 @@ def profile():
 [`examples/10_timeseries_4d.py`](examples/10_timeseries_4d.py) (needs `nibabel`; downloads a demo scan on first
 run)
 
-![No voxel clicked yet](img/10_timeseries_before.webp)
-![Time course for a clicked voxel](img/10_timeseries_after.webp)
+![No voxel clicked yet](img/10_timeseries_before.webp){fig-alt="A grayscale 4D brain scan with its red crosshair at the default position above an empty plot titled Click the scan to plot a voxel's time course"}
+![Time course for a clicked voxel](img/10_timeseries_after.webp){fig-alt="The same app after clicking a voxel, with the crosshair moved and a line plot of signal across frames below, titled Voxel (26, 22, 2)"}
 
 The [atlas explorer](gallery/showcase_atlas_explorer.py) combines this pattern with the atlas-label lookup and
 the landmark dropdown into one app.

@@ -187,7 +187,7 @@ def _reset_hist():
     bar_generation.set(bar_generation() + 1)
 ```
 
-![Scatter and bar both drawn](img/06_clear_and_reset_before.webp)
+![Scatter and bar both drawn](img/06_clear_and_reset_before.webp){fig-alt="A ScatterWidget canvas with two classes of drawn points beside a BarWidget with four raised bars, above a status line reading scatter: 16 points | bar: 4 raised bins."}
 ![Both cleared](img/06_clear_and_reset_after.webp){fig-alt="Both widgets reset: the scatter canvas cleared in place and the bar chart reset by re-rendering, both now empty"}
 
 ## Linking widgets
@@ -245,8 +245,8 @@ lines up visually with where you drew.
             return fig
 ```
 
-![Only one class drawn](img/07_classifier_boundary_before.webp)
-![Decision boundary fit across both classes](img/07_classifier_boundary_after.webp)
+![Only one class drawn](img/07_classifier_boundary_before.webp){fig-alt="A drawing canvas for class a with no points yet, beside an empty k-NN decision boundary panel that asks for points of both classes."}
+![Decision boundary fit across both classes](img/07_classifier_boundary_after.webp){fig-alt="The same pair after drawing both classes, with the k-NN decision regions now shaded underneath the points."}
 
 The [gallery template](gallery/template_classifier_playground.py) adds a neighbor-count slider and a clear
 button to this pattern.
@@ -399,8 +399,8 @@ def state():
     return f"{len(data)} points synced to Python, across batches {batches}"
 ```
 
-![First stroke not yet synced](img/04_reading_drawn_data_after_stroke1.webp)
-![Second stroke flushes both](img/04_reading_drawn_data_after.webp)
+![First stroke not yet synced](img/04_reading_drawn_data_after_stroke1.webp){fig-alt="A drawing canvas with a few blue points after the first stroke, above a status line reading 0 points synced to Python, across batches []."}
+![Second stroke flushes both](img/04_reading_drawn_data_after.webp){fig-alt="The same canvas after a second stroke, with the status line now reporting the points from both strokes synced to Python."}
 
 ### `data` (`BarWidget`)
 

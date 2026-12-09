@@ -158,7 +158,7 @@ def window():
 ```
 
 ![Full range shown](img/accessor_limits_before.webp){fig-alt="Growing-amplitude oscillation shown in full, x-axis spanning -5 to 105 and y-axis -1.09 to 6.12"}
-![Zoomed to one stretch](img/accessor_limits_after.webp)
+![Zoomed to one stretch](img/accessor_limits_after.webp){fig-alt="The same growing-amplitude oscillation zoomed to one stretch of the x-axis instead of the full range."}
 
 `limits(ax=0)` is seeded from the figure's rendered limits, then updates after every zoom or pan step --
 including ones made from Python (e.g. `ax.set_xlim(...)` in an effect). It can't be read inside the plot's own
@@ -216,8 +216,8 @@ def summary():
     )
 ```
 
-![Full series, no summary yet](img/coordinate_zoom_summary_before.webp)
-![Zoomed in, summary shown](img/coordinate_zoom_summary_after.webp)
+![Full series, no summary yet](img/coordinate_zoom_summary_before.webp){fig-alt="A line chart of hourly power demand across 2024 and 2025 showing a seasonal wave, with a text readout below giving the hours visible, mean, and peak."}
+![Zoomed in, summary shown](img/coordinate_zoom_summary_after.webp){fig-alt="The same demand chart zoomed into a shorter stretch, with the readout below updated to the visible hours' count, mean, and peak."}
 
 ### Click drives a detail card
 
@@ -262,7 +262,7 @@ manager with no return value, so a `@render.ui` function that needs to build and
 `shiny.ui` module instead.
 
 ![Nothing clicked yet](img/coordinate_click_detail_before.webp){fig-alt="Stock closing-price chart with no date clicked yet, so no detail card has appeared"}
-![Price shown for a clicked date](img/coordinate_click_detail_after.webp)
+![Price shown for a clicked date](img/coordinate_click_detail_after.webp){fig-alt="The same stock closing-price chart after clicking a date, with a detail card now showing the price for that date."}
 
 ### Box-select drives a filtered table
 
@@ -392,8 +392,8 @@ def _():
 
 Both panels zoomed to the same region, then the frequency slider moved from 3 to 8:
 
-![Both panels zoomed in](img/inplace_vs_rerender_zoomed.webp)
-![Frequency raised to 8](img/inplace_vs_rerender_after_slider.webp)
+![Both panels zoomed in](img/inplace_vs_rerender_zoomed.webp){fig-alt="Two plots under a Frequency slider set to 3, a re-rendered figure on the left and an in-place figure on the right, both zoomed to the same region of steep blue line segments."}
+![Frequency raised to 8](img/inplace_vs_rerender_after_slider.webp){fig-alt="The same two plots after raising the slider to 8: the left plot resets to its full x-axis range while the right keeps its zoomed window with a restyled line."}
 
 The left panel snaps back to the full x-axis range (a fresh `Figure`, fresh axes limits); the right panel keeps
 the exact zoomed window while its line restyles underneath. `reactive.isolate()` around the `.widget` read keeps
@@ -626,7 +626,7 @@ def summary():
 ```
 
 ![No points selected](img/rectangle_selector_before.webp){fig-alt="Miles-per-gallon vs. weight scatter plot with matplotlib's own rectangle selector active and zero cars currently boxed"}
-![Points inside the box highlighted](img/rectangle_selector_after.webp)
+![Points inside the box highlighted](img/rectangle_selector_after.webp){fig-alt="The same scatter plot after dragging a box with the rectangle selector, with the points inside the box now highlighted."}
 
 Keep a reference to the selector (`fig._selector = ...` above): matplotlib selectors stop working once garbage
 collected. The same goes for connecting a raw event, such as mouse movement:

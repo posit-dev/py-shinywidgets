@@ -149,7 +149,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             return render.DataGrid(rows[["country", "lifeExp", "gdpPercap"]])
 ```
 
-![No countries lassoed yet](img/lasso_table_before.webp)
+![No countries lassoed yet](img/lasso_table_before.webp){fig-alt="The same bqplot scatter plot of countries before any lasso is drawn, with the table beside it still empty"}
 ![Lassoed countries listed](img/lasso_table_after.webp){fig-alt="An orange lasso drawn over a cluster of countries, with a table beside it listing their life expectancy and GDP per capita"}
 
 `selected_rows(df)` maps a mark's selection back into rows of `df` -- no manual index bookkeeping, and it
@@ -209,7 +209,7 @@ with ui.layout_columns(col_widths=[7, 5]):
             )
 ```
 
-![No visit clicked yet](img/click_detail_before.webp)
+![No visit clicked yet](img/click_detail_before.webp){fig-alt="The same scatter plot of visits before any point is clicked, with the detail card beside it empty"}
 ![Visit details shown](img/click_detail_after.webp){fig-alt="A clicked point's detail card reading Sat Dinner, party of 2, bill $17.92, tip $4.08 (23%)"}
 
 `interactions={"click": "select", "hover": "tooltip"}` turns on click-select, which replaces a mark's default
@@ -274,8 +274,8 @@ def _update_inplace():
     fig.marks[0].y = np.sin(x + phase)
 ```
 
-![Both panels zoomed in](img/inplace_zoomed.webp)
-![Re-render reset, in-place kept its zoom](img/inplace_after_change.webp)
+![Both panels zoomed in](img/inplace_zoomed.webp){fig-alt="Two line charts under a Phase shift slider set to 0, both zoomed into the same section of a curve, with the left chart labeled re-render and the right in-place"}
+![Re-render reset, in-place kept its zoom](img/inplace_after_change.webp){fig-alt="The same two charts after the Phase shift slider moves to 4.5: the left re-rendered chart shows a full wave again, while the right in-place chart keeps its zoom"}
 
 Both panels were zoomed in identically before the phase slider moved. `reactive.isolate()` around `.widget`
 keeps this effect's only reactive dependency on `input.phase()` -- reading `.widget` directly would also make
@@ -506,7 +506,7 @@ def _highlight_right():
 ```
 
 ![No countries brushed](img/linked_brushing_before.webp){fig-alt="Two unlinked scatter plots, GDP vs. life expectancy and population vs. life expectancy, before any countries are brushed"}
-![Matching countries highlighted on both](img/linked_brushing_after.webp)
+![Matching countries highlighted on both](img/linked_brushing_after.webp){fig-alt="The same two scatter plots after brushing some countries, with the matching countries highlighted in both plots"}
 
 ## Accessor reference
 
@@ -575,7 +575,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![Nothing selected yet](img/selection_before.webp){fig-alt="A total_bill-vs-tip scatter plot next to an empty selected-row table before any point is clicked"}
-![Point selected, row shown](img/selection_after.webp)
+![Point selected, row shown](img/selection_after.webp){fig-alt="The same total_bill-vs-tip scatter plot after clicking a point, with that point's row now shown in the selected-row table"}
 
 ### `selected_rows()`
 
@@ -646,8 +646,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![No range brushed yet](img/brush_before.webp)
-![Range brushed, stats shown](img/brush_after.webp)
+![No range brushed yet](img/brush_before.webp){fig-alt="A histogram of total bills with no brush drawn, beside a Bills in the brushed range panel prompting the user to drag across the histogram"}
+![Range brushed, stats shown](img/brush_after.webp){fig-alt="The same histogram with a range of bars brushed and highlighted, and the side panel reading $17.30-$31.69: 101 bills with their average tip"}
 
 ### Across a re-render
 
@@ -705,8 +705,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield plot.selected_rows(points).to_csv(index=False)
 ```
 
-![Points brushed, nothing downloaded yet](img/17_download_selection_before.webp)
-![CSV downloaded with the brushed rows](img/17_download_selection_after.webp)
+![Points brushed, nothing downloaded yet](img/17_download_selection_before.webp){fig-alt="A scatter plot of blue points titled Brush a region, then download, beside an enabled Download brushed points as CSV button, with no brush rectangle visible"}
+![CSV downloaded with the brushed rows](img/17_download_selection_after.webp){fig-alt="The same scatter plot with a rectangular brush over its left portion, and the Download brushed points as CSV button grayed out after the download"}
 
 ### Rate limiting
 
@@ -912,8 +912,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"y = {slope:.2f}x + {intercept:.2f}"
 ```
 
-![Original points and fit line](img/draggable_before.webp)
-![A point dragged, fit line updated](img/draggable_after.webp)
+![Original points and fit line](img/draggable_before.webp){fig-alt="A scatter plot of blue draggable points with a dashed red regression line, and a side panel reading y = 2.14x + -0.66"}
+![A point dragged, fit line updated](img/draggable_after.webp){fig-alt="The same plot after one point is dragged to a new position, with the dashed fit line and the equation in the side panel updated to match"}
 
 ## Large data
 

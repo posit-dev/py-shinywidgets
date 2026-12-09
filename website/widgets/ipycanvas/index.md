@@ -136,8 +136,8 @@ clearing the ink never touches the background:
             canvas[1].clear()  # only the ink layer is erased
 ```
 
-![Grid and ink layers drawn](img/multicanvas_before.webp)
-![Ink cleared, grid intact](img/multicanvas_after.webp)
+![Grid and ink layers drawn](img/multicanvas_before.webp){fig-alt="A MultiCanvas with a faint dotted grid on the background layer and three colored squares, yellow, red and green, drawn on the ink layer, above a Clear sketch button"}
+![Ink cleared, grid intact](img/multicanvas_after.webp){fig-alt="The same MultiCanvas after clicking Clear sketch, with the colored squares gone and the dotted grid on the background layer still in place"}
 
 ### Pushing pixels with `put_image_data`
 
@@ -275,8 +275,8 @@ def _draw_points():
         c.fill_circle(x, y, 6)
 ```
 
-![No points clicked yet](img/click_to_table_before.webp)
-![Points placed, table filled](img/click_to_table_after.webp)
+![No points clicked yet](img/click_to_table_before.webp){fig-alt="A blank beige canvas beside a Points table with only x and y column headers and no rows, before any click"}
+![Points placed, table filled](img/click_to_table_after.webp){fig-alt="The same canvas after clicking to place several points, with each point drawn on it and the Points table now filled with their x and y coordinates"}
 
 ### Keyboard events
 
@@ -294,8 +294,8 @@ def on_key(key, shift_key, ctrl_key, meta_key):
 c.on_key_down(on_key)
 ```
 
-![Canvas not focused yet](img/keyboard_before.webp)
-![Focused, square moved with arrow keys](img/keyboard_after.webp)
+![Canvas not focused yet](img/keyboard_before.webp){fig-alt="A small purple square on a canvas that prompts to click it and use the arrow keys, beside a Last key card reading '(click the canvas first)'"}
+![Focused, square moved with arrow keys](img/keyboard_after.webp){fig-alt="The same canvas after clicking it and pressing arrow keys, with the purple square moved from its start and the Last key card now showing the most recent key"}
 
 ### Reading pixels with `.read()`
 
@@ -387,7 +387,7 @@ def _force_rerender():
     rerender_trigger.set(rerender_trigger() + 1)
 ```
 
-![Stroke kept, square recolored in place](img/inplace_after_color.webp)
+![Stroke kept, square recolored in place](img/inplace_after_color.webp){fig-alt="The canvas after the square was recolored in place, with the hand-drawn stroke still visible alongside it"}
 ![Re-rendered, stroke lost](img/inplace_after_rerender.webp){fig-alt="After a forced re-render, the canvas shows only the recolored square with the hand-drawn stroke gone"}
 
 The hand-drawn stroke survives the in-place color change but disappears after the forced re-render, while the
@@ -436,7 +436,7 @@ def _highlight_selected():
 ```
 
 ![Nothing selected](img/table_to_canvas_before.webp){fig-alt="A table of eight Big Dipper star names with none selected, next to a canvas plotting the stars with no highlight ring"}
-!["Mizar" selected and ringed](img/table_to_canvas_after.webp)
+!["Mizar" selected and ringed](img/table_to_canvas_after.webp){fig-alt="The same Big Dipper table and star canvas after selecting the Mizar row, with a highlight ring now drawn around the Mizar star on the canvas"}
 
 ## Large data
 

@@ -229,7 +229,7 @@ def _resize():
 Moving the slider resizes the markers without touching the zoom:
 
 ![Zoomed in](img/update_in_place_before.webp){fig-alt="A gapminder scatter plot zoomed into part of the GDP range with the marker-size slider still at its default small value"}
-![Slider moved to 20](img/update_in_place_after.webp)
+![Slider moved to 20](img/update_in_place_after.webp){fig-alt="The same zoomed-in gapminder scatter after moving the marker-size slider to 20, with the markers larger and the zoom unchanged"}
 
 `with plot.widget.batch_update():` sends many property changes as one update. Its sibling,
 `plot.widget.batch_animate(duration=..., easing=...)`, tweens the changes smoothly -- the
@@ -328,7 +328,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ```
 
 ![Full range](img/relayout_filter_before.webp){fig-alt="A gapminder scatter plot showing the full life-expectancy range, with a bar chart beside it averaging GDP per capita across all continents"}
-![Zoomed to high life expectancy](img/relayout_filter_after.webp)
+![Zoomed to high life expectancy](img/relayout_filter_after.webp){fig-alt="The scatter zoomed to high life expectancy, with the bar chart beside it recomputed to average GDP per capita for only the countries in view"}
 
 ## Accessor reference
 
@@ -789,7 +789,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![Lassoed, not yet read](img/read_on_demand_lassoed.webp)
+![Lassoed, not yet read](img/read_on_demand_lassoed.webp){fig-alt="The scatter after lassoing a group of points, with the Export panel not yet reading the selection until the button is clicked"}
 ![After clicking Export](img/read_on_demand_exported.webp){fig-alt="After clicking Export, the panel reporting the lassoed selection's country count and mean life expectancy, read only at that moment"}
 
 ### Rate limiting

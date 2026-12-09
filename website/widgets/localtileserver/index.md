@@ -133,7 +133,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![Before clicking](img/03_click_before.webp){fig-alt="Map over a Colorado mountain area with the side panel prompting 'Click the map to sample the DEM there'"}
-![Elevation at the clicked point](img/03_click_after.webp)
+![Elevation at the clicked point](img/03_click_after.webp){fig-alt="The same map over the Colorado mountains after clicking a point, with the side panel now showing the elevation sampled at that spot"}
 
 `client.point()` returns a `PointData`; `.array` is the per-band value at that coordinate -- index `[0]` for a
 single-band DEM, or keep the whole array for an RGB raster.
@@ -197,8 +197,8 @@ def _restyle():
     map.widget.layers[1].url = url
 ```
 
-![True color, full range](img/02_restyle_before.webp)
-![One band, magma, narrowed range](img/02_restyle_after.webp)
+![True color, full range](img/02_restyle_before.webp){fig-alt="An aerial true-color map of San Francisco beside a sidebar with Band set to True color, Colormap greys, and a Value range slider spanning 0 to 255"}
+![One band, magma, narrowed range](img/02_restyle_after.webp){fig-alt="The same San Francisco map restyled to show a single band in the magma colormap with a narrowed value range, at the same pan and zoom"}
 
 The sidebar counts calls to `map()`: changing the band, colormap, or range leaves it at 1, so the map keeps its
 pan and zoom while the tiles change. Pass `client=True` to `get_tile_url()`; the default returns a URL only the
@@ -261,7 +261,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ```
 
 ![Before drawing](img/04_draw_before.webp){fig-alt="Bahamas raster map with drawing tools enabled and an empty band-1 histogram beside it, before anything is drawn"}
-![Box drawn over the reef](img/04_draw_after.webp)
+![Box drawn over the reef](img/04_draw_after.webp){fig-alt="The same Bahamas raster map with a box drawn over the reef, and the band-1 histogram beside it now filled in for the pixels inside the box"}
 
 `hist` re-renders on purpose: each new shape holds a different number of pixels. Polygons and circles work
 too; `client.feature()` crops to the shape itself, not its bounding box.

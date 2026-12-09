@@ -267,7 +267,7 @@ with ui.layout_sidebar():
 
 ![Default fit view](img/camera_before.webp){fig-alt="The viewer's read-only camera panel showing the default zoom and target before any panning, next to a Fly to center button"}
 ![Panned and zoomed](img/camera_after_panzoom.webp){fig-alt="After panning and zooming by hand, the camera panel reports a higher zoom value and a shifted target"}
-![Flown to target (256, 256)](img/camera_after_fly.webp)
+![Flown to target (256, 256)](img/camera_after_fly.webp){fig-alt="The viewer after clicking Fly to center, with the camera panel now reporting a target of (256, 256)"}
 
 ### Minimap of the viewport
 
@@ -349,7 +349,7 @@ with ui.layout_columns(col_widths=(8, 4)):
 ```
 
 ![Default view](img/minimap_before.webp){fig-alt="The viewer at its default zoom, with the minimap on the right showing a rectangle covering roughly the full image"}
-![Viewport rectangle tracks the pan and zoom](img/minimap_after.webp)
+![Viewport rectangle tracks the pan and zoom](img/minimap_after.webp){fig-alt="The viewer panned and zoomed in, with the minimap's rectangle now covering only the part of the image in view"}
 
 ### Live histogram of the viewport
 
@@ -487,7 +487,7 @@ def _():
 ```
 
 ![One layer](img/addlayer_before.webp){fig-alt="The viewer showing a single base noise-texture layer, before clicking Add overlay layer"}
-![Two layers, camera unchanged](img/addlayer_after.webp)
+![Two layers, camera unchanged](img/addlayer_after.webp){fig-alt="The viewer after clicking Add overlay layer, now showing a second layer over the base noise texture with the camera unchanged"}
 
 ### Changing an existing layer
 
@@ -555,8 +555,8 @@ with ui.card(full_screen=True):
         return v
 ```
 
-![Zoomed in, ceiling 255](img/contrast_before.webp)
-![Ceiling lowered to 150, camera reset](img/contrast_after.webp)
+![Zoomed in, ceiling 255](img/contrast_before.webp){fig-alt="A zoomed-in vizarr view of glowing green nuclei under a Contrast ceiling slider set to 255, with a nuclei channel panel at the top left"}
+![Ceiling lowered to 150, camera reset](img/contrast_after.webp){fig-alt="The vizarr viewer after lowering the Contrast ceiling to 150, rebuilt with the camera reset to its default fit view"}
 
 A contrast slider like this one has to rebuild the viewer, so the camera resets to the default fit view on
 every change. Accept that reset for controls that must change an existing layer, rather than trying to restore

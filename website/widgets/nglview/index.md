@@ -128,8 +128,8 @@ with ui.card(full_screen=True):
         return nglview.show_url("https://files.rcsb.org/download/4HHB.cif")
 ```
 
-![Bundled file (no network)](img/02_sources_bundled.webp)
-![Fetched by the browser from RCSB](img/02_sources_rcsb.webp)
+![Bundled file (no network)](img/02_sources_bundled.webp){fig-alt="A blue ribbon cartoon of the rhodopsin structure with a small red and white ligand, loaded from a bundled file with no network request."}
+![Fetched by the browser from RCSB](img/02_sources_rcsb.webp){fig-alt="The rhodopsin structure displayed after the browser fetched it directly from the RCSB protein database instead of reading a bundled file."}
 
 ### Representations and coloring
 
@@ -178,7 +178,7 @@ with ui.card(full_screen=True):
         )
 ```
 
-![Cartoon, by residue index](img/03_representations_before.webp)
+![Cartoon, by residue index](img/03_representations_before.webp){fig-alt="The rhodopsin structure drawn as a cartoon ribbon colored by residue index, before it is restyled as a surface."}
 ![Surface, by hydrophobicity](img/03_representations_after.webp){fig-alt="Same rhodopsin structure redrawn as a solid surface colored by residue hydrophobicity, with hydrophobic patches in orange and green"}
 
 ### Selection language
@@ -334,7 +334,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![No atom picked](img/06_click_before.webp){fig-alt="Gray rhodopsin cartoon beside a Picked atom panel reading 'Click an atom in the structure,' before any click"}
-![An atom picked, highlighted in orange](img/06_click_after.webp)
+![An atom picked, highlighted in orange](img/06_click_after.webp){fig-alt="The rhodopsin cartoon after clicking an atom, with that atom highlighted in orange and the Picked atom panel now showing its details."}
 
 ### Read the camera
 
@@ -375,7 +375,7 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![Waiting for a drag](img/08_camera_before.webp)
+![Waiting for a drag](img/08_camera_before.webp){fig-alt="The rhodopsin structure beside a panel that is still waiting for a drag, before any camera orientation matrix has been printed."}
 ![Orientation matrix printed](img/08_camera_after.webp){fig-alt="Rotated rhodopsin structure beside a panel printing the camera's 4x4 orientation matrix after a drag"}
 
 ## Updating in place
@@ -428,9 +428,9 @@ with ui.card(full_screen=True):
 
 Drag to rotate, then restyle in place -- the camera holds; only re-rendering resets it:
 
-![Camera rotated by a drag](img/09_inplace_after_drag.webp)
-![Restyled in place, camera unchanged](img/09_inplace_after_restyle.webp)
-![Re-rendered: camera and style reset](img/09_inplace_after_rerender.webp)
+![Camera rotated by a drag](img/09_inplace_after_drag.webp){fig-alt="A gray rhodopsin cartoon rotated by a drag, shown below Restyle in place and Rerender buttons."}
+![Restyled in place, camera unchanged](img/09_inplace_after_restyle.webp){fig-alt="The same structure after Restyle in place, with the new style applied while the camera keeps the rotation from the drag."}
+![Re-rendered: camera and style reset](img/09_inplace_after_rerender.webp){fig-alt="The structure after Rerender, with the camera snapped back to the default centered view and the style reset to the render function's cartoon."}
 
 The rerender screenshot shows the camera snapped back to NGL's default centered view, and the representation
 reset to the render function's own cartoon -- exactly the two things an in-place update preserves.
@@ -524,8 +524,8 @@ def _move_marker():
 Starting state, then after clicking the RMSD peak on the chart -- the marker, the slider, and the 3D
 conformation all moved together:
 
-![Frame 0, RMSD baseline](img/07_trajectory_rmsd_initial.webp)
-![Jumped to the RMSD peak](img/07_trajectory_rmsd_after_click.webp)
+![Frame 0, RMSD baseline](img/07_trajectory_rmsd_initial.webp){fig-alt="A trajectory panel with a blue rhodopsin cartoon at frame 0 beside an RMSD line chart with an orange marker at frame 0, above a Frame slider set to 0."}
+![Jumped to the RMSD peak](img/07_trajectory_rmsd_after_click.webp){fig-alt="The same view after clicking the RMSD peak on the chart, with the marker, the Frame slider, and the 3D conformation all moved to that frame."}
 
 ## Accessor reference
 
@@ -611,7 +611,7 @@ def _log_pick():
 
 Click an atom, then click "Log current pick" -- the residue is appended to the table on the right:
 
-![No residues logged yet](img/10_read_on_demand_before.webp)
+![No residues logged yet](img/10_read_on_demand_before.webp){fig-alt="The gray structure beside an empty logged-residues table, before any atom has been picked and logged."}
 ![One residue logged](img/10_read_on_demand_after.webp){fig-alt="Gray structure with atom VAL 138 picked; the logged-residues table beside it now lists that one row"}
 
 ### Rate limiting

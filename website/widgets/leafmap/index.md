@@ -481,7 +481,7 @@ with ui.layout_columns(col_widths=(7, 5)):
 Zoomed out, the world's biggest cities lead the chart; zoom into a region and the chart narrows to what's visible:
 
 ![World view](img/07_bounds_before.webp){fig-alt="World map of cities zoomed out, with a bar chart of the 10 largest cities currently in view led by New York and Mexico City"}
-![Zoomed to Northern Europe](img/07_bounds_after.webp)
+![Zoomed to Northern Europe](img/07_bounds_after.webp){fig-alt="The same map zoomed into Northern Europe, with the bar chart now showing the largest cities visible in that region."}
 
 ### AOI zonal stats
 
@@ -566,8 +566,8 @@ with ui.layout_columns(col_widths=(8, 4)):
             )
 ```
 
-![No AOI drawn yet](img/10_drawn_before.webp)
-![AOI drawn, stats computed](img/10_drawn_after.webp)
+![No AOI drawn yet](img/10_drawn_before.webp){fig-alt="A map of a colored elevation raster in greens, yellows, and browns with a drawing toolbar, beside an empty 'Elevation inside the drawn area' card."}
+![AOI drawn, stats computed](img/10_drawn_after.webp){fig-alt="The same map after drawing an area of interest, with the card now reporting zonal elevation statistics for the drawn area."}
 
 A polished version of this workbench, extended to multiple AOIs and raster bands, is in the
 [gallery](../../gallery/showcases/aoi-workbench/index.md).
@@ -732,8 +732,8 @@ def _save_view():
     saved.set([*saved(), (map.center(), map.zoom(), len(map.drawn_features()))])
 ```
 
-![No views saved yet](img/14_read_on_demand_before.webp)
-![View saved after drawing a shape](img/14_read_on_demand_after.webp)
+![No views saved yet](img/14_read_on_demand_before.webp){fig-alt="A satellite map of a coastal city with a drawing toolbar, under a 'Save current view' button and beside a 'Saved views' card prompting you to pan, draw a shape, and save."}
+![View saved after drawing a shape](img/14_read_on_demand_after.webp){fig-alt="The same app after panning, drawing a triangle, and clicking Save, with the 'Saved views' card now listing an entry with the map's center, zoom, and one shape."}
 
 Pan the map, draw a triangle with the default toolbar's polygon tool, click Save once -- the saved
 entry has the panned-to center, the current zoom, and `shapes=1`, with nothing else in the app subscribed to

@@ -27,7 +27,7 @@ the answer always matches what's actually lassoed, under whatever filter is curr
 applied.
 
 ![Before asking](img/before.webp){fig-alt="Loan dashboard with a querychat sidebar and stat strip above an interest-rate vs. loan-amount scatter colored by grade, before any loans are lassoed"}
-![After lassoing a band of loans](img/hero.webp)
+![After lassoing a band of loans](img/hero.webp){fig-alt="The same loan dashboard after lassoing a band of loans on the interest-rate scatter, with an 'Ask about these loans' pill now offered for the selection."}
 
 ## Run it
 

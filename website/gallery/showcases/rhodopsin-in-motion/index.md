@@ -20,7 +20,7 @@ move the 3D viewer, the chart's reference line, and nothing else -- every update
 so the camera and the chart's zoom are untouched.
 
 ![Before clicking](img/hero.webp){fig-alt="NGLview rhodopsin structure next to an RMSD-vs-frame chart, with the trajectory at its first frame and no click yet"}
-![After clicking the RMSD chart](img/after_click.webp)
+![After clicking the RMSD chart](img/after_click.webp){fig-alt="The rhodopsin structure and RMSD chart after clicking a point on the chart, with the trajectory jumped to that frame and the reference line moved there"}
 
 ## Run it
 

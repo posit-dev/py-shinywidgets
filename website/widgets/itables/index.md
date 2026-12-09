@@ -361,7 +361,7 @@ def _filter():
 ```
 
 ![All continents](img/14_filter_preserves_selection_before.webp){fig-alt="Continent dropdown set to All, with Albania and Australia selected in the table and listed in a side panel"}
-![Europe only, Albania still selected](img/14_filter_preserves_selection_after.webp)
+![Europe only, Albania still selected](img/14_filter_preserves_selection_after.webp){fig-alt="The same table after setting the continent dropdown to Europe, with only European rows shown and Albania still selected."}
 
 ## Linking widgets
 
@@ -428,7 +428,7 @@ Click two rows, then sort by life expectancy and click the new first row -- the 
 the screen location:
 
 ![Before sorting](img/08_selected_rows_accessor_before.webp){fig-alt="Albania and Argentina selected (positions 1 and 4) before the table is sorted by life expectancy"}
-![Sorted, new row clicked](img/08_selected_rows_accessor_after.webp)
+![Sorted, new row clicked](img/08_selected_rows_accessor_after.webp){fig-alt="The same table sorted by life expectancy after clicking the new first row, with the selected positions following the rows rather than their screen locations."}
 
 ## Tuning accessors
 
@@ -474,8 +474,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield buf.getvalue()
 ```
 
-![Albania and Argentina selected](img/15_export_selected_before.webp)
-![Downloaded CSV, two rows](img/15_export_selected_after.webp)
+![Albania and Argentina selected](img/15_export_selected_before.webp){fig-alt="An itables table of countries beside an Export card with a Download selected as CSV button, with Albania and Argentina selected and nothing downloaded yet."}
+![Downloaded CSV, two rows](img/15_export_selected_after.webp){fig-alt="The downloaded CSV opened, containing exactly the two selected rows for Albania and Argentina."}
 
 ### Rate limiting
 
@@ -516,7 +516,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 A burst of clicks: the accessor-driven counter climbs with every click, while the debounced `reactive_read()`
 counter is still waiting out the window; once the window elapses, it catches up in a single step:
 
-![Mid-burst, debounce still waiting](img/09_rate_limiting_during.webp)
+![Mid-burst, debounce still waiting](img/09_rate_limiting_during.webp){fig-alt="A panel mid-burst of clicks, showing the selected_rows() counter already climbing while the debounced reactive_read() counter has not yet caught up."}
 ![Debounce caught up](img/09_rate_limiting_after.webp){fig-alt="Once the debounce window elapses, the panel shows selected_rows() at 5 clicks and the debounced reactive_read() caught up to 2"}
 
 ### `.read()`

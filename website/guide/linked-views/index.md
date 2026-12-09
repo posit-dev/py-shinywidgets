@@ -204,8 +204,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![lonboard click to detail, before](img/03_lonboard_click_to_detail_before.webp)
-![lonboard click to detail, after clicking Warsaw](img/03_lonboard_click_to_detail_after.webp)
+![lonboard click to detail, before](img/03_lonboard_click_to_detail_before.webp){fig-alt="A world map of pink city dots next to an empty Selected city card, before any dot has been clicked"}
+![lonboard click to detail, after clicking Warsaw](img/03_lonboard_click_to_detail_after.webp){fig-alt="The same map after clicking Warsaw, whose dot turns dark purple, with the Selected city card showing Warsaw, Poland, population 1,707,000"}
 
 ### ipycytoscape click &rarr; detail (graph node)
 
@@ -271,8 +271,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             edge.classes = "" if not focus or center in (s, t) else "faded"
 ```
 
-![ipycytoscape click to detail, before](img/04_ipycytoscape_click_to_detail_before.webp)
-![ipycytoscape click to detail, after clicking Valjean](img/04_ipycytoscape_click_to_detail_after.webp)
+![ipycytoscape click to detail, before](img/04_ipycytoscape_click_to_detail_before.webp){fig-alt="A circular network graph of characters, with a few labeled nodes at the center, beside a Selected character card reading 'Click a character to see their circle.'"}
+![ipycytoscape click to detail, after clicking Valjean](img/04_ipycytoscape_click_to_detail_after.webp){fig-alt="The same network graph after clicking the Valjean node, with the Selected character card now filled in for that character instead of the click prompt"}
 
 ### altair click &rarr; detail card with an embedded plotly chart (chart point, cross-library)
 
@@ -345,8 +345,8 @@ with ui.layout_columns(col_widths=[7, 5]):
 Clicking the Honda Civic colors it in the scatter plot and draws it against the fleet
 average, 53 hp vs. roughly 105 hp:
 
-![altair click to plotly detail, before](img/05_altair_click_to_plotly_detail_before.webp)
-![altair click to plotly detail, after](img/05_altair_click_to_plotly_detail_after.webp)
+![altair click to plotly detail, before](img/05_altair_click_to_plotly_detail_before.webp){fig-alt="An Altair scatter of horsepower vs. miles per gallon beside a detail card that prompts for a click and shows only the fleet-average bar in a Plotly bar chart"}
+![altair click to plotly detail, after](img/05_altair_click_to_plotly_detail_after.webp){fig-alt="The same scatter after clicking the Honda Civic, which is colored in, with the detail card's bar chart comparing its 53 hp against the fleet average of about 105"}
 
 ### plotly hover &rarr; detail card, without a click
 
@@ -398,8 +398,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![plotly hover to detail, before](img/17_plotly_hover_to_detail_before.webp)
-![plotly hover to detail, after hovering Afghanistan](img/17_plotly_hover_to_detail_after.webp)
+![plotly hover to detail, before](img/17_plotly_hover_to_detail_before.webp){fig-alt="A Plotly bubble chart of life expectancy vs. GDP per capita, colored by continent, beside a card reading 'Hover a bubble for details.'"}
+![plotly hover to detail, after hovering Afghanistan](img/17_plotly_hover_to_detail_after.webp){fig-alt="The same bubble chart while hovering the Afghanistan bubble, with the card on the right now showing details for that country instead of the prompt"}
 
 Unlike `clicked()`, this needs no `req()` -- `hover()` is already `None` until something
 is under the pointer, and clears itself when the pointer moves on.
@@ -458,8 +458,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return px.bar(counts, x="period", y="count")
 ```
 
-![ipyleaflet viewport to plotly, before](img/06_ipyleaflet_bounds_to_plotly_before.webp)
-![ipyleaflet viewport to plotly, after zooming](img/06_ipyleaflet_bounds_to_plotly_after.webp)
+![ipyleaflet viewport to plotly, before](img/06_ipyleaflet_bounds_to_plotly_before.webp){fig-alt="An ipyleaflet map of Montreal with clustered markers beside a bar chart of pods in the current viewport by peak period, with night the tallest bar"}
+![ipyleaflet viewport to plotly, after zooming](img/06_ipyleaflet_bounds_to_plotly_after.webp){fig-alt="The same ipyleaflet map after zooming in, with the bar chart of pods by peak period recomputed for only the pods now in the viewport"}
 
 ### maplibre viewport &rarr; matplotlib histogram
 
@@ -519,8 +519,8 @@ with ui.layout_columns(col_widths=[8, 4]):
 Zooming in from the whole world (2601 earthquakes) to a stretch of the Atlantic (106, a
 visibly different, narrower magnitude distribution):
 
-![maplibre viewport to matplotlib, before](img/07_maplibre_viewport_to_matplotlib_before.webp)
-![maplibre viewport to matplotlib, after](img/07_maplibre_viewport_to_matplotlib_after.webp)
+![maplibre viewport to matplotlib, before](img/07_maplibre_viewport_to_matplotlib_before.webp){fig-alt="A dark MapLibre world map with orange earthquake points beside a magnitude histogram titled 2601 earthquakes in view"}
+![maplibre viewport to matplotlib, after](img/07_maplibre_viewport_to_matplotlib_after.webp){fig-alt="The same map zoomed into a stretch of the Atlantic, with the magnitude histogram recomputed for the 106 earthquakes now in view"}
 
 ### Not just maps: plotly's own zoom filters a second view
 
@@ -561,8 +561,8 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 [`examples/08_plotly_relayout_to_plotly.py`](examples/08_plotly_relayout_to_plotly.py)
 
-![plotly relayout to plotly, before](img/08_plotly_relayout_to_plotly_before.webp)
-![plotly relayout to plotly, after zooming to high life expectancy](img/08_plotly_relayout_to_plotly_after.webp)
+![plotly relayout to plotly, before](img/08_plotly_relayout_to_plotly_before.webp){fig-alt="A Plotly scatter of GDP per capita vs. life expectancy, colored by continent, beside a bar chart of mean GDP per capita by continent for the visible range"}
+![plotly relayout to plotly, after zooming to high life expectancy](img/08_plotly_relayout_to_plotly_after.webp){fig-alt="The same scatter zoomed to high life expectancy, with the bar chart of mean GDP per capita recomputed for only the countries still in view"}
 
 ## 4. Table &rarr; plot/map, updated in place
 
@@ -637,8 +637,8 @@ def _highlight_selection():
         ]
 ```
 
-![itables selection to plotly, before](img/09_itables_selection_to_plotly_inplace_before.webp)
-![itables selection to plotly, after selecting three rows](img/09_itables_selection_to_plotly_inplace_after.webp)
+![itables selection to plotly, before](img/09_itables_selection_to_plotly_inplace_before.webp){fig-alt="A paged data table of countries beside a gray Plotly scatter of life expectancy vs. GDP per capita, with no rows selected and no points highlighted"}
+![itables selection to plotly, after selecting three rows](img/09_itables_selection_to_plotly_inplace_after.webp){fig-alt="The same table and scatter after selecting three table rows, with the three matching points now highlighted in the plot"}
 
 ### Table row &rarr; geolibre map re-centers, in place
 
@@ -695,8 +695,8 @@ This one uses a **plain `render.data_frame`**, not a dedicated table widget -- t
 "table" side of this pattern doesn't need accessors at all when Shiny's own
 `cell_selection()` already gives you row positions.
 
-![geolibre table to map, before](img/10_geolibre_table_to_map_before.webp)
-![geolibre table to map, after selecting Chicago](img/10_geolibre_table_to_map_after.webp)
+![geolibre table to map, before](img/10_geolibre_table_to_map_before.webp){fig-alt="A table of the five largest US cities beside a map of the United States, with no city row selected yet"}
+![geolibre table to map, after selecting Chicago](img/10_geolibre_table_to_map_after.webp){fig-alt="The same table after selecting the Chicago row, with the map beside it now responding to that selection"}
 
 ## 5. Two-way linking without loops
 
@@ -778,7 +778,7 @@ link(hp_mpg, weight_mpg)
 ```
 
 ![jscatter bidirectional, before](img/11_jscatter_bidirectional_before.webp){fig-alt="Two linked jupyter-scatter plots, weight vs. MPG and horsepower vs. MPG, with no lasso drawn in either yet"}
-![jscatter bidirectional, after lassoing the weight/MPG plot](img/11_jscatter_bidirectional_after.webp)
+![jscatter bidirectional, after lassoing the weight/MPG plot](img/11_jscatter_bidirectional_after.webp){fig-alt="The two linked jupyter-scatter plots after lassoing points in the weight vs. MPG plot, with the matching points now also selected in the horsepower vs. MPG plot"}
 
 `np.array_equal` is the whole safety mechanism: without it, each plot setting the
 other's `selection` would trigger the other effect right back -- it would still
@@ -898,7 +898,7 @@ def _highlight_chart():
 Clicking a pod on the map highlights it red on both widgets:
 
 ![lonboard-plotly broker, before](img/12_lonboard_plotly_bidirectional_before.webp){fig-alt="A lonboard pod map next to a plotly scatter of the same pods, with nothing clicked in either view yet"}
-![lonboard-plotly broker, after clicking the map](img/12_lonboard_plotly_bidirectional_after_map_click.webp)
+![lonboard-plotly broker, after clicking the map](img/12_lonboard_plotly_bidirectional_after_map_click.webp){fig-alt="The lonboard pod map and plotly scatter after clicking a pod on the map, with that pod highlighted red in both views"}
 
 ...and clicking a *different* pod in the plotly scatter plot moves the highlight on
 **both** widgets to the new point -- confirming the link runs both ways:
@@ -985,7 +985,7 @@ in the browser on every frame of the drag); the average-mpg line below it is pur
 because averaging isn't something Vega-Lite's grammar can express:
 
 ![altair crossfilter, before](img/13_altair_crossfilter_before.webp){fig-alt="An Altair scatter plot of horsepower vs. miles per gallon with no brush drawn yet, above a bar chart of car counts by origin"}
-![altair crossfilter, after brushing](img/13_altair_crossfilter_after.webp)
+![altair crossfilter, after brushing](img/13_altair_crossfilter_after.webp){fig-alt="The Altair scatter after brushing a region of points, with the bar chart of car counts by origin and the average-mpg line updated to the brushed cars"}
 
 ### mosaic: in-widget crossfilter, plus a Shiny-side aggregate table
 
@@ -1059,8 +1059,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             return render.DataGrid(df)
 ```
 
-![mosaic crossfilter stats table, before](img/14_mosaic_crossfilter_stats_table_before.webp)
-![mosaic crossfilter stats table, after brushing](img/14_mosaic_crossfilter_stats_table_after.webp)
+![mosaic crossfilter stats table, before](img/14_mosaic_crossfilter_stats_table_before.webp){fig-alt="A Mosaic scatter of penguin flipper length vs. body mass, colored by species, beside a Selected penguins card reading 342 of 342 selected with a per-species table"}
+![mosaic crossfilter stats table, after brushing](img/14_mosaic_crossfilter_stats_table_after.webp){fig-alt="The same Mosaic scatter after brushing a region, with the Selected penguins card and per-species table now summarizing only the brushed penguins"}
 
 ### mosaic &rarr; lonboard: crossfilter reaching into a completely different widget (cross-library)
 
@@ -1159,8 +1159,8 @@ with ui.layout_columns(col_widths=[6, 6]):
                     w.layers[0].get_fill_color = colors
 ```
 
-![mosaic to lonboard, before](img/15_mosaic_crossfilter_to_lonboard_before.webp)
-![mosaic to lonboard, after brushing the revenue histogram](img/15_mosaic_crossfilter_to_lonboard_after.webp)
+![mosaic to lonboard, before](img/15_mosaic_crossfilter_to_lonboard_before.webp){fig-alt="A Mosaic histogram of revenue beside a lonboard map of the United States covered in uniformly colored points, before any brush is drawn"}
+![mosaic to lonboard, after brushing the revenue histogram](img/15_mosaic_crossfilter_to_lonboard_after.webp){fig-alt="The same revenue histogram after brushing a range of revenue, with the matching points on the lonboard map now highlighted and the rest unchanged"}
 
 `render_mosaic_widget`'s DuckDB connection is locked down by default
 (`enable_external_access=False` and friends, the same lockdown `render_quak`
@@ -1334,7 +1334,7 @@ user drags, not just once at release. Same `hv.DynamicMap`/`hv.streams.Params` i
 accessors of its own). Neither figure is rebuilt, so the sky map's zoom survives every brush.
 
 ![before brushing](img/18_datashader_brush_summaries_before.webp){fig-alt="A rasterized sky map of 5 million Gaia stars next to magnitude and parallax histograms covering the full, unbrushed range"}
-![after brushing the magnitude histogram to 18-20](img/18_datashader_brush_summaries_after.webp)
+![after brushing the magnitude histogram to 18-20](img/18_datashader_brush_summaries_after.webp){fig-alt="The sky map and two histograms after brushing the magnitude histogram to 18-20, with the raster and the other histogram re-filtered to that range"}
 
 ### The anti-pattern: lasso raw points at scale
 
@@ -1406,7 +1406,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![before lassoing](img/19_scattergl_lasso_raw_points_before.webp){fig-alt="A scattergl plot of 1,000,000 raw Gaia points next to an empty lassoed-stars table, before any lasso is drawn"}
-![after lassoing part of the galactic plane](img/19_scattergl_lasso_raw_points_after.webp)
+![after lassoing part of the galactic plane](img/19_scattergl_lasso_raw_points_after.webp){fig-alt="The scattergl plot after lassoing part of the galactic plane, with the lassoed-stars table beside it now filled with the selected stars"}
 
 ### The same idea inside the widget: Mosaic
 
@@ -1419,7 +1419,7 @@ Mosaic's own crossfilter grammar -- same idiom as the
 scaled up 5x with the interactor moved onto the histograms.
 
 ![before brushing](img/20_mosaic_brush_in_widget_before.webp){fig-alt="A Mosaic density heatmap with two histograms below it, all unbrushed and showing the full dataset"}
-![after brushing the magnitude histogram](img/20_mosaic_brush_in_widget_after.webp)
+![after brushing the magnitude histogram](img/20_mosaic_brush_in_widget_after.webp){fig-alt="The Mosaic density heatmap and two histograms after brushing the magnitude histogram, with the heatmap and the other histogram filtered to the brushed range"}
 
 ### Measured
 
@@ -1545,8 +1545,8 @@ with ui.layout_columns(col_widths=[6, 6]):
 One lasso drives a text summary, an itables table, and a matplotlib histogram -- three
 different libraries, one shared calc:
 
-![one calc many views, before](img/16_plotly_one_calc_many_views_before.webp)
-![one calc many views, after lassoing the top-tip cluster](img/16_plotly_one_calc_many_views_after.webp)
+![one calc many views, before](img/16_plotly_one_calc_many_views_before.webp){fig-alt="A Plotly scatter of total bill vs. tip, colored by lunch and dinner, beside an empty Selected visits table and an empty tip-percent histogram"}
+![one calc many views, after lassoing the top-tip cluster](img/16_plotly_one_calc_many_views_after.webp){fig-alt="The same scatter after lassoing the top-tip cluster, with the Selected visits table and the tip-percent histogram now filled in for those visits"}
 
 ### Performance tips for this shape
 

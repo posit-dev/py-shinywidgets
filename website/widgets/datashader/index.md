@@ -461,7 +461,7 @@ def n_in_view():
 ```
 
 ![Full extent](img/06_zoom_before.webp){fig-alt="The full, unzoomed pickup heatmap with all four hotspot clusters visible and a count of 1,000,000 points in view"}
-![Zoomed into one cluster](img/06_zoom_after.webp)
+![Zoomed into one cluster](img/06_zoom_after.webp){fig-alt="The same pickup heatmap zoomed into one hotspot cluster, with the count of points in view reduced from the full extent."}
 
 Grab the stream `rasterize()`/`datashade()` already created (`next(s for s in img.streams if isinstance(s,
 RangeXY))`) and add a second subscriber to it, rather than constructing a redundant
@@ -641,8 +641,8 @@ Zoomed into the JFK cluster, then switching the aggregator and removing JFK from
 survives both:
 
 ![zoomed, count](img/08_zoomed_count.webp){fig-alt="A zoomed-in pickup heatmap with Times Square, Wall Street, and JFK Airport selected as landmarks and the count aggregator chosen"}
-![same zoom, switched to mean fare](img/08_zoomed_mean.webp)
-![same zoom, JFK filtered out (no data left in view)](img/08_zoomed_mean_filtered.webp)
+![same zoom, switched to mean fare](img/08_zoomed_mean.webp){fig-alt="The same zoomed heatmap after switching the aggregator from count to mean fare, with the zoom unchanged."}
+![same zoom, JFK filtered out (no data left in view)](img/08_zoomed_mean_filtered.webp){fig-alt="The same zoom after JFK is filtered out, leaving an empty plot because no data remains in view."}
 
 The last screenshot shows an empty view: zoomed into JFK, then JFK itself gets excluded by the filter. The plot
 correctly shows nothing in that region (rather than, say, resetting the view) -- exactly the behavior you want

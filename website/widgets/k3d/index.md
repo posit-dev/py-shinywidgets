@@ -456,8 +456,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"index: {info['index']}\nposition: {position}"
 ```
 
-![No point picked yet](img/09_picking_before.webp)
-![Point clicked, highlighted red](img/09_picking_after.webp)
+![No point picked yet](img/09_picking_before.webp){fig-alt="A 3D point cloud of small blue dots with a K3D panel above it, beside a side panel reading None (click a point) before any point is picked"}
+![Point clicked, highlighted red](img/09_picking_after.webp){fig-alt="The same 3D point cloud after clicking a point, which is highlighted red, with the side panel now reporting the picked point"}
 
 `click_callback` receives a dict: `points` give you `index`/`position`/`distance`/`K3DIdentifier`; `surface`/`mesh`
 give you `position`/`normal`/`face_index`/`face`/`uv` instead (no `index`): the
@@ -565,7 +565,7 @@ def _resize():
 ```
 
 ![Small points, orbited](img/11_update_in_place_before.webp){fig-alt="Point size slider near its minimum, with the point cloud rendered as a dense cluster of small dots"}
-![Points resized, camera untouched](img/11_update_in_place_after.webp)
+![Points resized, camera untouched](img/11_update_in_place_after.webp){fig-alt="The same point cloud after raising the point size slider, so the points are larger while the camera angle stays unchanged"}
 
 The camera is itself just a trait, so the same pattern flies the view to a new target without resetting anything
 else -- set `plot.widget.camera = [eye_xyz, target_xyz, up_xyz]` (9 floats) from an effect:
@@ -626,7 +626,7 @@ _fly_effects = [make_fly_to(name) for name in species_names]
 ```
 
 ![Home view](img/12_fly_to_before.webp){fig-alt="Default camera view of the three iris species clusters, before clicking a species button to fly there"}
-![Flown to the Setosa cluster](img/12_fly_to_after.webp)
+![Flown to the Setosa cluster](img/12_fly_to_after.webp){fig-alt="The same three iris species clusters after clicking the Setosa button, with the camera flown in to the Setosa cluster"}
 
 A plain Shiny table can drive the scene the same way: selecting a row in a `render.DataGrid` flies the camera to
 that landmark and highlights it. This direction needs no extra wiring, since a table row click already starts the
@@ -690,7 +690,7 @@ def _fly_to_selection():
 ```
 
 ![No row selected](img/15_table_to_fly_to_before.webp){fig-alt="Table of five landmarks with none selected yet, beside the 3D scene at its default view"}
-![Charlie selected: camera flew there, point lit red](img/15_table_to_fly_to_after.webp)
+![Charlie selected: camera flew there, point lit red](img/15_table_to_fly_to_after.webp){fig-alt="The same landmark table and 3D scene after selecting the row for Charlie, with the camera flown to that landmark and its point lit red"}
 
 ## Linking widgets
 
@@ -751,7 +751,7 @@ def _sync():
 ```
 
 ![Starting view](img/13_sync_cameras_before.webp){fig-alt="Two point-cloud plots side by side at the same starting camera angle, before orbiting either one"}
-![Both plots followed the left orbit](img/13_sync_cameras_after.webp)
+![Both plots followed the left orbit](img/13_sync_cameras_after.webp){fig-alt="The same two point-cloud plots after orbiting the left one, with both plots now showing the same new camera angle"}
 
 ## Accessor reference
 
@@ -798,7 +798,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![Initial camera pose](img/08_camera_accessor_before.webp){fig-alt="Point cloud at its default camera angle, with scene.camera()'s initial position and target values listed beside it"}
-![Orbited to a new pose](img/08_camera_accessor_after.webp)
+![Orbited to a new pose](img/08_camera_accessor_after.webp){fig-alt="The same point cloud after orbiting to a new angle, with the listed camera position and target values changed to match"}
 
 `camera()` never returns `None`. Before the browser's auto-fit reports (which, with
 the default `camera_auto_fit=True`, happens within the same render pass the user sees), reading it cancels the

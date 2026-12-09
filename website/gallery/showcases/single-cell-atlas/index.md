@@ -20,7 +20,7 @@ both plots in place (the 300k points cross the wire exactly once, at first rende
 preset buttons drive the selection and camera from Python.
 
 ![All cells](img/hero.webp){fig-alt="Two linked jupyter-scatter plots of 300,000 synthetic cells, a UMAP embedding and a CD3E vs. CD14 marker-gene plot, with every cell shown"}
-![Top 1% of CD3E cells](img/after_top.webp)
+![Top 1% of CD3E cells](img/after_top.webp){fig-alt="The same two linked scatter plots after selecting the top 1% of CD3E cells, with those cells highlighted in both the UMAP and the marker-gene plot."}
 
 ## Run it
 

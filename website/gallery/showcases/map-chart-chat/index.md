@@ -21,7 +21,7 @@ fixed allow-list). Because the tool and the chart share one accessor, the chat's
 the chart can never disagree.
 
 ![Before asking](img/hero.webp){fig-alt="Ipyleaflet map of car-share pods around Montreal beside a bar chart of pods in view and an empty chat panel"}
-![After “fly to the west island”](img/after_fly_to.webp)
+![After “fly to the west island”](img/after_fly_to.webp){fig-alt="The same car-share map after asking the chat to fly to the west island, with the map moved to that area and the chart and chat panel updated"}
 
 ## Run it
 

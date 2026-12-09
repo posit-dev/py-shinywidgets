@@ -96,7 +96,7 @@ Every grid gets a search box with no code: type a word and it matches against wh
 in the browser, with the matched substructure highlighted in red on every result.
 
 ![Text search: "naphthalene"](img/search_text.webp){fig-alt="Grid filtered to four structures whose name matches the text search 'naphthalene'"}
-![SMARTS search: a primary amine on an aromatic ring](img/search_smarts.webp)
+![SMARTS search: a primary amine on an aromatic ring](img/search_smarts.webp){fig-alt="The grid filtered by a SMARTS search for a primary amine on an aromatic ring, with the matching substructure highlighted in red in each result"}
 
 ### Styling and field formatting
 
@@ -242,7 +242,7 @@ with ui.layout_columns(col_widths=[7, 5]):
 ```
 
 ![No molecule clicked](img/click_detail_before.webp){fig-alt="Molecule grid beside an empty detail card prompting to click a molecule to see its descriptors"}
-![Detail card for a clicked molecule](img/click_detail_after.webp)
+![Detail card for a clicked molecule](img/click_detail_after.webp){fig-alt="The same molecule grid after clicking a structure, with the detail card beside it now showing a larger depiction and computed descriptors for that molecule"}
 
 The detail card recomputes its descriptors with RDKit on the server, from the row's `SMILES` -- `clicked()`
 gives you the data to look a molecule up, not a pre-computed descriptor set.
@@ -401,8 +401,8 @@ def _filter():
 
 No `reactive.isolate()` is needed here, since nothing this effect reads is also something it writes.
 
-![Full weight and LogP range](img/filter_before.webp)
-![Narrowed by the sliders](img/filter_after.webp)
+![Full weight and LogP range](img/filter_before.webp){fig-alt="A mols2grid page with Molecular weight and LogP range sliders at their full extent in the sidebar, above a grid of 24 structures spread across 11 pages"}
+![Narrowed by the sliders](img/filter_after.webp){fig-alt="The same page after dragging the molecular weight slider's upper handle down, with the grid narrowed to fewer molecules"}
 
 Dragging the molecular weight slider's upper handle down narrows the grid instantly, with pagination, sort
 order, and any existing selection untouched.
@@ -470,7 +470,7 @@ def _link():
 ```
 
 ![All molecules shown](img/scatter_link_before.webp){fig-alt="Unfiltered LogP-vs-MW scatter plot next to a grid still showing every molecule, before any points are lassoed"}
-![Grid filtered to the lassoed cluster](img/scatter_link_after.webp)
+![Grid filtered to the lassoed cluster](img/scatter_link_after.webp){fig-alt="The scatter plot with a lasso drawn around a cluster of points, beside a grid now narrowed to only the lassoed molecules"}
 
 Lassoing a cluster narrows the grid to just those molecules. The `scatter.selected() is None` check matters:
 `selected_rows()` alone returns an *empty* frame both before any lasso and after one that catches nothing, so
@@ -583,7 +583,7 @@ checkbox. Clicking it publishes the row's full data: every displayed column plus
 the raw `img` SVG, regardless of what you passed to `subset` or `tooltip`.
 
 ![No click yet](img/clicked_before.webp){fig-alt="Molecule grid next to grid.clicked(), reporting 'No click yet' before any structure is clicked"}
-![Row data for the clicked structure](img/clicked_after.webp)
+![Row data for the clicked structure](img/clicked_after.webp){fig-alt="The molecule grid beside grid.clicked() output, now showing the row data for the clicked structure instead of 'No click yet'"}
 
 ## Tuning accessors
 

@@ -322,8 +322,8 @@ with ui.layout_columns(col_widths=[7, 5]):
 
 Ask "what's visible on the map right now?", then "fly to the west island":
 
-![all 249 pods, chart matches the chat's answer](img/03_combined_before.webp)
-![after flying: 1 pod, chart and chat agree again](img/03_combined_after_flyto.webp)
+![all 249 pods, chart matches the chat's answer](img/03_combined_before.webp){fig-alt="A map of clustered pod markers over Montreal beside a bar chart of visible pods by time of day and a chat panel, with all 249 pods in view."}
+![after flying: 1 pod, chart and chat agree again](img/03_combined_after_flyto.webp){fig-alt="The same app after asking the chat to fly to the west island, with the map now showing a single pod and the chart and chat answer agreeing again."}
 
 The chart and the chat agree because they read the same accessor. When `fly_to` moves
 the map, the browser reports the new viewport, `bounds()` updates, and the chart follows

@@ -257,7 +257,7 @@ with ui.layout_columns(col_widths=[8, 4]):
 ```
 
 ![Nothing focused](img/neighborhood_before.webp){fig-alt="Les Misérables network with no character clicked, every node the same blue and nothing faded"}
-![Valjean's circle focused, rest faded](img/neighborhood_after.webp)
+![Valjean's circle focused, rest faded](img/neighborhood_after.webp){fig-alt="The same Les Miserables network after clicking Valjean, with his node and its neighbors kept in color and the rest of the network faded."}
 
 For an app that combines clicking, selecting, and a shortest-path picker, start from the
 [network explorer template](../../gallery/templates/ipycytoscape-network-explorer/index.md).
@@ -471,8 +471,8 @@ with ui.card(full_screen=True):
             edge.classes = "" if s in shown and t in shown else "hidden"
 ```
 
-![All 77 characters shown](img/filter_before.webp)
-![Filtered to high-degree characters](img/filter_after.webp)
+![All 77 characters shown](img/filter_before.webp){fig-alt="A network graph of all 77 characters as blue nodes joined by gray edges, under a 'Minimum number of co-stars' slider set to 1."}
+![Filtered to high-degree characters](img/filter_after.webp){fig-alt="The same network after raising the slider, with low-degree characters hidden and the remaining nodes staying exactly where they were."}
 
 Removing nodes instead (`remove_node_by_id()`) is a structural edit that doesn't preserve positions; prefer
 hiding for anything you expect the user to toggle back and forth.
@@ -615,8 +615,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             yield io.BytesIO("\n".join(rows).encode()).getvalue()
 ```
 
-![Group selected, nothing read yet](img/read_on_demand_before.webp)
-![Downloaded CSV of the selection](img/read_on_demand_download.webp)
+![Group selected, nothing read yet](img/read_on_demand_before.webp){fig-alt="A character network with one group of nodes selected in red among gray ones, beside an Export card with a Download selected characters button and a note that nothing has read the selection yet."}
+![Downloaded CSV of the selection](img/read_on_demand_download.webp){fig-alt="A downloaded CSV opened as plain text, with an id header followed by one character name per line, such as Myriel, Valjean, and Javert."}
 
 ### Other traits worth reading
 

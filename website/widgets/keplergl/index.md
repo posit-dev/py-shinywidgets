@@ -314,8 +314,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             )
 ```
 
-![config() reads the initial map center](img/06_before_pan.webp)
-![config() reads the panned map center](img/06_after_pan.webp)
+![config() reads the initial map center](img/06_before_pan.webp){fig-alt="A dark kepler.gl map of Montreal with colored station points, beside a Map view card reading lat 45.530, lon -73.626, zoom 11.25, pitch 0, bearing 0."}
+![config() reads the panned map center](img/06_after_pan.webp){fig-alt="The same map after panning, with the Map view card now reading the new center coordinates from config.mapState."}
 
 ## Updating in place
 
@@ -365,7 +365,7 @@ def _():
 ```
 
 ![All stations shown](img/08_slider_before.webp){fig-alt="Minimum car-share hours slider at its lowest setting, with every station still shown as a colored point on the map"}
-![Filtered to higher-usage stations](img/08_slider_after.webp)
+![Filtered to higher-usage stations](img/08_slider_after.webp){fig-alt="The same map after raising the minimum car-share hours slider, with only the higher-usage stations remaining as points."}
 
 Use in-place updates for anything driven by a Shiny input (filters, a different dataset slice, a
 live feed). Re-render only when the number or identity of *datasets* changes in a way that's easier
@@ -443,9 +443,9 @@ def _():
         map.widget.config = saved_config.get()
 ```
 
-![Panned away, nothing saved yet](img/09_rt_1_panned.webp)
-![Reset to the default view](img/09_rt_2_reset.webp)
-![Restored to the saved view](img/09_rt_3_restored.webp)
+![Panned away, nothing saved yet](img/09_rt_1_panned.webp){fig-alt="A dark kepler.gl map of Montreal, panned away from the default view with a data tooltip open, beside Save, Reset, and Restore buttons and the text No view saved yet."}
+![Reset to the default view](img/09_rt_2_reset.webp){fig-alt="The same map after clicking Reset to default, returned to the default camera view."}
+![Restored to the saved view](img/09_rt_3_restored.webp){fig-alt="The same map after clicking Restore saved view, back at the camera position that was saved earlier."}
 
 This is the pattern to reach for whenever a user should be able to "save this view" (a bookmark, a
 report snapshot, a default for next time): persist the dict (it's plain JSON) anywhere Shiny can read
@@ -522,8 +522,8 @@ with ui.layout_columns(col_widths=[7, 5]):
             )
 ```
 
-![Window in early April](img/10_tw_before.webp)
-![Window moved to late summer](img/10_tw_after.webp)
+![Window in early April](img/10_tw_before.webp){fig-alt="A kepler.gl map of bird points over the southeastern US and Caribbean with a time-range window in early April, beside a table of species, date, lat, and lon for that window."}
+![Window moved to late summer](img/10_tw_after.webp){fig-alt="The same map with the time window moved to late summer, and the table of birds in the current window updated to match."}
 
 ### One input, two linked views
 
@@ -671,8 +671,8 @@ with ui.layout_columns(col_widths=[8, 4]):
             return f"reads so far: {count.get()}"
 ```
 
-![Paused, early in playback](img/07_rate_before.webp)
-![Further along in playback](img/07_rate_after.webp)
+![Paused, early in playback](img/07_rate_before.webp){fig-alt="A kepler.gl map with its time-range panel, paused early in playback, beside a card titled .read() invocations (throttled to 2/s) reading reads so far: 3."}
+![Further along in playback](img/07_rate_after.webp){fig-alt="The same map further along in playback, with the time window moved on and the read-invocation counter updated."}
 
 Reach for an explicit rate policy whenever a downstream calculation driven by `map.config()` is non-trivial (a DataFrame filter, a database query, another render) and the map has a
 time filter, or when users are likely to drag the map around a lot. For a cheap read like the
