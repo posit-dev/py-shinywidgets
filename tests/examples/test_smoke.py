@@ -22,6 +22,8 @@ VIEW_ATTACHED_JS = """() =>
 # e.g. altair's JupyterChart fetching vega-embed from esm.sh on a slow CDN
 # response. The view still renders once the ESM arrives, and a genuinely
 # broken ESM logs its own error, so this message alone is CDN latency noise.
+# manzt/anywidget#1032 removes the timeout; drop this once a release ships it
+# (it's not in 0.11.0).
 ALLOWED_ERRORS = ("[anywidget] Failed to initialize model.",)
 
 
