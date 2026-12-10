@@ -3,6 +3,7 @@ import json
 from datetime import date, datetime, timedelta, timezone
 
 import numpy as np
+import orjson
 import pytest
 import shinywidgets._serialization as ser
 from jupyter_client.session import orjson_packer as jupyter_packer
@@ -11,7 +12,7 @@ from shinywidgets._serialization import json_default, json_packer
 
 def _stdlib_pack(obj: object) -> str:
     """The stdlib fallback inside json_packer."""
-    return json.dumps(obj, default=json_default, ensure_ascii=False, allow_nan=False)
+    return json.dumps(obj, default=json_default, allow_nan=False)
 
 
 def test_json_default_datetime_aware_utc_endswith_z() -> None:
@@ -115,6 +116,18 @@ def test_json_packer_falls_back_to_stdlib_for_values_orjson_rejects(
     new = json_packer(value)
     old = _stdlib_pack(value)
     assert new == old
+
+
+@pytest.mark.parametrize(
+    "value",
+    [{1: "é"}, 2**64, "a\ud800b"],
+    ids=["non_str_key", "big_int", "lone_surrogate"],
+)
+def test_json_packer_fallback_output_embeds_as_fragment(value: object) -> None:
+    """Comm messages are sent as orjson.Fragment, which must be valid UTF-8."""
+    packed = json_packer(value)
+    embedded = orjson.dumps([orjson.Fragment(packed)])
+    assert json.loads(embedded) == [json.loads(packed)]
 
 
 def test_json_packer_nan_and_inf_become_null() -> None:
