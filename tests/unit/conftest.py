@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 from collections.abc import Iterator
 from typing import Any, Callable
 
@@ -13,6 +12,8 @@ from shiny import App, Inputs, Outputs, Session, reactive, ui
 from shiny._connection import MockConnection
 from shiny.session import session_context
 from shinywidgets._config import _SETTINGS
+
+from tests.unit._fakes import sent_json
 
 
 def widget_test_server(input: Inputs, output: Outputs, session: Session) -> None:
@@ -52,11 +53,11 @@ def flush_to_browser(
     """
     sent: list[dict[str, Any]] = []
 
-    async def record(msg_type: str, msg_txt: str) -> None:
+    async def record(msg_type: str, message: object) -> None:
         # Only comm messages belong in the stream; session-init (and any
         # other one-off custom messages) aren't part of it
         if msg_type.startswith("shinywidgets_comm_"):
-            sent.append({"type": msg_type, **json.loads(msg_txt)})
+            sent.append({"type": msg_type, **sent_json(message)})
 
     monkeypatch.setattr(widget_session, "send_custom_message", record)
 

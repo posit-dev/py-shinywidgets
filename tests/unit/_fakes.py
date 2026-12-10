@@ -4,6 +4,14 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
+import orjson
+
+
+def sent_json(message: object) -> Any:
+    """Decode a comm message as sent to `session.send_custom_message()`."""
+    assert isinstance(message, orjson.Fragment)
+    return orjson.loads(orjson.dumps(message))
+
 
 class FakeContext:
     def __init__(self) -> None:

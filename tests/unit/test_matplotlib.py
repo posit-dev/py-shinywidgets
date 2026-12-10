@@ -1,11 +1,10 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import subprocess
 import sys
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 import matplotlib.pyplot as plt
 import pytest
@@ -25,6 +24,7 @@ from shinywidgets import as_widget, session_lifetime
 from shinywidgets._comm import ShinyComm
 from shinywidgets._render_widget_base import WidgetRenderContext, is_closed_widget
 
+from tests.unit._fakes import sent_json
 from tests.unit.conftest import widget_test_server
 
 if TYPE_CHECKING:
@@ -289,12 +289,11 @@ def test_open_sends_initial_image(
 ) -> None:
     # The frontend's first paint comes from _data_url, which ipympl only sets
     # in its display hook
-    messages: list[str] = []
+    messages: list[dict[str, Any]] = []
 
     async def send_custom_message(type: str, message: object) -> None:
         if type == "shinywidgets_comm_open":
-            assert isinstance(message, str)
-            messages.append(message)
+            messages.append(sent_json(message))
 
     monkeypatch.setattr(widget_session, "send_custom_message", send_custom_message)
     assert isinstance(widget_session, AppSession)
@@ -309,7 +308,7 @@ def test_open_sends_initial_image(
 
     state = next(
         msg["content"]["data"]["state"]
-        for msg in map(json.loads, messages)
+        for msg in messages
         if msg["content"]["comm_id"] == canvas.model_id
     )
     assert state["_data_url"].startswith("data:image/png;base64,")

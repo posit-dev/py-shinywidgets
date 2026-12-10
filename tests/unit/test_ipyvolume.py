@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import subprocess
 import sys
 
@@ -12,6 +11,8 @@ from shinywidgets import render_ipyvolume
 from shinywidgets._as_widget import as_widget
 from shinywidgets._config import _SETTINGS
 from shinywidgets._render_widget_base import render_widget_base
+
+from tests.unit._fakes import sent_json
 
 
 def test_render_ipyvolume_is_render_widget_base() -> None:
@@ -79,8 +80,7 @@ def test_vuetify_widget_open_serves_jupyter_vue(
 
     async def send_custom_message(type: str, message: object) -> None:
         if type == "shinywidgets_comm_open":
-            assert isinstance(message, str)
-            messages.append(json.loads(message))
+            messages.append(sent_json(message))
 
     monkeypatch.setattr(widget_session, "send_custom_message", send_custom_message)
 

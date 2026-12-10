@@ -1,11 +1,12 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import subprocess
 import sys
 
 import pytest
+
+from tests.unit._fakes import sent_json
 
 pytest.importorskip(
     "lonboard",
@@ -53,8 +54,7 @@ def comm_opens(
 
     async def send_custom_message(type: str, message: object) -> None:
         if type == "shinywidgets_comm_open":
-            assert isinstance(message, str)
-            content = json.loads(message)["content"]
+            content = sent_json(message)["content"]
             opens[content["comm_id"]] = content["data"]["state"]
 
     monkeypatch.setattr(widget_session, "send_custom_message", send_custom_message)
