@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import os
 import sys
 import warnings
@@ -29,6 +28,7 @@ from shinywidgets._render_widget_base import (
 )
 from shinywidgets._widget_registry import WIDGET_INSTANCE_MAP
 
+from tests.unit._fakes import sent_json
 from tests.unit.conftest import widget_test_server
 
 T = TypeVar("T")
@@ -567,12 +567,11 @@ def comm_open_contents(
     session: Session, monkeypatch: pytest.MonkeyPatch, open_: Callable[[], Widget]
 ) -> dict[str, Any]:
     """The comm-open message content `open_()` sends `session` for its widget."""
-    messages: list[str] = []
+    messages: list[dict[str, Any]] = []
 
     async def send_custom_message(type: str, message: object) -> None:
         if type == "shinywidgets_comm_open":
-            assert isinstance(message, str)
-            messages.append(message)
+            messages.append(sent_json(message))
 
     monkeypatch.setattr(session, "send_custom_message", send_custom_message)
     assert isinstance(session, AppSession)
@@ -580,9 +579,7 @@ def comm_open_contents(
     flush()
     run(session._flush_callbacks.invoke())
     return next(
-        msg["content"]
-        for msg in map(json.loads, messages)
-        if msg["content"]["comm_id"] == w.model_id
+        msg["content"] for msg in messages if msg["content"]["comm_id"] == w.model_id
     )
 
 

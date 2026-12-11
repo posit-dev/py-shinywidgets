@@ -26,12 +26,9 @@ def json_packer(obj: object) -> str:
             option=orjson.OPT_NAIVE_UTC | orjson.OPT_UTC_Z,
         ).decode()
     except orjson.JSONEncodeError:
-        return json.dumps(
-            obj,
-            default=json_default,
-            ensure_ascii=False,
-            allow_nan=False,
-        )
+        # Keep the default ensure_ascii=True: it escapes lone surrogates, which
+        # orjson can't embed when the result is sent as an orjson.Fragment
+        return json.dumps(obj, default=json_default, allow_nan=False)
 
 
 def json_default(obj: object) -> object:

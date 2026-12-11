@@ -22,9 +22,8 @@ POST_RENDER_MARKER = b"POST_RENDER_MARKER_9d1e4b"
 RERUN_READY_AFTER_STOP = 'attempted to open channel "temp" in a stopped web viewer'
 
 # Long runs of base64 characters (e.g., the base64-encoded binary buffers
-# that shinywidgets sends in place of binary websocket messages). The comm
-# payload is itself a JSON string nested in the frame's JSON, so tokens are
-# surrounded by escaped quotes (\"); matching bare runs sidesteps that
+# that shinywidgets sends in place of binary websocket messages), matched as
+# bare runs inside the frame's JSON
 _B64_TOKEN = re.compile(r"[A-Za-z0-9+/=]{24,}")
 
 
