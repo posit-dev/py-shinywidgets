@@ -172,8 +172,8 @@ def pages(page: Page, base: str) -> list[str]:
     hrefs = page.evaluate(
         "[...document.querySelectorAll('#quarto-sidebar a.sidebar-link[href]')].map(a => a.href)"
     )
-    if len(hrefs) != 57:  # 14 guide pages + 43 widget guides
-        problems.append(f"{len(hrefs)} sidebar links, expected 57")
+    if len(hrefs) != 58:  # 14 guide pages + 44 widget guides
+        problems.append(f"{len(hrefs)} sidebar links, expected 58")
     for href in dict.fromkeys(hrefs):
         page.goto(href)
         h1s = page.locator("h1").count()

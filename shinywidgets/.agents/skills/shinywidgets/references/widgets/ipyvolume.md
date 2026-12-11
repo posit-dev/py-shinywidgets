@@ -4,8 +4,7 @@
 
 `pip install 'shinywidgets[ipyvolume]'`. Orbit real 3D point clouds,
 volumes, and surfaces in a Shiny app, with the camera itself as a reactive
-accessor. **Unmaintained upstream since 2021-2023** — don't expect
-upstream fixes. Accepts an `ipyvolume.Figure`, built either way: the
+accessor. Accepts an `ipyvolume.Figure`, built either way: the
 pylab API (`ipv.quickscatter(...)`, then return `ipv.gcf()`) or direct
 construction (`ipyvolume.Figure`, with `Scatter` objects added to
 `fig.scatters`). **Call the constructors inside the render function** —

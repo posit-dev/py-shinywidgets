@@ -63,6 +63,7 @@ ipyleaflet = ["ipyleaflet>=0.20.0"]
 ipysigma = ["ipysigma"]
 # ipyvolume 0.6.3 imports ipython_genutils but doesn't declare it
 ipyvolume = ["ipyvolume", "ipython_genutils"]
+ipywebrtc = ["ipywebrtc>=0.6.0"]
 itables = ["itables[widget]"]
 jscatter = ["jupyter-scatter", "narwhals"]
 k3d = ["k3d"]
@@ -143,6 +144,7 @@ test = [
   "ipython_genutils",
   "ipympl",
   "ipyniivue>=2.4.0",
+  "ipywebrtc",
   "itables[widget]",
   "matplotlib",
   "jupyter_bokeh>=4.1",
@@ -217,6 +219,7 @@ dev = [
   "ipython_genutils",
   "ipympl",
   "ipyniivue>=2.4.0",
+  "ipywebrtc",
   "itables[widget]",
   "matplotlib",
   "jupyter_bokeh>=4.1",
@@ -315,6 +318,7 @@ test = [
   "ipython_genutils",
   "ipympl",
   "ipyniivue>=2.4.0",
+  "ipywebrtc",
   "itables[widget]",
   "matplotlib",
   "jupyter_bokeh>=4.1",

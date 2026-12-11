@@ -144,6 +144,7 @@ website:
                 - widgets/drawdata/index.md
                 - widgets/ipycanvas/index.md
                 - widgets/ipyfilechooser/index.md
+                - widgets/ipywebrtc/index.md
   page-footer:
     left: "shinywidgets · MIT"
     right:
@@ -208,6 +209,6 @@ quartodoc:
     - title: Networks
       contents: [render_ipycytoscape, render_ipysigma]
     - title: "Input & drawing"
-      contents: [render_drawdata, render_ipycanvas, render_ipyfilechooser]
+      contents: [render_drawdata, render_ipycanvas, render_ipyfilechooser, render_ipywebrtc]
     - title: Other
       contents: [register_widget, bokeh_dependency]

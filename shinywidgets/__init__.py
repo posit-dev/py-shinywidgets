@@ -34,6 +34,7 @@ from ._render.render_ipyfilechooser import render_ipyfilechooser
 from ._render.render_ipyleaflet import render_ipyleaflet
 from ._render.render_ipysigma import render_ipysigma
 from ._render.render_ipyvolume import render_ipyvolume
+from ._render.render_ipywebrtc import render_ipywebrtc
 from ._render.render_itables import render_itables
 from ._render.render_jscatter import render_jscatter
 from ._render.render_k3d import render_k3d
@@ -86,6 +87,7 @@ __all__ = (
     "render_ipyleaflet",
     "render_ipysigma",
     "render_ipyvolume",
+    "render_ipywebrtc",
     "render_itables",
     "render_jscatter",
     "render_k3d",
