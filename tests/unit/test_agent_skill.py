@@ -130,7 +130,11 @@ def test_widget_references_match_published_pages() -> None:
     )
 
 
-STAMP_RE = re.compile(r"^Written against `([\w.-]+)` (\d+)\.x\.$", re.MULTILINE)
+# "N.x" pins a major version; "N.M.x" pins a minor one, for 0.x libraries whose minor
+# releases break things
+STAMP_RE = re.compile(
+    r"^Written against `([\w.-]+)` (\d+(?:\.\d+)?)\.x\.$", re.MULTILINE
+)
 
 
 @pytest.mark.parametrize(
@@ -149,18 +153,19 @@ def test_widget_reference_has_version_stamp(path: Path) -> None:
 def test_version_stamp_matches_installed(path: Path) -> None:
     match = STAMP_RE.search(read(path))
     assert match, f"{path.name} has no version stamp"
-    pkg, major = match.groups()
+    pkg, stamped = match.groups()
     try:
         installed = version(pkg)
     except PackageNotFoundError:
         pytest.skip(f"{pkg} is not installed in this environment")
-    assert installed.split(".")[0] == major, (
-        f'{path.name} is stamped "{pkg} {major}.x" but {pkg} {installed} is '
-        "installed. A new major version means this reference needs re-auditing:\n"
+    installed_prefix = ".".join(installed.split(".")[: stamped.count(".") + 1])
+    assert installed_prefix == stamped, (
+        f'{path.name} is stamped "{pkg} {stamped}.x" but {pkg} {installed} is '
+        "installed. A version change past the stamp means this reference needs re-auditing:\n"
         "1. Check the upstream changelog for changes affecting this page's claims\n"
         "2. Run the page's quick start and verify it still works\n"
         "3. Update any stale advice (and the website page, per the maintenance rule)\n"
-        f'4. Bump the stamp to "Written against `{pkg}` {installed.split(".")[0]}.x."\n'
+        f'4. Bump the stamp to "Written against `{pkg}` {installed_prefix}.x."\n'
         'See AGENTS.md "When a widget library releases a new major version".'
     )
 

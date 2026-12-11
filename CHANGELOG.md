@@ -54,7 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   * `@render_panel` for [panel](https://panel.holoviz.org) widgets and layouts, accepting anything `pn.panel()` accepts. Accessor: `param(name)`, which reads any Panel parameter reactively (e.g., `slider.param("value")` for a `pn.widgets.IntSlider`). (#82, #88, #253, #438)
   * `@render_perspective` for [Perspective](https://perspective-dev.github.io) viewers, from a pandas or polars DataFrame, a `perspective.Table`, or a `PerspectiveWidget`. Accessors: `filter()`, `view_config()`. To change the data, prefer `.widget.update()` (optionally after `.widget.clear()`) over re-rendering, since Perspective keeps hosted tables in memory. Requires perspective-python 5.9.1 or newer. (#278)
   * `@render_plotnine` for [plotnine](https://plotnine.org) plots and compositions (e.g., `p1 | p2`), rendered as interactive ipympl widgets that plotnine re-lays out as they resize. Accessors: `clicked()`, `limits()`. (#278)
-  * `@render_pygwalker` for [PyGWalker](https://docs.kanaries.net/pygwalker) data exploration, from a pandas DataFrame or a `walk()` widget. (#278)
+  * `@render_pygwalker` for [PyGWalker](https://docs.kanaries.net/pygwalker) data exploration, from a pandas or polars DataFrame or a `walk()` widget. (#278)
   * `@render_pythreejs` for [pythreejs](https://pythreejs.readthedocs.io) 3D scenes. Accessor: `camera()`, which follows `OrbitControls` gestures. (#278)
   * `@render_pyvista` for [pyvista](https://pyvista.org) 3D plots (Python 3.11+). Scenes rotate, zoom, and pan in the browser without running a separate trame server. (#278)
   * `@render_quak` for [quak](https://github.com/manzt/quak) data tables, from any DataFrame-like object. Accessors: `sql()` (the current sort and filter as a SQL query), `data()`. (#278, #286)
@@ -62,7 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   * `@render_rerun` for [rerun](https://rerun.io) viewers of time-indexed multimodal data (Python 3.11+). Data logged to the viewer's `RecordingStream` streams live to the browser. Create the `RecordingStream` inside the render function, since rerun's global recording is shared by every session. Accessor: `selected()`. (#362)
   * `@render_vizarr` for [vizarr](https://github.com/hms-dbmi/vizarr) viewers of OME-NGFF (zarr) bioimages, from a local store or a URL. The camera syncs both ways via the `view_state` trait, and `add_image()` adds layers in place. Requires an internet connection. (#358)
 
-  The DuckDB-backed renderers (`@render_embedding_atlas`, `@render_mosaic_widget`, `@render_quak`) lock down their DuckDB connection by default, so app visitors can't read or write server files through the widget; pass `allow_unrestricted_connection=True` to opt out. `@render_pygwalker` requires pygwalker 0.5.0.3 or later, which runs the SQL sent from the browser on its own locked-down connection. (#278, #294, #395)
+  The DuckDB-backed renderers (`@render_embedding_atlas`, `@render_mosaic_widget`, `@render_quak`) lock down their DuckDB connection by default, so app visitors can't read or write server files through the widget; pass `allow_unrestricted_connection=True` to opt out. `@render_pygwalker` requires pygwalker 0.6 or later, which runs the SQL sent from the browser on its own locked-down connection. (#278, #294, #395)
 
 * Rendered outputs gain reactive accessors: methods that read what the user does in a widget, much like reading an input. Read one in a reactive function and the function re-runs when the user interacts:
 

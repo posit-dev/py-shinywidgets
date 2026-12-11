@@ -9,10 +9,9 @@ from .._dependencies import widget_pkg
 from .._render_widget_base import ValueT, WidgetT, render_widget_base
 
 if TYPE_CHECKING:
-    # pygwalker 0.6 renamed its widget class (_WalkerWidget ->
-    # pygwalker.services.anywidget_widget.WalkerAnyWidget), so type both by
-    # their common public base
-    from ipywidgets import Widget as WalkerWidget
+    from pygwalker.services.anywidget_widget import (  # pyright: ignore[reportMissingImports]
+        WalkerAnyWidget as WalkerWidget,
+    )
 else:
     WalkerWidget = object
 
@@ -43,12 +42,10 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
         return df
     ```
 
-    The render function may return either a pandas `DataFrame` (which is coerced to
-    a PyGWalker widget; requires ``pip install 'shinywidgets[pygwalker]'``) or a widget created by
-    `pygwalker.api.anywidget.walk()` (use this to pass options like ``theme_key``).
-    A polars `DataFrame` is coerced too, but only when the installed pygwalker can read
-    it (pygwalker releases prior to 0.6 can't read polars >= 1.0); unsupported
-    combinations are rejected with a hint to convert it (``df.to_pandas()``).
+    The render function may return either a pandas or polars `DataFrame` (which is
+    coerced to a PyGWalker widget; requires ``pip install 'shinywidgets[pygwalker]'``)
+    or a widget created by `pygwalker.api.anywidget.walk()` (use this to pass options
+    like ``theme_key``).
     Don't use the top-level `pygwalker.walk()`: outside of Jupyter, it starts a
     blocking web server instead of returning a widget.
 
@@ -100,12 +97,6 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
     # DataFrames are generic (several renderers accept them), so they can't be
     # registered in AS_WIDGET_MAP
     def _as_widget(self, value: ValueT) -> WalkerWidget:
-        if is_dataframe(value, "polars") and not polars_supported():
-            raise TypeError(
-                "PyGWalker can't read polars DataFrames with polars >= 1.0 (its polars "
-                "parser still uses dtype groups that polars removed). Pass a "
-                "pandas DataFrame instead (e.g., df.to_pandas())."
-            )
         if not (is_dataframe(value, "pandas") or is_dataframe(value, "polars")):
             widget = super()._as_widget(value)
             # A widget from walk() is PyGWalker's too, and needs the same checks as
@@ -144,9 +135,11 @@ class render_pygwalker(render_widget_base[ValueT, WalkerWidget]):
 _WALKER_BLOCKED_ACTIONS = ("open_in_desktop",)
 
 
-# The first release that sandboxes the browser's SQL (keep in sync with the
-# `pygwalker` extra in pyproject.toml)
-_WALKER_MIN_VERSION = "0.5.0.3"
+# Keep in sync with the `pygwalker` extra in pyproject.toml. 0.5.0.3 is the first
+# release that sandboxes the browser's SQL; 0.6 reads polars and is what this
+# renderer is tested against.
+# TEMPORARY: "0.6.0rc0" until 0.6.0 is on PyPI, then "0.6.0".
+_WALKER_MIN_VERSION = "0.6.0rc0"
 
 
 # The browser picks both the name and the value of this setting, and pygwalker writes
@@ -159,42 +152,18 @@ pygwalker.api.anywidget.walk() (or set it in the environment) instead."""
 
 
 def is_walker_widget(x: object) -> bool:
-    # The widget class is pygwalker.api.anywidget._WalkerWidget in pygwalker <= 0.5
-    # and pygwalker.services.anywidget_widget.WalkerAnyWidget in 0.6+
-    return any(
-        widget_pkg(cls) == "pygwalker"
-        and cls.__name__ in ("_WalkerWidget", "WalkerAnyWidget")
-        for cls in type(x).__mro__
-    )
-
-
-def polars_supported() -> bool:
-    """
-    Whether pygwalker can read polars data with the installed polars (and pygwalker).
-
-    pygwalker releases prior to 0.6 build their field specs from dtype groups that
-    polars 1.0 removed; the fixed pygwalker exposes ``_is_numeric_dtype`` instead.
-    Detect both, as well as polars old enough to still have the groups. Unknown
-    answers are treated as supported: this is a hint for a broken combination,
-    not a guarantee.
-    """
-    import polars as pl
-
-    if hasattr(pl, "NUMERIC_DTYPES"):
-        return True
-    try:
-        from pygwalker.data_parsers import polars_parser  # pyright: ignore[reportMissingImports]
-    except ImportError:
-        return True
-    return hasattr(polars_parser, "_is_numeric_dtype")
+    # By package rather than class name: pygwalker has renamed its widget class
+    # before, and any of its widgets needs the version check and hardening
+    return any(widget_pkg(cls) == "pygwalker" for cls in type(x).__mro__)
 
 
 def require_sandboxed_pygwalker() -> None:
     """
-    Raise unless the installed pygwalker sandboxes the SQL its browser sends.
+    Raise unless the installed pygwalker is at least `_WALKER_MIN_VERSION`.
 
-    Older releases run it unsandboxed on DuckDB's default connection, and pygwalker
-    can be installed without the extra that pins this minimum. Reads the imported
+    Releases before 0.5.0.3 run the browser's SQL unsandboxed on DuckDB's default
+    connection, and pygwalker can be installed without the extra that pins this
+    minimum. Reads the imported
     module's version, not the installed metadata, which a checkout on the path can
     shadow.
     """
