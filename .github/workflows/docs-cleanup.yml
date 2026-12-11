@@ -7,6 +7,8 @@ on:
   pull_request_target:
     types: [closed]
 
+permissions: {}
+
 jobs:
   delete-netlify-deploys:
     # Run only if it's a PR close event OR a branch delete event (ignore tag deletions)
@@ -19,24 +21,22 @@ jobs:
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+          # The PR's head branch (or the deleted branch). Anyone who opens a PR
+          # names its branch, so it must reach the script only through the
+          # environment: interpolating ${{ }} into `run:` would let a crafted
+          # branch name run shell commands with the secrets above.
+          TARGET_BRANCH: ${{ github.event.pull_request.head.ref || github.event.ref }}
         run: |
-          # 1. Determine the branch name based on the event type
-          if [ "${{ github.event_name }}" == "delete" ]; then
-            TARGET_BRANCH="${{ github.event.ref }}"
-            echo "Event: branch deletion. Target: $TARGET_BRANCH"
-          else
-            # For PRs, we target the head (source) branch of the PR
-            TARGET_BRANCH="${{ github.event.pull_request.head.ref }}"
-            echo "Event: PR closed. Target: $TARGET_BRANCH"
-          fi
+          echo "Event: ${GITHUB_EVENT_NAME}. Target: $TARGET_BRANCH"
 
-          # 2. Fetch all deploys matching this branch name. This catches both
+          # 1. Fetch all deploys matching this branch name. This catches both
           # branch deploys and deploy previews, because Netlify indexes deploy
           # previews by their source branch.
-          RESPONSE=$(curl -s -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
-            "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID/deploys?branch=$TARGET_BRANCH&per_page=100")
+          RESPONSE=$(curl -s -G -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
+            --data-urlencode "branch=$TARGET_BRANCH" -d per_page=100 \
+            "https://api.netlify.com/api/v1/sites/$NETLIFY_SITE_ID/deploys")
 
-          # 3. Validate response is a JSON array
+          # 2. Validate response is a JSON array
           if ! echo "$RESPONSE" | jq -e 'type == "array"' > /dev/null 2>&1; then
             echo "Unexpected API response (not a JSON array):"
             echo "$RESPONSE" | head -5
@@ -44,7 +44,7 @@ jobs:
             exit 0
           fi
 
-          # 4. Parse IDs
+          # 3. Parse IDs
           DEPLOY_IDS=$(echo "$RESPONSE" | jq -r '.[].id')
 
           if [ -z "$DEPLOY_IDS" ] || [ "$DEPLOY_IDS" == "null" ]; then
@@ -52,7 +52,7 @@ jobs:
             exit 0
           fi
 
-          # 5. Delete them
+          # 4. Delete them
           for ID in $DEPLOY_IDS; do
             echo "Deleting deploy ID: $ID"
             curl -s -X DELETE -H "Authorization: Bearer $NETLIFY_AUTH_TOKEN" \
