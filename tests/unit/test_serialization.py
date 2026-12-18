@@ -130,6 +130,14 @@ def test_json_packer_nan_and_inf_become_null() -> None:
     assert json.loads(packed) == {"a": None, "b": None, "c": None}
 
 
+def test_json_packer_encodes_numpy_bool_unlike_jupyter() -> None:
+    # np.bool_ isn't a numbers.Integral, so Jupyter's packer raises on it
+    assert json_packer({"a": np.bool_(True), "b": np.bool_(False)}) == (
+        '{"a":true,"b":false}'
+    )
+    assert json_default(np.bool_(True)) is True
+
+
 def test_uses_meteorjson() -> None:
     assert ser.jsonlib is meteorjson
 

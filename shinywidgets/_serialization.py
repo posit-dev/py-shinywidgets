@@ -67,6 +67,12 @@ def json_default(obj: object) -> object:
     if isinstance(obj, decimal.Decimal):
         return float(obj)
 
+    # np.bool_ isn't a numbers.Integral. Look numpy up rather than import it: a
+    # value can only be an np.bool_ if numpy is already imported.
+    numpy = sys.modules.get("numpy")
+    if numpy is not None and isinstance(obj, numpy.bool_):
+        return bool(obj)
+
     raise TypeError("%r is not JSON serializable" % obj)
 
 
