@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Improvements
 
-* shinywidgets now uses `meteorjson`, an API-compatible, actively maintained fork of `orjson`, for JSON encoding, in place of `orjson` (posit-dev/py-shiny#2678). No code changes are needed. In Shinylive, shinywidgets continues to use Pyodide's bundled `orjson`.
+* shinywidgets now uses `meteorjson`, an API-compatible, actively maintained fork of `orjson`, for JSON encoding, in place of `orjson`, to match shiny (posit-dev/py-shiny#2678, posit-dev/py-shiny#2687, #556). No code changes are needed. In Shinylive, shinywidgets continues to use Pyodide's bundled `orjson`.
 
 ## [1.0.0] - 2026-12-07
 
