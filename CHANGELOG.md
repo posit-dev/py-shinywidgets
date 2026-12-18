@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Bug fixes
 
+* The `k3d` extra now installs `k3d<3.3`. k3d 3.3.0 can't load its own JavaScript bundle, so no k3d plot showed up. (#558)
 * Widget messages holding a numpy boolean (`np.bool_`) are now sent as `true`/`false` instead of raising a `TypeError`. (#556)
 
 ## [1.0.0] - 2026-12-07
