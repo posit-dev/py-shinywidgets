@@ -2,7 +2,7 @@
 name = "shinywidgets"
 description = "Render ipywidgets in Shiny applications"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
 dynamic = ["version"]
 authors = [{ name = "Carson Sievert", email = "carson@posit.co" }]
@@ -11,7 +11,6 @@ classifiers = [
   "Intended Audience :: Developers",
   "License :: OSI Approved :: MIT License",
   "Natural Language :: English",
-  "Programming Language :: Python :: 3.10",
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
@@ -26,7 +25,7 @@ dependencies = [
   # Pyodide (e.g. Shinylive) has no meteorjson build, but bundles orjson
   "orjson>=3.10.7;platform_system=='Emscripten'",
   "python-dateutil>=2.8.2",
-  "shiny>=1.10.0",
+  "shiny>=1.11.0",
 ]
 
 [project.urls]

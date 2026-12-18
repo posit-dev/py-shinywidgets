@@ -10,6 +10,7 @@ import orjson
 import pytest
 import shinywidgets._serialization as ser
 from jupyter_client.session import orjson_packer as jupyter_packer
+from shiny.types import JsonFragment
 from shinywidgets._serialization import json_default, json_packer
 
 
@@ -131,10 +132,10 @@ def test_json_packer_falls_back_to_stdlib_for_values_meteorjson_rejects(
     ids=["non_str_key", "big_int", "lone_surrogate"],
 )
 def test_json_packer_fallback_output_embeds_as_fragment(value: object) -> None:
-    """Comm messages are sent as orjson.Fragment, which must be valid UTF-8."""
+    """Comm messages are sent as a JsonFragment, which must be valid UTF-8."""
     packed = json_packer(value)
-    embedded = orjson.dumps([orjson.Fragment(packed)])
-    assert json.loads(embedded) == [json.loads(packed)]
+    embedded = JsonFragment.from_python([JsonFragment(packed)])
+    assert json.loads(embedded.to_bytes()) == [json.loads(packed)]
 
 
 def test_json_packer_nan_and_inf_become_null() -> None:

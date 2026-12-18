@@ -4,13 +4,13 @@ import json
 from dataclasses import dataclass, field
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
-import orjson
+from shiny.types import JsonFragment
 
 
 def sent_json(message: object) -> Any:
     """Decode a comm message as sent to `session.send_custom_message()`."""
-    assert isinstance(message, orjson.Fragment)
-    return orjson.loads(orjson.dumps(message))
+    assert isinstance(message, JsonFragment)
+    return message.to_python()
 
 
 class FakeContext:

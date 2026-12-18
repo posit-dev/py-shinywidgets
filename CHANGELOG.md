@@ -7,9 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-### Breaking changes
+### Improvements
 
-* shinywidgets now requires shiny 1.10.0 or newer. Each widget message is now encoded once on the server and parsed once in the browser, instead of twice, which makes messages for large widgets (such as a plotly figure with many points) somewhat smaller and quicker to send. (#547)
+* Each widget message is now encoded once on the server and parsed once in the browser, instead of twice, which makes messages for large widgets (such as a plotly figure with many points) somewhat smaller and quicker to send. This requires shiny 1.11.0 or newer, and so Python 3.11 or newer. (#547)
 
 ## [1.1.0] - 2026-12-18
 
