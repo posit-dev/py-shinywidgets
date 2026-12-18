@@ -22,7 +22,9 @@ dependencies = [
   "anywidget",
   "ipywidgets>=8.1",
   "jupyter_core",
-  "orjson>=3.10.7",
+  "meteorjson>=3.13.0;platform_system!='Emscripten'",
+  # Pyodide (e.g. Shinylive) has no meteorjson build, but bundles orjson
+  "orjson>=3.10.7;platform_system=='Emscripten'",
   "python-dateutil>=2.8.2",
   "shiny>=1.9.0",
 ]
@@ -147,6 +149,9 @@ test = [
   "matplotlib",
   "jupyter_bokeh>=4.1",
   "jupyter_client>=8.8",
+  # Tests compare our packer against jupyter_client's orjson_packer, which
+  # silently falls back to stdlib json without orjson; shiny no longer installs it
+  "orjson",
   "jupyter-scatter",
   "k3d",
   "keplergl>=0.4.0rc4",
@@ -221,6 +226,9 @@ dev = [
   "matplotlib",
   "jupyter_bokeh>=4.1",
   "jupyter_client>=8.8",
+  # Tests compare our packer against jupyter_client's orjson_packer, which
+  # silently falls back to stdlib json without orjson; shiny no longer installs it
+  "orjson",
   "jupyter-scatter",
   "k3d",
   "keplergl>=0.4.0rc4",
@@ -319,6 +327,9 @@ test = [
   "matplotlib",
   "jupyter_bokeh>=4.1",
   "jupyter_client>=8.8",
+  # Tests compare our packer against jupyter_client's orjson_packer, which
+  # silently falls back to stdlib json without orjson; shiny no longer installs it
+  "orjson",
   "jupyter-scatter",
   "k3d",
   "keplergl>=0.4.0rc4",

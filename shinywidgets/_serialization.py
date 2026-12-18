@@ -1,18 +1,26 @@
 import decimal
 import json
 import numbers
+import sys
 import warnings
 from binascii import b2a_base64
 from datetime import date, datetime
 from typing import Iterable
 
-import orjson
 from dateutil.tz import tzlocal
+
+# Pyodide (e.g. Shinylive) has no meteorjson build, but bundles orjson, which has
+# the same API. `sys.platform` matches the pyproject.toml dependency markers.
+if sys.platform == "emscripten":
+    import orjson as jsonlib
+else:
+    import meteorjson as jsonlib
 
 
 # Matches jupyter_client.session's orjson_packer (Jupyter's default packer
 # since jupyter_client 8.8), including its fallback to stdlib json for the
-# values orjson rejects (non-str dict keys, ints beyond 64 bits, lone
+# values meteorjson (Trail of Bits' API-compatible, actively maintained fork
+# of orjson) rejects (non-str dict keys, ints beyond 64 bits, lone
 # surrogates). Unlike Jupyter's fallback, ours doesn't run the deprecated
 # json_clean() step, so e.g. NaN in a fallback payload raises instead of
 # becoming the string "nan". json_default also handles Decimal (#138), which
@@ -20,12 +28,12 @@ from dateutil.tz import tzlocal
 # Shiny's custom-message channel sends.
 def json_packer(obj: object) -> str:
     try:
-        return orjson.dumps(
+        return jsonlib.dumps(
             obj,
             default=json_default,
-            option=orjson.OPT_NAIVE_UTC | orjson.OPT_UTC_Z,
+            option=jsonlib.OPT_NAIVE_UTC | jsonlib.OPT_UTC_Z,
         ).decode()
-    except orjson.JSONEncodeError:
+    except jsonlib.JSONEncodeError:
         return json.dumps(
             obj,
             default=json_default,
@@ -58,6 +66,12 @@ def json_default(obj: object) -> object:
 
     if isinstance(obj, decimal.Decimal):
         return float(obj)
+
+    # np.bool_ isn't a numbers.Integral. Look numpy up rather than import it: a
+    # value can only be an np.bool_ if numpy is already imported.
+    numpy = sys.modules.get("numpy")
+    if numpy is not None and isinstance(obj, numpy.bool_):
+        return bool(obj)
 
     raise TypeError("%r is not JSON serializable" % obj)
 
