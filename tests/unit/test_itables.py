@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import sys
+from typing import Any
 
 import pytest
 import shinywidgets
@@ -12,6 +12,8 @@ from ipywidgets import Widget
 from shiny import Session, reactive
 from shiny.session import session_context
 from shiny.session._session import AppSession
+
+from tests.unit._fakes import sent_json
 
 pytest.importorskip("itables")
 pytest.importorskip("anywidget")
@@ -240,12 +242,11 @@ def test_layout_defaults_are_idempotent(widget_session: Session) -> None:
 def comm_open_contents(
     widget_session: Session, monkeypatch: pytest.MonkeyPatch, make: type[Widget]
 ) -> dict[str, object]:
-    messages: list[str] = []
+    messages: list[dict[str, Any]] = []
 
     async def send_custom_message(type: str, message: object) -> None:
         if type == "shinywidgets_comm_open":
-            assert isinstance(message, str)
-            messages.append(message)
+            messages.append(sent_json(message))
 
     monkeypatch.setattr(widget_session, "send_custom_message", send_custom_message)
     assert isinstance(widget_session, AppSession)
@@ -257,7 +258,7 @@ def comm_open_contents(
         )
     return next(
         msg["content"]
-        for msg in map(json.loads, messages)
+        for msg in messages
         if msg["content"]["comm_id"] == widget.model_id
     )
 

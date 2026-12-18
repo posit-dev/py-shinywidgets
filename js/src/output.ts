@@ -1,7 +1,7 @@
 import { HTMLManager, requireLoader } from '@jupyter-widgets/html-manager';
 import { ack_comm, dispose_comm, isMuteRequest, mute_comm, setConnected, setMaxClientMessageBytes, ShinyComm } from './comm';
 import { behaviorForModel, ipyleafletBehavior, WIDGET_BEHAVIORS, type PostDisplayContext } from './fill';
-import { isJQuery, jsonParse, lendDataTables, protectPageJQuery } from './utils';
+import { decodeBuffers, isJQuery, lendDataTables, protectPageJQuery } from './utils';
 import { NGLVIEW_COLORMAKER_REGISTRY_MODEL, renderHiddenColormakerRegistry } from './nglview';
 import { isPlotlyBindRequest, requestPlotlyEvents } from './plotly';
 import { isReactableBindRequest, requestReactableState } from './reactable';
@@ -583,9 +583,9 @@ Shiny.addCustomMessageHandler("shinywidgets_session_init", (msg: { ws_max_size?:
 
 // Initialize the comm and model when a new widget is created
 // This is basically our version of https://github.com/jupyterlab/jupyterlab/blob/d33de15/packages/services/src/kernel/default.ts#L1144-L1176
-Shiny.addCustomMessageHandler("shinywidgets_comm_open", async (msg_txt) => {
+Shiny.addCustomMessageHandler("shinywidgets_comm_open", async (raw) => {
   setBaseURL();
-  const msg = jsonParse(msg_txt);
+  const msg = decodeBuffers(raw);
   const deps = msg.content.html_deps as HtmlDep[];
   // Dependencies (e.g. BokehJS) must finish loading before the model is
   // constructed below; otherwise require() of the widget's module fails.
@@ -610,8 +610,8 @@ Shiny.addCustomMessageHandler("shinywidgets_comm_open", async (msg_txt) => {
 
 // Handle any mutation of the model (e.g., add a marker to a map, without a full redraw)
 // Basically out version of https://github.com/jupyterlab/jupyterlab/blob/d33de15/packages/services/src/kernel/default.ts#L1200-L1215
-Shiny.addCustomMessageHandler("shinywidgets_comm_msg", async (msg_txt) => {
-  const msg = jsonParse(msg_txt);
+Shiny.addCustomMessageHandler("shinywidgets_comm_msg", async (raw) => {
+  const msg = decodeBuffers(raw);
   const id = msg.content.comm_id;
   if (!manager.has_model(id) && closedModels.has(id)) {
     console.error(`Couldn't handle message for model ${id} because it doesn't exist.`);
@@ -653,8 +653,8 @@ Shiny.addCustomMessageHandler("shinywidgets_comm_ack", (msg: {comm_id: string, m
 });
 
 // Handle the closing of a widget/comm/model
-Shiny.addCustomMessageHandler("shinywidgets_comm_close", async (msg_txt) => {
-  const msg = jsonParse(msg_txt);
+Shiny.addCustomMessageHandler("shinywidgets_comm_close", async (raw) => {
+  const msg = decodeBuffers(raw);
   const id = msg.content.comm_id;
   closedModels.add(id);
   dispose_comm(id);

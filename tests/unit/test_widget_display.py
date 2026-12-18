@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 from typing import Any, Dict, List
 
 import pytest
@@ -12,6 +11,8 @@ from shiny.session import session_context
 from shiny.session._session import AppSession
 from shinywidgets._comm import OrphanedShinyComm, ShinyComm
 from shinywidgets._shinywidgets import SESSION_WIDGET_ID_MAP
+
+from tests.unit._fakes import sent_json
 
 
 def test_open_does_not_create_display_previews(widget_session: Session) -> None:
@@ -29,12 +30,11 @@ def test_plotly_open_sends_changes_made_before_flush(
     monkeypatch: pytest.MonkeyPatch,
     use_subclass: bool,
 ) -> None:
-    messages: list[str] = []
+    messages: list[dict[str, Any]] = []
 
     async def send_custom_message(type: str, message: object) -> None:
         if type == "shinywidgets_comm_open":
-            assert isinstance(message, str)
-            messages.append(message)
+            messages.append(sent_json(message))
 
     monkeypatch.setattr(widget_session, "send_custom_message", send_custom_message)
     assert isinstance(widget_session, AppSession)
@@ -51,7 +51,7 @@ def test_plotly_open_sends_changes_made_before_flush(
 
     state = next(
         msg["content"]["data"]["state"]
-        for msg in map(json.loads, messages)
+        for msg in messages
         if msg["content"]["comm_id"] == widget.model_id
     )
     assert [trace["y"] for trace in state["_widget_data"]] == [[3, 4], [5, 6]]
