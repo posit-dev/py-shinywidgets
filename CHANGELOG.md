@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 * shinywidgets now requires shiny 1.10.0 or newer. Each widget message is now encoded once on the server and parsed once in the browser, instead of twice, which makes messages for large widgets (such as a plotly figure with many points) somewhat smaller and quicker to send. (#547)
 
+## [1.1.0] - 2026-12-18
+
+### Improvements
+
+* shinywidgets now uses `meteorjson`, an API-compatible, actively maintained fork of `orjson`, for JSON encoding, in place of `orjson`, to match shiny (posit-dev/py-shiny#2678, posit-dev/py-shiny#2687, #556). No code changes are needed. In Shinylive, shinywidgets continues to use Pyodide's bundled `orjson`.
+
+### Bug fixes
+
+* The `k3d` extra now installs `k3d<3.3`. k3d 3.3.0 can't load its own JavaScript bundle, so no k3d plot showed up. (#558)
+* Widget messages holding a numpy boolean (`np.bool_`) are now sent as `true`/`false` instead of raising a `TypeError`. (#556)
+
 ## [1.0.0] - 2026-12-07
 
 ### Breaking changes

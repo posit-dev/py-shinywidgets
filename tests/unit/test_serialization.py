@@ -1,7 +1,10 @@
 import decimal
+import importlib
 import json
+import sys
 from datetime import date, datetime, timedelta, timezone
 
+import meteorjson
 import numpy as np
 import orjson
 import pytest
@@ -87,6 +90,10 @@ def test_json_packer_returns_str_and_round_trips() -> None:
     ],
 )
 def test_json_packer_matches_jupyter(value: object) -> None:
+    # jupyter_packer is jupyter_client's own orjson-based packer (its wire format,
+    # not ours); comparing against it, rather than reimplementing it with
+    # meteorjson, is what actually proves our output matches what a Jupyter
+    # kernel would send.
     assert json_packer(value) == jupyter_packer(value).decode()
 
 
@@ -103,15 +110,15 @@ def test_json_packer_encodes_decimal_unlike_jupyter() -> None:
     "value",
     [
         {1: "a"},  # non-str dict key
-        2**64,  # int beyond orjson's 64-bit range
+        2**64,  # int beyond meteorjson's 64-bit range
         "\ud800",  # lone surrogate
     ],
     ids=["non_str_key", "big_int", "lone_surrogate"],
 )
-def test_json_packer_falls_back_to_stdlib_for_values_orjson_rejects(
+def test_json_packer_falls_back_to_stdlib_for_values_meteorjson_rejects(
     value: object,
 ) -> None:
-    """orjson rejects these even though stdlib json accepts them; the packer
+    """meteorjson rejects these even though stdlib json accepts them; the packer
     must fall back and produce the same output as before."""
     new = json_packer(value)
     old = _stdlib_pack(value)
@@ -133,3 +140,26 @@ def test_json_packer_fallback_output_embeds_as_fragment(value: object) -> None:
 def test_json_packer_nan_and_inf_become_null() -> None:
     packed = json_packer({"a": float("nan"), "b": float("inf"), "c": float("-inf")})
     assert json.loads(packed) == {"a": None, "b": None, "c": None}
+
+
+def test_json_packer_encodes_numpy_bool_unlike_jupyter() -> None:
+    # np.bool_ isn't a numbers.Integral, so Jupyter's packer raises on it
+    assert json_packer({"a": np.bool_(True), "b": np.bool_(False)}) == (
+        '{"a":true,"b":false}'
+    )
+    assert json_default(np.bool_(True)) is True
+
+
+def test_uses_meteorjson() -> None:
+    assert ser.jsonlib is meteorjson
+
+
+def test_uses_pyodides_bundled_orjson_on_emscripten(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(sys, "platform", "emscripten")
+    try:
+        assert importlib.reload(ser).jsonlib is orjson
+    finally:
+        monkeypatch.undo()
+        importlib.reload(ser)
