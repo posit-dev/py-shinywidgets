@@ -67,9 +67,9 @@ ipysigma = ["ipysigma"]
 ipyvolume = ["ipyvolume", "ipython_genutils"]
 itables = ["itables[widget]"]
 jscatter = ["jupyter-scatter", "narwhals"]
-# k3d 3.3.0 imports its own bundle from a blob: URL, where the bundle's
-# `new URL("./", import.meta.url)` throws, so no k3d plot loads. (#558)
-k3d = ["k3d<3.3"]
+# k3d 3.3.0 can't load its JavaScript bundle, so no k3d plot shows up
+# (K3D-tools/K3D-jupyter#587, fixed in 3.3.1). (#558)
+k3d = ["k3d!=3.3.0"]
 # An explicit pre-release specifier, so uv/pip accept it without --pre.
 # keplergl 0.3.x imports pkg_resources (removed in setuptools 82), so 0.4
 # (an anywidget rewrite) is the first version that imports there.
@@ -155,7 +155,7 @@ test = [
   # silently falls back to stdlib json without orjson; shiny no longer installs it
   "orjson",
   "jupyter-scatter",
-  "k3d<3.3",
+  "k3d!=3.3.0",
   "keplergl>=0.4.0rc4",
   # geoarrow-rust-core (a lonboard dependency) doesn't publish wheels for
   # Python 3.15+ yet, so lonboard can't be installed there
@@ -232,7 +232,7 @@ dev = [
   # silently falls back to stdlib json without orjson; shiny no longer installs it
   "orjson",
   "jupyter-scatter",
-  "k3d<3.3",
+  "k3d!=3.3.0",
   "keplergl>=0.4.0rc4",
   # geoarrow-rust-core (a lonboard dependency) doesn't publish wheels for
   # Python 3.15+ yet, so lonboard can't be installed there
@@ -333,7 +333,7 @@ test = [
   # silently falls back to stdlib json without orjson; shiny no longer installs it
   "orjson",
   "jupyter-scatter",
-  "k3d<3.3",
+  "k3d!=3.3.0",
   "keplergl>=0.4.0rc4",
   # geoarrow-rust-core (a lonboard dependency) doesn't publish wheels for
   # Python 3.15+ yet, so lonboard can't be installed there
