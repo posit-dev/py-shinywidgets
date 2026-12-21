@@ -54,7 +54,9 @@ jobs:
       # The build needs only the project (quartodoc imports it) plus the docs
       # group; the site's code blocks are listings, never executed.
       - name: Install dependencies
-        run: uv sync --python ${{ env.PYTHON_VERSION }} --no-default-groups --group docs
+        # Healthy installs take ~20-60s; fail fast when something is wrong
+        # (e.g. a package suddenly building from source) instead of waiting
+        run: timeout 90 uv sync --python ${{ env.PYTHON_VERSION }} --no-default-groups --group docs
 
       - name: Check website content
         run: uv run --no-sync python website/_tools/check_docs.py

@@ -51,7 +51,9 @@ jobs:
         run: uv python install ${{ matrix.python-version }}
 
       - name: Install dependencies
-        run: uv sync --python ${{ matrix.python-version }} --all-groups
+        # Healthy installs take ~20-60s; fail fast when something is wrong
+        # (e.g. a package suddenly building from source) instead of waiting
+        run: timeout 90 uv sync --python ${{ matrix.python-version }} --all-groups
 
       - name: Check formatting
         run: make check-format
@@ -106,7 +108,9 @@ jobs:
         run: uv python install 3.12
 
       - name: Install dependencies
-        run: uv sync --python 3.12 --all-groups
+        # Healthy installs take ~20-60s; fail fast when something is wrong
+        # (e.g. a package suddenly building from source) instead of waiting
+        run: timeout 90 uv sync --python 3.12 --all-groups
 
       - name: Run Playwright tests (shard ${{ matrix.shard }}/4)
         # Healthy shards finish in ~5 minutes; kill stragglers quickly
