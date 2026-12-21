@@ -6,7 +6,7 @@ widgets: [plotly]
 description: "`pip install shinywidgets`, plus one extra for each widget library you use."
 ---
 
-shinywidgets needs Python 3.10 or newer.
+shinywidgets needs Python 3.11 or newer.
 
 ```
 pip install shinywidgets
