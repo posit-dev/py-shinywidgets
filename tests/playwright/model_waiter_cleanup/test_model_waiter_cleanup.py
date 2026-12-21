@@ -170,7 +170,7 @@ def test_comm_open_waits_for_assets_without_waiting_for_child_models(
             """() => {
                 window.openFinished = false;
                 window.openDispatch = Shiny.shinyapp.dispatchMessage(JSON.stringify({
-                    custom: {shinywidgets_comm_open: JSON.stringify({
+                    custom: {shinywidgets_comm_open: {
                         content: {
                             comm_id: 'asset-parent',
                             data: {state: {
@@ -187,7 +187,7 @@ def test_comm_open_waits_for_assets_without_waiting_for_child_models(
                         },
                         metadata: {version: '2.1.0'},
                         buffers: []
-                    })}
+                    }}
                 })).then(() => { window.openFinished = true; });
             }"""
         )
@@ -203,7 +203,7 @@ def test_comm_open_waits_for_assets_without_waiting_for_child_models(
         """async () => {
             await window.openDispatch;
             await Shiny.shinyapp.dispatchMessage(JSON.stringify({
-                custom: {shinywidgets_comm_open: JSON.stringify({
+                custom: {shinywidgets_comm_open: {
                     content: {
                         comm_id: 'asset-child',
                         data: {state: {
@@ -215,7 +215,7 @@ def test_comm_open_waits_for_assets_without_waiting_for_child_models(
                     },
                     metadata: {version: '2.1.0'},
                     buffers: []
-                })}
+                }}
             }));
             const parent = await window.widgetManager.get_model('asset-parent');
             const child = await window.widgetManager.get_model('asset-child');

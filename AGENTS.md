@@ -158,4 +158,4 @@ SPLIT=$(git log --format=%H -1 -S'class render_plotly(' -- shinywidgets/_render_
 - **Playwright tests** (`tests/playwright/`): Browser-based integration tests that spin up real Shiny apps from `tests/apps/` fixtures. Run with `make test-playwright`.
 - **Example smoke tests** (`tests/examples/`): Browser smoke checks that every website example app boots and renders a widget with a clean console. Discovered automatically from `website/{widgets,guide}/*/examples/*.py`; per-example overrides (skip, no_widget, allowed errors) live in `tests/examples/manifest.yml`, guarded by `tests/unit/test_examples_manifest.py`. Run with `make test-examples`.
 - Pyright type checking excludes `tests/playwright/` (see `pyproject.toml` `[tool.pyright]` config).
-- CI runs format, types, and unit tests across Python 3.10-3.14; Playwright tests on 3.12 only.
+- CI runs format, types, and unit tests across Python 3.11-3.15; Playwright tests on 3.12 only.

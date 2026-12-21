@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import warnings
 
 import pydeck as pdk
@@ -16,6 +15,8 @@ from shinywidgets import as_widget, render_pydeck
 from shinywidgets._render_widget_base import WidgetRenderContext
 from shinywidgets._widget_registry import WIDGET_INSTANCE_MAP
 
+from tests.unit._fakes import sent_json
+
 pytestmark = pytest.mark.skipif(
     Version(pdk.__version__) < Version("0.9"),
     reason="These tests cover pydeck >= 0.9, which has no ipywidget",
@@ -29,8 +30,7 @@ def comm_opens(widget_session: Session, monkeypatch: pytest.MonkeyPatch) -> list
 
     async def send_custom_message(type: str, message: object) -> None:
         if type == "shinywidgets_comm_open":
-            assert isinstance(message, str)
-            opens.append(json.loads(message)["content"]["data"]["state"]["_model_name"])
+            opens.append(sent_json(message)["content"]["data"]["state"]["_model_name"])
 
     monkeypatch.setattr(widget_session, "send_custom_message", send_custom_message)
     return opens

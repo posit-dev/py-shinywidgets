@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Improvements
+
+* Each widget message is now encoded once on the server and parsed once in the browser, instead of twice, which makes messages for large widgets (such as a plotly figure with many points) somewhat smaller and quicker to send. This requires shiny 1.11.0 or newer, and so Python 3.11 or newer. (#547)
+
 ### Bug fixes
 
 * The `k3d` extra now allows k3d 3.3.1 and newer. It skips only k3d 3.3.0, which can't load its own JavaScript bundle (K3D-tools/K3D-jupyter#587). (#558)

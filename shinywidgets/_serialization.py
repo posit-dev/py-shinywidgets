@@ -24,8 +24,8 @@ else:
 # surrogates). Unlike Jupyter's fallback, ours doesn't run the deprecated
 # json_clean() step, so e.g. NaN in a fallback payload raises instead of
 # becoming the string "nan". json_default also handles Decimal (#138), which
-# Jupyter's doesn't. Returns a string, not bytes, since that's what
-# Shiny's custom-message channel sends.
+# Jupyter's doesn't. ShinyComm sends the result as a shiny.types.JsonFragment,
+# so Shiny embeds it in its message as-is instead of encoding it again.
 def json_packer(obj: object) -> str:
     try:
         return jsonlib.dumps(
@@ -34,12 +34,9 @@ def json_packer(obj: object) -> str:
             option=jsonlib.OPT_NAIVE_UTC | jsonlib.OPT_UTC_Z,
         ).decode()
     except jsonlib.JSONEncodeError:
-        return json.dumps(
-            obj,
-            default=json_default,
-            ensure_ascii=False,
-            allow_nan=False,
-        )
+        # Keep the default ensure_ascii=True: it escapes lone surrogates, which
+        # can't be encoded as UTF-8, so a JsonFragment holding one can't be sent
+        return json.dumps(obj, default=json_default, allow_nan=False)
 
 
 def json_default(obj: object) -> object:

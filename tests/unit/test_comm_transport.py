@@ -8,7 +8,7 @@ from typing import Any, Dict
 
 import pytest
 
-from tests.unit._fakes import FakeSession
+from tests.unit._fakes import FakeSession, sent_json
 
 
 def closure_map(fn: Any) -> Dict[str, Any]:
@@ -313,8 +313,8 @@ def test_sends_made_before_the_comm_opens_are_delivered_in_order(
 
     sent: list[Dict[str, Any]] = []
 
-    async def record(msg_type: str, msg_txt: str) -> None:
-        sent.append({"type": msg_type, **json.loads(msg_txt)})
+    async def record(msg_type: str, message: object) -> None:
+        sent.append({"type": msg_type, **sent_json(message)})
 
     monkeypatch.setattr(widget_session, "send_custom_message", record)
     loop = asyncio.get_event_loop()
@@ -354,8 +354,8 @@ def test_widget_send_before_comm_open_is_queued(
 
     sent: list[Dict[str, Any]] = []
 
-    async def record(msg_type: str, msg_txt: str) -> None:
-        sent.append({"type": msg_type, **json.loads(msg_txt)})
+    async def record(msg_type: str, message: object) -> None:
+        sent.append({"type": msg_type, **sent_json(message)})
 
     monkeypatch.setattr(widget_session, "send_custom_message", record)
     loop = asyncio.get_event_loop()
@@ -564,8 +564,8 @@ def test_widget_echo_update_carries_the_client_msg_id(
 
     sent: list[Dict[str, Any]] = []
 
-    async def record(msg_type: str, msg_txt: str) -> None:
-        sent.append({"type": msg_type, **json.loads(msg_txt)})
+    async def record(msg_type: str, message: object) -> None:
+        sent.append({"type": msg_type, **sent_json(message)})
 
     monkeypatch.setattr(widget_session, "send_custom_message", record)
     loop = asyncio.get_event_loop()

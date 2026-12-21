@@ -7,6 +7,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Callable, Dict, List, Optional
 
 from shiny import Session, ui
+from shiny.types import JsonFragment
 
 if TYPE_CHECKING:
     from ipywidgets import Widget
@@ -208,7 +209,7 @@ class ShinyComm:
                 owner = self.comm_manager.comms.get(self.comm_id)
                 if owner is not None and owner is not self:
                     return
-            await session.send_custom_message(msg_type, msg_txt)  # type: ignore
+            await session.send_custom_message(msg_type, JsonFragment(msg_txt))
 
         # N.B., if messages are sent immediately, run_coro_sync() could fail with
         # 'async function yielded control; it did not finish in one iteration.'

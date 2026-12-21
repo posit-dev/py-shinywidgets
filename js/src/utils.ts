@@ -1,10 +1,8 @@
 import { decode, encode } from 'base64-arraybuffer';
 
-// On the server, we're using jupyter_client.session.json_packer to serialize messages,
-// and it encodes binary data (i.e., buffers) as base64, so decode it before passing it
-// along to the comm logic
-function jsonParse(x: string) {
-  const msg = JSON.parse(x);
+// The server base64-encodes binary data (i.e., buffers), since Shiny messages are
+// JSON, so decode it before passing a comm message along to the comm logic
+function decodeBuffers(msg: any) {
   msg.buffers = msg.buffers.map((base64: string) => new DataView(decode(base64)));
   return msg;
 }
@@ -182,7 +180,7 @@ function restorePageJQuery(): void {
 export {
   base64EncodeBuffers,
   isJQuery,
-  jsonParse,
+  decodeBuffers,
   lendDataTables,
   protectPageJQuery,
   restorePageJQuery,

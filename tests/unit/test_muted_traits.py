@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 from typing import Any, Callable, Dict, Iterator, List, Sequence
 
 import ipywidgets
@@ -16,6 +15,7 @@ from shinywidgets._comm import SharedShinyComm
 from shinywidgets._config import _SETTINGS, config
 from shinywidgets._render_widget_base import render_widget_base
 
+from tests.unit._fakes import sent_json
 from tests.unit.conftest import widget_test_server
 
 Flush = Callable[[], List[Dict[str, Any]]]
@@ -153,9 +153,9 @@ def session_recorder(
     """A flush_to_browser-style recorder for a session other than the fixture's."""
     sent: List[Dict[str, Any]] = []
 
-    async def record(msg_type: str, msg_txt: str) -> None:
+    async def record(msg_type: str, message: object) -> None:
         if msg_type.startswith("shinywidgets_comm_"):
-            sent.append({"type": msg_type, **json.loads(msg_txt)})
+            sent.append({"type": msg_type, **sent_json(message)})
 
     monkeypatch.setattr(session, "send_custom_message", record)
 
