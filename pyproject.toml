@@ -66,9 +66,9 @@ ipysigma = ["ipysigma"]
 ipyvolume = ["ipyvolume", "ipython_genutils"]
 itables = ["itables[widget]"]
 jscatter = ["jupyter-scatter", "narwhals"]
-# k3d 3.3.0 imports its own bundle from a blob: URL, where the bundle's
-# `new URL("./", import.meta.url)` throws, so no k3d plot loads. (#558)
-k3d = ["k3d<3.3"]
+# k3d 3.3.0 can't load its JavaScript bundle, so no k3d plot shows up
+# (K3D-tools/K3D-jupyter#587, fixed in 3.3.1). (#558)
+k3d = ["k3d!=3.3.0"]
 # An explicit pre-release specifier, so uv/pip accept it without --pre.
 # keplergl 0.3.x imports pkg_resources (removed in setuptools 82), so 0.4
 # (an anywidget rewrite) is the first version that imports there.
@@ -125,11 +125,7 @@ test = [
   "cartopy<0.26; python_version < '3.14'",
   "datashader",
   "drawdata>=0.5",
-  # duckdb (a dependency of embedding-atlas, mosaic-widget, pygwalker, and
-  # quak) doesn't publish wheels for Python 3.15+ yet, and building it from
-  # source takes ~20 minutes in CI, so skip its dependents there. Drop these
-  # markers once duckdb publishes cp315 wheels.
-  "embedding-atlas>=0.26; python_version >= '3.11' and python_version < '3.15'",
+  "embedding-atlas>=0.26; python_version >= '3.11'",
   "geolibre; python_version >= '3.11'",
   "geoviews; python_version < '3.14'",
   "hvplot",
@@ -154,7 +150,7 @@ test = [
   # silently falls back to stdlib json without orjson; shiny no longer installs it
   "orjson",
   "jupyter-scatter",
-  "k3d<3.3",
+  "k3d!=3.3.0",
   "keplergl>=0.4.0rc4",
   # geoarrow-rust-core (a lonboard dependency) doesn't publish wheels for
   # Python 3.15+ yet, so lonboard can't be installed there
@@ -164,7 +160,7 @@ test = [
   "nglview",
   "pandas",
   "networkx",
-  "mosaic-widget; python_version < '3.15'",
+  "mosaic-widget",
   "panel",
   "perspective-python>=5.9.1",
   "playwright>=1.40.0",
@@ -174,7 +170,7 @@ test = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.5.0.3; python_version < '3.15'",
+  "pygwalker>=0.5.0.3",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -187,7 +183,7 @@ test = [
   # vtk (a pyvista dependency) doesn't publish wheels for Python 3.15+ yet
   "pyvista[jupyter]; python_version >= '3.11' and python_version < '3.15'",
   "trame-pyvista>=0.3; python_version >= '3.11' and python_version < '3.15'",
-  "quak; python_version < '3.15'",
+  "quak",
   "rerun-sdk[notebook]>=0.40; python_version >= '3.11'",
   "tox-uv>=1",
 ]
@@ -202,11 +198,7 @@ dev = [
   "cartopy<0.26; python_version < '3.14'",
   "datashader",
   "drawdata>=0.5",
-  # duckdb (a dependency of embedding-atlas, mosaic-widget, pygwalker, and
-  # quak) doesn't publish wheels for Python 3.15+ yet, and building it from
-  # source takes ~20 minutes in CI, so skip its dependents there. Drop these
-  # markers once duckdb publishes cp315 wheels.
-  "embedding-atlas>=0.26; python_version >= '3.11' and python_version < '3.15'",
+  "embedding-atlas>=0.26; python_version >= '3.11'",
   "geolibre; python_version >= '3.11'",
   "geoviews; python_version < '3.14'",
   "hvplot",
@@ -231,7 +223,7 @@ dev = [
   # silently falls back to stdlib json without orjson; shiny no longer installs it
   "orjson",
   "jupyter-scatter",
-  "k3d<3.3",
+  "k3d!=3.3.0",
   "keplergl>=0.4.0rc4",
   # geoarrow-rust-core (a lonboard dependency) doesn't publish wheels for
   # Python 3.15+ yet, so lonboard can't be installed there
@@ -241,7 +233,7 @@ dev = [
   "nglview",
   "pandas",
   "networkx",
-  "mosaic-widget; python_version < '3.15'",
+  "mosaic-widget",
   "panel",
   "perspective-python>=5.9.1",
   "playwright>=1.40.0",
@@ -251,7 +243,7 @@ dev = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.5.0.3; python_version < '3.15'",
+  "pygwalker>=0.5.0.3",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -264,7 +256,7 @@ dev = [
   # vtk (a pyvista dependency) doesn't publish wheels for Python 3.15+ yet
   "pyvista[jupyter]; python_version >= '3.11' and python_version < '3.15'",
   "trame-pyvista>=0.3; python_version >= '3.11' and python_version < '3.15'",
-  "quak; python_version < '3.15'",
+  "quak",
   "rerun-sdk[notebook]>=0.40; python_version >= '3.11'",
   "ruff>=0.6.5",
   "tox-uv>=1",
@@ -299,11 +291,7 @@ test = [
   "scipy",
   "datashader",
   "drawdata>=0.5",
-  # duckdb (a dependency of embedding-atlas, mosaic-widget, pygwalker, and
-  # quak) doesn't publish wheels for Python 3.15+ yet, and building it from
-  # source takes ~20 minutes in CI, so skip its dependents there. Drop these
-  # markers once duckdb publishes cp315 wheels.
-  "embedding-atlas>=0.26; python_version >= '3.11' and python_version < '3.15'",
+  "embedding-atlas>=0.26; python_version >= '3.11'",
   "geolibre; python_version >= '3.11'",
   "geoviews; python_version < '3.14'",
   "hvplot",
@@ -332,7 +320,7 @@ test = [
   # silently falls back to stdlib json without orjson; shiny no longer installs it
   "orjson",
   "jupyter-scatter",
-  "k3d<3.3",
+  "k3d!=3.3.0",
   "keplergl>=0.4.0rc4",
   # geoarrow-rust-core (a lonboard dependency) doesn't publish wheels for
   # Python 3.15+ yet, so lonboard can't be installed there
@@ -345,7 +333,7 @@ test = [
   "nglview",
   "pandas",
   "networkx",
-  "mosaic-widget; python_version < '3.15'",
+  "mosaic-widget",
   "panel",
   "perspective-python>=5.9.1",
   "playwright>=1.40.0",
@@ -355,7 +343,7 @@ test = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.5.0.3; python_version < '3.15'",
+  "pygwalker>=0.5.0.3",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -369,7 +357,7 @@ test = [
   "pyvista[jupyter]; python_version >= '3.11' and python_version < '3.15'",
   "trame-pyvista>=0.3; python_version >= '3.11' and python_version < '3.15'",
   "pyyaml",
-  "quak; python_version < '3.15'",
+  "quak",
   "rerun-sdk[notebook]>=0.40; python_version >= '3.11'",
   # tomllib is stdlib from 3.11+; tomli backports it for 3.10
   "tomli; python_version < '3.11'",
@@ -389,7 +377,14 @@ docs = [
 [tool.uv]
 # mosaic-widget 0.33.0 declares narwhals>=2.8 but imports is_into_lazyframe,
 # which was added in narwhals 2.22. Drop this once upstream fixes its metadata.
-constraint-dependencies = ["narwhals>=2.22"]
+constraint-dependencies = [
+  "narwhals>=2.22",
+  # The duckdb override below hides every package's own duckdb requirement,
+  # including mosaic-widget 0.35+'s duckdb>=2. Without this, uv pairs
+  # mosaic-widget 0.35 with duckdb 1.x below Python 3.15, and mosaic queries
+  # fail at runtime. Drop this together with the duckdb override.
+  "mosaic-widget<0.35; python_version < '3.15'",
+]
 # embedding_atlas.widget never imports these; only embedding_atlas.projection and the
 # CLI do (litellm is a lazy import inside _create_litellm_embedder). Skipping them
 # keeps torch (and CUDA wheels on Linux) out of the dev/CI env, and keeps litellm's
@@ -401,6 +396,22 @@ constraint-dependencies = ["narwhals>=2.22"]
 # uv-only: the published package metadata is unaffected.
 override-dependencies = [
   "ipyreact>=0.6",
+  # Non-standard duckdb install (uv-only; the published metadata is unaffected).
+  # duckdb 1.x has no Python 3.15 wheels, and building it from source takes
+  # ~15-20 minutes in CI. duckdb 2.x ships an abi3 wheel that works on 3.15,
+  # but pygwalker (all releases through 0.5.0.5) requires duckdb<2, which
+  # holds every Python version back on 1.x. Since an override replaces every
+  # package's duckdb requirement, this:
+  # * keeps duckdb 1.x (pygwalker's range) on Python < 3.15, and
+  # * moves Python 3.15 to duckdb 2.x, ignoring pygwalker's cap there.
+  # pygwalker on 3.15 therefore runs on a duckdb it doesn't declare support
+  # for (its unit tests pass there). The override also hides other packages'
+  # duckdb lower bounds, so a package that starts requiring duckdb>=2 below
+  # 3.15 needs a cap in constraint-dependencies (see mosaic-widget above).
+  # Drop both lines once pygwalker allows duckdb>=2
+  # (https://github.com/Kanaries/pygwalker/issues/762).
+  "duckdb>=1.5.6,<2; python_version < '3.15'",
+  "duckdb>=2; python_version >= '3.15'",
   "torch; python_version < '0'",
   "sentence-transformers; python_version < '0'",
   "umap-learn; python_version < '0'",
