@@ -378,7 +378,14 @@ docs = [
 [tool.uv]
 # mosaic-widget 0.33.0 declares narwhals>=2.8 but imports is_into_lazyframe,
 # which was added in narwhals 2.22. Drop this once upstream fixes its metadata.
-constraint-dependencies = ["narwhals>=2.22"]
+constraint-dependencies = [
+  "narwhals>=2.22",
+  # The duckdb override below hides every package's own duckdb requirement,
+  # including mosaic-widget 0.35+'s duckdb>=2. Without this, uv pairs
+  # mosaic-widget 0.35 with duckdb 1.x below Python 3.15, and mosaic queries
+  # fail at runtime. Drop this together with the duckdb override.
+  "mosaic-widget<0.35; python_version < '3.15'",
+]
 # embedding_atlas.widget never imports these; only embedding_atlas.projection and the
 # CLI do (litellm is a lazy import inside _create_litellm_embedder). Skipping them
 # keeps torch (and CUDA wheels on Linux) out of the dev/CI env, and keeps litellm's
@@ -399,8 +406,11 @@ override-dependencies = [
   # * keeps duckdb 1.x (pygwalker's range) on Python < 3.15, and
   # * moves Python 3.15 to duckdb 2.x, ignoring pygwalker's cap there.
   # pygwalker on 3.15 therefore runs on a duckdb it doesn't declare support
-  # for (its unit tests pass there). Drop both lines once pygwalker allows
-  # duckdb>=2.
+  # for (its unit tests pass there). The override also hides other packages'
+  # duckdb lower bounds, so a package that starts requiring duckdb>=2 below
+  # 3.15 needs a cap in constraint-dependencies (see mosaic-widget above).
+  # Drop both lines once pygwalker allows duckdb>=2
+  # (https://github.com/Kanaries/pygwalker/issues/762).
   "duckdb>=1.5.6,<2; python_version < '3.15'",
   "duckdb>=2; python_version >= '3.15'",
   "torch; python_version < '0'",
