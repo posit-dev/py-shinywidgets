@@ -249,9 +249,10 @@ def test_renders_without_a_duckdb_lockdown(widget_session) -> None:
     # so the app's default connection is neither required to be locked nor touched
     r = render(pd.DataFrame({"a": [1]}), widget_session)
     assert r.widget is not None
+    # fetchall(): duckdb 2 (used on Python 3.15) removed relation.fetchone()
     assert duckdb.sql(
         "SELECT current_setting('enable_external_access')"
-    ).fetchone() == (True,)
+    ).fetchall() == [(True,)]
 
 
 def walker_handlers(widget_session) -> tuple[_WalkerWidget, dict[str, Any]]:

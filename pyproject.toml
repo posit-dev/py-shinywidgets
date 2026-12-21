@@ -126,11 +126,7 @@ test = [
   "cartopy<0.26; python_version < '3.14'",
   "datashader",
   "drawdata>=0.5",
-  # duckdb (a dependency of embedding-atlas, mosaic-widget, pygwalker, and
-  # quak) doesn't publish wheels for Python 3.15+ yet, and building it from
-  # source takes ~20 minutes in CI, so skip its dependents there. Drop these
-  # markers once duckdb publishes cp315 wheels.
-  "embedding-atlas>=0.26; python_version >= '3.11' and python_version < '3.15'",
+  "embedding-atlas>=0.26; python_version >= '3.11'",
   "geolibre; python_version >= '3.11'",
   "geoviews; python_version < '3.14'",
   "hvplot",
@@ -165,7 +161,7 @@ test = [
   "nglview",
   "pandas",
   "networkx",
-  "mosaic-widget; python_version < '3.15'",
+  "mosaic-widget",
   "panel",
   "perspective-python>=5.9.1",
   "playwright>=1.40.0",
@@ -175,7 +171,7 @@ test = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.5.0.3; python_version < '3.15'",
+  "pygwalker>=0.5.0.3",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -188,7 +184,7 @@ test = [
   # vtk (a pyvista dependency) doesn't publish wheels for Python 3.15+ yet
   "pyvista[jupyter]; python_version >= '3.11' and python_version < '3.15'",
   "trame-pyvista>=0.3; python_version >= '3.11' and python_version < '3.15'",
-  "quak; python_version < '3.15'",
+  "quak",
   "rerun-sdk[notebook]>=0.40; python_version >= '3.11'",
   "tox-uv>=1",
 ]
@@ -203,11 +199,7 @@ dev = [
   "cartopy<0.26; python_version < '3.14'",
   "datashader",
   "drawdata>=0.5",
-  # duckdb (a dependency of embedding-atlas, mosaic-widget, pygwalker, and
-  # quak) doesn't publish wheels for Python 3.15+ yet, and building it from
-  # source takes ~20 minutes in CI, so skip its dependents there. Drop these
-  # markers once duckdb publishes cp315 wheels.
-  "embedding-atlas>=0.26; python_version >= '3.11' and python_version < '3.15'",
+  "embedding-atlas>=0.26; python_version >= '3.11'",
   "geolibre; python_version >= '3.11'",
   "geoviews; python_version < '3.14'",
   "hvplot",
@@ -242,7 +234,7 @@ dev = [
   "nglview",
   "pandas",
   "networkx",
-  "mosaic-widget; python_version < '3.15'",
+  "mosaic-widget",
   "panel",
   "perspective-python>=5.9.1",
   "playwright>=1.40.0",
@@ -252,7 +244,7 @@ dev = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.5.0.3; python_version < '3.15'",
+  "pygwalker>=0.5.0.3",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -265,7 +257,7 @@ dev = [
   # vtk (a pyvista dependency) doesn't publish wheels for Python 3.15+ yet
   "pyvista[jupyter]; python_version >= '3.11' and python_version < '3.15'",
   "trame-pyvista>=0.3; python_version >= '3.11' and python_version < '3.15'",
-  "quak; python_version < '3.15'",
+  "quak",
   "rerun-sdk[notebook]>=0.40; python_version >= '3.11'",
   "ruff>=0.6.5",
   "tox-uv>=1",
@@ -300,11 +292,7 @@ test = [
   "scipy",
   "datashader",
   "drawdata>=0.5",
-  # duckdb (a dependency of embedding-atlas, mosaic-widget, pygwalker, and
-  # quak) doesn't publish wheels for Python 3.15+ yet, and building it from
-  # source takes ~20 minutes in CI, so skip its dependents there. Drop these
-  # markers once duckdb publishes cp315 wheels.
-  "embedding-atlas>=0.26; python_version >= '3.11' and python_version < '3.15'",
+  "embedding-atlas>=0.26; python_version >= '3.11'",
   "geolibre; python_version >= '3.11'",
   "geoviews; python_version < '3.14'",
   "hvplot",
@@ -346,7 +334,7 @@ test = [
   "nglview",
   "pandas",
   "networkx",
-  "mosaic-widget; python_version < '3.15'",
+  "mosaic-widget",
   "panel",
   "perspective-python>=5.9.1",
   "playwright>=1.40.0",
@@ -356,7 +344,7 @@ test = [
   "polars",
   "pyarrow",
   "pydeck",
-  "pygwalker>=0.5.0.3; python_version < '3.15'",
+  "pygwalker>=0.5.0.3",
   "pyright>=1.1.284",
   "pytest>=6.2.4",
   "pytest-playwright>=0.3.0",
@@ -370,7 +358,7 @@ test = [
   "pyvista[jupyter]; python_version >= '3.11' and python_version < '3.15'",
   "trame-pyvista>=0.3; python_version >= '3.11' and python_version < '3.15'",
   "pyyaml",
-  "quak; python_version < '3.15'",
+  "quak",
   "rerun-sdk[notebook]>=0.40; python_version >= '3.11'",
   # tomllib is stdlib from 3.11+; tomli backports it for 3.10
   "tomli; python_version < '3.11'",
@@ -402,6 +390,19 @@ constraint-dependencies = ["narwhals>=2.22"]
 # uv-only: the published package metadata is unaffected.
 override-dependencies = [
   "ipyreact>=0.6",
+  # Non-standard duckdb install (uv-only; the published metadata is unaffected).
+  # duckdb 1.x has no Python 3.15 wheels, and building it from source takes
+  # ~15-20 minutes in CI. duckdb 2.x ships an abi3 wheel that works on 3.15,
+  # but pygwalker (all releases through 0.5.0.5) requires duckdb<2, which
+  # holds every Python version back on 1.x. Since an override replaces every
+  # package's duckdb requirement, this:
+  # * keeps duckdb 1.x (pygwalker's range) on Python < 3.15, and
+  # * moves Python 3.15 to duckdb 2.x, ignoring pygwalker's cap there.
+  # pygwalker on 3.15 therefore runs on a duckdb it doesn't declare support
+  # for (its unit tests pass there). Drop both lines once pygwalker allows
+  # duckdb>=2.
+  "duckdb>=1.5.6,<2; python_version < '3.15'",
+  "duckdb>=2; python_version >= '3.15'",
   "torch; python_version < '0'",
   "sentence-transformers; python_version < '0'",
   "umap-learn; python_version < '0'",
