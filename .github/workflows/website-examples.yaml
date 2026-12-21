@@ -58,9 +58,10 @@ jobs:
         run: uv python install 3.12
 
       - name: Install dependencies
-        # Healthy installs take ~20-60s; fail fast when something is wrong
+        # Healthy installs take ~20-30s; fail fast when something is wrong
         # (e.g. a package suddenly building from source) instead of waiting
-        run: timeout 90 uv sync --python 3.12 --all-groups
+        timeout-minutes: 2
+        run: uv sync --python 3.12 --all-groups
 
       # The guardrail is part of the unit suite, which py-check only runs for
       # non-website changes -- run it here too so a website-only PR can't add

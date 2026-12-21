@@ -31,9 +31,10 @@ jobs:
         run: uv python install ${{ env.PYTHON_VERSION }}
 
       - name: Install dependencies
-        # Healthy installs take ~20-60s; fail fast when something is wrong
+        # Healthy installs take ~20-30s; fail fast when something is wrong
         # (e.g. a package suddenly building from source) instead of waiting
-        run: timeout 90 uv sync --python ${{ env.PYTHON_VERSION }} --all-groups
+        timeout-minutes: 2
+        run: uv sync --python ${{ env.PYTHON_VERSION }} --all-groups
 
       - name: Check formatting
         run: make check-format
