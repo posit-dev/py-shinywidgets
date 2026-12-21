@@ -5,6 +5,12 @@ All notable changes to shinywidgets will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [UNRELEASED]
+
+### Bug fixes
+
+* The `k3d` extra now allows k3d 3.3.1 and newer. It skips only k3d 3.3.0, which can't load its own JavaScript bundle (K3D-tools/K3D-jupyter#587). (#558)
+
 ## [1.1.0] - 2026-12-18
 
 ### Improvements
